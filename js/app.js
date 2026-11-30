@@ -591,6 +591,10 @@ function tick(ts) {
 }
 
 // Initialize Application
+const appVersionEl = document.getElementById('appVersion');
+if (appVersionEl && window.APP_VERSION) {
+  appVersionEl.textContent = window.APP_VERSION;
+}
 buildGearSwitcher();
 buildSidebar();
 renderFormulaPane(null, false);
