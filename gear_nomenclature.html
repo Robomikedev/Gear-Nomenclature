@@ -211,6 +211,16 @@
       background: var(--gray-200);
     }
 
+    .flat-btn:focus-visible,
+    .seg-btn:focus-visible,
+    .step-btn:focus-visible,
+    .part-btn:focus-visible,
+    .search-input:focus-visible,
+    .flat-range:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
     .flat-range {
       -webkit-appearance: none;
       appearance: none;
@@ -707,9 +717,9 @@
             <button class="seg-btn" data-speed="1" type="button">1x</button>
           </div>
           <div class="scrubber-wrap">
-            <button id="btnStepBack" class="step-btn" type="button" title="Step -1 degree">&#9664; -1&deg;</button>
+            <button id="btnStepBack" class="step-btn" type="button" aria-label="Previous frame" title="Previous frame (-1°, hold to scrub, ← key)">&#9664;</button>
             <input id="phaseSlider" class="flat-range" type="range" min="0" max="360" step="0.5" value="0" aria-label="Animation phase angle" />
-            <button id="btnStepFwd" class="step-btn" type="button" title="Step +1 degree">&#9654; +1&deg;</button>
+            <button id="btnStepFwd" class="step-btn" type="button" aria-label="Next frame" title="Next frame (+1°, hold to scrub, → key)">&#9654;</button>
             <span id="angleReadout" class="angle-readout">&theta; = 000.0&deg;</span>
           </div>
         </div>
@@ -782,10 +792,12 @@
       const CATEGORIES = [
         { id: 'circles', title: '1. Circles & Diameters', color: COL.blue },
         { id: 'depths',  title: '2. Radial Depths & Clearance', color: COL.orange },
-        { id: 'pitch',   title: '3. Pitch, Thickness & Sizing', color: COL.emerald },
+        { id: 'pitch',   title: '3. Pitch, Sizing & Inspection', color: COL.emerald },
         { id: 'profile', title: '4. Tooth Profile & Modifications', color: COL.violet },
-        { id: 'mesh',    title: '5. Meshing, Kinematics & Train Roles', color: COL.amber },
-        { id: 'spur3d',  title: '6. 3D Spur Geometry & Forces', color: COL.orange },
+        { id: 'mesh',    title: '5. Meshing & Contact Geometry', color: COL.amber },
+        { id: 'trains',  title: '6. Kinematics & Gear Trains', color: COL.blue },
+        { id: 'spur3d',  title: '7. 3D Geometry & Flank Modifications', color: COL.violet },
+        { id: 'forces',  title: '8. Tooth Forces (3D)', color: COL.orange },
       ];
 
       const PARTS = [
@@ -977,7 +989,7 @@
           cam: { x: 0, y: -128, z: 3.6 },
         },
         {
-          id: 'backlash', cat: 'pitch', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.orange, tint: COL.orangeTint,
+          id: 'backlash', cat: 'mesh', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.orange, tint: COL.orangeTint,
           sym: 'j<sub>t</sub>', name: 'Circumferential Backlash',
           takeaway: 'Play between non-driving tooth flanks measured along the pitch circle.',
           formula: `${mv('j<sub>t</sub>')}${mop('=')}${mv('e<sub>2</sub>')}${mop('&minus;')}${mv('s<sub>1</sub>')}`,
@@ -1129,7 +1141,7 @@
           cam: { x: 0, y: -128, z: 1.85 },
         },
         {
-          id: 'drivingGear', cat: 'mesh', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
+          id: 'drivingGear', cat: 'trains', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
           sym: 'T<sub>1</sub>', name: 'Driving Gear',
           takeaway: 'Input spur gear supplying torque to the mesh.',
           formula: `${mv('T<sub>1</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${frac(mv('d<sub>1</sub>'), mu('2'))}`,
@@ -1137,7 +1149,7 @@
           cam: { x: 0, y: -88, z: 0.78 },
         },
         {
-          id: 'drivenGear', cat: 'mesh', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
+          id: 'drivenGear', cat: 'trains', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
           sym: 'T<sub>2</sub>', name: 'Driven Gear',
           takeaway: 'Output spur gear receiving torque from the mesh.',
           formula: `${mv('T<sub>2</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${frac(mv('d<sub>2</sub>'), mu('2'))}`,
@@ -1145,7 +1157,7 @@
           cam: { x: 0, y: -168, z: 0.78 },
         },
         {
-          id: 'dirRotation', cat: 'mesh', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
+          id: 'dirRotation', cat: 'trains', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
           sym: '&omega;', name: 'Direction of Rotation',
           takeaway: 'External meshing spur gears always rotate in opposite directions at the mesh point.',
           formula: `${mfn('sgn')}${mu('(')}${mv('&omega;<sub>2</sub>')}${mu(')')}${mop('=')}${mop('&minus;')}${mfn('sgn')}${mu('(')}${mv('&omega;<sub>1</sub>')}${mu(')')}`,
@@ -1153,7 +1165,7 @@
           cam: { x: 0, y: -128, z: 0.74 },
         },
         {
-          id: 'idlerGear', cat: 'mesh', mode: '2d', spin: true, color: COL.amber, tint: COL.amberTint,
+          id: 'idlerGear', cat: 'trains', mode: '2d', spin: true, color: COL.amber, tint: COL.amberTint,
           sym: 'Idler', name: 'Idler Gear',
           takeaway: 'Intermediate gear making Driving and Driven gears spin in the SAME direction while z_2 cancels in the speed ratio.',
           formula: `${mv('i')}${mop('=')}${frac(mv('z<sub>2</sub>'), mv('z<sub>1</sub>'))}${mop('&middot;')}${frac(mv('z<sub>3</sub>'), mv('z<sub>2</sub>'))}${mop('=')}${frac(mv('z<sub>3</sub>'), mv('z<sub>1</sub>'))}`,
@@ -1161,7 +1173,7 @@
           cam: { x: 0, y: 0, z: 0.78 },
         },
         {
-          id: 'speedRatio', cat: 'mesh', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
+          id: 'speedRatio', cat: 'trains', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
           sym: 'i', name: 'Speed Ratio',
           takeaway: 'Ratio of driving angular speed to driven angular speed — smaller pinion spins faster than larger gear.',
           formula: `${mv('i')}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('z<sub>2</sub>'), mv('z<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}`,
@@ -1197,7 +1209,7 @@
           id: 'crowning', cat: 'spur3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
           sym: '&Delta;<sub>c</sub>', name: 'Crowning',
           takeaway: 'Slight convex barrel curvature along the tooth face width to keep contact centered under misalignment.',
-          formula: `${mu('&Delta;')}${mv('<sub>c</sub>')}${mop('=')}${mu('Mid-Face Convexity')}`,
+          formula: `${mv('&Delta;<sub>c</sub>')}${mop('=')}${mu('Mid-Face Convexity')}`,
           legend: [['&Delta;<sub>c</sub>', 'Crown Drop at Tooth Ends']],
           preset3d: 'top',
         },
@@ -1210,21 +1222,21 @@
           preset3d: 'top',
         },
         {
-          id: 'normalForce', cat: 'spur3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+          id: 'normalForce', cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
           sym: 'W<sub>n</sub>', name: 'Normal Force',
           takeaway: 'Resultant 3D tooth contact force perpendicular to the spur involute surface (zero axial component).',
           formula: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`)}`,
           legend: [['W<sub>n</sub>', 'Normal Force'], ['W<sub>t</sub>', 'Tangential Force'], ['&alpha;', 'Pressure Angle']],
         },
         {
-          id: 'tangentialForce', cat: 'spur3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+          id: 'tangentialForce', cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
           sym: 'W<sub>t</sub>', name: 'Tangential Force',
           takeaway: 'Useful torque-transmitting force acting tangent to the pitch cylinder.',
           formula: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('T')}`, mv('d'))}`,
           legend: [['W<sub>t</sub>', 'Tangential Force'], ['T', 'Transmitted Torque'], ['d', 'Pitch Circle Diameter']],
         },
         {
-          id: 'radialForce', cat: 'spur3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+          id: 'radialForce', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
           sym: 'W<sub>r</sub>', name: 'Radial Force',
           takeaway: 'Separating force acting radially inward toward the shaft center, pushing mating spur shafts apart.',
           formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
@@ -1380,18 +1392,53 @@
         updateScrubberUI();
       });
 
-      btnStepBack.addEventListener('click', () => {
+      function stepFrame(deltaDeg) {
         isPlaying = false;
         updatePlayButton();
-        animPhase = (animPhase - 1 + 360) % 360;
+        animPhase = (((animPhase + deltaDeg) % 360) + 360) % 360;
         updateScrubberUI();
-      });
+      }
 
-      btnStepFwd.addEventListener('click', () => {
-        isPlaying = false;
-        updatePlayButton();
-        animPhase = (animPhase + 1) % 360;
-        updateScrubberUI();
+      function bindStepButton(btn, deltaDeg) {
+        let holdTimer = null;
+        let repeatTimer = null;
+
+        const stopHold = () => {
+          clearTimeout(holdTimer);
+          clearInterval(repeatTimer);
+          holdTimer = null;
+          repeatTimer = null;
+        };
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          stepFrame(deltaDeg);
+          holdTimer = setTimeout(() => {
+            repeatTimer = setInterval(() => stepFrame(deltaDeg), 55);
+          }, 260);
+        });
+        btn.addEventListener('pointerup', stopHold);
+        btn.addEventListener('pointerleave', stopHold);
+        btn.addEventListener('pointercancel', stopHold);
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            stepFrame(deltaDeg);
+          }
+        });
+      }
+
+      bindStepButton(btnStepBack, -1);
+      bindStepButton(btnStepFwd, 1);
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === searchInput) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const step = e.shiftKey ? 5 : 1;
+          stepFrame(e.key === 'ArrowRight' ? step : -step);
+        }
       });
 
       btnToggleNames.addEventListener('click', () => {
@@ -1428,7 +1475,10 @@
           const items = document.createElement('div');
           items.className = 'cat-items';
 
-          PARTS.filter((p) => p.cat === cat.id).forEach((part) => {
+          PARTS.filter((p) => p.cat === cat.id)
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach((part) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'part-btn';
@@ -1495,7 +1545,7 @@
           <div class="dock-top-row">
             <span class="dock-pill">FORMULA</span>
             <span class="dock-part-badge" style="border-color:${accent}; background:${part ? part.tint : COL.blueTint}">${badgeText}</span>
-            <span class="dock-takeaway">${takeaway}</span>
+            <span class="dock-takeaway" title="${takeaway.replace(/"/g, '&quot;')}">${takeaway}</span>
           </div>
           <div class="dock-main-row">
             <div class="formula-box" id="formulaBox">
@@ -1699,6 +1749,7 @@
       canvas3d.addEventListener('pointerdown', (e) => {
         isOrbiting3D = true;
         activePreset3D = '';
+        contextBar.querySelectorAll('[data-preset]').forEach((b) => b.classList.remove('active'));
         canvas3d.classList.add('is-orbiting');
         canvas3d.setPointerCapture(e.pointerId);
         orbitStart = { x: e.clientX, y: e.clientY, yaw: targetYaw3D, pitch: targetPitch3D };
@@ -1731,57 +1782,69 @@
       function traceInvoluteGear(ctx, cx, cy, z, G, rot, toothScale = 1.0, undercutNotch = false) {
         const pitchAng = (2 * Math.PI) / z;
         const halfToothB = G.halfToothP * toothScale + G.invAlpha;
+        const tStart = G.rFlankT > G.rb ? Math.sqrt(Math.max(0, (G.rFlankT / G.rb) * (G.rFlankT / G.rb) - 1)) : 0;
+        const invStart = tStart - Math.atan(tStart);
         const steps = 8;
 
         ctx.beginPath();
         for (let i = 0; i < z; i++) {
           const cA = -Math.PI / 2 + rot + i * pitchAng;
           const aBaseL = cA - halfToothB;
-          const aRootL = aBaseL - G.deltaFillet;
+          const aFilletL = aBaseL + invStart;
+          const aRootL = aFilletL - G.deltaFillet;
 
+          const prevARootR = cA - pitchAng + halfToothB - invStart + G.deltaFillet;
           if (i === 0) {
             ctx.moveTo(cx + G.rf * Math.cos(aRootL), cy + G.rf * Math.sin(aRootL));
           } else {
-            ctx.arc(cx, cy, G.rf, cA - pitchAng + halfToothB + G.deltaFillet, aRootL, false);
+            ctx.arc(cx, cy, G.rf, prevARootR, aRootL, false);
           }
 
-          const pFlankL = { x: cx + G.rFlankT * Math.cos(aBaseL), y: cy + G.rFlankT * Math.sin(aBaseL) };
+          const pFlankL = { x: cx + G.rFlankT * Math.cos(aFilletL), y: cy + G.rFlankT * Math.sin(aFilletL) };
           if (undercutNotch) {
-            const aPinchL = aBaseL + 0.055;
+            const aPinchL = aFilletL + 0.055;
             const pCtrlL = { x: cx + (G.rf + 7) * Math.cos(aPinchL), y: cy + (G.rf + 7) * Math.sin(aPinchL) };
             ctx.quadraticCurveTo(pCtrlL.x, pCtrlL.y, pFlankL.x, pFlankL.y);
           } else {
-            const pCtrlL = { x: cx + G.rf * Math.cos(aBaseL), y: cy + G.rf * Math.sin(aBaseL) };
+            const pCtrlL = { x: cx + G.rf * Math.cos(aFilletL), y: cy + G.rf * Math.sin(aFilletL) };
             ctx.quadraticCurveTo(pCtrlL.x, pCtrlL.y, pFlankL.x, pFlankL.y);
           }
 
           for (let s = 0; s <= steps; s++) {
-            const t = (s / steps) * G.tMax;
+            const t = tStart + (s / steps) * (G.tMax - tStart);
             const pt = involutePt(G.rb, t, aBaseL, 1);
             ctx.lineTo(cx + pt.x, cy + pt.y);
           }
 
           const aBaseR = cA + halfToothB;
+          const aFilletR = aBaseR - invStart;
           const tipSpan = G.tMax - Math.atan(G.tMax);
           ctx.arc(cx, cy, G.ra, aBaseL + tipSpan, aBaseR - tipSpan, false);
 
           for (let s = steps; s >= 0; s--) {
-            const t = (s / steps) * G.tMax;
+            const t = tStart + (s / steps) * (G.tMax - tStart);
             const pt = involutePt(G.rb, t, aBaseR, -1);
             ctx.lineTo(cx + pt.x, cy + pt.y);
           }
 
-          const aRootR = aBaseR + G.deltaFillet;
+          if (tStart === 0) {
+            ctx.lineTo(cx + G.rFlankT * Math.cos(aFilletR), cy + G.rFlankT * Math.sin(aFilletR));
+          }
+
+          const aRootR = aFilletR + G.deltaFillet;
           const pRootR = { x: cx + G.rf * Math.cos(aRootR), y: cy + G.rf * Math.sin(aRootR) };
           if (undercutNotch) {
-            const aPinchR = aBaseR - 0.055;
+            const aPinchR = aFilletR - 0.055;
             const pCtrlR = { x: cx + (G.rf + 7) * Math.cos(aPinchR), y: cy + (G.rf + 7) * Math.sin(aPinchR) };
             ctx.quadraticCurveTo(pCtrlR.x, pCtrlR.y, pRootR.x, pRootR.y);
           } else {
-            const pCtrlR = { x: cx + G.rf * Math.cos(aBaseR), y: cy + G.rf * Math.sin(aBaseR) };
+            const pCtrlR = { x: cx + G.rf * Math.cos(aFilletR), y: cy + G.rf * Math.sin(aFilletR) };
             ctx.quadraticCurveTo(pCtrlR.x, pCtrlR.y, pRootR.x, pRootR.y);
           }
         }
+        const lastARootR = -Math.PI / 2 + rot + (z - 1) * pitchAng + halfToothB - invStart + G.deltaFillet;
+        const firstARootL = -Math.PI / 2 + rot + z * pitchAng - halfToothB + invStart - G.deltaFillet;
+        ctx.arc(cx, cy, G.rf, lastARootR, firstARootL, false);
         ctx.closePath();
       }
 
@@ -1921,16 +1984,17 @@
           rot1 = Math.PI / Z1;
           const slotHalfAng1 = Math.PI / Z1 - G.halfToothP * mainScale;
           const toothHalfAng2 = G.halfToothP * ghostScale;
-          const bArc = Math.max(2, 2 * RP1 * slotHalfAng1 - 2 * RP2 * toothHalfAng2);
-          const maxShiftAng2 = (bArc / 2) / RP2;
+          const maxShiftAng2 = Math.max(0.005, slotHalfAng1 - toothHalfAng2);
           rockPhase = backlashAutoRock ? Math.max(-1, Math.min(1, Math.sin(phaseRad * 4) * 1.4)) : -1;
-          rot2 = Math.PI / Z2 - rockPhase * maxShiftAng2;
+          rot2 = -rockPhase * maxShiftAng2;
         }
 
         const fadeBase = !part
           ? 1.0
           : ['backlash', 'pitchPoint', 'pressureAngle', 'operatingPressureAngle', 'drivingGear', 'dirRotation', 'numTeeth', 'overPin'].includes(part.id)
           ? 0.90
+          : ['profileShift', 'stubTeeth', 'undercut'].includes(part.id)
+          ? 0.36
           : part.id === 'drivenGear'
           ? 0.24
           : 0.18;
@@ -2088,6 +2152,18 @@
           ctx2d.lineWidth = 1.15 / sc;
           ctx2d.setLineDash([3 / sc, 4 / sc]);
           ctx2d.stroke();
+          if (isOpPressure && centerSpreadPct > 0.05) {
+            const rw = spreadDist / 2;
+            ctx2d.strokeStyle = COL.amber;
+            ctx2d.lineWidth = 1.3 / sc;
+            ctx2d.setLineDash([8 / sc, 4 / sc, 2 / sc, 4 / sc]);
+            ctx2d.beginPath();
+            ctx2d.arc(0, 0, rw, 0, Math.PI * 2);
+            ctx2d.stroke();
+            ctx2d.beginPath();
+            ctx2d.arc(0, -spreadDist, rw, 0, Math.PI * 2);
+            ctx2d.stroke();
+          }
           ctx2d.restore();
         }
 
@@ -2107,9 +2183,10 @@
         const d23 = G2.rp + G3.rp;
         const x1 = -d12, x2 = 0, x3 = d23;
 
+        // Exact non-colliding mesh phase: z1=12 tooth at 0 meshes into z2=10 space at PI; z2=10 space at 0 meshes z3=12 tooth at PI
         const r1 = phaseRad;
-        const r2 = -r1 * (12 / 10) + Math.PI / 10;
-        const r3 = r1; // Same direction as Gear 1!
+        const r2 = -r1 * (12 / 10);
+        const r3 = r1;
 
         ctx2d.save();
         ctx2d.translate(viewW / 2 - cam.x * sc, viewH / 2 - cam.y * sc);
@@ -2127,9 +2204,18 @@
           ctx2d.lineWidth = 1.2 / sc;
           ctx2d.stroke();
           ctx2d.beginPath();
+          ctx2d.arc(g.x, 0, g.G.rp, 0, Math.PI * 2);
+          ctx2d.strokeStyle = g.stroke;
+          ctx2d.lineWidth = 0.9 / sc;
+          ctx2d.setLineDash([7 / sc, 4 / sc, 2 / sc, 4 / sc]);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+          ctx2d.beginPath();
           ctx2d.arc(g.x, 0, 22, 0, Math.PI * 2);
           ctx2d.fillStyle = '#FFFFFF';
           ctx2d.fill();
+          ctx2d.strokeStyle = COL.ink;
+          ctx2d.lineWidth = 1.1 / sc;
           ctx2d.stroke();
         });
         ctx2d.restore();
@@ -2148,18 +2234,20 @@
       function renderSpeedRatio2D(sc, phaseRad) {
         const G1 = computeGearMetrics(20, 10, 14);
         const G2 = computeGearMetrics(20, 20, 14);
-        const x1 = -G1.rp - 24;
+        // Centered horizontally: left tip = -140 - 84 = -224, right tip = 70 + 154 = +224
+        const x1 = -140;
         const x2 = x1 + G1.rp + G2.rp;
-        const r1 = phaseRad * 2; // Spins 2x faster!
-        const r2 = -phaseRad + Math.PI / 20;
+        // Exact non-colliding mesh: z1=10 space at 0 meshes with z2=20 tooth at PI
+        const r1 = phaseRad * 2;
+        const r2 = -phaseRad;
 
         ctx2d.save();
         ctx2d.translate(viewW / 2 - cam.x * sc, viewH / 2 - cam.y * sc);
         ctx2d.scale(sc, sc);
 
         [
-          { x: x1, z: 10, G: G1, r: r1, fill: COL.blueTint, col: COL.blue },
-          { x: x2, z: 20, G: G2, r: r2, fill: COL.emeraldTint, col: COL.emerald },
+          { x: x1, z: 10, G: G1, r: r1, fill: COL.blueTint, col: COL.blue, bore: 18 },
+          { x: x2, z: 20, G: G2, r: r2, fill: COL.emeraldTint, col: COL.emerald, bore: 28 },
         ].forEach((g) => {
           traceInvoluteGear(ctx2d, g.x, 0, g.z, g.G, g.r, 1.0, false);
           ctx2d.fillStyle = g.fill;
@@ -2167,19 +2255,35 @@
           ctx2d.strokeStyle = COL.ink;
           ctx2d.lineWidth = 1.2 / sc;
           ctx2d.stroke();
-          // Reference radial spoke to clearly see 2:1 revolution count
           ctx2d.beginPath();
-          ctx2d.moveTo(g.x, 0);
+          ctx2d.arc(g.x, 0, g.G.rp, 0, Math.PI * 2);
+          ctx2d.strokeStyle = g.col;
+          ctx2d.lineWidth = 0.9 / sc;
+          ctx2d.setLineDash([7 / sc, 4 / sc, 2 / sc, 4 / sc]);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+          ctx2d.beginPath();
+          ctx2d.arc(g.x, 0, g.bore, 0, Math.PI * 2);
+          ctx2d.fillStyle = '#FFFFFF';
+          ctx2d.fill();
+          ctx2d.strokeStyle = COL.ink;
+          ctx2d.lineWidth = 1.1 / sc;
+          ctx2d.stroke();
+          // Reference radial spoke to clearly track 2:1 revolution ratio
+          ctx2d.beginPath();
+          ctx2d.moveTo(g.x + g.bore * Math.cos(g.r - Math.PI / 2), g.bore * Math.sin(g.r - Math.PI / 2));
           ctx2d.lineTo(g.x + g.G.rp * Math.cos(g.r - Math.PI / 2), g.G.rp * Math.sin(g.r - Math.PI / 2));
           ctx2d.strokeStyle = g.col;
-          ctx2d.lineWidth = 2.4 / sc;
+          ctx2d.lineWidth = 2.6 / sc;
           ctx2d.stroke();
         });
         ctx2d.restore();
 
         const s1 = w2s(x1, 0), s2 = w2s(x2, 0);
-        drawLabelPill(ctx2d, s1.x, s1.y + (G1.ra + 28) * sc, 'Pinion (ω₁ = 2ω₂)', COL.blue, 'center', COL.blueTint);
-        drawLabelPill(ctx2d, s2.x, s2.y + (G2.ra + 28) * sc, 'Gear (ω₂)', COL.emerald, 'center', COL.emeraldTint);
+        drawCurvedDirArrow(ctx2d, s1.x, s1.y, 40 * sc, -2.2, -0.8, false, COL.blue, 2.2);
+        drawCurvedDirArrow(ctx2d, s2.x, s2.y, 68 * sc, -0.8, -2.2, true, COL.emerald, 2.2);
+        drawLabelPill(ctx2d, s1.x, s1.y + (G1.ra + 28) * sc, 'Pinion (z₁ = 10 · ω₁ = 2ω₂)', COL.blue, 'center', COL.blueTint);
+        drawLabelPill(ctx2d, s2.x, s2.y + (G2.ra + 28) * sc, 'Gear (z₂ = 20 · ω₂)', COL.emerald, 'center', COL.emeraldTint);
       }
 
       // 2D Focus Overlays for All 45 2D Spur Gear Terms
@@ -2281,6 +2385,15 @@
           case 'workingDepth': {
             const pTop = w2s(0, -RA1);
             const pBot = w2s(0, -(CENTER_DIST - RA2));
+            ctx2d.save();
+            ctx2d.strokeStyle = col;
+            ctx2d.lineWidth = 1.1;
+            ctx2d.setLineDash([4, 3]);
+            ctx2d.beginPath();
+            ctx2d.moveTo(pTop.x - 42, pTop.y); ctx2d.lineTo(pTop.x + 18, pTop.y);
+            ctx2d.moveTo(pBot.x - 42, pBot.y); ctx2d.lineTo(pBot.x + 18, pBot.y);
+            ctx2d.stroke();
+            ctx2d.restore();
             drawVector(ctx2d, pTop.x, pTop.y, pBot.x, pBot.y, col, 2.3, true);
             drawLabelPill(ctx2d, pTop.x + 20, (pTop.y + pBot.y) / 2, 'hw · Working Depth', col, 'left', part.tint);
             break;
@@ -2364,6 +2477,17 @@
             ctx2d.strokeStyle = COL.emerald;
             ctx2d.lineWidth = 3.2;
             ctx2d.stroke();
+            // Highlight corresponding adjacent left involute flanks
+            [a1, a2].forEach((aBase) => {
+              ctx2d.beginPath();
+              for (let s = 0; s <= 12; s++) {
+                const pt = involutePt(G.rb, (s / 12) * G.tMax, aBase, 1);
+                const sp = w2s(pt.x, pt.y);
+                if (s === 0) ctx2d.moveTo(sp.x, sp.y); else ctx2d.lineTo(sp.x, sp.y);
+              }
+              ctx2d.lineWidth = 2.6;
+              ctx2d.stroke();
+            });
             ctx2d.restore();
             const p1 = w2s(G.rb * Math.cos(a1), G.rb * Math.sin(a1));
             const p2 = w2s(G.rb * Math.cos(a2), G.rb * Math.sin(a2));
@@ -2430,8 +2554,8 @@
           case 'backlash': {
             const slotHalfAng1 = Math.PI / Z1 - G.halfToothP * mainScale;
             const toothHalfAng2 = G.halfToothP * ghostScale;
-            const bArc = Math.max(2, 2 * RP1 * slotHalfAng1 - 2 * RP2 * toothHalfAng2);
-            const curShiftAng2 = -rockPhase * ((bArc / 2) / RP2);
+            const maxShiftAng2 = Math.max(0.005, slotHalfAng1 - toothHalfAng2);
+            const curShiftAng2 = -rockPhase * maxShiftAng2;
 
             const pSlotL = w2s(RP1 * Math.cos(-Math.PI / 2 - slotHalfAng1), RP1 * Math.sin(-Math.PI / 2 - slotHalfAng1));
             const pSlotR = w2s(RP1 * Math.cos(-Math.PI / 2 + slotHalfAng1), RP1 * Math.sin(-Math.PI / 2 + slotHalfAng1));
@@ -2475,8 +2599,16 @@
           }
 
           case 'overPin': {
-            const pinR = 13.5;
-            const pinDist = RP1 + 4;
+            // Exact involute over-pin tangency: dp = 1.728 * m, solve inv(phiP) via Newton-Raphson
+            const dp = 1.728 * MOD;
+            const pinR = dp / 2;
+            const invTarget = G.invAlpha + dp / (MOD * Z1 * Math.cos(G.alpha)) - Math.PI / (2 * Z1);
+            let phiP = G.alpha + 0.1;
+            for (let it = 0; it < 10; it++) {
+              const t = Math.tan(phiP);
+              phiP -= (t - phiP - invTarget) / (t * t);
+            }
+            const pinDist = G.rb / Math.cos(phiP);
             const pTop = w2s(0, -pinDist);
             const pBot = w2s(0, pinDist);
             const rPx = pinR * sc;
@@ -2640,6 +2772,9 @@
             const o1 = w2s(0, 0);
             const o2 = w2s(0, -CENTER_DIST);
             const pPt = w2s(0, -RP1);
+            const cosA = Math.cos(G.alpha);
+            const sinA = Math.sin(G.alpha);
+            const sMax = Math.sqrt(RA1 * RA1 - G.rb * G.rb) - RP1 * sinA;
 
             ctx2d.save();
             ctx2d.beginPath();
@@ -2650,25 +2785,27 @@
             ctx2d.stroke();
             ctx2d.restore();
 
-            const loaLen = 84 * sc;
+            // Driving Line of Action for CW Gear 1: (+cosA, -sinA) in world/screen coords
+            const loaExt = (sMax + 18) * sc;
             ctx2d.save();
             ctx2d.beginPath();
-            ctx2d.moveTo(pPt.x - Math.cos(G.alpha) * loaLen, pPt.y - Math.sin(G.alpha) * loaLen);
-            ctx2d.lineTo(pPt.x + Math.cos(G.alpha) * loaLen, pPt.y + Math.sin(G.alpha) * loaLen);
+            ctx2d.moveTo(pPt.x - cosA * loaExt, pPt.y + sinA * loaExt);
+            ctx2d.lineTo(pPt.x + cosA * loaExt, pPt.y - sinA * loaExt);
             ctx2d.strokeStyle = COL.orange;
-            ctx2d.lineWidth = 1.4;
+            ctx2d.lineWidth = 1.5;
             ctx2d.setLineDash([5, 4]);
             ctx2d.stroke();
             ctx2d.restore();
 
+            // Exact primary contact point glued to active meshing right flank of Gear 1
             const pitchStep = (2 * Math.PI) / Z1;
-            const norm = (((rot1 % pitchStep) + pitchStep) % pitchStep) / pitchStep;
-            const sFrac = (norm - 0.5) * 1.4;
-            const cx = pPt.x + Math.cos(G.alpha) * (loaLen * 0.72 * sFrac);
-            const cy = pPt.y + Math.sin(G.alpha) * (loaLen * 0.72 * sFrac);
+            const rawWrap = ((((rot1 + G.halfToothP) % pitchStep) + pitchStep) % pitchStep);
+            const deltaTheta = rawWrap > pitchStep / 2 ? rawWrap - pitchStep : rawWrap;
+            const sCur = G.rb * deltaTheta;
+            const cPt = w2s(sCur * cosA, -RP1 - sCur * sinA);
 
-            if (part.id === 'pitchPoint' && Math.abs(sFrac) < 0.14) {
-              const pulse = 1 - Math.abs(sFrac) / 0.14;
+            if (part.id === 'pitchPoint' && Math.abs(sCur) < 4.5) {
+              const pulse = 1 - Math.abs(sCur) / 4.5;
               ctx2d.save();
               ctx2d.beginPath();
               ctx2d.arc(pPt.x, pPt.y, 12 + (1 - pulse) * 24, 0, Math.PI * 2);
@@ -2689,54 +2826,76 @@
             ctx2d.stroke();
             ctx2d.restore();
             drawDot(ctx2d, pPt.x, pPt.y, COL.blue, 5.0);
-            drawDot(ctx2d, cx, cy, COL.orange, 5.2);
+            drawDot(ctx2d, cPt.x, cPt.y, COL.orange, 5.4);
 
-            drawLabelPill(ctx2d, pPt.x + 18, pPt.y - 14, 'P · Pitch Point', COL.blue, 'left', COL.blueTint);
-            drawLabelPill(ctx2d, cx + 10, cy + 16, 'C · Contact Point', COL.orange, 'left', COL.orangeTint);
+            drawLabelPill(ctx2d, pPt.x + 18, pPt.y + 18, 'P · Pitch Point', COL.blue, 'left', COL.blueTint);
+            drawLabelPill(ctx2d, cPt.x - 12, cPt.y - 18, 'C · Contact Point', COL.orange, 'right', COL.orangeTint);
             break;
           }
 
           case 'lineOfAction': {
+            // Exact common internal tangent connecting Base Circle 1 (T1) and Base Circle 2 (T2) through P
+            const t1 = w2s(-G.rb * Math.sin(G.alpha), -G.rb * Math.cos(G.alpha));
+            const t2 = w2s(G.rb * Math.sin(G.alpha), -CENTER_DIST + G.rb * Math.cos(G.alpha));
             const pPt = w2s(0, -RP1);
-            const len = 165 * sc;
-            const x1 = pPt.x - Math.cos(G.alpha) * len;
-            const y1 = pPt.y - Math.sin(G.alpha) * len;
-            const x2 = pPt.x + Math.cos(G.alpha) * len;
-            const y2 = pPt.y + Math.sin(G.alpha) * len;
-            drawVector(ctx2d, x1, y1, x2, y2, COL.amber, 2.4, true);
-            drawDot(ctx2d, pPt.x, pPt.y, COL.blue, 4.6);
-            drawLabelPill(ctx2d, x2 + 10, y2, 'Line of Action', COL.amber, 'left', COL.amberTint);
+            const o1 = w2s(0, 0);
+            const o2 = w2s(0, -CENTER_DIST);
+
+            ctx2d.save();
+            ctx2d.strokeStyle = COL.emerald;
+            ctx2d.lineWidth = 1.2;
+            ctx2d.setLineDash([4, 3]);
+            ctx2d.beginPath();
+            ctx2d.moveTo(o1.x, o1.y); ctx2d.lineTo(t1.x, t1.y);
+            ctx2d.moveTo(o2.x, o2.y); ctx2d.lineTo(t2.x, t2.y);
+            ctx2d.stroke();
+            ctx2d.restore();
+
+            drawVector(ctx2d, t1.x, t1.y, t2.x, t2.y, COL.amber, 2.5, true);
+            drawDot(ctx2d, t1.x, t1.y, COL.emerald, 4.4);
+            drawDot(ctx2d, t2.x, t2.y, COL.emerald, 4.4);
+            drawDot(ctx2d, pPt.x, pPt.y, COL.blue, 4.8);
+            drawLabelPill(ctx2d, t2.x + 12, t2.y - 6, 'Line of Action (T₁ → T₂)', COL.amber, 'left', COL.amberTint);
             break;
           }
 
           case 'pathOfContact':
           case 'contactRatio': {
-            const pPt = w2s(0, -RP1);
-            const pathHalf = 64 * sc;
-            const x1 = pPt.x - Math.cos(G.alpha) * pathHalf;
-            const y1 = pPt.y - Math.sin(G.alpha) * pathHalf;
-            const x2 = pPt.x + Math.cos(G.alpha) * pathHalf;
-            const y2 = pPt.y + Math.sin(G.alpha) * pathHalf;
+            const cosA = Math.cos(G.alpha);
+            const sinA = Math.sin(G.alpha);
+            const sMax = Math.sqrt(RA1 * RA1 - G.rb * G.rb) - RP1 * sinA;
+            const pb = G.rb * ((2 * Math.PI) / Z1);
+            const eps = (2 * sMax) / pb;
 
-            drawVector(ctx2d, x1, y1, x2, y2, COL.violet, 2.5, true);
+            const pStart = w2s(-sMax * cosA, -RP1 + sMax * sinA);
+            const pEnd = w2s(sMax * cosA, -RP1 - sMax * sinA);
+
+            drawVector(ctx2d, pStart.x, pStart.y, pEnd.x, pEnd.y, COL.violet, 2.6, true);
+            drawDot(ctx2d, pStart.x, pStart.y, COL.violet, 4.2);
+            drawDot(ctx2d, pEnd.x, pEnd.y, COL.violet, 4.2);
+
+            // Enumerate all active tooth contact pairs along exact path [-sMax, +sMax]
             const pitchStep = (2 * Math.PI) / Z1;
-            const baseNorm = (((rot1 % pitchStep) + pitchStep) % pitchStep) / pitchStep;
-            [baseNorm - 0.5, baseNorm + 0.5].forEach((f, idx) => {
-              const s = f * 1.08;
-              if (Math.abs(s) <= 1.0) {
-                const dx = pPt.x + Math.cos(G.alpha) * (pathHalf * s);
-                const dy = pPt.y + Math.sin(G.alpha) * (pathHalf * s);
-                drawDot(ctx2d, dx, dy, COL.orange, 5.2);
+            const rawWrap = ((((rot1 + G.halfToothP) % pitchStep) + pitchStep) % pitchStep);
+            const baseDelta = rawWrap > pitchStep / 2 ? rawWrap - pitchStep : rawWrap;
+            let pairCount = 0;
+            for (let k = -1; k <= 1; k++) {
+              const s = G.rb * (baseDelta + k * pitchStep);
+              if (Math.abs(s) <= sMax + 0.5) {
+                pairCount++;
+                const cp = w2s(s * cosA, -RP1 - s * sinA);
+                drawDot(ctx2d, cp.x, cp.y, COL.orange, 5.4);
                 if (part.id === 'contactRatio') {
-                  drawLabelPill(ctx2d, dx, dy - 18, `Pair ${idx + 1}`, COL.orange, 'center', COL.orangeTint);
+                  drawLabelPill(ctx2d, cp.x, cp.y - 20, `Pair ${pairCount}`, COL.orange, 'center', COL.orangeTint);
                 }
               }
-            });
+            }
+
             drawLabelPill(
               ctx2d,
-              x2 + 10,
-              y2 + 12,
-              part.id === 'pathOfContact' ? 'gα · Length of Path of Contact' : 'εα · Contact Ratio (gα / pb)',
+              pEnd.x + 12,
+              pEnd.y - 10,
+              part.id === 'pathOfContact' ? 'gα · Length of Path of Contact' : `εα = ${eps.toFixed(2)} (${pairCount} in mesh)`,
               COL.violet,
               'left',
               COL.violetTint
@@ -2746,7 +2905,10 @@
 
           case 'pressureAngle': {
             const pPt = w2s(0, -RP1);
+            const cosA = Math.cos(G.alpha);
+            const sinA = Math.sin(G.alpha);
             const len = 140;
+
             ctx2d.save();
             ctx2d.setLineDash([6, 4]);
             ctx2d.strokeStyle = COL.gray500;
@@ -2756,20 +2918,20 @@
             ctx2d.stroke();
             ctx2d.strokeStyle = COL.ink;
             ctx2d.beginPath();
-            ctx2d.moveTo(pPt.x - Math.cos(G.alpha) * len, pPt.y - Math.sin(G.alpha) * len);
-            ctx2d.lineTo(pPt.x + Math.cos(G.alpha) * len, pPt.y + Math.sin(G.alpha) * len);
+            ctx2d.moveTo(pPt.x - cosA * len, pPt.y + sinA * len);
+            ctx2d.lineTo(pPt.x + cosA * len, pPt.y - sinA * len);
             ctx2d.stroke();
             ctx2d.restore();
 
-            const wtPx = 110;
+            const wtPx = 112;
             const wrPx = wtPx * Math.tan(G.alpha);
             const wnX = pPt.x + wtPx;
-            const wnY = pPt.y + wrPx;
+            const wnY = pPt.y - wrPx;
 
             ctx2d.save();
             ctx2d.beginPath();
             ctx2d.moveTo(pPt.x, pPt.y);
-            ctx2d.arc(pPt.x, pPt.y, 62, 0, G.alpha, false);
+            ctx2d.arc(pPt.x, pPt.y, 64, 0, -G.alpha, true);
             ctx2d.closePath();
             ctx2d.fillStyle = 'rgba(255, 77, 26, 0.22)';
             ctx2d.fill();
@@ -2779,20 +2941,20 @@
             ctx2d.restore();
 
             drawVector(ctx2d, pPt.x, pPt.y, pPt.x + wtPx, pPt.y, COL.blue, 2.5);
-            drawVector(ctx2d, pPt.x, pPt.y, pPt.x, pPt.y + wrPx, COL.orange, 2.2, false, true);
+            drawVector(ctx2d, pPt.x, pPt.y, pPt.x, pPt.y - wrPx, COL.orange, 2.2, false, true);
             drawVector(ctx2d, pPt.x, pPt.y, wnX, wnY, COL.emerald, 2.6);
             drawDot(ctx2d, pPt.x, pPt.y, COL.ink, 4.6);
 
-            drawLabelPill(ctx2d, pPt.x + wtPx + 10, pPt.y - 16, 'Wt · Tangential Force', COL.blue, 'left', COL.blueTint);
-            drawLabelPill(ctx2d, wnX + 10, wnY + 14, 'Wn · Normal Force', COL.emerald, 'left', COL.emeraldTint);
-            drawLabelPill(ctx2d, pPt.x + 14, pPt.y - 46, `α = ${activeAlphaDeg.toFixed(1)}°`, COL.orange, 'center', COL.orangeTint);
+            drawLabelPill(ctx2d, pPt.x + wtPx + 10, pPt.y + 14, 'Wt · Tangential Force', COL.blue, 'left', COL.blueTint);
+            drawLabelPill(ctx2d, wnX + 10, wnY - 12, 'Wn · Normal Force', COL.emerald, 'left', COL.emeraldTint);
+            drawLabelPill(ctx2d, pPt.x - 16, pPt.y - 34, `α = ${activeAlphaDeg.toFixed(1)}°`, COL.orange, 'right', COL.orangeTint);
             break;
           }
 
           case 'operatingPressureAngle': {
             const pPt = w2s(0, -spreadDist / 2);
             const alphaW = Math.acos((CENTER_DIST / spreadDist) * Math.cos((20 * Math.PI) / 180));
-            const len = 128;
+            const len = 132;
 
             ctx2d.save();
             ctx2d.setLineDash([6, 4]);
@@ -2806,7 +2968,7 @@
             ctx2d.save();
             ctx2d.beginPath();
             ctx2d.moveTo(pPt.x, pPt.y);
-            ctx2d.arc(pPt.x, pPt.y, 64, 0, alphaW, false);
+            ctx2d.arc(pPt.x, pPt.y, 64, 0, -alphaW, true);
             ctx2d.closePath();
             ctx2d.fillStyle = 'rgba(234, 179, 8, 0.25)';
             ctx2d.fill();
@@ -2815,9 +2977,11 @@
             ctx2d.stroke();
             ctx2d.restore();
 
-            drawVector(ctx2d, pPt.x, pPt.y, pPt.x + Math.cos(alphaW) * 116, pPt.y + Math.sin(alphaW) * 116, COL.amber, 2.5);
+            const t1 = w2s(-G.rb * Math.sin(alphaW), -G.rb * Math.cos(alphaW));
+            const t2 = w2s(G.rb * Math.sin(alphaW), -spreadDist + G.rb * Math.cos(alphaW));
+            drawVector(ctx2d, t1.x, t1.y, t2.x, t2.y, COL.amber, 2.4, true);
             drawDot(ctx2d, pPt.x, pPt.y, COL.ink, 4.6);
-            drawLabelPill(ctx2d, pPt.x + 18, pPt.y - 26, `αw · Operating Pressure Angle (${((alphaW * 180) / Math.PI).toFixed(1)}°)`, COL.amber, 'left', COL.amberTint);
+            drawLabelPill(ctx2d, pPt.x + 18, pPt.y + 24, `αw · Operating Pressure Angle (${((alphaW * 180) / Math.PI).toFixed(1)}°)`, COL.amber, 'left', COL.amberTint);
             break;
           }
 
@@ -2830,7 +2994,7 @@
 
           case 'drivenGear': {
             const o2 = w2s(0, -CENTER_DIST);
-            drawCurvedDirArrow(ctx2d, o2.x, o2.y, 62 * sc, 0.7, 2.3, false, COL.emerald, 2.6);
+            drawCurvedDirArrow(ctx2d, o2.x, o2.y, 62 * sc, 2.3, 0.7, true, COL.emerald, 2.6);
             drawLabelPill(ctx2d, o2.x, o2.y, 'Driven Gear (T₂)', COL.emerald, 'center', COL.emeraldTint);
             break;
           }
@@ -2839,7 +3003,7 @@
             const o1 = w2s(0, 0);
             const o2 = w2s(0, -CENTER_DIST);
             drawCurvedDirArrow(ctx2d, o1.x, o1.y, 64 * sc, -2.3, -0.7, false, COL.blue, 2.6);
-            drawCurvedDirArrow(ctx2d, o2.x, o2.y, 64 * sc, 0.7, 2.3, false, COL.orange, 2.6);
+            drawCurvedDirArrow(ctx2d, o2.x, o2.y, 64 * sc, 2.3, 0.7, true, COL.orange, 2.6);
             drawLabelPill(ctx2d, o1.x, o1.y, 'CW (+ω₁)', COL.blue, 'center', COL.blueTint);
             drawLabelPill(ctx2d, o2.x, o2.y, 'CCW (-ω₂)', COL.orange, 'center', COL.orangeTint);
             break;
@@ -3048,6 +3212,8 @@
         return { s1, s2 };
       }
 
+      const G3D = computeGearMetrics(20, Z1, MOD);
+
       function render3D(part) {
         const quads = part.id === 'crowning' ? MESH_CROWN : part.id === 'endRelief' ? MESH_RELIEF : MESH_STD;
         const keyLight = vNorm({ x: -0.4, y: 0.7, z: 0.65 });
@@ -3056,7 +3222,6 @@
         for (let i = 0; i < quads.length; i++) {
           const q = quads[i];
           const nRot = rotateOrtho(q.normal, yaw3D, pitch3D);
-          // Strict Orthographic Back-Face Culling: pure edge-on faces (nz <= 1e-4) never bleed through!
           if (nRot.z <= 1e-4) continue;
 
           const proj = q.verts.map(projectOrtho);
@@ -3070,7 +3235,33 @@
           else if (part.id === 'crowning' && (q.tag === 'flankR' || q.tag === 'flankL')) fill = '#EDE9FE';
           else if (part.id === 'endRelief' && q.tag === 'endRelief') fill = '#FEF08A';
 
-          visible.push({ proj, avgZ, fill, creases: q.creases });
+          visible.push({ proj, avgZ, fill, creases: q.creases, isCyl: false });
+        }
+
+        // Depth-sorted Pitch Cylinder quads so addenda cleanly occlude the cylinder
+        if (part.id === 'pitchCylinder') {
+          const aStart = Math.PI / 2 - 0.78;
+          const aEnd = Math.PI / 2 + 0.78;
+          const aSteps = 20;
+          const zSteps = 4;
+          for (let iz = 0; iz < zSteps; iz++) {
+            const z0 = -Z_HALF_3D + (iz / zSteps) * F_WIDTH_3D;
+            const z1 = -Z_HALF_3D + ((iz + 1) / zSteps) * F_WIDTH_3D;
+            for (let ia = 0; ia < aSteps; ia++) {
+              const a0 = aStart + (ia / aSteps) * (aEnd - aStart);
+              const a1 = aStart + ((ia + 1) / aSteps) * (aEnd - aStart);
+              const verts = [
+                { x: RP1 * Math.cos(a0), y: RP1 * Math.sin(a0) + Y_SHIFT_3D, z: z0 },
+                { x: RP1 * Math.cos(a1), y: RP1 * Math.sin(a1) + Y_SHIFT_3D, z: z0 },
+                { x: RP1 * Math.cos(a1), y: RP1 * Math.sin(a1) + Y_SHIFT_3D, z: z1 },
+                { x: RP1 * Math.cos(a0), y: RP1 * Math.sin(a0) + Y_SHIFT_3D, z: z1 },
+              ];
+              const proj = verts.map(projectOrtho);
+              const avgZ = (proj[0].z + proj[1].z + proj[2].z + proj[3].z) * 0.25;
+              const creases = [iz === 0, ia === aSteps - 1, iz === zSteps - 1, ia === 0];
+              visible.push({ proj, avgZ, fill: 'rgba(0, 102, 255, 0.22)', creases, isCyl: true });
+            }
+          }
         }
 
         visible.sort((a, b) => a.avgZ - b.avgZ);
@@ -3086,12 +3277,14 @@
 
           ctx3d.fillStyle = f.fill;
           ctx3d.fill();
-          ctx3d.strokeStyle = f.fill;
-          ctx3d.lineWidth = 0.65;
-          ctx3d.stroke();
+          if (!f.isCyl) {
+            ctx3d.strokeStyle = f.fill;
+            ctx3d.lineWidth = 0.65;
+            ctx3d.stroke();
+          }
 
-          ctx3d.strokeStyle = COL.inkSoft;
-          ctx3d.lineWidth = 1.15;
+          ctx3d.strokeStyle = f.isCyl ? COL.blue : COL.inkSoft;
+          ctx3d.lineWidth = f.isCyl ? 1.5 : 1.15;
           for (let e = 0; e < 4; e++) {
             if (!f.creases[e]) continue;
             const pA = f.proj[e], pB = f.proj[(e + 1) % 4];
@@ -3140,74 +3333,75 @@
         }
 
         if (part.id === 'pitchCylinder') {
-          // Translucent blue cylindrical envelope at RP1 across face width
-          const aStart = Math.PI / 2 - 0.65;
-          const aEnd = Math.PI / 2 + 0.65;
-          const steps = 18;
-          ctx3d.save();
-          ctx3d.beginPath();
-          for (let i = 0; i <= steps; i++) {
-            const a = aStart + (i / steps) * (aEnd - aStart);
-            const p = projectOrtho({ x: RP1 * Math.cos(a), y: RP1 * Math.sin(a) + Y_SHIFT_3D, z: -Z_HALF_3D });
-            if (i === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
-          }
-          for (let i = steps; i >= 0; i--) {
-            const a = aStart + (i / steps) * (aEnd - aStart);
-            const p = projectOrtho({ x: RP1 * Math.cos(a), y: RP1 * Math.sin(a) + Y_SHIFT_3D, z: Z_HALF_3D });
-            ctx3d.lineTo(p.x, p.y);
-          }
-          ctx3d.closePath();
-          ctx3d.fillStyle = 'rgba(0, 102, 255, 0.16)';
-          ctx3d.fill();
-          ctx3d.strokeStyle = COL.blue;
-          ctx3d.lineWidth = 1.6;
-          ctx3d.stroke();
-          ctx3d.restore();
-
-          const pLbl = projectOrtho({ x: 0, y: RP1 + Y_SHIFT_3D + 16, z: 0 });
-          drawLabelPill(ctx3d, pLbl.x, pLbl.y - 24, 'Pitch Cylinder', COL.blue, 'center', COL.blueTint);
+          const pLbl = projectOrtho({ x: 0, y: RP1 + Y_SHIFT_3D + 22, z: 0 });
+          drawLabelPill(ctx3d, pLbl.x, pLbl.y - 18, 'Pitch Cylinder (Dcyl = d)', COL.blue, 'center', COL.blueTint);
           return;
         }
 
         if (part.id === 'toothSurface') {
-          const pMid = projectOrtho({ x: 14, y: RP1 + Y_SHIFT_3D, z: 0 });
-          drawDot(ctx3d, pMid.x, pMid.y, COL.emerald, 4.6);
+          const flankX = RP1 * Math.sin(G3D.halfToothP);
+          const pMid = projectOrtho({ x: flankX, y: RP1 * Math.cos(G3D.halfToothP) + Y_SHIFT_3D, z: 0 });
+          drawDot(ctx3d, pMid.x, pMid.y, COL.emerald, 4.8);
           drawLabelPill(ctx3d, pMid.x + 16, pMid.y - 16, 'Tooth Surface', COL.emerald, 'left', COL.emeraldTint);
           return;
         }
 
         if (part.id === 'crowning') {
-          const refB = projectOrtho({ x: 16, y: RA1 + Y_SHIFT_3D, z: -Z_HALF_3D });
-          const refF = projectOrtho({ x: 16, y: RA1 + Y_SHIFT_3D, z: Z_HALF_3D });
-          const midP = projectOrtho({ x: 16, y: RA1 + Y_SHIFT_3D, z: 0 });
+          const aBase = Math.PI / 2 - G3D.halfToothP;
+          const refB = projectOrtho({ x: RP1 * Math.cos(aBase), y: RP1 * Math.sin(aBase) + Y_SHIFT_3D, z: -Z_HALF_3D });
+          const refF = projectOrtho({ x: RP1 * Math.cos(aBase), y: RP1 * Math.sin(aBase) + Y_SHIFT_3D, z: Z_HALF_3D });
+          const midP = projectOrtho({ x: RP1 * Math.cos(aBase), y: RP1 * Math.sin(aBase) + Y_SHIFT_3D, z: 0 });
+
+          // Straight dashed nominal flank reference vs convex crowned trace
           ctx3d.save();
-          ctx3d.strokeStyle = COL.violet;
-          ctx3d.lineWidth = 1.4;
+          ctx3d.strokeStyle = COL.gray500;
+          ctx3d.lineWidth = 1.3;
           ctx3d.setLineDash([5, 4]);
           ctx3d.beginPath();
           ctx3d.moveTo(refB.x, refB.y); ctx3d.lineTo(refF.x, refF.y);
           ctx3d.stroke();
+
+          ctx3d.setLineDash([]);
+          ctx3d.strokeStyle = COL.violet;
+          ctx3d.lineWidth = 2.4;
+          ctx3d.beginPath();
+          for (let s = 0; s <= 16; s++) {
+            const z = -Z_HALF_3D + (s / 16) * F_WIDTH_3D;
+            const u = Math.abs(z) / Z_HALF_3D;
+            const a = aBase + 0.036 * u * u;
+            const p = projectOrtho({ x: RP1 * Math.cos(a), y: RP1 * Math.sin(a) + Y_SHIFT_3D, z });
+            if (s === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
+          }
+          ctx3d.stroke();
           ctx3d.restore();
+
           drawDot(ctx3d, midP.x, midP.y, COL.violet, 5.2);
-          drawLabelPill(ctx3d, midP.x + 18, midP.y - 18, 'Crowning (Centered Contact)', COL.violet, 'left', COL.violetTint);
+          drawLabelPill(ctx3d, midP.x + 18, midP.y - 18, 'Δc · Crowning (Centered Contact)', COL.violet, 'left', COL.violetTint);
           return;
         }
 
         if (part.id === 'endRelief') {
-          const pB = projectOrtho({ x: 16, y: RA1 + Y_SHIFT_3D, z: -Z_HALF_3D + 7 });
-          const pF = projectOrtho({ x: 16, y: RA1 + Y_SHIFT_3D, z: Z_HALF_3D - 7 });
-          drawDot(ctx3d, pB.x, pB.y, COL.amber, 5.0);
-          drawDot(ctx3d, pF.x, pF.y, COL.amber, 5.0);
-          drawLabelPill(ctx3d, pF.x + 16, pF.y - 14, 'End Relief (Le)', COL.amber, 'left', COL.amberTint);
+          const aBase = Math.PI / 2 - G3D.halfToothP;
+          const xNom = RP1 * Math.cos(aBase);
+          const yNom = RP1 * Math.sin(aBase) + Y_SHIFT_3D;
+          const pB1 = projectOrtho({ x: xNom, y: yNom, z: -Z_HALF_3D });
+          const pB2 = projectOrtho({ x: xNom, y: yNom, z: -34 });
+          const pF1 = projectOrtho({ x: xNom, y: yNom, z: 34 });
+          const pF2 = projectOrtho({ x: xNom, y: yNom, z: Z_HALF_3D });
+          drawVector(ctx3d, pB1.x, pB1.y, pB2.x, pB2.y, COL.amber, 2.4, true);
+          drawVector(ctx3d, pF1.x, pF1.y, pF2.x, pF2.y, COL.amber, 2.4, true);
+          drawLabelPill(ctx3d, pF2.x + 16, pF2.y - 14, 'Le · End Relief', COL.amber, 'left', COL.amberTint);
           return;
         }
 
-        // 3D Spur Gear Forces (NormalForce, TangentialForce, RadialForce — Zero Axial Force!)
-        const O = { x: 0, y: RP1 + Y_SHIFT_3D, z: 0 };
+        // 3D Spur Gear Forces (NormalForce, TangentialForce, RadialForce — Exact 20° Force Triangle on Flank)
+        const flankX = RP1 * Math.sin(G3D.halfToothP);
+        const flankY = RP1 * Math.cos(G3D.halfToothP) + Y_SHIFT_3D;
+        const O = { x: flankX, y: flankY, z: 0 };
         const alphaRad = (20 * Math.PI) / 180;
         const pulse = 1 + Math.sin((animPhase * Math.PI) / 90) * 0.03;
         const lenWt = 96 * pulse;
-        const lenWr = lenWt * Math.tan(alphaRad) * 1.45;
+        const lenWr = lenWt * Math.tan(alphaRad);
 
         const PT = { x: O.x + lenWt, y: O.y, z: O.z };
         const PR = { x: O.x, y: O.y - lenWr, z: O.z };
@@ -3250,7 +3444,7 @@
         ctx3d.save();
         ctx3d.globalAlpha = alphaFor('normalForce');
         draw3DArrow(O, PN, COL.emerald, part.id === 'normalForce' ? 3.2 : 2.3);
-        drawLabelPill(ctx3d, sN.x + 10, sN.y + 12, 'Wn · Normal Force', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx3d, sN.x + 10, sN.y + 12, 'Wn · Normal Force (α = 20°)', COL.emerald, 'left', COL.emeraldTint);
         ctx3d.restore();
 
         drawDot(ctx3d, sO.x, sO.y, COL.ink, 4.8);
