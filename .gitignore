@@ -1,0 +1,9 @@
+# OS & Editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+
+# Local archives & backups
+*.zip
+*.bak
