@@ -39,25 +39,25 @@
     {
       id: 'outsideDia', cat: 'circles', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'd<sub>a</sub>', name: 'Outside Diameter',
-      takeaway: 'The full outer width of the gear measured straight across from tooth tip to opposite tooth tip. It equals the pitch diameter plus two addendums.',
-      terms: [ { sym: 'd<sub>a</sub>', def: 'Outside (tip) diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'm', def: 'Module', ref: 'module' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${mv('m')}${mu('(')}${mv('T')}${mop('+')}${mu('2)')}`,
+      takeaway: 'The full outer width of the gear measured straight across from tooth tip to opposite tooth tip. It equals the pitch diameter plus two addendums, or the tooth count plus two divided by the diametral pitch.',
+      terms: [ { sym: 'd<sub>a</sub>', def: 'Outside (tip) diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(`${mv('T')}${mop('+')}${mu('2')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.02 },
     },
     {
       id: 'pitchCircle', cat: 'circles', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'r', name: 'Pitch Circle',
       takeaway: 'The main reference circle used to size a gear. When two gears mesh, their pitch circles roll against each other like two smooth wheels without slipping.',
-      terms: [ { sym: 'r', def: 'Pitch circle radius' }, { sym: 'm', def: 'Module', ref: 'module' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('r')}${mop('=')}${frac(`${mv('m')}${mop('&middot;')}${mv('T')}`, mu('2'))}`,
+      terms: [ { sym: 'r', def: 'Pitch circle radius' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('r')}${mop('=')}${frac(mv('d'), mu('2'))}${mop('=')}${frac(mv('T'), `${mu('2')}${mv('P<sub>d</sub>')}`)}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
     {
       id: 'pitchDia', cat: 'circles', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'd', name: 'Pitch Circle Diameter',
-      takeaway: 'The diameter of the pitch circle, often shortened to PCD. It is the primary size of a gear and equals the module multiplied by the number of teeth.',
-      terms: [ { sym: 'd', def: 'Pitch circle diameter (PCD)' }, { sym: 'm', def: 'Module', ref: 'module' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('d')}${mop('=')}${mv('m')}${mop('&middot;')}${mv('T')}`,
+      takeaway: 'The diameter of the pitch circle, often shortened to PCD. It is the primary size of a gear and equals the number of teeth divided by the diametral pitch.',
+      terms: [ { sym: 'd', def: 'Pitch circle diameter (PCD)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
     {
@@ -96,8 +96,8 @@
       id: 'rootDia', cat: 'circles', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
       sym: 'd<sub>f</sub>', name: 'Root Diameter',
       takeaway: 'The full diameter measured across the bottoms of opposite tooth spaces. It equals the pitch diameter minus two dedendums.',
-      terms: [ { sym: 'd<sub>f</sub>', def: 'Root circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'm', def: 'Module', ref: 'module' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${mv('m')}${mu('(')}${mv('T')}${mop('&minus;')}${mu('2.5)')}`,
+      terms: [ { sym: 'd<sub>f</sub>', def: 'Root circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.5')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
 
@@ -107,41 +107,41 @@
     {
       id: 'addendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h<sub>a</sub>', name: 'Addendum',
-      takeaway: 'The height of a tooth sticking outward above the pitch circle up to the tooth tip. For standard metric full-depth gears, this height equals 1.0 times the module.',
-      terms: [ { sym: 'h<sub>a</sub>', def: 'Addendum (tooth height above pitch circle)' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('h<sub>a</sub>')}${mop('=')}${mu('1.0')}${mop('&middot;')}${mv('m')}`,
+      takeaway: 'The height of a tooth sticking outward above the pitch circle up to the tooth tip. For standard full-depth gears, this height equals 1 divided by the diametral pitch.',
+      terms: [ { sym: 'h<sub>a</sub>', def: 'Addendum (tooth height above pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('1'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -136, z: 3.15 },
     },
     {
       id: 'dedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'h<sub>f</sub>', name: 'Dedendum',
-      takeaway: 'The depth of a tooth space cut inward below the pitch circle down to the root circle. For standard metric gears, this depth equals 1.25 times the module.',
-      terms: [ { sym: 'h<sub>f</sub>', def: 'Dedendum (depth below pitch circle)' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('h<sub>f</sub>')}${mop('=')}${mu('1.25')}${mop('&middot;')}${mv('m')}`,
+      takeaway: 'The depth of a tooth space cut inward below the pitch circle down to the root circle. For standard full-depth gears, this depth equals 1.25 divided by the diametral pitch.',
+      terms: [ { sym: 'h<sub>f</sub>', def: 'Dedendum (depth below pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -118, z: 3.15 },
     },
     {
       id: 'wholeDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h', name: 'Whole Depth',
       takeaway: 'The total height of a tooth measured from the root circle all the way to the tip circle. It is simply the addendum plus the dedendum.',
-      terms: [ { sym: 'h', def: 'Whole depth (total tooth height)' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${mu('2.25')}${mop('&middot;')}${mv('m')}`,
+      terms: [ { sym: 'h', def: 'Whole depth (total tooth height)' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -126, z: 2.9 },
     },
     {
       id: 'workingDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>w</sub>', name: 'Working Depth',
-      takeaway: 'How deeply a tooth from one gear reaches into the slot of the mating gear during meshing. It equals the sum of the addendums of both gears.',
-      terms: [ { sym: 'h<sub>w</sub>', def: 'Working depth (depth of engagement)' }, { sym: 'h<sub>a1</sub>, h<sub>a2</sub>', def: 'Addendums of the mating gears', ref: 'addendum' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mv('h<sub>a1</sub>')}${mop('+')}${mv('h<sub>a2</sub>')}${mop('=')}${mu('2.0')}${mop('&middot;')}${mv('m')}`,
+      takeaway: 'How deeply a tooth from one gear reaches into the slot of the mating gear during meshing. It equals the sum of the addendums of both gears, or 2 divided by the diametral pitch.',
+      terms: [ { sym: 'h<sub>w</sub>', def: 'Working depth (depth of engagement)' }, { sym: 'h<sub>a1</sub>, h<sub>a2</sub>', def: 'Addendums of the mating gears', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mv('h<sub>a1</sub>')}${mop('+')}${mv('h<sub>a2</sub>')}${mop('=')}${frac(mu('2'), mv('P<sub>d</sub>'))}`,
       cam: { x: 12, y: -128, z: 3.0 },
     },
     {
       id: 'rootClearance', cat: 'depths', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.orange, tint: COL.orangeTint,
       sym: 'c', name: 'Root Clearance',
       takeaway: 'The small empty gap left between the tip of one tooth and the bottom floor of the mating gear slot. This gap stops the teeth from hitting bottom and leaves space for oil.',
-      terms: [ { sym: 'c', def: 'Root clearance (bottom gap)' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${mu('0.25')}${mop('&middot;')}${mv('m')}`,
+      terms: [ { sym: 'c', def: 'Root clearance (bottom gap)' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.25'), mv('P<sub>d</sub>'))}`,
       cam: { x: 8, y: -112, z: 4.2 },
     },
 
@@ -151,49 +151,65 @@
     {
       id: 'module', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'm', name: 'Module',
-      takeaway: 'The metric way to measure how big gear teeth are, found by dividing the pitch diameter in millimeters by the number of teeth. Two gears must have the exact same module to mesh.',
-      terms: [ { sym: 'm', def: 'Module (mm of pitch diameter per tooth)' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('m')}${mop('=')}${frac(mv('d'), mv('T'))}`,
+      takeaway: 'The metric measure of tooth size, found by dividing the pitch diameter in millimeters by the number of teeth. It converts to diametral pitch by dividing 25.4 by Pd.',
+      terms: [ { sym: 'm', def: 'Module (mm of pitch diameter per tooth)' }, { sym: 'd', def: 'Pitch circle diameter in mm', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('m')}${mop('=')}${frac(mv('d'), mv('T'))}${mop('=')}${frac(mu('25.4'), mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -40, z: 1.28 },
     },
     {
       id: 'diametralPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 'P', name: 'Diametral Pitch',
-      takeaway: 'The inch-based way to measure tooth size, counting how many teeth fit per inch of pitch diameter. A larger number means smaller teeth, and mating gears must share the same value.',
-      terms: [ { sym: 'P', def: 'Diametral pitch (teeth per inch)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'd<sub>in</sub>', def: 'Pitch circle diameter in inches', ref: 'pitchDia' }, { sym: 'm', def: 'Module in millimeters', ref: 'module' } ],
-      formula: `${mv('P')}${mop('=')}${frac(mv('T'), mv('d<sub>in</sub>'))}${mop('=')}${frac(mu('25.4'), mv('m'))}`,
+      sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
+      takeaway: 'The primary measure of tooth size, counting how many teeth fit per inch of pitch diameter. A larger Pd means smaller teeth, mating gears must share the same Pd, and Pd multiplied by circular pitch Pc always equals pi.',
+      terms: [ { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' } ],
+      formula: `${mv('P<sub>d</sub>')}${mop('=')}${frac(mv('T'), mv('d'))}${mu(',&nbsp;&nbsp;')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('P<sub>c</sub>')}${mop('=')}${mu('&pi;')}`,
+      cam: { x: 0, y: -40, z: 1.28 },
+    },
+    {
+      id: 'normalDiametralPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
+      sym: 'P<sub>dn</sub>', name: 'Normal Diametral Pitch',
+      takeaway: 'The diametral pitch measured on the normal plane perpendicular to the tooth line. The letter n stands for normal, and multiplying P<sub>dn</sub> by P<sub>cn</sub> always equals pi. On a straight spur gear, the helix angle is zero so P<sub>dn</sub> equals P<sub>d</sub>.',
+      terms: [ { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch' }, { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse)', ref: 'diametralPitch' }, { sym: '&psi;', def: 'Helix angle (zero on straight spur gears)' } ],
+      formula: `${mv('P<sub>dn</sub>')}${mop('&middot;')}${mv('P<sub>cn</sub>')}${mop('=')}${mu('&pi;')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>dn</sub>')}${mop('=')}${frac(mv('P<sub>d</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
       cam: { x: 0, y: -40, z: 1.28 },
     },
     {
       id: 'numTeeth', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T', name: 'Number of Teeth',
-      takeaway: 'The total whole number of teeth around the outside of a gear. Comparing the tooth counts of two mating gears gives their speed ratio.',
-      terms: [ { sym: 'T', def: 'Number of teeth' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('T')}${mop('=')}${frac(mv('d'), mv('m'))}`,
+      takeaway: 'The total whole number of teeth around the outside of a gear. It equals the diametral pitch multiplied by the pitch diameter.',
+      terms: [ { sym: 'T', def: 'Number of teeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' } ],
+      formula: `${mv('T')}${mop('=')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('d')}`,
       cam: { x: 0, y: -16, z: 1.05 },
     },
     {
       id: 'circularPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
-      sym: 'p', name: 'Circular Pitch',
-      takeaway: 'The curved distance measured along the pitch circle from one point on a tooth to the exact same spot on the next tooth.',
-      terms: [ { sym: 'p', def: 'Circular pitch' }, { sym: 'm', def: 'Module', ref: 'module' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('p')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('m')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}`,
+      sym: 'P<sub>c</sub>', name: 'Circular Pitch',
+      takeaway: 'The curved distance measured along the pitch circle from one point on a tooth to the exact same spot on the next tooth. Multiplying Pd by Pc always equals pi.',
+      terms: [ { sym: 'P<sub>c</sub>', def: 'Circular pitch' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('P<sub>c</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}${mop('=')}${frac(mu('&pi;'), mv('P<sub>d</sub>'))}`,
+      cam: { x: 24, y: -124, z: 2.8 },
+    },
+    {
+      id: 'normalCircularPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
+      sym: 'P<sub>cn</sub>', name: 'Normal Circular Pitch',
+      takeaway: 'The circular pitch measured straight across the tooth space on the normal plane perpendicular to the tooth line. The letter n stands for normal, and multiplying P<sub>dn</sub> by P<sub>cn</sub> always equals pi. On a straight spur gear, the helix angle is zero so P<sub>cn</sub> equals P<sub>c</sub>.',
+      terms: [ { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch (transverse)', ref: 'circularPitch' }, { sym: '&psi;', def: 'Helix angle (zero on straight spur gears)' }, { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' } ],
+      formula: `${mv('P<sub>cn</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mu('&pi;'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 24, y: -124, z: 2.8 },
     },
     {
       id: 'basePitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'p<sub>b</sub>', name: 'Base Pitch',
       takeaway: 'The curved distance along the base circle between matching sides of neighboring teeth. It is also the constant spacing between contact points along the line of action.',
-      terms: [ { sym: 'p<sub>b</sub>', def: 'Base pitch' }, { sym: 'p', def: 'Circular pitch', ref: 'circularPitch' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('p<sub>b</sub>')}${mop('=')}${mv('p')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('m')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [ { sym: 'p<sub>b</sub>', def: 'Base pitch' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('p<sub>b</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 22, y: -116, z: 2.55 },
     },
     {
       id: 'circularThickness', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 's', name: 'Circular Thickness',
       takeaway: 'The curved width of a single tooth measured along the pitch circle. For a standard gear with no backlash, it is half of the circular pitch.',
-      terms: [ { sym: 's', def: 'Circular tooth thickness' }, { sym: 'p', def: 'Circular pitch', ref: 'circularPitch' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('s')}${mop('=')}${frac(mv('p'), mu('2'))}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('m')}`, mu('2'))}`,
+      terms: [ { sym: 's', def: 'Circular tooth thickness' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('s')}${mop('=')}${frac(mv('P<sub>c</sub>'), mu('2'))}${mop('=')}${frac(mu('&pi;'), `${mu('2')}${mv('P<sub>d</sub>')}`)}`,
       cam: { x: 0, y: -128, z: 3.65 },
     },
     {
@@ -208,8 +224,8 @@
       id: 'spaceWidth', cat: 'pitch', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'e', name: 'Space Width',
       takeaway: 'The curved width of the empty gap between two neighboring teeth measured along the pitch circle.',
-      terms: [ { sym: 'e', def: 'Tooth space width' }, { sym: 'p', def: 'Circular pitch', ref: 'circularPitch' }, { sym: 's', def: 'Circular tooth thickness', ref: 'circularThickness' } ],
-      formula: `${mv('e')}${mop('=')}${mv('p')}${mop('&minus;')}${mv('s')}`,
+      terms: [ { sym: 'e', def: 'Tooth space width' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' }, { sym: 's', def: 'Circular tooth thickness', ref: 'circularThickness' } ],
+      formula: `${mv('e')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&minus;')}${mv('s')}`,
       cam: { x: 0, y: -128, z: 3.6 },
     },
     {
@@ -260,22 +276,22 @@
       id: 'filletRadius', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'r<sub>f</sub>', name: 'Fillet Radius',
       takeaway: 'The smooth rounded corner where the bottom of a tooth meets the root circle. Rounding this corner avoids sharp stress points so the tooth does not crack under load.',
-      terms: [ { sym: 'r<sub>f</sub>', def: 'Root fillet radius' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('r<sub>f</sub>')}${mop('&approx;')}${mu('0.38')}${mop('&middot;')}${mv('m')}`,
+      terms: [ { sym: 'r<sub>f</sub>', def: 'Root fillet radius' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('r<sub>f</sub>')}${mop('&approx;')}${frac(mu('0.38'), mv('P<sub>d</sub>'))}`,
       cam: { x: 17, y: -112, z: 4.6 },
     },
     {
       id: 'profileShift', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'x', name: 'Profile Shift Coefficient',
-      takeaway: 'Shifting the gear-cutting tool radially outward or inward relative to the gear blank. A positive shift makes small-gear teeth thicker and stronger so they avoid undercutting.',
-      terms: [ { sym: 'x', def: 'Profile shift coefficient' }, { sym: '&Delta;r', def: 'Radial shift of cutting tool' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('x')}${mop('=')}${frac(`${mu('&Delta;')}${mv('r')}`, mv('m'))}`,
+      takeaway: 'Shifting the gear-cutting tool radially outward or inward relative to the gear blank. Multiplying that radial shift by the diametral pitch gives x, and a positive shift makes small-gear teeth thicker and stronger.',
+      terms: [ { sym: 'x', def: 'Profile shift coefficient' }, { sym: '&Delta;r', def: 'Radial shift of cutting tool' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('x')}${mop('=')}${mu('&Delta;')}${mv('r')}${mop('&middot;')}${mv('P<sub>d</sub>')}`,
       cam: { x: 0, y: -126, z: 3.25 },
     },
     {
       id: 'undercut', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'T<sub>min</sub>', name: 'Undercut',
-      takeaway: 'An unwanted notch accidentally cut out of the base of a tooth when a small gear has too few teeth, usually fewer than 17 or 18 teeth at a 20 degree pressure angle. This weakens the tooth root.',
+      takeaway: 'An unwanted notch accidentally cut out of the base of a tooth when a small pinion has fewer teeth than T<sub>min</sub>. This narrows and weakens the tooth root.',
       terms: [ { sym: 'T<sub>min</sub>', def: 'Minimum teeth to avoid undercutting' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
       formula: `${mv('T<sub>min</sub>')}${mop('=')}${frac(mu('2'), `${mfn('sin')}<sup>2</sup>${mu('(')}${mv('&alpha;')}${mu(')')}`)}`,
       cam: { x: 0, y: -118, z: 3.55 },
@@ -283,9 +299,9 @@
     {
       id: 'stubTeeth', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'Stub', name: 'Stub Teeth',
-      takeaway: 'Shorter, stockier gear teeth made with a smaller addendum of 0.8m and dedendum of 1.0m. Because they are shorter, they resist bending better under heavy shock loads.',
-      terms: [ { sym: 'h<sub>a</sub>', def: 'Stub tooth addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Stub tooth dedendum', ref: 'dedendum' }, { sym: 'm', def: 'Module', ref: 'module' } ],
-      formula: `${mv('h<sub>a</sub>')}${mop('=')}${mu('0.8')}${mop('&middot;')}${mv('m')}${mu(',&nbsp;&nbsp;')}${mv('h<sub>f</sub>')}${mop('=')}${mu('1.0')}${mop('&middot;')}${mv('m')}`,
+      takeaway: 'Shorter, stockier gear teeth made with a smaller addendum of 0.8 divided by Pd and a dedendum of 1.0 divided by Pd. Because they are shorter, they resist bending better under heavy shock loads.',
+      terms: [ { sym: 'h<sub>a</sub>', def: 'Stub tooth addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Stub tooth dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.8'), mv('P<sub>d</sub>'))}${mu(',&nbsp;&nbsp;')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -126, z: 3.35 },
     },
 
@@ -304,8 +320,8 @@
       id: 'centerDistance', cat: 'mesh', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'a', name: 'Center Distance',
       takeaway: 'The straight distance between the shaft centers of two meshing gears. For standard gears, it equals half the sum of both pitch diameters.',
-      terms: [ { sym: 'a', def: 'Standard center distance' }, { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch circle diameters', ref: 'pitchDia' }, { sym: 'm', def: 'Module', ref: 'module' }, { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on mating gears', ref: 'numTeeth' } ],
-      formula: `${mv('a')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('m')}${mu('(')}${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}${mu(')')}`, mu('2'))}`,
+      terms: [ { sym: 'a', def: 'Standard center distance' }, { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch circle diameters', ref: 'pitchDia' }, { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on mating gears', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('a')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}`,
       cam: { x: 0, y: -128, z: 0.72 },
     },
     {
@@ -423,8 +439,8 @@
       id: 'pitchCylinder', cat: 'spur3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'D<sub>cyl</sub>', name: 'Pitch Cylinder',
       takeaway: 'The 3D cylindrical surface formed by extending the 2D pitch circle straight across the full face width of the gear.',
-      terms: [ { sym: 'D<sub>cyl</sub>', def: 'Pitch cylinder diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'm', def: 'Module', ref: 'module' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('D<sub>cyl</sub>')}${mop('=')}${mv('d')}${mop('=')}${mv('m')}${mop('&middot;')}${mv('T')}`,
+      terms: [ { sym: 'D<sub>cyl</sub>', def: 'Pitch cylinder diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('D<sub>cyl</sub>')}${mop('=')}${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}`,
     },
     {
       id: 'toothSurface', cat: 'spur3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
@@ -1015,8 +1031,8 @@
     const s1 = w2s(x1, 0), s2 = w2s(x2, 0);
     drawCurvedDirArrow(ctx2d, s1.x, s1.y, 40 * sc, -2.2, -0.8, false, COL.blue, 2.2);
     drawCurvedDirArrow(ctx2d, s2.x, s2.y, 68 * sc, -0.8, -2.2, true, COL.emerald, 2.2);
-    drawLabelPill(ctx2d, s1.x, s1.y + (G1.ra + 28) * sc, 'Pinion (T₁ = 10 · ω₁ = 2ω₂)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, s2.x, s2.y + (G2.ra + 28) * sc, 'Gear (T₂ = 20 · ω₂)', COL.emerald, 'center', COL.emeraldTint);
+    drawLabelPill(ctx2d, s1.x, s1.y + (G1.ra + 28) * sc, 'Pinion (T\u2081 \u00B7 \u03C9\u2081)', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, s2.x, s2.y + (G2.ra + 28) * sc, 'Gear (T\u2082 \u00B7 \u03C9\u2082)', COL.emerald, 'center', COL.emeraldTint);
   }
 
   function renderSpur2DOverlay(part, G, sc, phaseRad, rot1, rockPhase, mainScale, ghostScale, spreadDist) {
@@ -1142,7 +1158,8 @@
       }
 
       case 'module':
-      case 'diametralPitch': {
+      case 'diametralPitch':
+      case 'normalDiametralPitch': {
         const pL = w2s(-RP1, 0);
         const pR = w2s(RP1, 0);
         drawVector(ctx2d, pL.x, pL.y, pR.x, pR.y, col, 2.0, true);
@@ -1160,8 +1177,15 @@
         const pA1 = w2s(0, -RP1);
         const pA2 = w2s(0, -RA1);
         drawVector(ctx2d, pA1.x, pA1.y, pA2.x, pA2.y, COL.orange, 2.2, true);
-        drawLabelPill(ctx2d, (pL.x + pR.x) / 2, pL.y + 22, part.id === 'module' ? 'm · Module' : 'P · Diametral Pitch', col, 'center', part.tint);
-        drawLabelPill(ctx2d, pA2.x + 14, (pA1.y + pA2.y) / 2, 'ha = 1m', COL.orange, 'left', COL.orangeTint);
+        const mainLbl =
+          part.id === 'module'
+            ? 'm \u00B7 Module'
+            : part.id === 'normalDiametralPitch'
+            ? 'Pdn \u00B7 Normal Diametral Pitch'
+            : 'Pd \u00B7 Diametral Pitch';
+        const haLbl = part.id === 'module' ? 'ha = m' : 'ha = 1 / Pd';
+        drawLabelPill(ctx2d, (pL.x + pR.x) / 2, pL.y + 22, mainLbl, col, 'center', part.tint);
+        drawLabelPill(ctx2d, pA2.x + 14, (pA1.y + pA2.y) / 2, haLbl, COL.orange, 'left', COL.orangeTint);
         break;
       }
 
@@ -1173,11 +1197,12 @@
           drawDot(ctx2d, pt.x, pt.y, i === activeTooth ? COL.orange : COL.emerald, i === activeTooth ? 5.5 : 3.2);
         }
         const o = w2s(0, 0);
-        drawLabelPill(ctx2d, o.x, o.y, `T · Number of Teeth (${activeTooth + 1}/${Z1})`, COL.emerald, 'center', COL.emeraldTint);
+        drawLabelPill(ctx2d, o.x, o.y, 'T \u00B7 Number of Teeth', COL.emerald, 'center', COL.emeraldTint);
         break;
       }
 
-      case 'circularPitch': {
+      case 'circularPitch':
+      case 'normalCircularPitch': {
         const a1 = -Math.PI / 2 - G.halfToothP;
         const a2 = a1 + (2 * Math.PI) / Z1;
         ctx2d.save();
@@ -1193,7 +1218,8 @@
         const p2 = w2s(RP1 * Math.cos(a2), RP1 * Math.sin(a2));
         drawDot(ctx2d, p1.x, p1.y, col, 4.4);
         drawDot(ctx2d, p2.x, p2.y, col, 4.4);
-        drawLabelPill(ctx2d, (p1.x + p2.x) / 2 + 12, (p1.y + p2.y) / 2 - 20, 'p · Circular Pitch', col, 'center', part.tint);
+        const lbl = part.id === 'normalCircularPitch' ? 'Pcn \u00B7 Normal Circular Pitch' : 'Pc \u00B7 Circular Pitch';
+        drawLabelPill(ctx2d, (p1.x + p2.x) / 2 + 12, (p1.y + p2.y) / 2 - 20, lbl, col, 'center', part.tint);
         break;
       }
 
@@ -1478,7 +1504,7 @@
         const pStd = w2s(0, -RA1);
         const pStub = w2s(0, -(RP1 + 0.8 * MOD));
         drawVector(ctx2d, pStd.x, pStd.y, pStub.x, pStub.y, COL.violet, 2.0, true);
-        drawLabelPill(ctx2d, pStub.x + 24, pStub.y, 'Stub Teeth (0.8m)', COL.violet, 'left', COL.violetTint);
+        drawLabelPill(ctx2d, pStub.x + 24, pStub.y, 'Stub Teeth (Shortened ha)', COL.violet, 'left', COL.violetTint);
         break;
       }
 
@@ -1607,7 +1633,7 @@
             const cp = w2s(s * cosA, -RP1 - s * sinA);
             drawDot(ctx2d, cp.x, cp.y, COL.orange, 5.4);
             if (part.id === 'contactRatio') {
-              drawLabelPill(ctx2d, cp.x, cp.y - 20, `Pair ${pairCount}`, COL.orange, 'center', COL.orangeTint);
+              drawLabelPill(ctx2d, cp.x, cp.y - 20, 'In Mesh', COL.orange, 'center', COL.orangeTint);
             }
           }
         }
@@ -1616,7 +1642,7 @@
           ctx2d,
           pEnd.x + 12,
           pEnd.y - 10,
-          part.id === 'pathOfContact' ? 'gα · Length of Path of Contact' : `εα = ${eps.toFixed(2)} (${pairCount} in mesh)`,
+          part.id === 'pathOfContact' ? 'g\u03B1 \u00B7 Length of Path of Contact' : '\u03B5\u03B1 \u00B7 Contact Ratio',
           COL.violet,
           'left',
           COL.violetTint
@@ -1667,7 +1693,7 @@
         drawDot(ctx2d, pPt.x, pPt.y, COL.ink, 4.6);
 
         drawLabelPill(ctx2d, pPt.x + wtPx + 10, pPt.y + 14, 'Wt · Tangential Force', COL.blue, 'left', COL.blueTint);
-        drawLabelPill(ctx2d, wnX + 10, wnY - 12, 'Wn · Normal Force', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx2d, wnX + 10, wnY - 12, 'Wn \u00B7 Normal Force', COL.emerald, 'left', COL.emeraldTint);
         drawLabelPill(ctx2d, pPt.x - 16, pPt.y - 34, `α = ${activeAlphaDeg.toFixed(1)}°`, COL.orange, 'right', COL.orangeTint);
         break;
       }
