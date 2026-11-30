@@ -1,15 +1,16 @@
 'use strict';
 
-// 4. APPLICATION STATE (ZERO KEYBOARD SHORTCUTS, PURE MOUSE/TOUCH)
-// =======================================================================
+// =============================================================================
+// SHARED APPLICATION STATE & VIEWPORT REFERENCES
+// =============================================================================
 const canvasStage = document.getElementById('canvasStage');
 const canvas2d = document.getElementById('canvas2d');
 const ctx2d = canvas2d.getContext('2d');
 const canvas3d = document.getElementById('canvas3d');
 const ctx3d = canvas3d.getContext('2d');
 const contextBar = document.getElementById('contextBar');
-const canvasFormulaCard = document.getElementById('canvasFormulaCard');
-const formulaDock = document.getElementById('formulaDock');
+const formulaPane = document.getElementById('formulaPane');
+const gearTypeGroup = document.getElementById('gearTypeGroup');
 const sidebarList = document.getElementById('sidebarList');
 const emptySearch = document.getElementById('emptySearch');
 const searchInput = document.getElementById('searchInput');
@@ -20,14 +21,13 @@ const btnStepBack = document.getElementById('btnStepBack');
 const btnStepFwd = document.getElementById('btnStepFwd');
 const phaseSlider = document.getElementById('phaseSlider');
 const angleReadout = document.getElementById('angleReadout');
-const btnToggleFormula = document.getElementById('btnToggleFormula');
 const btnToggleNames = document.getElementById('btnToggleNames');
 
+let activeGearId = 'spur';
 let selectedId = null;
 let isPlaying = true;
 let speedMult = 0.5;
 let animPhase = 0;        // 0..360 degrees
-let showFormulaCard = true;
 let showLabels = true;
 let lastTs = 0;
 
@@ -59,9 +59,9 @@ let orbitStart = { x: 0, y: 0, yaw: 0, pitch: 0 };
 
 const sidebarBtns = new Map();
 
-// =======================================================================
-// 5. HIGH-DPI RESPONSIVE CANVAS SIZING
-// =======================================================================
+// =============================================================================
+// HIGH-DPI RESPONSIVE CANVAS SIZING
+// =============================================================================
 let viewW = 800;
 let viewH = 500;
 let dpr = 1;
@@ -82,5 +82,3 @@ if (typeof ResizeObserver !== 'undefined') {
 }
 window.addEventListener('resize', resizeCanvases);
 resizeCanvases();
-
-// =======================================================================

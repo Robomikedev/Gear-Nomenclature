@@ -1,32 +1,31 @@
 /* =========================================================================
-   FLAT, SHADOWLESS SOFT NEO-BRUTALIST CAD DESIGN SYSTEM
-   Strict: Pure #FFFFFF background, ZERO shadows anywhere, 1.5px borders
+   TECHNICAL CAD DRAFTING DESIGN SYSTEM
+   Refined grayscale surfaces + muted engineering ink accents
    ========================================================================= */
 :root {
   --bg: #FFFFFF;
-  --sidebar-bg: #FAFAFA;
-  --dock-bg: #FFFDF2;
-  --ink: #111111;
-  --ink-soft: #18181B;
-  --gray-100: #F4F4F5;
-  --gray-200: #E4E4E7;
-  --gray-300: #D4D4D8;
-  --gray-500: #71717A;
-  --gray-600: #52525B;
+  --panel-bg: #F7F7F8;
+  --ink: #141414;
+  --ink-soft: #262626;
+  --gray-100: #F2F2F3;
+  --gray-200: #E2E2E5;
+  --gray-300: #CECED3;
+  --gray-500: #6E6E77;
+  --gray-600: #4A4A52;
 
-  /* High-Contrast Flat Technical Accents */
-  --orange: #FF4D1A;
-  --orange-tint: #FFF3EE;
-  --blue: #0066FF;
-  --blue-tint: #EFF6FF;
-  --emerald: #10B981;
-  --emerald-tint: #ECFDF5;
-  --violet: #8B5CF6;
-  --violet-tint: #F5F3FF;
-  --amber: #EAB308;
-  --amber-tint: #FEFCE8;
+  /* Muted Engineering Drafting Accents */
+  --orange: #B91C1C;
+  --orange-tint: #FCF4F4;
+  --blue: #1D4ED8;
+  --blue-tint: #F3F6FC;
+  --emerald: #0F766E;
+  --emerald-tint: #F2F8F7;
+  --violet: #4338CA;
+  --violet-tint: #F4F4FC;
+  --amber: #9A3412;
+  --amber-tint: #FBF6F2;
 
-  --accent: #0066FF;
+  --accent: #1D4ED8;
 
   --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -53,30 +52,17 @@ html, body {
 }
 
 /* =========================================================================
-   100VH VIEWPORT-LOCKED SPLIT-SCREEN GRID (~72% Stage / ~28% Sidebar)
+   VIEWPORT-LOCKED SHELL & 3-PANE SIDE-BY-SIDE GRID
    ========================================================================= */
-.app-grid {
-  display: grid;
-  grid-template-columns: 1fr minmax(280px, 28%);
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
-  background: var(--bg);
-}
-
-/* =========================================================================
-   LEFT COLUMN: HEADER + CONTROL STRIP + CANVAS STAGE + FORMULA DOCK
-   ========================================================================= */
-.left-col {
+.app-shell {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-width: 0;
-  background: var(--bg);
+  width: 100vw;
+  height: 100vh;
   overflow: hidden;
+  background: var(--bg);
 }
 
-/* Top Bar: Title (Top-Left) + Animation & View Controls */
 .control-bar {
   flex-shrink: 0;
   border-bottom: 1.5px solid var(--ink);
@@ -95,7 +81,7 @@ html, body {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
-  margin-right: 6px;
+  margin-right: 4px;
   white-space: nowrap;
 }
 
@@ -144,11 +130,15 @@ html, body {
   background: var(--bg);
 }
 
+.seg-group:empty {
+  display: none;
+}
+
 .seg-btn {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  padding: 5px 8px;
+  padding: 5px 9px;
   border: none;
   background: var(--bg);
   color: var(--gray-600);
@@ -171,7 +161,7 @@ html, body {
   color: var(--bg);
 }
 
-/* Frame-by-frame Scrubber */
+/* Frame-by-Frame Scrubber */
 .scrubber-wrap {
   display: inline-flex;
   align-items: center;
@@ -179,14 +169,14 @@ html, body {
   padding: 3px 8px;
   border: 1.5px solid var(--ink);
   border-radius: 3px;
-  background: var(--sidebar-bg);
+  background: var(--panel-bg);
 }
 
 .step-btn {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 6px;
+  padding: 3px 7px;
   border: 1px solid var(--ink);
   border-radius: 2px;
   background: var(--bg);
@@ -211,7 +201,7 @@ html, body {
 .flat-range {
   -webkit-appearance: none;
   appearance: none;
-  width: 126px;
+  width: 120px;
   height: 4px;
   background: var(--gray-200);
   border: 1px solid var(--ink);
@@ -249,10 +239,23 @@ html, body {
   color: var(--ink);
 }
 
-/* Central Interactive Viewport */
-.canvas-stage {
+/* Side-by-Side Workspace: Diagram (1fr) | Formula (~24%) | Sidebar (~24%) */
+.workspace-grid {
   flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr minmax(270px, 24%) minmax(270px, 24%);
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* =========================================================================
+   PANE 1: CENTRAL INTERACTIVE DIAGRAM STAGE
+   ========================================================================= */
+.canvas-stage {
   position: relative;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   background: var(--bg);
@@ -337,176 +340,89 @@ html, body {
   pointer-events: none;
 }
 
-/* On-Canvas Formula & Live Calculation HUD */
-.canvas-formula-card {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  z-index: 4;
-  pointer-events: none;
+/* =========================================================================
+   PANE 2: SIDE-BY-SIDE FORMULA PANEL (CLEAN, UNCLUTTERED)
+   ========================================================================= */
+@keyframes formulaFlash {
+  0% { background-color: var(--gray-100); }
+  100% { background-color: var(--bg); }
+}
+
+.formula-pane {
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel-bg);
+  border-left: 1.5px solid var(--ink);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.fp-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fp-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 2px;
+}
+
+.fp-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.fp-title sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: -0.22em;
+}
+
+.formula-card {
+  width: 100%;
+  min-height: 120px;
   background: var(--bg);
   border: 1.5px solid var(--ink);
   border-left: 5px solid var(--accent, var(--blue));
   border-radius: 3px;
-  padding: 8px 12px;
-  max-width: min(380px, calc(100% - 28px));
+  padding: 20px 16px;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.context-bar:not(.is-hidden) + .canvas-formula-card {
-  top: 56px;
-}
-
-.canvas-formula-card.is-hidden {
-  display: none;
-}
-
-.cfc-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--gray-600);
-}
-
-.cfc-title {
-  color: var(--ink);
-}
-
-.cfc-math .math-expr {
-  font-size: 1.34rem;
-}
-
-.cfc-eval {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--gray-100);
-  border: 1px solid var(--gray-300);
-  border-radius: 2px;
-  padding: 2px 6px;
-  align-self: flex-start;
-}
-
-/* High-Visibility Formula & Diagram Study Dock */
-@keyframes formulaFlash {
-  0% { background-color: var(--flash-bg, #FEF08A); }
-  100% { background-color: var(--bg); }
-}
-
-.formula-dock {
-  flex-shrink: 0;
-  min-height: 158px;
-  background: var(--dock-tint, #FFFDF2);
-  border-top: 2.5px solid var(--ink);
-  border-left: 8px solid var(--accent);
-  padding: 12px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-}
-
-.dock-top-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-}
-
-.dock-pill {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  padding: 3px 8px;
-  background: var(--accent);
-  color: #FFFFFF;
-  border: 1.5px solid var(--ink);
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.dock-part-badge {
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 700;
-  padding: 2px 10px;
-  border: 1.5px solid var(--ink);
-  border-radius: 3px;
-  background: var(--bg);
-  color: var(--ink);
-  flex-shrink: 0;
-}
-
-.dock-eval-pill {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border: 1.5px solid var(--ink);
-  border-radius: 3px;
-  background: var(--bg);
-  color: var(--ink);
-  margin-left: auto;
-}
-
-.dock-main-row {
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-  min-height: 82px;
-}
-
-.formula-box {
-  flex: 0 0 auto;
-  min-width: 280px;
-  max-width: 50%;
-  background: var(--bg);
-  border: 2px solid var(--ink);
-  border-left: 5px solid var(--accent);
-  border-radius: 3px;
-  padding: 12px 18px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
 }
 
-.formula-box.is-pulsing {
-  animation: formulaFlash 0.55s ease-out;
-}
-
-.formula-box-label {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gray-500);
-  align-self: flex-start;
+.formula-card.is-pulsing {
+  animation: formulaFlash 0.45s ease-out;
 }
 
 /* Symbolic Mathematical Typesetting (STIX Two Text + Stacked Fractions) */
 .math-expr {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 3px;
   font-family: var(--font-math);
-  font-size: 1.66rem;
+  font-size: 1.75rem;
   color: var(--ink);
-  line-height: 1.15;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .mv { font-style: italic; font-weight: 600; }
@@ -524,19 +440,19 @@ html, body {
 }
 
 .frac .num {
-  padding: 0 6px 2px 6px;
+  padding: 0 6px 3px 6px;
   border-bottom: 1.8px solid var(--ink);
   font-size: 0.86em;
   text-align: center;
 }
 
 .frac .den {
-  padding: 2px 6px 0 6px;
+  padding: 3px 6px 0 6px;
   font-size: 0.86em;
   text-align: center;
 }
 
-.math-expr sub, .chip-sym sub, .part-sym sub, .dock-part-badge sub {
+.math-expr sub, .part-sym sub {
   font-size: 0.72em;
   line-height: 0;
   vertical-align: -0.22em;
@@ -548,66 +464,20 @@ html, body {
   vertical-align: 0.35em;
 }
 
-.dock-details {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 7px;
-}
-
-.dock-takeaway {
+.fp-desc {
   font-size: 13px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--ink-soft);
-  white-space: normal;
-}
-
-.legend-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  gap: 6px 8px;
-}
-
-.legend-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border: 1.25px solid var(--ink);
-  border-radius: 3px;
-  background: var(--bg);
-}
-
-.chip-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.chip-sym {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.chip-def {
-  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.45;
   color: var(--gray-600);
-  white-space: nowrap;
 }
 
 /* =========================================================================
-   RIGHT COLUMN: SEARCHABLE 53-TERM SPUR GEAR SIDEBAR
+   PANE 3: SEARCHABLE NOMENCLATURE SIDEBAR
    ========================================================================= */
 .right-col {
-  height: 100vh;
-  background: var(--sidebar-bg);
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel-bg);
   border-left: 1.5px solid var(--ink);
   display: flex;
   flex-direction: column;
@@ -651,7 +521,7 @@ html, body {
   width: 6px;
 }
 .sidebar-scroll::-webkit-scrollbar-track {
-  background: var(--sidebar-bg);
+  background: var(--panel-bg);
 }
 .sidebar-scroll::-webkit-scrollbar-thumb {
   background: var(--gray-300);
@@ -739,7 +609,7 @@ html, body {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
-  min-width: 34px;
+  min-width: 36px;
   text-align: center;
   padding: 2px 5px;
   border: 1px solid var(--ink);
@@ -775,12 +645,15 @@ html, body {
   display: block;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1080px) {
   html, body { overflow: auto; }
-  .app-grid { grid-template-columns: 1fr; height: auto; }
-  .left-col { height: auto; }
-  .canvas-stage { height: 56vh; min-height: 360px; }
-  .dock-main-row { flex-direction: column; }
-  .formula-box { max-width: 100%; }
-  .right-col { width: 100%; height: auto; border-left: none; border-top: 1.5px solid var(--ink); }
+  .app-shell { height: auto; min-height: 100vh; }
+  .workspace-grid { grid-template-columns: 1fr 300px; height: auto; overflow: visible; }
+  .canvas-stage { min-height: 440px; }
+  .right-col { grid-column: 1 / -1; border-left: none; border-top: 1.5px solid var(--ink); }
+}
+
+@media (max-width: 720px) {
+  .workspace-grid { grid-template-columns: 1fr; }
+  .formula-pane { border-left: none; border-top: 1.5px solid var(--ink); }
 }

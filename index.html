@@ -13,63 +13,63 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-grid">
-    <!-- LEFT MAIN STAGE (~72%) -->
-    <main class="left-col">
-      <!-- Top Control Strip with Strictly "Gear Nomenclature" Title -->
-      <div class="control-bar">
-        <div class="ctrl-group">
-          <h1 class="brand-title">Gear Nomenclature</h1>
-          <button id="btnPlayPause" class="flat-btn" type="button" title="Play / Pause animation (Space)">&#10074;&#10074; Pause</button>
-          <div class="seg-group" id="speedGroup" role="group" aria-label="Animation Speed">
-            <button class="seg-btn" data-speed="0.1" type="button">0.1x</button>
-            <button class="seg-btn" data-speed="0.25" type="button">0.25x</button>
-            <button class="seg-btn active" data-speed="0.5" type="button">0.5x</button>
-            <button class="seg-btn" data-speed="1" type="button">1x</button>
-          </div>
-          <div class="scrubber-wrap">
-            <button id="btnStepBack" class="step-btn" type="button" aria-label="Previous frame" title="Previous frame (-1°, hold to scrub, ← key)">&#9664;</button>
-            <input id="phaseSlider" class="flat-range" type="range" min="0" max="360" step="0.5" value="0" aria-label="Animation phase angle" />
-            <button id="btnStepFwd" class="step-btn" type="button" aria-label="Next frame" title="Next frame (+1°, hold to scrub, → key)">&#9654;</button>
-            <span id="angleReadout" class="angle-readout">&theta; = 000.0&deg;</span>
-          </div>
+  <div class="app-shell">
+    <!-- Top Control Strip -->
+    <header class="control-bar">
+      <div class="ctrl-group">
+        <h1 class="brand-title">Gear Nomenclature</h1>
+        <div class="seg-group" id="gearTypeGroup" role="group" aria-label="Gear Type"></div>
+        <button id="btnPlayPause" class="flat-btn" type="button" title="Play / Pause animation (Space)">&#10074;&#10074; Pause</button>
+        <div class="seg-group" id="speedGroup" role="group" aria-label="Animation Speed">
+          <button class="seg-btn" data-speed="0.1" type="button">0.1x</button>
+          <button class="seg-btn" data-speed="0.25" type="button">0.25x</button>
+          <button class="seg-btn active" data-speed="0.5" type="button">0.5x</button>
+          <button class="seg-btn" data-speed="1" type="button">1x</button>
         </div>
-
-        <div class="ctrl-group">
-          <button id="btnToggleFormula" class="flat-btn" type="button" title="Toggle on-canvas formula card">Hide Formula</button>
-          <button id="btnToggleNames" class="flat-btn" type="button" title="Toggle diagram callout labels">Hide Names</button>
+        <div class="scrubber-wrap">
+          <button id="btnStepBack" class="step-btn" type="button" aria-label="Previous frame" title="Previous frame (-1°, hold to scrub, ← key)">&#9664;</button>
+          <input id="phaseSlider" class="flat-range" type="range" min="0" max="360" step="0.5" value="0" aria-label="Animation phase angle" />
+          <button id="btnStepFwd" class="step-btn" type="button" aria-label="Next frame" title="Next frame (+1°, hold to scrub, → key)">&#9654;</button>
+          <span id="angleReadout" class="angle-readout">&theta; = 000.0&deg;</span>
         </div>
       </div>
 
-      <!-- Central Interactive Viewport (2D + True Orthographic Solid 3D Spur Gear) -->
-      <div class="canvas-stage" id="canvasStage">
-        <canvas id="canvas2d" class="stage-canvas" aria-label="2D Interactive Spur Gear Viewport"></canvas>
-        <canvas id="canvas3d" class="stage-canvas is-hidden" aria-label="3D Solid Orthographic Spur Gear Viewport"></canvas>
+      <div class="ctrl-group">
+        <button id="btnToggleNames" class="flat-btn" type="button" title="Toggle diagram callout labels">Hide Names</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Side-by-Side Workspace: Diagram | Formula | Sidebar -->
+    <div class="workspace-grid">
+      <!-- Pane 1: Interactive 2D & 3D Diagram Stage -->
+      <main class="canvas-stage" id="canvasStage">
+        <canvas id="canvas2d" class="stage-canvas" aria-label="2D Interactive Gear Viewport"></canvas>
+        <canvas id="canvas3d" class="stage-canvas is-hidden" aria-label="3D Solid Orthographic Gear Viewport"></canvas>
         <div class="context-bar is-hidden" id="contextBar"></div>
-        <div class="canvas-formula-card" id="canvasFormulaCard" aria-live="polite"></div>
-      </div>
+      </main>
 
-      <!-- Bottom High-Visibility Formula & Symbol Legend Dock -->
-      <section class="formula-dock" id="formulaDock" aria-live="polite"></section>
-    </main>
+      <!-- Pane 2: Side-by-Side Formula Panel -->
+      <section class="formula-pane" id="formulaPane" aria-live="polite"></section>
 
-    <!-- RIGHT SIDEBAR (~28%, min 280px) -->
-    <aside class="right-col">
-      <div class="sidebar-top">
-        <input id="searchInput" class="search-input" type="search" placeholder="Filter spur gear terms..." aria-label="Filter nomenclature terms" />
-        <button id="btnOverview" class="flat-btn" type="button">Overview</button>
-      </div>
-      <div class="sidebar-scroll" id="sidebarScroll">
-        <div id="sidebarList"></div>
-        <div id="emptySearch" class="empty-search">No matching spur gear terms.</div>
-      </div>
-    </aside>
+      <!-- Pane 3: Searchable Nomenclature Sidebar -->
+      <aside class="right-col">
+        <div class="sidebar-top">
+          <input id="searchInput" class="search-input" type="search" placeholder="Filter gear terms..." aria-label="Filter nomenclature terms" />
+          <button id="btnOverview" class="flat-btn" type="button">Overview</button>
+        </div>
+        <div class="sidebar-scroll" id="sidebarScroll">
+          <div id="sidebarList"></div>
+          <div id="emptySearch" class="empty-search">No matching gear terms.</div>
+        </div>
+      </aside>
+    </div>
   </div>
 
-    <script src="js/data.js"></script>
+  <!-- Core Registry, State, Gear Modules & App Controller -->
+  <script src="js/gear_registry.js"></script>
   <script src="js/state.js"></script>
-  <script src="js/render2d.js"></script>
-  <script src="js/render3d.js"></script>
+  <script src="js/gears/spur.js"></script>
+  <!-- Register future gears below (e.g. js/gears/helical.js, js/gears/bevel.js) -->
   <script src="js/app.js"></script>
 </body>
 </html>
