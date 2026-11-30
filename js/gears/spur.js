@@ -2043,16 +2043,12 @@
       const zTrans = Z_HALF_3D - LE_3D;
       const flankPt = (a, z) => projectOrtho({ x: RP1 * Math.cos(a), y: RP1 * Math.sin(a) + Y_SHIFT_3D, z });
       const flanks = [
-        { side: -1, aNom: Math.PI / 2 - G3D.halfToothP, aRel: Math.PI / 2 - G3D.halfToothP + RELIEF_ANG_3D, norm: { x: 0.94, y: 0.34, z: 0 } },
-        { side: 1,  aNom: Math.PI / 2 + G3D.halfToothP, aRel: Math.PI / 2 + G3D.halfToothP - RELIEF_ANG_3D, norm: { x: -0.94, y: 0.34, z: 0 } },
+        { aNom: Math.PI / 2 - G3D.halfToothP, aRel: Math.PI / 2 - G3D.halfToothP + RELIEF_ANG_3D, norm: { x: 0.94, y: 0.34, z: 0 } },
+        { aNom: Math.PI / 2 + G3D.halfToothP, aRel: Math.PI / 2 + G3D.halfToothP - RELIEF_ANG_3D, norm: { x: -0.94, y: 0.34, z: 0 } },
       ];
 
-      let primary = flanks[0];
-      let bestVis = -Infinity;
       flanks.forEach((fl) => {
-        const nz = rotateOrtho(fl.norm, yaw3D, pitch3D).z;
-        if (nz > bestVis) { bestVis = nz; primary = fl; }
-        if (nz <= 0.02) return;
+        if (rotateOrtho(fl.norm, yaw3D, pitch3D).z <= 0.02) return;
 
         const rB = flankPt(fl.aNom, -Z_HALF_3D);
         const rF = flankPt(fl.aNom, Z_HALF_3D);
@@ -2085,120 +2081,82 @@
         ctx3d.restore();
       });
 
-      const sB1 = flankPt(primary.aNom, -Z_HALF_3D);
-      const sB2 = flankPt(primary.aNom, -zTrans);
-      const sF1 = flankPt(primary.aNom, zTrans);
-      const sF2 = flankPt(primary.aNom, Z_HALF_3D);
-      const vx = sF2.x - sF1.x;
-      const vy = sF2.y - sF1.y;
-      const dist = Math.hypot(vx, vy);
+      const yTop = RA1 + Y_SHIFT_3D;
+      const pB1 = projectOrtho({ x: 0, y: yTop, z: -Z_HALF_3D });
+      const pB2 = projectOrtho({ x: 0, y: yTop, z: -zTrans });
+      const pF1 = projectOrtho({ x: 0, y: yTop, z: zTrans });
+      const pF2 = projectOrtho({ x: 0, y: yTop, z: Z_HALF_3D });
 
-      let maxX = -Infinity;
-      for (let i = 0; i < visible.length; i++) {
-        const pts = visible[i].proj;
-        for (let k = 0; k < pts.length; k++) {
-          if (pts[k].x > maxX) maxX = pts[k].x;
-        }
-      }
+      const dB1 = projectOrtho({ x: 0, y: yTop + 26, z: -Z_HALF_3D });
+      const dB2 = projectOrtho({ x: 0, y: yTop + 26, z: -zTrans });
+      const dF1 = projectOrtho({ x: 0, y: yTop + 26, z: zTrans });
+      const dF2 = projectOrtho({ x: 0, y: yTop + 26, z: Z_HALF_3D });
+
+      const dx = dF2.x - dF1.x;
+      const dy = dF2.y - dF1.y;
+      const dist = Math.hypot(dx, dy);
 
       if (dist < 6) {
-        const pMid = flankPt((primary.aNom + primary.aRel) * 0.5, Z_HALF_3D);
-        const callX = Math.min(viewW - 140, Math.max(pMid.x + 36, maxX + 18));
-        const callY = pMid.y - 24;
+        const pMid = projectOrtho({ x: 0, y: yTop, z: Z_HALF_3D });
         ctx3d.save();
         ctx3d.strokeStyle = COL.amber;
         ctx3d.lineWidth = 1.6;
         ctx3d.beginPath();
-        ctx3d.moveTo(pMid.x, pMid.y); ctx3d.lineTo(callX, callY);
+        ctx3d.moveTo(pMid.x, pMid.y); ctx3d.lineTo(pMid.x, pMid.y - 26);
         ctx3d.stroke();
         ctx3d.restore();
         drawDot(ctx3d, pMid.x, pMid.y, COL.amber, 4.4);
-        drawLabelPill(ctx3d, callX + 6, callY, 'Le \u00B7 End Relief', COL.amber, 'left', COL.amberTint);
+        drawLabelPill(ctx3d, pMid.x, pMid.y - 36, 'Le \u00B7 End Relief', COL.amber, 'center', COL.amberTint);
         return;
       }
 
-      const ux = vx / dist, uy = vy / dist;
-      const nA = { x: -uy, y: ux };
-      const nB = { x: uy, y: -ux };
-      let maxDotA = -Infinity, maxDotB = -Infinity;
-      for (let i = 0; i < visible.length; i++) {
-        const pts = visible[i].proj;
-        for (let k = 0; k < pts.length; k++) {
-          const dA = pts[k].x * nA.x + pts[k].y * nA.y;
-          const dB = pts[k].x * nB.x + pts[k].y * nB.y;
-          if (dA > maxDotA) maxDotA = dA;
-          if (dB > maxDotB) maxDotB = dB;
-        }
-      }
-
-      const shiftA = (maxDotA + 20) - (sF1.x * nA.x + sF1.y * nA.y);
-      const shiftB = (maxDotB + 20) - (sF1.x * nB.x + sF1.y * nB.y);
-      const n = shiftA <= shiftB ? nA : nB;
-      const shift = Math.min(shiftA, shiftB);
-      const ox = n.x * shift, oy = n.y * shift;
-
-      const dB1 = { x: sB1.x + ox, y: sB1.y + oy };
-      const dB2 = { x: sB2.x + ox, y: sB2.y + oy };
-      const dF1 = { x: sF1.x + ox, y: sF1.y + oy };
-      const dF2 = { x: sF2.x + ox, y: sF2.y + oy };
-
       ctx3d.save();
       ctx3d.strokeStyle = COL.amber;
-      ctx3d.lineWidth = 1.15;
+      ctx3d.lineWidth = 1.2;
       ctx3d.setLineDash([4, 3]);
       ctx3d.beginPath();
-      ctx3d.moveTo(sB1.x, sB1.y); ctx3d.lineTo(dB1.x, dB1.y);
-      ctx3d.moveTo(sB2.x, sB2.y); ctx3d.lineTo(dB2.x, dB2.y);
-      ctx3d.moveTo(sF1.x, sF1.y); ctx3d.lineTo(dF1.x, dF1.y);
-      ctx3d.moveTo(sF2.x, sF2.y); ctx3d.lineTo(dF2.x, dF2.y);
+      ctx3d.moveTo(pB1.x, pB1.y); ctx3d.lineTo(dB1.x, dB1.y);
+      ctx3d.moveTo(pB2.x, pB2.y); ctx3d.lineTo(dB2.x, dB2.y);
+      ctx3d.moveTo(pF1.x, pF1.y); ctx3d.lineTo(dF1.x, dF1.y);
+      ctx3d.moveTo(pF2.x, pF2.y); ctx3d.lineTo(dF2.x, dF2.y);
       ctx3d.stroke();
       ctx3d.restore();
 
-      const drawSpan = (p1, p2) => {
-        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      const ux = dx / dist, uy = dy / dist;
+      const nx = -uy, ny = ux;
+      const drawSpan = (q1, q2) => {
+        const ang = Math.atan2(q2.y - q1.y, q2.x - q1.x);
         ctx3d.save();
         ctx3d.strokeStyle = COL.amber;
         ctx3d.lineWidth = 1.6;
         ctx3d.beginPath();
-        ctx3d.moveTo(p1.x - n.x * 5, p1.y - n.y * 5); ctx3d.lineTo(p1.x + n.x * 5, p1.y + n.y * 5);
-        ctx3d.moveTo(p2.x - n.x * 5, p2.y - n.y * 5); ctx3d.lineTo(p2.x + n.x * 5, p2.y + n.y * 5);
+        ctx3d.moveTo(q1.x - nx * 5, q1.y - ny * 5); ctx3d.lineTo(q1.x + nx * 5, q1.y + ny * 5);
+        ctx3d.moveTo(q2.x - nx * 5, q2.y - ny * 5); ctx3d.lineTo(q2.x + nx * 5, q2.y + ny * 5);
         ctx3d.stroke();
         ctx3d.restore();
         if (dist >= 22) {
-          drawVector(ctx3d, p1.x, p1.y, p2.x, p2.y, COL.amber, 2.0, true);
+          drawVector(ctx3d, q1.x, q1.y, q2.x, q2.y, COL.amber, 2.1, true);
         } else {
           ctx3d.save();
           ctx3d.strokeStyle = COL.amber;
-          ctx3d.lineWidth = 1.9;
+          ctx3d.lineWidth = 2.0;
           ctx3d.beginPath();
-          ctx3d.moveTo(p1.x - ux * 12, p1.y - uy * 12);
-          ctx3d.lineTo(p2.x + ux * 12, p2.y + uy * 12);
+          ctx3d.moveTo(q1.x - ux * 12, q1.y - uy * 12);
+          ctx3d.lineTo(q2.x + ux * 12, q2.y + uy * 12);
           ctx3d.stroke();
           ctx3d.restore();
-          drawArrowHead(ctx3d, p1.x, p1.y, ang, COL.amber, 6.8);
-          drawArrowHead(ctx3d, p2.x, p2.y, ang + Math.PI, COL.amber, 6.8);
+          drawArrowHead(ctx3d, q1.x, q1.y, ang, COL.amber, 6.8);
+          drawArrowHead(ctx3d, q2.x, q2.y, ang + Math.PI, COL.amber, 6.8);
         }
       };
 
       drawSpan(dB1, dB2);
       drawSpan(dF1, dF2);
 
-      const midB = { x: (dB1.x + dB2.x) * 0.5, y: (dB1.y + dB2.y) * 0.5 };
       const midF = { x: (dF1.x + dF2.x) * 0.5, y: (dF1.y + dF2.y) * 0.5 };
-      const align = n.x > 0.35 ? 'left' : n.x < -0.35 ? 'right' : 'center';
-      const pad = align === 'center' ? 18 : 10;
-
-      if (Math.hypot(midF.x - midB.x, midF.y - midB.y) > 68) {
-        drawLabelPill(ctx3d, midB.x + n.x * pad, midB.y + n.y * pad, 'Le', COL.amber, align, COL.amberTint);
-      }
-      if (align === 'left' && midF.x + pad + 122 > viewW - 8) {
-        drawLabelPill(ctx3d, dF2.x, dF2.y + 18, 'Le \u00B7 End Relief', COL.amber, 'right', COL.amberTint);
-      } else {
-        drawLabelPill(ctx3d, midF.x + n.x * pad, midF.y + n.y * pad, 'Le \u00B7 End Relief', COL.amber, align, COL.amberTint);
-      }
+      drawLabelPill(ctx3d, midF.x, midF.y - 18, 'Le \u00B7 End Relief', COL.amber, 'center', COL.amberTint);
       return;
     }
-
     // 3D Spur Gear Forces (NormalForce, TangentialForce, RadialForce)
     const flankX = RP1 * Math.sin(G3D.halfToothP);
     const flankY = RP1 * Math.cos(G3D.halfToothP) + Y_SHIFT_3D;
