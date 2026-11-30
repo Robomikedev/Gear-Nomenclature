@@ -68,9 +68,9 @@ let dpr = 1;
 
 function resizeCanvases() {
   const rect = canvasStage.getBoundingClientRect();
-  dpr = Math.max(window.devicePixelRatio || 1, 1);
-  viewW = Math.max(120, rect.width);
-  viewH = Math.max(120, rect.height);
+  dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+  viewW = Math.max(120, Math.round(rect.width));
+  viewH = Math.max(120, Math.round(rect.height));
   canvas2d.width = Math.floor(viewW * dpr);
   canvas2d.height = Math.floor(viewH * dpr);
   canvas3d.width = Math.floor(viewW * dpr);
@@ -81,4 +81,8 @@ if (typeof ResizeObserver !== 'undefined') {
   new ResizeObserver(resizeCanvases).observe(canvasStage);
 }
 window.addEventListener('resize', resizeCanvases);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvases, 120));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resizeCanvases);
+}
 resizeCanvases();

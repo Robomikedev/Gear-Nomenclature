@@ -201,14 +201,42 @@ searchInput.addEventListener('input', () => {
 
 function renderFormulaPane(part, triggerPulse = false) {
   const gear = getActiveGear();
-  const overview = gear ? gear.overview : { badge: 'OVERVIEW', title: 'Gear Ratio', formula: '', takeaway: '' };
+  const overview = gear ? gear.overview : { badge: 'OVERVIEW', title: 'Gear Ratio', formula: '', takeaway: '', terms: [] };
   const catObj = part && gear ? gear.categories.find((c) => c.id === part.cat) : null;
   const accent = catObj ? catObj.color : COL.blue;
 
-  const tagText = part ? `${part.sym} · ${part.name}` : overview.badge;
   const titleText = part ? part.name : overview.title;
   const formulaHtml = part ? part.formula : overview.formula;
   const descText = part ? part.takeaway : overview.takeaway;
+  const terms = part ? (part.terms || []) : (overview.terms || []);
+  const currentId = part ? part.id : null;
+
+  const termsHtml = terms.length
+    ? `<div class="fp-terms">
+        <div class="fp-terms-heading">Where</div>
+        <div class="fp-terms-list">
+          ${terms
+            .map((t) => {
+              const targetPart =
+                t.ref && t.ref !== currentId && gear
+                  ? gear.parts.find((p) => p.id === t.ref)
+                  : null;
+              if (targetPart) {
+                return `<button type="button" class="term-row is-link" data-ref="${targetPart.id}" title="Go to ${targetPart.name}">
+                  <span class="term-sym">${t.sym}</span>
+                  <span class="term-def">${t.def}</span>
+                  <span class="term-arrow" aria-hidden="true">&rarr;</span>
+                </button>`;
+              }
+              return `<div class="term-row is-static">
+                <span class="term-sym">${t.sym}</span>
+                <span class="term-def">${t.def}</span>
+              </div>`;
+            })
+            .join('')}
+        </div>
+      </div>`
+    : '';
 
   formulaPane.innerHTML = `
     <div class="fp-header">
@@ -219,7 +247,25 @@ function renderFormulaPane(part, triggerPulse = false) {
       <span class="math-expr">${formulaHtml}</span>
     </div>
     <p class="fp-desc">${descText}</p>
+    ${termsHtml}
   `;
+
+  formulaPane.querySelectorAll('.term-row.is-link').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.ref;
+      if (!targetId) return;
+      const sideBtn = sidebarBtns.get(targetId);
+      if (sideBtn) {
+        const block = sideBtn.closest('.cat-block');
+        if (block && block.classList.contains('collapsed')) {
+          block.classList.remove('collapsed');
+          const chev = block.querySelector('.cat-chev');
+          if (chev) chev.innerHTML = '&minus;';
+        }
+      }
+      selectPart(targetId);
+    });
+  });
 
   if (triggerPulse) {
     const card = document.getElementById('formulaCard');
@@ -230,7 +276,6 @@ function renderFormulaPane(part, triggerPulse = false) {
     }
   }
 }
-
 // =============================================================================
 // 3. CONTEXTUAL INLINE SLIDERS & PART SELECTION
 // =============================================================================
@@ -385,6 +430,7 @@ function selectPart(id) {
   selectedId = id;
   const part = id && gear ? gear.parts.find((p) => p.id === id) : null;
   const is3D = Boolean(part && part.mode === '3d');
+  const isStackedLayout = window.innerWidth <= 1080;
 
   if (!part || part.id !== 'pressureAngle') activeAlphaDeg = 20;
 
@@ -394,7 +440,9 @@ function selectPart(id) {
   sidebarBtns.forEach((btn, key) => {
     const active = key === id;
     btn.classList.toggle('active', active);
-    if (active) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (active && !isStackedLayout) {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   });
 
   if (!part) {
@@ -415,33 +463,47 @@ function selectPart(id) {
 
   renderFormulaPane(part, true);
   renderContextBar(part);
+
+  if (isStackedLayout) {
+    const rect = canvasStage.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      canvasStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 }
 
-// 3D Drag-to-Orbit Pointer Handlers
+// 3D Drag-to-Orbit Pointer Handlers (Touch & WebView Safe)
+let orbitPointerId = null;
+
 canvas3d.addEventListener('pointerdown', (e) => {
+  if (orbitPointerId !== null) return;
+  orbitPointerId = e.pointerId;
   isOrbiting3D = true;
   activePreset3D = '';
   contextBar.querySelectorAll('[data-preset]').forEach((b) => b.classList.remove('active'));
   canvas3d.classList.add('is-orbiting');
-  canvas3d.setPointerCapture(e.pointerId);
+  try {
+    canvas3d.setPointerCapture(e.pointerId);
+  } catch (_) {}
   orbitStart = { x: e.clientX, y: e.clientY, yaw: targetYaw3D, pitch: targetPitch3D };
 });
 
 canvas3d.addEventListener('pointermove', (e) => {
-  if (!isOrbiting3D) return;
+  if (!isOrbiting3D || e.pointerId !== orbitPointerId) return;
   const dx = e.clientX - orbitStart.x;
   const dy = e.clientY - orbitStart.y;
   targetYaw3D = orbitStart.yaw + dx * 0.009;
   targetPitch3D = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, orbitStart.pitch + dy * 0.009));
 });
 
-function endOrbit() {
+function endOrbit(e) {
+  if (e && orbitPointerId !== null && e.pointerId !== orbitPointerId) return;
+  orbitPointerId = null;
   isOrbiting3D = false;
   canvas3d.classList.remove('is-orbiting');
 }
 canvas3d.addEventListener('pointerup', endOrbit);
 canvas3d.addEventListener('pointercancel', endOrbit);
-
 // =============================================================================
 // 4. MAIN 60 FPS RENDER LOOP
 // =============================================================================
