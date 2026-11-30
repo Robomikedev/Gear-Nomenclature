@@ -55,8 +55,8 @@
     {
       id: 'pitchDia', cat: 'circles', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'd', name: 'Pitch Circle Diameter',
-      takeaway: 'The diameter of the pitch circle, often shortened to PCD. It is the primary size of a gear and equals the number of teeth divided by the diametral pitch.',
-      terms: [ { sym: 'd', def: 'Pitch circle diameter (PCD)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      takeaway: 'The diameter of the pitch circle, often shortened to PCD. It is the primary size of a gear, equals the number of teeth divided by the diametral pitch, and is always in inches when using diametral pitch.',
+      terms: [ { sym: 'd', def: 'Pitch circle diameter (in inches for Pd)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
@@ -151,25 +151,17 @@
     {
       id: 'module', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'm', name: 'Module',
-      takeaway: 'The metric measure of tooth size, found by dividing the pitch diameter in millimeters by the number of teeth. It converts to diametral pitch by dividing 25.4 by Pd.',
-      terms: [ { sym: 'm', def: 'Module (mm of pitch diameter per tooth)' }, { sym: 'd', def: 'Pitch circle diameter in mm', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('m')}${mop('=')}${frac(mv('d'), mv('T'))}${mop('=')}${frac(mu('25.4'), mv('P<sub>d</sub>'))}`,
+      takeaway: 'The metric measure of tooth size, found by dividing the pitch diameter in millimeters by the number of teeth. Two metric gears must have the exact same module to mesh.',
+      terms: [ { sym: 'm', def: 'Module (mm of pitch diameter per tooth)' }, { sym: 'd', def: 'Pitch circle diameter in mm', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
+      formula: `${mv('m')}${mop('=')}${frac(mv('d'), mv('T'))}`,
       cam: { x: 0, y: -40, z: 1.28 },
     },
     {
       id: 'diametralPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
       takeaway: 'The primary measure of tooth size, counting how many teeth fit per inch of pitch diameter. A larger Pd means smaller teeth, mating gears must share the same Pd, and Pd multiplied by circular pitch Pc always equals pi.',
-      terms: [ { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' } ],
+      terms: [ { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'd', def: 'Pitch circle diameter in inches', ref: 'pitchDia' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' } ],
       formula: `${mv('P<sub>d</sub>')}${mop('=')}${frac(mv('T'), mv('d'))}${mu(',&nbsp;&nbsp;')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('P<sub>c</sub>')}${mop('=')}${mu('&pi;')}`,
-      cam: { x: 0, y: -40, z: 1.28 },
-    },
-    {
-      id: 'normalDiametralPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 'P<sub>dn</sub>', name: 'Normal Diametral Pitch',
-      takeaway: 'The diametral pitch measured on the normal plane perpendicular to the tooth line. The letter n stands for normal, and multiplying P<sub>dn</sub> by P<sub>cn</sub> always equals pi. On a straight spur gear, the helix angle is zero so P<sub>dn</sub> equals P<sub>d</sub>.',
-      terms: [ { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch' }, { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse)', ref: 'diametralPitch' }, { sym: '&psi;', def: 'Helix angle (zero on straight spur gears)' } ],
-      formula: `${mv('P<sub>dn</sub>')}${mop('&middot;')}${mv('P<sub>cn</sub>')}${mop('=')}${mu('&pi;')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>dn</sub>')}${mop('=')}${frac(mv('P<sub>d</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
       cam: { x: 0, y: -40, z: 1.28 },
     },
     {
@@ -186,14 +178,6 @@
       takeaway: 'The curved distance measured along the pitch circle from one point on a tooth to the exact same spot on the next tooth. Multiplying Pd by Pc always equals pi.',
       terms: [ { sym: 'P<sub>c</sub>', def: 'Circular pitch' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('P<sub>c</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}${mop('=')}${frac(mu('&pi;'), mv('P<sub>d</sub>'))}`,
-      cam: { x: 24, y: -124, z: 2.8 },
-    },
-    {
-      id: 'normalCircularPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
-      sym: 'P<sub>cn</sub>', name: 'Normal Circular Pitch',
-      takeaway: 'The circular pitch measured straight across the tooth space on the normal plane perpendicular to the tooth line. The letter n stands for normal, and multiplying P<sub>dn</sub> by P<sub>cn</sub> always equals pi. On a straight spur gear, the helix angle is zero so P<sub>cn</sub> equals P<sub>c</sub>.',
-      terms: [ { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch (transverse)', ref: 'circularPitch' }, { sym: '&psi;', def: 'Helix angle (zero on straight spur gears)' }, { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' } ],
-      formula: `${mv('P<sub>cn</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mu('&pi;'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 24, y: -124, z: 2.8 },
     },
     {
@@ -1158,8 +1142,7 @@
       }
 
       case 'module':
-      case 'diametralPitch':
-      case 'normalDiametralPitch': {
+      case 'diametralPitch': {
         const pL = w2s(-RP1, 0);
         const pR = w2s(RP1, 0);
         drawVector(ctx2d, pL.x, pL.y, pR.x, pR.y, col, 2.0, true);
@@ -1177,12 +1160,7 @@
         const pA1 = w2s(0, -RP1);
         const pA2 = w2s(0, -RA1);
         drawVector(ctx2d, pA1.x, pA1.y, pA2.x, pA2.y, COL.orange, 2.2, true);
-        const mainLbl =
-          part.id === 'module'
-            ? 'm \u00B7 Module'
-            : part.id === 'normalDiametralPitch'
-            ? 'Pdn \u00B7 Normal Diametral Pitch'
-            : 'Pd \u00B7 Diametral Pitch';
+        const mainLbl = part.id === 'module' ? 'm \u00B7 Module' : 'Pd \u00B7 Diametral Pitch';
         const haLbl = part.id === 'module' ? 'ha = m' : 'ha = 1 / Pd';
         drawLabelPill(ctx2d, (pL.x + pR.x) / 2, pL.y + 22, mainLbl, col, 'center', part.tint);
         drawLabelPill(ctx2d, pA2.x + 14, (pA1.y + pA2.y) / 2, haLbl, COL.orange, 'left', COL.orangeTint);
@@ -1201,8 +1179,7 @@
         break;
       }
 
-      case 'circularPitch':
-      case 'normalCircularPitch': {
+      case 'circularPitch': {
         const a1 = -Math.PI / 2 - G.halfToothP;
         const a2 = a1 + (2 * Math.PI) / Z1;
         ctx2d.save();
@@ -1218,8 +1195,7 @@
         const p2 = w2s(RP1 * Math.cos(a2), RP1 * Math.sin(a2));
         drawDot(ctx2d, p1.x, p1.y, col, 4.4);
         drawDot(ctx2d, p2.x, p2.y, col, 4.4);
-        const lbl = part.id === 'normalCircularPitch' ? 'Pcn \u00B7 Normal Circular Pitch' : 'Pc \u00B7 Circular Pitch';
-        drawLabelPill(ctx2d, (p1.x + p2.x) / 2 + 12, (p1.y + p2.y) / 2 - 20, lbl, col, 'center', part.tint);
+        drawLabelPill(ctx2d, (p1.x + p2.x) / 2 + 12, (p1.y + p2.y) / 2 - 20, 'Pc \u00B7 Circular Pitch', col, 'center', part.tint);
         break;
       }
 
