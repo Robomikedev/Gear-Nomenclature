@@ -4,6 +4,7 @@
 // SHARED APPLICATION STATE & VIEWPORT REFERENCES
 // =============================================================================
 const canvasStage = document.getElementById('canvasStage');
+const canvasViewport = document.getElementById('canvasViewport') || canvasStage;
 const canvas2d = document.getElementById('canvas2d');
 const ctx2d = canvas2d.getContext('2d');
 const canvas3d = document.getElementById('canvas3d');
@@ -67,7 +68,7 @@ let viewH = 500;
 let dpr = 1;
 
 function resizeCanvases() {
-  const rect = canvasStage.getBoundingClientRect();
+  const rect = canvasViewport.getBoundingClientRect();
   dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
   viewW = Math.max(120, Math.round(rect.width));
   viewH = Math.max(120, Math.round(rect.height));
@@ -78,7 +79,7 @@ function resizeCanvases() {
 }
 
 if (typeof ResizeObserver !== 'undefined') {
-  new ResizeObserver(resizeCanvases).observe(canvasStage);
+  new ResizeObserver(resizeCanvases).observe(canvasViewport);
 }
 window.addEventListener('resize', resizeCanvases);
 window.addEventListener('orientationchange', () => setTimeout(resizeCanvases, 120));

@@ -30,12 +30,24 @@ speedGroup.querySelectorAll('.seg-btn').forEach((btn) => {
   });
 });
 
-phaseSlider.addEventListener('input', (e) => {
+function applyPhaseFromSlider(val) {
   isPlaying = false;
   updatePlayButton();
-  animPhase = parseFloat(e.target.value) % 360;
-  updateScrubberUI();
+  const parsed = parseFloat(val);
+  if (!Number.isNaN(parsed)) {
+    animPhase = ((parsed % 360) + 360) % 360;
+    updateScrubberUI();
+  }
+}
+
+phaseSlider.addEventListener('pointerdown', () => {
+  if (isPlaying) {
+    isPlaying = false;
+    updatePlayButton();
+  }
 });
+phaseSlider.addEventListener('input', (e) => applyPhaseFromSlider(e.target.value));
+phaseSlider.addEventListener('change', (e) => applyPhaseFromSlider(e.target.value));
 
 function stepFrame(deltaDeg) {
   isPlaying = false;
@@ -47,28 +59,37 @@ function stepFrame(deltaDeg) {
 function bindStepButton(btn, deltaDeg) {
   let holdTimer = null;
   let repeatTimer = null;
+  let activePtrId = null;
 
-  const stopHold = () => {
+  const stopHold = (e) => {
+    if (e && activePtrId !== null && typeof e.pointerId === 'number' && e.pointerId !== activePtrId) return;
+    activePtrId = null;
     clearTimeout(holdTimer);
     clearInterval(repeatTimer);
     holdTimer = null;
     repeatTimer = null;
   };
 
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
   btn.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (activePtrId !== null) return;
     e.preventDefault();
+    activePtrId = e.pointerId;
+    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
     stepFrame(deltaDeg);
     holdTimer = setTimeout(() => {
       repeatTimer = setInterval(() => stepFrame(deltaDeg), 55);
     }, 260);
   });
   btn.addEventListener('pointerup', stopHold);
-  btn.addEventListener('pointerleave', stopHold);
   btn.addEventListener('pointercancel', stopHold);
+  btn.addEventListener('lostpointercapture', () => stopHold());
+  window.addEventListener('blur', () => stopHold());
   btn.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      e.stopPropagation();
       stepFrame(deltaDeg);
     }
   });
@@ -91,6 +112,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    if (active && active.tagName === 'INPUT' && active.id !== 'phaseSlider') return;
     e.preventDefault();
     const step = e.shiftKey ? 5 : 1;
     stepFrame(e.key === 'ArrowRight' ? step : -step);
@@ -193,7 +215,11 @@ searchInput.addEventListener('input', () => {
       if (match) catVisible++;
     });
     block.classList.toggle('is-hidden', catVisible === 0);
-    if (q && catVisible > 0) block.classList.remove('collapsed');
+    if (q && catVisible > 0) {
+      block.classList.remove('collapsed');
+      const chev = block.querySelector('.cat-chev');
+      if (chev) chev.innerHTML = '&minus;';
+    }
     totalVisible += catVisible;
   });
   emptySearch.classList.toggle('is-visible', totalVisible === 0);
@@ -341,6 +367,7 @@ function renderContextBar(part) {
       snapBtns.forEach((b) => b.classList.toggle('active', Math.abs(parseFloat(b.dataset.alpha) - activeAlphaDeg) < 0.1));
     };
     slider.addEventListener('input', (e) => setAlpha(e.target.value));
+    slider.addEventListener('change', (e) => setAlpha(e.target.value));
     snapBtns.forEach((b) => b.addEventListener('click', () => setAlpha(b.dataset.alpha)));
     return;
   }
@@ -370,6 +397,7 @@ function renderContextBar(part) {
       snapBtns.forEach((b) => b.classList.toggle('active', Math.abs(parseFloat(b.dataset.shift) - profileShiftX) < 0.02));
     };
     slider.addEventListener('input', (e) => setShift(e.target.value));
+    slider.addEventListener('change', (e) => setShift(e.target.value));
     snapBtns.forEach((b) => b.addEventListener('click', () => setShift(b.dataset.shift)));
     return;
   }
@@ -388,12 +416,14 @@ function renderContextBar(part) {
     const slider = document.getElementById('spreadSlider');
     const sRead = document.getElementById('spreadReadout');
     const aRead = document.getElementById('awReadout');
-    slider.addEventListener('input', (e) => {
-      centerSpreadPct = parseFloat(e.target.value);
+    const updateSpread = (val) => {
+      centerSpreadPct = parseFloat(val);
       sRead.textContent = centerSpreadPct.toFixed(1);
       const aw = (Math.acos((1 / (1 + centerSpreadPct / 100)) * Math.cos((20 * Math.PI) / 180)) * 180) / Math.PI;
       aRead.textContent = aw.toFixed(1);
-    });
+    };
+    slider.addEventListener('input', (e) => updateSpread(e.target.value));
+    slider.addEventListener('change', (e) => updateSpread(e.target.value));
     return;
   }
 
@@ -465,6 +495,7 @@ function selectPart(id) {
   renderContextBar(part);
 
   if (isStackedLayout) {
+    if (document.activeElement === searchInput) searchInput.blur();
     const rect = canvasStage.getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > window.innerHeight) {
       canvasStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -475,16 +506,21 @@ function selectPart(id) {
 // 3D Drag-to-Orbit Pointer Handlers (Touch & WebView Safe)
 let orbitPointerId = null;
 
+canvas3d.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas3d.addEventListener('touchmove', (e) => {
+  if (isOrbiting3D) e.preventDefault();
+}, { passive: false });
+
 canvas3d.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (orbitPointerId !== null) return;
+  e.preventDefault();
   orbitPointerId = e.pointerId;
   isOrbiting3D = true;
   activePreset3D = '';
   contextBar.querySelectorAll('[data-preset]').forEach((b) => b.classList.remove('active'));
   canvas3d.classList.add('is-orbiting');
-  try {
-    canvas3d.setPointerCapture(e.pointerId);
-  } catch (_) {}
+  try { canvas3d.setPointerCapture(e.pointerId); } catch (_) {}
   orbitStart = { x: e.clientX, y: e.clientY, yaw: targetYaw3D, pitch: targetPitch3D };
 });
 
@@ -497,13 +533,15 @@ canvas3d.addEventListener('pointermove', (e) => {
 });
 
 function endOrbit(e) {
-  if (e && orbitPointerId !== null && e.pointerId !== orbitPointerId) return;
+  if (e && orbitPointerId !== null && typeof e.pointerId === 'number' && e.pointerId !== orbitPointerId) return;
   orbitPointerId = null;
   isOrbiting3D = false;
   canvas3d.classList.remove('is-orbiting');
 }
 canvas3d.addEventListener('pointerup', endOrbit);
 canvas3d.addEventListener('pointercancel', endOrbit);
+canvas3d.addEventListener('lostpointercapture', () => endOrbit());
+window.addEventListener('blur', () => endOrbit());
 // =============================================================================
 // 4. MAIN 60 FPS RENDER LOOP
 // =============================================================================

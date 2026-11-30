@@ -48,9 +48,11 @@
     <div class="workspace-grid">
       <!-- Pane 1: Interactive 2D & 3D Diagram Stage -->
       <main class="canvas-stage" id="canvasStage">
-        <canvas id="canvas2d" class="stage-canvas" aria-label="2D Interactive Gear Viewport"></canvas>
-        <canvas id="canvas3d" class="stage-canvas is-hidden" aria-label="3D Solid Orthographic Gear Viewport"></canvas>
         <div class="context-bar is-hidden" id="contextBar"></div>
+        <div class="canvas-viewport" id="canvasViewport">
+          <canvas id="canvas2d" class="stage-canvas" aria-label="2D Interactive Gear Viewport"></canvas>
+          <canvas id="canvas3d" class="stage-canvas is-hidden" aria-label="3D Solid Orthographic Gear Viewport"></canvas>
+        </div>
       </main>
 
       <!-- Pane 2: Side-by-Side Formula Panel -->
