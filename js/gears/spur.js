@@ -614,7 +614,9 @@
     let rx = sx - w / 2;
     if (align === 'left') rx = sx;
     if (align === 'right') rx = sx - w;
-    const ry = sy - h / 2;
+    let ry = sy - h / 2;
+    rx = Math.max(8, Math.min(viewW - w - 8, rx));
+    ry = Math.max(8, Math.min(viewH - h - 8, ry));
 
     ctx.fillStyle = fillBg;
     ctx.fillRect(rx, ry, w, h);
@@ -1705,6 +1707,8 @@
 
   const F_WIDTH_3D = 96;
   const Z_HALF_3D = F_WIDTH_3D / 2;
+  const LE_3D = 20;
+  const RELIEF_ANG_3D = 0.025;
   const R_HUB_3D = 76;
   const Y_SHIFT_3D = -110;
 
@@ -1751,22 +1755,24 @@
       }
     }
 
+    const zTrans = Z_HALF_3D - LE_3D;
     const zSlices =
       modType === 'crowning'
         ? [-48, -36, -24, -12, 0, 12, 24, 36, 48]
         : modType === 'endRelief'
-        ? [-48, -34, 34, 48]
-        : [-48, 48];
+        ? [-Z_HALF_3D, -zTrans, zTrans, Z_HALF_3D]
+        : [-Z_HALF_3D, Z_HALF_3D];
 
     const flankAdjust = (ptObj, z) => {
       if (ptObj.r <= RF1 + 2) return ptObj.alpha;
       const cA = Math.PI / 2 + ptObj.toothIdx * pitchAng;
+      if (Math.abs(ptObj.alpha - cA) < 1e-6) return ptObj.alpha;
       const sign = ptObj.alpha < cA ? 1 : -1;
       const u = Math.abs(z) / Z_HALF_3D;
       if (modType === 'crowning') return ptObj.alpha + sign * 0.036 * u * u;
       if (modType === 'endRelief') {
-        const endU = Math.max(0, (Math.abs(z) - 34) / 14);
-        return ptObj.alpha + sign * 0.042 * endU;
+        const endU = Math.max(0, (Math.abs(z) - zTrans) / LE_3D);
+        return ptObj.alpha + sign * RELIEF_ANG_3D * endU;
       }
       return ptObj.alpha;
     };
@@ -1793,9 +1799,10 @@
       { z: -Z_HALF_3D, out: { x: 0, y: 0, z: -1 } },
     ].forEach(({ z, out }) => {
       for (let i = 0; i < N - 1; i++) {
+        const h0 = clean[i].alpha, h1 = clean[i + 1].alpha;
         const a0 = flankAdjust(clean[i], z), a1 = flankAdjust(clean[i + 1], z);
         const r0 = clean[i].r, r1 = clean[i + 1].r;
-        addQuad(pt(a0, R_HUB_3D, z), pt(a1, R_HUB_3D, z), pt(a1, r1, z), pt(a0, r0, z), out, [true, i === N - 2, true, i === 0]);
+        addQuad(pt(h0, R_HUB_3D, z), pt(h1, R_HUB_3D, z), pt(a1, r1, z), pt(a0, r0, z), out, [true, i === N - 2, true, i === 0]);
       }
     });
 
@@ -1813,7 +1820,10 @@
         if (pA.tag === 'top' && pB.tag === 'top') tag = 'top';
         else if (pA.toothIdx === 0 && (pA.tag === 'flankR' || pB.tag === 'flankR')) tag = isEndSlice && modType === 'endRelief' ? 'endRelief' : 'flankR';
         else if (pA.toothIdx === 0 && (pA.tag === 'flankL' || pB.tag === 'flankL')) tag = isEndSlice && modType === 'endRelief' ? 'endRelief' : 'flankL';
-        addQuad(q0, q1, q2, q3, out, [s === 0, pB.isCrease, s === zSlices.length - 2, pA.isCrease], tag);
+        const isToothQuad = pA.r > RF1 + 2 || pB.r > RF1 + 2;
+        const c0 = s === 0 || (modType === 'endRelief' && s >= 1 && isToothQuad);
+        const c2 = s === zSlices.length - 2 || (modType === 'endRelief' && s <= zSlices.length - 3 && isToothQuad);
+        addQuad(q0, q1, q2, q3, out, [c0, pB.isCrease, c2, pA.isCrease], tag);
       }
     }
 
@@ -2030,16 +2040,162 @@
     }
 
     if (part.id === 'endRelief') {
-      const aBase = Math.PI / 2 - G3D.halfToothP;
-      const xNom = RP1 * Math.cos(aBase);
-      const yNom = RP1 * Math.sin(aBase) + Y_SHIFT_3D;
-      const pB1 = projectOrtho({ x: xNom, y: yNom, z: -Z_HALF_3D });
-      const pB2 = projectOrtho({ x: xNom, y: yNom, z: -34 });
-      const pF1 = projectOrtho({ x: xNom, y: yNom, z: 34 });
-      const pF2 = projectOrtho({ x: xNom, y: yNom, z: Z_HALF_3D });
-      drawVector(ctx3d, pB1.x, pB1.y, pB2.x, pB2.y, COL.amber, 2.4, true);
-      drawVector(ctx3d, pF1.x, pF1.y, pF2.x, pF2.y, COL.amber, 2.4, true);
-      drawLabelPill(ctx3d, pF2.x + 16, pF2.y - 14, 'Le · End Relief', COL.amber, 'left', COL.amberTint);
+      const zTrans = Z_HALF_3D - LE_3D;
+      const flankPt = (a, z) => projectOrtho({ x: RP1 * Math.cos(a), y: RP1 * Math.sin(a) + Y_SHIFT_3D, z });
+      const flanks = [
+        { side: -1, aNom: Math.PI / 2 - G3D.halfToothP, aRel: Math.PI / 2 - G3D.halfToothP + RELIEF_ANG_3D, norm: { x: 0.94, y: 0.34, z: 0 } },
+        { side: 1,  aNom: Math.PI / 2 + G3D.halfToothP, aRel: Math.PI / 2 + G3D.halfToothP - RELIEF_ANG_3D, norm: { x: -0.94, y: 0.34, z: 0 } },
+      ];
+
+      let primary = flanks[0];
+      let bestVis = -Infinity;
+      flanks.forEach((fl) => {
+        const nz = rotateOrtho(fl.norm, yaw3D, pitch3D).z;
+        if (nz > bestVis) { bestVis = nz; primary = fl; }
+        if (nz <= 0.02) return;
+
+        const rB = flankPt(fl.aNom, -Z_HALF_3D);
+        const rF = flankPt(fl.aNom, Z_HALF_3D);
+        const pB0 = flankPt(fl.aRel, -Z_HALF_3D);
+        const pB1 = flankPt(fl.aNom, -zTrans);
+        const pF0 = flankPt(fl.aNom, zTrans);
+        const pF1 = flankPt(fl.aRel, Z_HALF_3D);
+
+        ctx3d.save();
+        ctx3d.fillStyle = 'rgba(154, 52, 18, 0.22)';
+        ctx3d.beginPath();
+        ctx3d.moveTo(rB.x, rB.y); ctx3d.lineTo(pB1.x, pB1.y); ctx3d.lineTo(pB0.x, pB0.y); ctx3d.closePath();
+        ctx3d.moveTo(rF.x, rF.y); ctx3d.lineTo(pF0.x, pF0.y); ctx3d.lineTo(pF1.x, pF1.y); ctx3d.closePath();
+        ctx3d.fill();
+
+        ctx3d.strokeStyle = COL.gray500;
+        ctx3d.lineWidth = 1.25;
+        ctx3d.setLineDash([5, 4]);
+        ctx3d.beginPath();
+        ctx3d.moveTo(rB.x, rB.y); ctx3d.lineTo(rF.x, rF.y);
+        ctx3d.stroke();
+
+        ctx3d.setLineDash([]);
+        ctx3d.strokeStyle = COL.amber;
+        ctx3d.lineWidth = 2.4;
+        ctx3d.beginPath();
+        ctx3d.moveTo(pB0.x, pB0.y); ctx3d.lineTo(pB1.x, pB1.y);
+        ctx3d.lineTo(pF0.x, pF0.y); ctx3d.lineTo(pF1.x, pF1.y);
+        ctx3d.stroke();
+        ctx3d.restore();
+      });
+
+      const sB1 = flankPt(primary.aNom, -Z_HALF_3D);
+      const sB2 = flankPt(primary.aNom, -zTrans);
+      const sF1 = flankPt(primary.aNom, zTrans);
+      const sF2 = flankPt(primary.aNom, Z_HALF_3D);
+      const vx = sF2.x - sF1.x;
+      const vy = sF2.y - sF1.y;
+      const dist = Math.hypot(vx, vy);
+
+      let maxX = -Infinity;
+      for (let i = 0; i < visible.length; i++) {
+        const pts = visible[i].proj;
+        for (let k = 0; k < pts.length; k++) {
+          if (pts[k].x > maxX) maxX = pts[k].x;
+        }
+      }
+
+      if (dist < 6) {
+        const pMid = flankPt((primary.aNom + primary.aRel) * 0.5, Z_HALF_3D);
+        const callX = Math.min(viewW - 140, Math.max(pMid.x + 36, maxX + 18));
+        const callY = pMid.y - 24;
+        ctx3d.save();
+        ctx3d.strokeStyle = COL.amber;
+        ctx3d.lineWidth = 1.6;
+        ctx3d.beginPath();
+        ctx3d.moveTo(pMid.x, pMid.y); ctx3d.lineTo(callX, callY);
+        ctx3d.stroke();
+        ctx3d.restore();
+        drawDot(ctx3d, pMid.x, pMid.y, COL.amber, 4.4);
+        drawLabelPill(ctx3d, callX + 6, callY, 'Le \u00B7 End Relief', COL.amber, 'left', COL.amberTint);
+        return;
+      }
+
+      const ux = vx / dist, uy = vy / dist;
+      const nA = { x: -uy, y: ux };
+      const nB = { x: uy, y: -ux };
+      let maxDotA = -Infinity, maxDotB = -Infinity;
+      for (let i = 0; i < visible.length; i++) {
+        const pts = visible[i].proj;
+        for (let k = 0; k < pts.length; k++) {
+          const dA = pts[k].x * nA.x + pts[k].y * nA.y;
+          const dB = pts[k].x * nB.x + pts[k].y * nB.y;
+          if (dA > maxDotA) maxDotA = dA;
+          if (dB > maxDotB) maxDotB = dB;
+        }
+      }
+
+      const shiftA = (maxDotA + 20) - (sF1.x * nA.x + sF1.y * nA.y);
+      const shiftB = (maxDotB + 20) - (sF1.x * nB.x + sF1.y * nB.y);
+      const n = shiftA <= shiftB ? nA : nB;
+      const shift = Math.min(shiftA, shiftB);
+      const ox = n.x * shift, oy = n.y * shift;
+
+      const dB1 = { x: sB1.x + ox, y: sB1.y + oy };
+      const dB2 = { x: sB2.x + ox, y: sB2.y + oy };
+      const dF1 = { x: sF1.x + ox, y: sF1.y + oy };
+      const dF2 = { x: sF2.x + ox, y: sF2.y + oy };
+
+      ctx3d.save();
+      ctx3d.strokeStyle = COL.amber;
+      ctx3d.lineWidth = 1.15;
+      ctx3d.setLineDash([4, 3]);
+      ctx3d.beginPath();
+      ctx3d.moveTo(sB1.x, sB1.y); ctx3d.lineTo(dB1.x, dB1.y);
+      ctx3d.moveTo(sB2.x, sB2.y); ctx3d.lineTo(dB2.x, dB2.y);
+      ctx3d.moveTo(sF1.x, sF1.y); ctx3d.lineTo(dF1.x, dF1.y);
+      ctx3d.moveTo(sF2.x, sF2.y); ctx3d.lineTo(dF2.x, dF2.y);
+      ctx3d.stroke();
+      ctx3d.restore();
+
+      const drawSpan = (p1, p2) => {
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        ctx3d.save();
+        ctx3d.strokeStyle = COL.amber;
+        ctx3d.lineWidth = 1.6;
+        ctx3d.beginPath();
+        ctx3d.moveTo(p1.x - n.x * 5, p1.y - n.y * 5); ctx3d.lineTo(p1.x + n.x * 5, p1.y + n.y * 5);
+        ctx3d.moveTo(p2.x - n.x * 5, p2.y - n.y * 5); ctx3d.lineTo(p2.x + n.x * 5, p2.y + n.y * 5);
+        ctx3d.stroke();
+        ctx3d.restore();
+        if (dist >= 22) {
+          drawVector(ctx3d, p1.x, p1.y, p2.x, p2.y, COL.amber, 2.0, true);
+        } else {
+          ctx3d.save();
+          ctx3d.strokeStyle = COL.amber;
+          ctx3d.lineWidth = 1.9;
+          ctx3d.beginPath();
+          ctx3d.moveTo(p1.x - ux * 12, p1.y - uy * 12);
+          ctx3d.lineTo(p2.x + ux * 12, p2.y + uy * 12);
+          ctx3d.stroke();
+          ctx3d.restore();
+          drawArrowHead(ctx3d, p1.x, p1.y, ang, COL.amber, 6.8);
+          drawArrowHead(ctx3d, p2.x, p2.y, ang + Math.PI, COL.amber, 6.8);
+        }
+      };
+
+      drawSpan(dB1, dB2);
+      drawSpan(dF1, dF2);
+
+      const midB = { x: (dB1.x + dB2.x) * 0.5, y: (dB1.y + dB2.y) * 0.5 };
+      const midF = { x: (dF1.x + dF2.x) * 0.5, y: (dF1.y + dF2.y) * 0.5 };
+      const align = n.x > 0.35 ? 'left' : n.x < -0.35 ? 'right' : 'center';
+      const pad = align === 'center' ? 18 : 10;
+
+      if (Math.hypot(midF.x - midB.x, midF.y - midB.y) > 68) {
+        drawLabelPill(ctx3d, midB.x + n.x * pad, midB.y + n.y * pad, 'Le', COL.amber, align, COL.amberTint);
+      }
+      if (align === 'left' && midF.x + pad + 122 > viewW - 8) {
+        drawLabelPill(ctx3d, dF2.x, dF2.y + 18, 'Le \u00B7 End Relief', COL.amber, 'right', COL.amberTint);
+      } else {
+        drawLabelPill(ctx3d, midF.x + n.x * pad, midF.y + n.y * pad, 'Le \u00B7 End Relief', COL.amber, align, COL.amberTint);
+      }
       return;
     }
 
