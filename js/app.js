@@ -99,6 +99,13 @@ bindStepButton(btnStepBack, -1);
 bindStepButton(btnStepFwd, 1);
 
 window.addEventListener('keydown', (e) => {
+  if (formulaModal && !formulaModal.classList.contains('is-hidden')) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeFormulaModal();
+    }
+    return;
+  }
   const active = document.activeElement;
   if (active === searchInput) return;
   if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return;
@@ -150,12 +157,72 @@ function buildGearSwitcher() {
 // =============================================================================
 // 2. SIDEBAR & SIDE-BY-SIDE FORMULA PANEL
 // =============================================================================
+function getCoreParts(gear) {
+  if (!gear || !Array.isArray(gear.coreIds) || !gear.coreIds.length) return [];
+  const byId = new Map(gear.parts.map((p) => [p.id, p]));
+  return gear.coreIds.map((id) => byId.get(id)).filter(Boolean);
+}
+
+function updateScopeButtons() {
+  const gear = getActiveGear();
+  const coreCount = getCoreParts(gear).length;
+  const totalCount = gear ? gear.parts.length : 0;
+
+  if (sidebarFilterBar) {
+    sidebarFilterBar.classList.toggle('is-hidden', coreCount === 0);
+  }
+  if (btnScopeCore && btnScopeAll) {
+    btnScopeCore.textContent = `Core (${coreCount})`;
+    btnScopeAll.textContent = `All (${totalCount})`;
+    btnScopeCore.classList.toggle('active', sidebarScope === 'core');
+    btnScopeAll.classList.toggle('active', sidebarScope === 'all');
+  }
+  if (btnModalCore && btnModalAll) {
+    btnModalCore.textContent = `Core (${coreCount})`;
+    btnModalAll.textContent = `All (${totalCount})`;
+    btnModalCore.classList.toggle('active', modalScope === 'core');
+    btnModalAll.classList.toggle('active', modalScope === 'all');
+    btnModalCore.classList.toggle('is-hidden', coreCount === 0);
+  }
+}
+
+function createPartButton(part) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'part-btn';
+  btn.dataset.search = `${part.name} ${part.sym.replace(/<[^>]+>/g, '')}`.toLowerCase();
+  btn.style.setProperty('--active-tint', part.tint);
+  if (part.id === selectedId) btn.classList.add('active');
+  btn.innerHTML = `
+    <span class="part-sym">${part.sym}</span>
+    <span class="part-name">${part.name}</span>
+  `;
+  btn.addEventListener('click', () => selectPart(selectedId === part.id ? null : part.id));
+  sidebarBtns.set(part.id, btn);
+  return btn;
+}
+
 function buildSidebar() {
   const gear = getActiveGear();
   sidebarBtns.clear();
   sidebarList.innerHTML = '';
   if (!gear) return;
 
+  const coreParts = getCoreParts(gear);
+  const query = searchInput.value.trim().toLowerCase();
+  const showCoreOnly = sidebarScope === 'core' && coreParts.length > 0 && !query;
+  updateScopeButtons();
+
+  if (showCoreOnly) {
+    const items = document.createElement('div');
+    items.className = 'core-items';
+    coreParts.forEach((part) => items.appendChild(createPartButton(part)));
+    sidebarList.appendChild(items);
+    emptySearch.classList.remove('is-visible');
+    return;
+  }
+
+  let totalVisible = 0;
   gear.categories.forEach((cat) => {
     const block = document.createElement('div');
     block.className = 'cat-block';
@@ -179,52 +246,159 @@ function buildSidebar() {
 
     const items = document.createElement('div');
     items.className = 'cat-items';
+    let catVisible = 0;
 
     gear.parts
       .filter((p) => p.cat === cat.id)
       .slice()
       .sort((a, b) => a.name.localeCompare(b.name))
       .forEach((part) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'part-btn';
-        btn.dataset.search = `${part.name} ${part.sym.replace(/<[^>]+>/g, '')}`.toLowerCase();
-        btn.style.setProperty('--active-tint', part.tint);
-        btn.innerHTML = `
-          <span class="part-sym">${part.sym}</span>
-          <span class="part-name">${part.name}</span>
-        `;
-        btn.addEventListener('click', () => selectPart(selectedId === part.id ? null : part.id));
-        sidebarBtns.set(part.id, btn);
+        const btn = createPartButton(part);
+        const match = !query || btn.dataset.search.includes(query);
+        btn.classList.toggle('is-hidden', !match);
+        if (match) catVisible++;
         items.appendChild(btn);
       });
 
+    block.classList.toggle('is-hidden', catVisible === 0);
+    totalVisible += catVisible;
     block.appendChild(items);
     sidebarList.appendChild(block);
+  });
+
+  emptySearch.classList.toggle('is-visible', totalVisible === 0);
+}
+
+if (btnScopeCore) {
+  btnScopeCore.addEventListener('click', () => {
+    if (sidebarScope === 'core' && !searchInput.value.trim()) return;
+    sidebarScope = 'core';
+    searchInput.value = '';
+    buildSidebar();
+  });
+}
+
+if (btnScopeAll) {
+  btnScopeAll.addEventListener('click', () => {
+    if (sidebarScope === 'all') return;
+    sidebarScope = 'all';
+    buildSidebar();
   });
 }
 
 searchInput.addEventListener('input', () => {
-  const q = searchInput.value.trim().toLowerCase();
-  let totalVisible = 0;
-  sidebarList.querySelectorAll('.cat-block').forEach((block) => {
-    let catVisible = 0;
-    block.querySelectorAll('.part-btn').forEach((btn) => {
-      const match = !q || btn.dataset.search.includes(q);
-      btn.classList.toggle('is-hidden', !match);
-      if (match) catVisible++;
-    });
-    block.classList.toggle('is-hidden', catVisible === 0);
-    if (q && catVisible > 0) {
-      block.classList.remove('collapsed');
-      const chev = block.querySelector('.cat-chev');
-      if (chev) chev.innerHTML = '&minus;';
-    }
-    totalVisible += catVisible;
-  });
-  emptySearch.classList.toggle('is-visible', totalVisible === 0);
+  buildSidebar();
 });
 
+function renderFormulaModal() {
+  const gear = getActiveGear();
+  if (!gear || !formulaModalBody) return;
+
+  const coreParts = getCoreParts(gear);
+  if (modalScope === 'core' && coreParts.length === 0) modalScope = 'all';
+  updateScopeButtons();
+
+  if (formulaModalTitle) {
+    formulaModalTitle.textContent = `${gear.name} Formulas`;
+  }
+
+  const colHeader = modalScope === 'core' && gear.tableSubtitle
+    ? `Formula <span class="ft-sub">(${gear.tableSubtitle})</span>`
+    : 'Formula';
+
+  const makeRow = (part) => `
+    <tr class="ft-row ${part.id === selectedId ? 'is-current' : ''}" data-part-id="${part.id}" tabindex="0" role="button" title="Inspect ${part.name}">
+      <td class="ft-name-cell">
+        <span class="ft-name">${part.name}</span>
+        <span class="ft-sym">${part.sym}</span>
+      </td>
+      <td class="ft-formula-cell">
+        <span class="math-expr">${part.formula}</span>
+      </td>
+    </tr>
+  `;
+
+  let bodyRows = '';
+  if (modalScope === 'core') {
+    bodyRows = coreParts.map(makeRow).join('');
+  } else {
+    gear.categories.forEach((cat) => {
+      const catParts = gear.parts
+        .filter((p) => p.cat === cat.id)
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name));
+      if (!catParts.length) return;
+      bodyRows += `<tr class="ft-cat-row"><td colspan="2"><span class="cat-dot" style="background:${cat.color}"></span>${cat.title}</td></tr>`;
+      bodyRows += catParts.map(makeRow).join('');
+    });
+  }
+
+  formulaModalBody.innerHTML = `
+    <table class="formula-table">
+      <thead>
+        <tr>
+          <th>To Find</th>
+          <th>${colHeader}</th>
+        </tr>
+      </thead>
+      <tbody>${bodyRows}</tbody>
+    </table>
+  `;
+
+  formulaModalBody.querySelectorAll('.ft-row').forEach((row) => {
+    const pick = () => {
+      const pid = row.dataset.partId;
+      closeFormulaModal();
+      if (pid) selectPart(pid);
+    };
+    row.addEventListener('click', pick);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        pick();
+      }
+    });
+  });
+}
+
+function openFormulaModal() {
+  if (!formulaModal) return;
+  modalScope = sidebarScope;
+  renderFormulaModal();
+  formulaModal.classList.remove('is-hidden');
+  if (btnFormulaTable) btnFormulaTable.classList.add('is-active');
+}
+
+function closeFormulaModal() {
+  if (!formulaModal) return;
+  formulaModal.classList.add('is-hidden');
+  if (btnFormulaTable) btnFormulaTable.classList.remove('is-active');
+}
+
+if (btnFormulaTable) {
+  btnFormulaTable.addEventListener('click', () => {
+    if (formulaModal && !formulaModal.classList.contains('is-hidden')) closeFormulaModal();
+    else openFormulaModal();
+  });
+}
+if (btnCloseModal) btnCloseModal.addEventListener('click', closeFormulaModal);
+if (formulaModal) {
+  formulaModal.addEventListener('click', (e) => {
+    if (e.target === formulaModal) closeFormulaModal();
+  });
+}
+if (btnModalCore) {
+  btnModalCore.addEventListener('click', () => {
+    modalScope = 'core';
+    renderFormulaModal();
+  });
+}
+if (btnModalAll) {
+  btnModalAll.addEventListener('click', () => {
+    modalScope = 'all';
+    renderFormulaModal();
+  });
+}
 function renderFormulaPane(part, triggerPulse = false) {
   const gear = getActiveGear();
   const overview = gear ? gear.overview : { badge: 'OVERVIEW', title: 'Gear Ratio', formula: '', takeaway: '', terms: [] };
@@ -461,6 +635,12 @@ function selectPart(id) {
   const part = id && gear ? gear.parts.find((p) => p.id === id) : null;
   const is3D = Boolean(part && part.mode === '3d');
   const isStackedLayout = window.innerWidth <= 1080;
+
+  if (id && !sidebarBtns.has(id)) {
+    sidebarScope = 'all';
+    searchInput.value = '';
+    buildSidebar();
+  }
 
   if (!part || part.id !== 'pressureAngle') activeAlphaDeg = 20;
 

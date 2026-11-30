@@ -40,6 +40,7 @@
       </div>
 
       <div class="ctrl-group">
+        <button id="btnFormulaTable" class="flat-btn" type="button" title="Open summary formula table">Formulas</button>
         <button id="btnToggleNames" class="flat-btn" type="button" title="Toggle diagram callout labels">Hide Names</button>
       </div>
     </header>
@@ -64,6 +65,12 @@
           <input id="searchInput" class="search-input" type="search" placeholder="Filter gear terms..." aria-label="Filter nomenclature terms" />
           <button id="btnOverview" class="flat-btn" type="button">Overview</button>
         </div>
+        <div class="sidebar-filter-bar" id="sidebarFilterBar">
+          <div class="seg-group sidebar-scope" id="sidebarScopeGroup" role="group" aria-label="Term list scope">
+            <button type="button" class="seg-btn active" data-scope="core" id="btnScopeCore">Core</button>
+            <button type="button" class="seg-btn" data-scope="all" id="btnScopeAll">All</button>
+          </div>
+        </div>
         <div class="sidebar-scroll" id="sidebarScroll">
           <div id="sidebarList"></div>
           <div id="emptySearch" class="empty-search">No matching gear terms.</div>
@@ -72,6 +79,22 @@
     </div>
   </div>
 
+  <!-- Summary Formula Table Modal -->
+  <div class="modal-backdrop is-hidden" id="formulaModal" role="dialog" aria-modal="true" aria-labelledby="formulaModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <h2 class="modal-title" id="formulaModalTitle">Spur Gear Formulas</h2>
+          <div class="seg-group" id="modalScopeGroup" role="group" aria-label="Formula table scope">
+            <button type="button" class="seg-btn active" data-modal-scope="core" id="btnModalCore">Core</button>
+            <button type="button" class="seg-btn" data-modal-scope="all" id="btnModalAll">All</button>
+          </div>
+        </div>
+        <button type="button" class="flat-btn" id="btnCloseModal" aria-label="Close formula table">&times; Close</button>
+      </div>
+      <div class="modal-body" id="formulaModalBody"></div>
+    </div>
+  </div>
   <!-- Core Registry, State, Gear Modules & App Controller -->
   <script src="js/gear_registry.js"></script>
   <script src="js/state.js"></script>

@@ -200,9 +200,17 @@
       id: 'chordalThickness', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 's&#772;', name: 'Chordal Thickness',
       takeaway: 'The straight-line width across a tooth at the pitch circle instead of along the curve. This is the exact width measured with a gear-tooth caliper during inspection.',
-      terms: [ { sym: 's&#772;', def: 'Chordal tooth thickness' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 's', def: 'Circular tooth thickness', ref: 'circularThickness' } ],
-      formula: `${mv('s&#772;')}${mop('=')}${mv('d')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mv('s'), mv('d'))}${mu(')')}`,
+      terms: [ { sym: 's&#772;', def: 'Chordal tooth thickness' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
+      formula: `${mv('s&#772;')}${mop('=')}${mv('d')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('90&deg;'), mv('T'))}${mu(')')}`,
       cam: { x: 0, y: -130, z: 4.05 },
+    },
+    {
+      id: 'chordalAddendum', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
+      sym: 'h<sub>ac</sub>', name: 'Chordal Addendum',
+      takeaway: 'The straight vertical height from the pitch-circle chord of a tooth up to the tooth tip. It is slightly taller than the regular addendum because the pitch circle curves downward, and it sets the depth stop on a gear-tooth caliper.',
+      terms: [ { sym: 'h<sub>ac</sub>', def: 'Chordal addendum (caliper depth setting)' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 's', def: 'Circular tooth thickness', ref: 'circularThickness' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' } ],
+      formula: `${mv('h<sub>ac</sub>')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${frac(`${mv('s')}<sup>2</sup>`, `${mu('4')}${mv('d')}`)}`,
+      cam: { x: 0, y: -132, z: 4.1 },
     },
     {
       id: 'spaceWidth', cat: 'pitch', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.emerald, tint: COL.emeraldTint,
@@ -1281,6 +1289,42 @@
         break;
       }
 
+      case 'chordalAddendum': {
+        const cA = -Math.PI / 2;
+        const aL = cA - G.halfToothP;
+        const aR = cA + G.halfToothP;
+        const pL = w2s(RP1 * Math.cos(aL), RP1 * Math.sin(aL));
+        const pR = w2s(RP1 * Math.cos(aR), RP1 * Math.sin(aR));
+        const pChordMid = { x: (pL.x + pR.x) / 2, y: pL.y };
+        const pPitch = w2s(0, -RP1);
+        const pTip = w2s(0, -RA1);
+
+        ctx2d.save();
+        ctx2d.strokeStyle = COL.blue;
+        ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath();
+        ctx2d.moveTo(pL.x, pL.y);
+        ctx2d.lineTo(pR.x, pR.y);
+        ctx2d.stroke();
+
+        ctx2d.strokeStyle = COL.orange;
+        ctx2d.lineWidth = 1.1;
+        ctx2d.setLineDash([4, 3]);
+        ctx2d.beginPath();
+        ctx2d.moveTo(pL.x - 14, pTip.y);
+        ctx2d.lineTo(pR.x + 14, pTip.y);
+        ctx2d.stroke();
+        ctx2d.restore();
+
+        drawVector(ctx2d, pChordMid.x, pChordMid.y, pTip.x, pTip.y, COL.orange, 2.4, true);
+        drawDot(ctx2d, pL.x, pL.y, COL.blue, 3.8);
+        drawDot(ctx2d, pR.x, pR.y, COL.blue, 3.8);
+        drawDot(ctx2d, pPitch.x, pPitch.y, COL.blue, 3.4);
+        drawDot(ctx2d, pTip.x, pTip.y, COL.orange, 4.4);
+        drawLabelPill(ctx2d, pR.x + 16, (pChordMid.y + pTip.y) / 2, 'hac \u00B7 Chordal Addendum', COL.orange, 'left', COL.orangeTint);
+        break;
+      }
+
       case 'backlash': {
         const slotHalfAng1 = Math.PI / Z1 - G.halfToothP * mainScale;
         const toothHalfAng2 = G.halfToothP * ghostScale;
@@ -2270,12 +2314,33 @@
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 4.8);
   }
 
+  const SPUR_CORE_IDS = [
+    'addendum',
+    'dedendum',
+    'pitchDia',
+    'outsideDia',
+    'rootDia',
+    'numTeeth',
+    'circularThickness',
+    'wholeDepth',
+    'rootClearance',
+    'centerDistance',
+    'workingDepth',
+    'chordalThickness',
+    'chordalAddendum',
+    'diametralPitch',
+    'circularPitch',
+    'speedRatio',
+  ];
+
   // Register Spur Gear into Multi-Gear Catalog
   window.GEAR_REGISTRY.register({
     id: 'spur',
     name: 'Spur Gear',
     categories: SPUR_CATEGORIES,
     parts: SPUR_PARTS,
+    coreIds: SPUR_CORE_IDS,
+    tableSubtitle: '20&deg; / 25&deg; Full-Depth',
     overview: SPUR_OVERVIEW,
     render2D: renderSpur2D,
     render3D: renderSpur3D,
