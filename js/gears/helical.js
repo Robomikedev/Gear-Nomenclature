@@ -175,17 +175,17 @@
     // 2. HELIX & PRESSURE ANGLES
     // -------------------------------------------------------------------------
     {
-      id: 'helixAngle', cat: 'angles', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
+      id: 'helixAngle', cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&psi;', name: 'Helix Angle',
       takeaway: 'The slant angle measured between the gear shaft axis and the helical tooth tangent on the pitch cylinder. Its tangent equals pitch circumference pi d divided by lead L, circular pitch Pc divided by axial pitch Px, or axial thrust load Wa divided by tangential load Wt.',
       terms: [
         { sym: '&psi;', def: 'Helix angle measured from shaft axis' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust load along shaft', ref: 'axialForce' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
         { sym: '&pi;d', def: 'Pitch circumference (opposite leg)', ref: 'pitchDia' },
         { sym: 'L', def: 'Helical lead (adjacent leg)', ref: 'lead' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
-        { sym: 'W<sub>a</sub>', def: 'Axial thrust load along shaft', ref: 'axialForce' },
-        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
       ],
       formula: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>t</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
@@ -462,7 +462,7 @@
   let circPitchView = '3d';     // '3d' (3D Plane + Arc) or '2d' (2D Flat) for Pc & Pcn
   let diaPitchView = 'sameDia'; // 'sameDia' | 'cut' | '3d' for Pd
   let normDiaPitchView = 'cut'; // 'cut' | '3d' for Pdn
-  let helixAngleView = '2d';    // '2d' (Lead Triangle) | '3d' (3D Loads) for psi
+  let helixAngleView = '3d';    // '3d' (3D Forces) | '2d' (2D Lead) for psi
 
   const Z1 = 18;
   const Z2 = 14;
@@ -748,8 +748,8 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="seg-group" role="group" aria-label="Helix angle view">
-            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-ha-mode="2d">Lead Triangle</button>
-            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-ha-mode="3d">3D Loads</button>
+            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-ha-mode="3d">3D Forces</button>
+            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-ha-mode="2d">2D Lead</button>
           </div>
           ${in3D ? presetButtonsHtml() : ''}
           <div class="ctx-slider-panel">
@@ -764,10 +764,11 @@
             </div>
           ` : ''}
         </div>
+        ${in3D ? '<span class="hint-chip">Drag to orbit 3D solid</span>' : ''}
       `;
       bar.querySelectorAll('[data-ha-mode]').forEach((b) => {
         b.addEventListener('click', () => {
-          const next = b.dataset.haMode === '3d' ? '3d' : '2d';
+          const next = b.dataset.haMode === '2d' ? '2d' : '3d';
           if (helixAngleView === next) return;
           helixAngleView = next;
           if (typeof refreshView === 'function') refreshView(part, next === '3d');
@@ -3262,7 +3263,7 @@
       tangentialForce:         { Wt: 1.00, Wa: 0.28, Wr: 0.28, Wp: 0.42, Wtr: 0.24, Wn: 0.45, psi: 0.34, phit: 0.24, phin: 0.34 },
       radialForce:             { Wt: 0.46, Wa: 0.24, Wr: 1.00, Wp: 0.28, Wtr: 0.46, Wn: 0.46, psi: 0.24, phit: 0.62, phin: 0.46 },
       axialForce:              { Wt: 0.58, Wa: 1.00, Wr: 0.24, Wp: 0.78, Wtr: 0.22, Wn: 0.28, psi: 1.00, phit: 0.24, phin: 0.24 },
-      helixAngle:              { Wt: 1.00, Wa: 1.00, Wr: 0.24, Wp: 0.78, Wtr: 0.22, Wn: 0.24, psi: 1.00, phit: 0.24, phin: 0.24 },
+      helixAngle:              { Wt: 1.00, Wa: 1.00, Wr: 0.24, Wp: 0.88, Wtr: 0.22, Wn: 0.24, psi: 1.00, phit: 0.24, phin: 0.24 },
       normalForce:             { Wt: 0.68, Wa: 0.68, Wr: 0.68, Wp: 0.42, Wtr: 0.24, Wn: 1.00, psi: 0.42, phit: 0.30, phin: 0.55 },
     };
     const F = PRISM_FOCUS[part.id] || PRISM_FOCUS.normalForce;

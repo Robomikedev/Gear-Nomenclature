@@ -1272,8 +1272,8 @@ html, body {
   .gear-switcher .seg-btn {
     flex: 1;
     height: 30px;
-    padding: 0 6px;
-    font-size: 11.5px;
+    padding: 0 4px;
+    font-size: 10.5px;
     text-align: center;
   }
 
