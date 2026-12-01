@@ -524,6 +524,7 @@ html, body {
 
 .formula-card {
   width: 100%;
+  flex-shrink: 0;
   min-height: 104px;
   padding: 18px 14px;
   border: var(--line);

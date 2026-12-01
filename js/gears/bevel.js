@@ -2,7 +2,7 @@
 
 (() => {
   // ===========================================================================
-  // 1. BEVEL GEAR CATEGORIES & 24 NOMENCLATURE TERMS
+  // 1. BEVEL GEAR CATEGORIES & 25 NOMENCLATURE TERMS
   // ===========================================================================
   const BEVEL_CATEGORIES = [
     { id: 'cones',     title: '1. Pitch & Cone Geometry',     color: COL.blue },
@@ -16,7 +16,7 @@
     badge: 'OVERVIEW \u00B7 BEVEL GEAR',
     title: 'Straight Bevel Gearset',
     formula: `${mv('VR')}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}`, `${mfn('sin')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}`)}`,
-    takeaway: 'Conical gears mounted on intersecting shafts whose pitch cones roll together along a common apex. Most industrial drives use a 90 degree shaft angle (where miter gears at a 1-to-1 ratio have 45 degree pitch cones and pinions typically use at least 16 teeth to avoid undercutting), while angular bevel pairs handle acute or obtuse shaft angles.',
+    takeaway: 'Conical gears mounted on intersecting shafts whose pitch cones roll together along a common apex. Most industrial drives use a 90 degree shaft angle (where equal-tooth miter gears have 45 degree pitch cones and pinions typically use at least 16 teeth to avoid undercutting), while angular bevel pairs handle acute or obtuse shaft angles.',
     terms: [
       { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles of pinion and gear', ref: 'pitchConeAngle' },
       { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Tooth counts of pinion and gear', ref: 'pitchDia' },
@@ -33,19 +33,19 @@
     // 1. PITCH & CONE GEOMETRY
     // -------------------------------------------------------------------------
     {
-      id: 'pitchConeAngle', cat: 'cones', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
+      id: 'pitchConeAngle', cat: 'cones', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&gamma;', name: 'Pitch Cone Angle',
-      takeaway: 'The half-apex angle of a bevel gear pitch cone measured from its shaft centerline to the pitch line of contact. For standard 90 degree shafts, tan(gamma_1) equals T1 divided by T2 and gamma_2 equals 90 degrees minus gamma_1, giving 45 degrees on both cones for equal-tooth miter gears.',
+      takeaway: 'The half-apex angle of a bevel gear pitch cone measured from its shaft centerline to the shared pitch contact line. On standard 90 degree shafts, dropping a perpendicular from the outer pitch point forms a right triangle whose legs are pitch radii r1 and r2, so tan(gamma_1) equals T1 divided by T2 (45 degrees each for miter gears).',
       terms: [
         { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles of pinion and gear' },
         { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on pinion and gear', ref: 'pitchDia' },
         { sym: '&Sigma;', def: 'Shaft angle between axes', ref: 'shaftAngle' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}${mop('=')}${frac(mv('T<sub>1</sub>'), mv('T<sub>2</sub>'))}${mu('&nbsp;(at 90&deg;)')}<span style="flex-basis:100%;height:0"></span>${mfn('tan')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&Sigma;')}${mu(')')}`, `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('+')}${mfn('cos')}${mu('(')}${mv('&Sigma;')}${mu(')')}`)}`,
-      preset3d: 'threeQuarter',
+      formula: `${mfn('tan')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}${mop('=')}${frac(mv('T<sub>1</sub>'), mv('T<sub>2</sub>'))}${mu('&nbsp;(&Sigma;=90&deg;)')}<span style="flex-basis:100%;height:0"></span>${mfn('tan')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&Sigma;')}${mu(')')}`, `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('+')}${mfn('cos')}${mu('(')}${mv('&Sigma;')}${mu(')')}`)}`,
+      preset3d: 'front',
     },
     {
-      id: 'shaftAngle', cat: 'cones', mode: '3d', spin: true, color: COL.violet, tint: COL.violetTint,
+      id: 'shaftAngle', cat: 'cones', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: '&Sigma;', name: 'Shaft Angle',
       takeaway: 'The angle between the intersecting axes of the pinion and gear shafts measured in the plane containing both centerlines. It equals the sum of both pitch cone angles and is 90 degrees for standard right-angle bevel drives.',
       terms: [
@@ -54,22 +54,22 @@
         { sym: '&gamma;<sub>2</sub>', def: 'Gear pitch cone angle', ref: 'pitchConeAngle' },
       ],
       formula: `${mv('&Sigma;')}${mop('=')}${mv('&gamma;<sub>1</sub>')}${mop('+')}${mv('&gamma;<sub>2</sub>')}${mop('=')}${mu('90&deg; (standard)')}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'coneDistance', cat: 'cones', mode: '3d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'coneDistance', cat: 'cones', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'A<sub>o</sub>', name: 'Outer Cone Distance',
-      takeaway: 'The slant length measured along the pitch cone element from the cone apex to the outer back-cone pitch circle. Because both gears share the same apex and pitch line, Ao is identical for the pinion and the mating gear.',
+      takeaway: 'The slant hypotenuse measured along the pitch cone element from the common apex O to the outer pitch point. On 90 degree shafts, outer pitch radii r1 and r2 form the two perpendicular legs of this right triangle, so Ao equals half the square root of d1 squared plus d2 squared.',
       terms: [
-        { sym: 'A<sub>o</sub>', def: 'Outer cone distance (pitch cone radius)' },
+        { sym: 'A<sub>o</sub>', def: 'Outer cone distance (pitch cone hypotenuse)' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Outer pitch diameters of pinion and gear', ref: 'pitchDia' },
         { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('A<sub>o</sub>')}${mop('=')}${frac(mv('d<sub>1</sub>'), `${mu('2')}${mfn('sin')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('d<sub>2</sub>'), `${mu('2')}${mfn('sin')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}`)}${mop('=')}${frac(msqrt(`${mv('d<sub>1</sub>')}<sup>2</sup>${mop('+')}${mv('d<sub>2</sub>')}<sup>2</sup>`), mu('2'))}`,
-      preset3d: 'threeQuarter',
+      formula: `${mv('A<sub>o</sub>')}${mop('=')}${frac(mv('d<sub>1</sub>'), `${mu('2')}${mfn('sin')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}`)}${mop('=')}${frac(msqrt(`${mv('d<sub>1</sub>')}<sup>2</sup>${mop('+')}${mv('d<sub>2</sub>')}<sup>2</sup>`), mu('2'))}`,
+      preset3d: 'front',
     },
     {
-      id: 'meanConeDistance', cat: 'cones', mode: '3d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'meanConeDistance', cat: 'cones', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'A<sub>m</sub>', name: 'Mean Cone Distance',
       takeaway: 'The slant distance from the cone apex to the midpoint of the tooth face width. Gear tooth loads and mean pitch diameters are evaluated at Am because the resultant tooth force acts near the center of the face.',
       terms: [
@@ -78,40 +78,40 @@
         { sym: 'F', def: 'Tooth face width along pitch cone', ref: 'faceWidth' },
       ],
       formula: `${mv('A<sub>m</sub>')}${mop('=')}${mv('A<sub>o</sub>')}${mop('&minus;')}${frac(mv('F'), mu('2'))}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'faceAngle', cat: 'cones', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
+      id: 'faceAngle', cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&gamma;<sub>o</sub>', name: 'Face Angle',
-      takeaway: 'The angle between the gear shaft axis and the top tip cone of the bevel teeth. It equals the pitch cone angle plus the addendum angle whose tangent is outer addendum divided by outer cone distance.',
+      takeaway: 'The angle between the gear shaft axis and the outer tip cone of the bevel teeth. At the outer back cone, addendum ha stands perpendicular to cone distance Ao, forming a narrow right triangle whose apex angle is addendum angle alpha_a.',
       terms: [
         { sym: '&gamma;<sub>o</sub>', def: 'Face (tip) cone angle from shaft axis' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
-        { sym: '&alpha;<sub>a</sub>', def: 'Addendum angle' },
+        { sym: '&alpha;<sub>a</sub>', def: 'Addendum angle (opposite leg ha, adjacent leg Ao)' },
         { sym: 'h<sub>a</sub>, A<sub>o</sub>', def: 'Outer addendum and outer cone distance', ref: 'addendum' },
       ],
       formula: `${mv('&gamma;<sub>o</sub>')}${mop('=')}${mv('&gamma;')}${mop('+')}${mv('&alpha;<sub>a</sub>')}${mu(',  ')}${mfn('tan')}${mu('(')}${mv('&alpha;<sub>a</sub>')}${mu(')')}${mop('=')}${frac(mv('h<sub>a</sub>'), mv('A<sub>o</sub>'))}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'rootAngle', cat: 'cones', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
+      id: 'rootAngle', cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&gamma;<sub>r</sub>', name: 'Root Angle',
-      takeaway: 'The angle between the gear shaft axis and the bottom root cone of the tooth spaces. It equals the pitch cone angle minus the dedendum angle whose tangent is outer dedendum divided by outer cone distance.',
+      takeaway: 'The angle between the gear shaft axis and the bottom root cone of the tooth spaces. At the outer back cone, dedendum hf drops perpendicular to cone distance Ao, forming a right triangle whose apex angle is dedendum angle alpha_f.',
       terms: [
         { sym: '&gamma;<sub>r</sub>', def: 'Root cone angle from shaft axis' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
-        { sym: '&alpha;<sub>f</sub>', def: 'Dedendum angle' },
+        { sym: '&alpha;<sub>f</sub>', def: 'Dedendum angle (opposite leg hf, adjacent leg Ao)' },
         { sym: 'h<sub>f</sub>, A<sub>o</sub>', def: 'Outer dedendum and outer cone distance', ref: 'dedendum' },
       ],
       formula: `${mv('&gamma;<sub>r</sub>')}${mop('=')}${mv('&gamma;')}${mop('&minus;')}${mv('&alpha;<sub>f</sub>')}${mu(',  ')}${mfn('tan')}${mu('(')}${mv('&alpha;<sub>f</sub>')}${mu(')')}${mop('=')}${frac(mv('h<sub>f</sub>'), mv('A<sub>o</sub>'))}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
 
     // -------------------------------------------------------------------------
     // 2. DIAMETERS & BACK-CONE
     // -------------------------------------------------------------------------
     {
-      id: 'pitchDia', cat: 'diameters', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
+      id: 'pitchDia', cat: 'diameters', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'd', name: 'Outer Pitch Diameter',
       takeaway: 'The reference pitch circle diameter measured at the large outer heel of the bevel gear. Standard bevel module and diametral pitch are always specified at this outer back-cone circle.',
       terms: [
@@ -124,7 +124,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'meanPitchDia', cat: 'diameters', mode: '3d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'meanPitchDia', cat: 'diameters', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'd<sub>m</sub>', name: 'Mean Pitch Diameter',
       takeaway: 'The pitch circle diameter measured halfway along the tooth face width at mean cone distance Am. Tangential force and pitch-line velocity in power calculations use this mean diameter rather than the outer diameter.',
       terms: [
@@ -138,9 +138,9 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'outsideDia', cat: 'diameters', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
+      id: 'outsideDia', cat: 'diameters', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'd<sub>a</sub>', name: 'Outside (Crown) Diameter',
-      takeaway: 'The maximum outer diameter measured across the sharp crown tips of a bevel gear. Because the addendum projects perpendicular to the pitch cone along the back cone, two radial projections 2 ha cos(gamma) are added to the outer pitch diameter.',
+      takeaway: 'The maximum outer diameter measured across the sharp crown tips of a bevel gear. Because addendum ha stands perpendicular to the pitch cone, its radial rise is ha cos(gamma) on each side, giving da equal to d plus 2 ha cos(gamma).',
       terms: [
         { sym: 'd<sub>a</sub>', def: 'Outside diameter at the tooth crown' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
@@ -148,12 +148,12 @@
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
       ],
       formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'crownBacking', cat: 'diameters', mode: '3d', spin: true, color: COL.violet, tint: COL.violetTint,
+      id: 'crownBacking', cat: 'diameters', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'X<sub>o</sub>', name: 'Crown-to-Crossing Distance',
-      takeaway: 'The axial distance measured parallel to the gear shaft from the cone apex crossing point to the outer crown tip plane. Machinists and housing designers use Xo to locate the bevel gear axially during assembly.',
+      takeaway: 'The axial distance measured parallel to the gear shaft from the apex crossing point to the outer crown tip plane. It equals the axial pitch projection Ao cos(gamma) minus the small back-cone pullback ha sin(gamma).',
       terms: [
         { sym: 'X<sub>o</sub>', def: 'Axial distance from apex crossing to crown plane' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
@@ -161,12 +161,12 @@
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
       ],
       formula: `${mv('X<sub>o</sub>')}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'backConeRadius', cat: 'diameters', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
+      id: 'backConeRadius', cat: 'diameters', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'r<sub>v</sub>', name: 'Back-Cone Distance (Tredgold)',
-      takeaway: 'The slant length of the complementary back cone measured perpendicular to the pitch cone from the outer pitch circle to the shaft centerline. Unfolding this back cone gives the pitch radius of Tredgold equivalent spur gear.',
+      takeaway: 'The slant length of the complementary back cone measured perpendicular to the pitch cone from the outer pitch circle to the shaft centerline. In the shaded right triangle, outer pitch radius d/2 is adjacent to gamma, so rv equals d divided by 2 cos(gamma).',
       terms: [
         { sym: 'r<sub>v</sub>', def: 'Back-cone radius (equivalent spur pitch radius)' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
@@ -174,10 +174,10 @@
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
       ],
       formula: `${mv('r<sub>v</sub>')}${mop('=')}${frac(mv('d'), `${mu('2')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`)}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'virtualTeeth', cat: 'diameters', mode: '3d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'virtualTeeth', cat: 'diameters', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T<sub>v</sub>', name: 'Virtual (Formative) Teeth',
       takeaway: 'The number of teeth on Tredgold equivalent spur gear of radius rv having the same outer module or diametral pitch. Designers use Tv to look up the Lewis bending form factor Y and check undercutting limits.',
       terms: [
@@ -187,26 +187,26 @@
         { sym: 'r<sub>v</sub>', def: 'Back-cone radius', ref: 'backConeRadius' },
       ],
       formula: `${mv('T<sub>v</sub>')}${mop('=')}${frac(mv('T'), `${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`)}${mop('=')}${mu('2')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('r<sub>v</sub>')}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
 
     // -------------------------------------------------------------------------
     // 3. TOOTH PROPORTIONS & TAPER
     // -------------------------------------------------------------------------
     {
-      id: 'addendum', cat: 'depths', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
+      id: 'addendum', cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>a</sub>', name: 'Outer Addendum',
-      takeaway: 'The radial height of the bevel tooth above the pitch cone measured along the outer back cone. For equal-addendum full-depth teeth it equals one outer module or 1 divided by outer diametral pitch.',
+      takeaway: 'The radial height of the bevel tooth above the pitch cone measured perpendicular to the pitch line along the outer back cone. For equal-addendum full-depth teeth it equals one outer module or 1 divided by outer diametral pitch.',
       terms: [
         { sym: 'h<sub>a</sub>', def: 'Outer addendum at large end' },
         { sym: 'm', def: 'Outer module (metric)', ref: 'pitchDia' },
         { sym: 'P<sub>d</sub>', def: 'Outer diametral pitch (US customary)', ref: 'pitchDia' },
       ],
       formula: `${mv('h<sub>a</sub>')}${mop('=')}${mu('1.0')}${mv('m')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'dedendum', cat: 'depths', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
+      id: 'dedendum', cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'h<sub>f</sub>', name: 'Outer Dedendum',
       takeaway: 'The radial depth of the tooth space below the pitch cone measured along the outer back cone. Standard 20 degree full-depth teeth use 1.25 divided by Pd while 14.5 degree full-depth teeth use 1.157 divided by Pd.',
       terms: [
@@ -216,12 +216,12 @@
       ],
       formula: `${mv('h<sub>f</sub>')}${mop('=')}${mu('1.25')}${mv('m')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
       formula145: `${mv('h<sub>f</sub>')}${mop('=')}${mu('1.157')}${mv('m')}${mop('=')}${frac(mu('1.157'), mv('P<sub>d</sub>'))}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'wholeDepth', cat: 'depths', mode: '3d', spin: true, color: COL.ink, tint: COL.gray100,
+      id: 'wholeDepth', cat: 'depths', mode: '3d', spin: false, color: COL.ink, tint: COL.gray100,
       sym: 'h', name: 'Whole Depth',
-      takeaway: 'The total radial tooth height from the outer tip cone to the root cone along the back cone. It equals the sum of outer addendum and outer dedendum.',
+      takeaway: 'The total tooth height from the outer tip cone to the root cone along the back cone. It equals the sum of outer addendum and outer dedendum.',
       terms: [
         { sym: 'h', def: 'Outer whole depth' },
         { sym: 'h<sub>a</sub>', def: 'Outer addendum', ref: 'addendum' },
@@ -229,10 +229,10 @@
       ],
       formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${mu('2.25')}${mv('m')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
       formula145: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${mu('2.157')}${mv('m')}${mop('=')}${frac(mu('2.157'), mv('P<sub>d</sub>'))}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'workingDepth', cat: 'depths', mode: '3d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'workingDepth', cat: 'depths', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'h<sub>w</sub>', name: 'Working Depth',
       takeaway: 'The depth of engagement of the mating bevel teeth measured along the outer back cone. For standard full-depth teeth it equals twice the outer addendum, leaving root clearance c at the bottom of the space.',
       terms: [
@@ -241,10 +241,10 @@
         { sym: 'm, P<sub>d</sub>', def: 'Outer module and diametral pitch', ref: 'pitchDia' },
       ],
       formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${mu('2.0')}${mv('m')}${mop('=')}${frac(mu('2.0'), mv('P<sub>d</sub>'))}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'faceWidth', cat: 'depths', mode: '3d', spin: true, color: COL.amber, tint: COL.amberTint,
+      id: 'faceWidth', cat: 'depths', mode: '3d', spin: false, color: COL.amber, tint: COL.amberTint,
       sym: 'F', name: 'Face Width Limit',
       takeaway: 'The length of the bevel gear teeth measured along the pitch cone element. Because teeth taper toward the apex, AGMA limits face width F to the smaller of one-third the outer cone distance or 10 times the module to prevent load concentration at the small toe.',
       terms: [
@@ -253,10 +253,10 @@
         { sym: 'm, P<sub>d</sub>', def: 'Outer module and diametral pitch', ref: 'pitchDia' },
       ],
       formula: `${mv('F')}${mop('&le;')}${mfn('min')}${mu('(')}${frac(mv('A<sub>o</sub>'), mu('3'))}${mu(', ')}${mu('10')}${mv('m')}${mu(')')}${mop('=')}${mfn('min')}${mu('(')}${frac(mv('A<sub>o</sub>'), mu('3'))}${mu(', ')}${frac(mu('10'), mv('P<sub>d</sub>'))}${mu(')')}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
     {
-      id: 'meanModule', cat: 'depths', mode: '3d', spin: true, color: COL.violet, tint: COL.violetTint,
+      id: 'meanModule', cat: 'depths', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'm<sub>m</sub>', name: 'Mean Module & Pitch',
       takeaway: 'The effective tooth module and diametral pitch at the midpoint of the face width. Because tooth cross-sections scale linearly with cone distance from the apex, mean module equals outer module multiplied by Am over Ao.',
       terms: [
@@ -266,29 +266,28 @@
         { sym: 'F', def: 'Face width', ref: 'faceWidth' },
       ],
       formula: `${mv('m<sub>m</sub>')}${mop('=')}${mv('m')}${mu('(')}${frac(mv('A<sub>m</sub>'), mv('A<sub>o</sub>'))}${mu(')')}${mop('=')}${mv('m')}${mu('(')}${mu('1')}${mop('&minus;')}${frac(mv('F'), `${mu('2')}${mv('A<sub>o</sub>')}`)}${mu(')')}`,
-      preset3d: 'threeQuarter',
+      preset3d: 'front',
     },
 
     // -------------------------------------------------------------------------
     // 4. 3D FORCE COMPONENTS
     // -------------------------------------------------------------------------
     {
-      id: 'pressureAngle', cat: 'forces', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
+      id: 'pressureAngle', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;', name: 'Pressure Angle',
-      takeaway: 'The inclination angle of the straight bevel tooth flank measured in the back-cone transverse plane, typically 20 degrees on modern straight bevel gears (with 14.5 degrees on older full-depth gears and 25 degrees for high-load drives). On the 3D force prism it sits between tangential force Wt and normal tooth load Wn, so tan(phi) equals the axial-radial resultant divided by Wt.',
+      takeaway: 'The tooth flank inclination measured in the transverse plane at the mean pitch point (typically 20 degrees on modern straight bevel gears, with 14.5 degrees on older drives and 25 degrees for high loads). On the 3D force prism it sits between tangential force Wt and normal load Wn, with the axial-radial resultant Ws acting perpendicular to the pitch cone.',
       terms: [
         { sym: '&phi;', def: 'Tooth pressure angle (commonly 20 deg, 14.5 deg, or 25 deg)' },
-        { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force', ref: 'tangentialForce' },
-        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft', ref: 'axialThrustForce' },
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force perpendicular to shaft', ref: 'radialSeparatingForce' },
-        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
-        { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
+        { sym: 'W<sub>s</sub>', def: 'Separating resultant perpendicular to pitch cone (sqrt of Wa^2 + Wr^2)' },
+        { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load (hypotenuse)', ref: 'normalForce' },
+        { sym: 'W<sub>a</sub>, W<sub>r</sub>', def: 'Axial thrust and radial separating forces', ref: 'axialThrustForce' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(msqrt(`${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`), mv('W<sub>t</sub>'))}${mop('=')}${frac(mv('W<sub>a</sub>'), `${mv('W<sub>t</sub>')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mv('W<sub>t</sub>')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`)}<span style="flex-basis:100%;height:0"></span>${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>s</sub>'), mv('W<sub>t</sub>'))}${mop('=')}${frac(msqrt(`${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`), mv('W<sub>t</sub>'))}<span style="flex-basis:100%;height:0"></span>${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}`,
       preset3d: 'threeQuarter',
     },
     {
-      id: 'tangentialForce', cat: 'forces', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
+      id: 'tangentialForce', cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>t</sub>', name: 'Tangential Force (Mean Circle)',
       takeaway: 'The power-transmitting force acting tangent to the mean pitch circle of radius rm at mid-face. It equals transmitted shaft torque divided by mean pitch radius rm, or 2 times torque divided by mean pitch diameter dm.',
       terms: [
@@ -300,11 +299,11 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'axialThrustForce', cat: 'forces', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
+      id: 'axialThrustForce', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>a</sub>', name: 'Axial (Thrust) Force',
-      takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. On 90 degree shafts, the pinion axial thrust equals the mating gear radial separating force.',
+      takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. Because separating force Ws acts perpendicular to the pitch cone, Wa is the opposite leg of the gamma right triangle (Ws sin gamma). On 90 degree shafts, pinion thrust equals mating gear radial load.',
       terms: [
-        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft axis' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft axis (opposite leg of gamma triangle)' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
@@ -313,11 +312,11 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'radialSeparatingForce', cat: 'forces', mode: '3d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'radialSeparatingForce', cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>r</sub>', name: 'Radial (Separating) Force',
-      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline to separate the meshing cones. On 90 degree shafts, the pinion radial force equals the mating gear axial thrust.',
+      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline to separate the meshing cones. Because separating force Ws acts perpendicular to the pitch cone, Wr is the adjacent leg of the gamma right triangle (Ws cos gamma). On 90 degree shafts, pinion radial load equals mating gear thrust.',
       terms: [
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force perpendicular to shaft' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating force perpendicular to shaft (adjacent leg of gamma triangle)' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
@@ -326,9 +325,9 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'normalForce', cat: 'forces', mode: '3d', spin: true, color: COL.violet, tint: COL.violetTint,
+      id: 'normalForce', cat: 'forces', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'W<sub>n</sub>', name: 'Total Normal Tooth Load',
-      takeaway: 'The resultant 3D contact force acting perpendicular to the straight bevel tooth flank at the mean pitch point. Its orthogonal components are Wt, Wa, and Wr, and its magnitude equals Wt divided by cos(phi).',
+      takeaway: 'The resultant 3D contact force acting perpendicular to the straight bevel tooth flank at the mean pitch point. It is the space diagonal of the orthogonal Wt, Wa, Wr force prism and equals Wt divided by cos(phi).',
       terms: [
         { sym: 'W<sub>n</sub>', def: 'Resultant normal tooth load' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
@@ -344,7 +343,7 @@
     // 5. LEWIS STRENGTH & 3D SOLID
     // -------------------------------------------------------------------------
     {
-      id: 'lewisBendingStrength', cat: 'strength', mode: '3d', spin: true, color: COL.amber, tint: COL.amberTint,
+      id: 'lewisBendingStrength', cat: 'strength', mode: '3d', spin: false, color: COL.amber, tint: COL.amberTint,
       sym: 'F<sub>b</sub>', name: 'Lewis Bending Strength',
       takeaway: 'The allowable tangential beam load of a straight bevel tooth using Tredgold virtual tooth form factor Y and the bevel taper factor (Ao minus F) over Ao. The taper factor accounts for the narrowing tooth thickness from heel to toe.',
       terms: [
@@ -354,8 +353,8 @@
         { sym: 'Y, y', def: 'Lewis form factor evaluated at virtual teeth Tv', ref: 'virtualTeeth' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
       ],
-      formula: `${mv('F<sub>b</sub>')}${mop('=')}${frac(`${mv('S<sub>d</sub>')}${mop('&middot;')}${mv('F')}${mop('&middot;')}${mv('Y')}`, mv('P<sub>d</sub>'))}${mu('(')}${mu('1')}${mop('&minus;')}${frac(mv('F'), mv('A<sub>o</sub>'))}${mu(')')}${mop('=')}${mv('S<sub>d</sub>')}${mop('&middot;')}${mv('F')}${mop('&middot;')}${mv('y')}${mop('&middot;')}${mv('m')}${mu('(')}${frac(`${mv('A<sub>o</sub>')}${mop('&minus;')}${mv('F')}`, mv('A<sub>o</sub>'))}${mu(')')}`,
-      preset3d: 'threeQuarter',
+      formula: `${mv('F<sub>b</sub>')}${mop('=')}${frac(`${mv('S<sub>d</sub>')}${mop('&middot;')}${mv('F')}${mop('&middot;')}${mv('Y')}`, mv('P<sub>d</sub>'))}${mu('(')}${mu('1')}${mop('&minus;')}${frac(mv('F'), mv('A<sub>o</sub>'))}${mu(')')}<span style="flex-basis:100%;height:0"></span>${mv('F<sub>b</sub>')}${mop('=')}${mv('S<sub>d</sub>')}${mop('&middot;')}${mv('F')}${mop('&middot;')}${mv('y')}${mop('&middot;')}${mv('m')}${mu('(')}${frac(`${mv('A<sub>o</sub>')}${mop('&minus;')}${mv('F')}`, mv('A<sub>o</sub>'))}${mu(')')}`,
+      preset3d: 'front',
     },
     {
       id: 'bevel3D', cat: 'strength', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
@@ -397,20 +396,22 @@
   ];
 
   // ===========================================================================
-  // 2. INTERACTIVE 3D STATE & CROSS-SECTION FADE CONTROLS
+  // 2. INTERACTIVE STATE & CLEAN CONTEXT BAR CONTROLS
   // ===========================================================================
-  let bevelShaftDeg = 90;       // 60, 90, 110 deg (dynamically tilts 3D gear + section!)
+  let bevelShaftDeg = 90;       // 60, 90, 110 deg
   let bevelPhiDeg = 20;         // 14.5, 20, 25 deg for 3D force prism
-  let bevelGammaDeg = 26.57;    // 18..45 deg for 3D force prism
+  let bevelGammaDeg = 30;       // 18..45 deg for 3D force prism
   let exploded3D = false;
-  let solidAlpha = 1.0;         // 1.0 = solid 3D, 0.24 = faded 3D + cross-section, 0.0 = pure cross-section
-  let showSection = false;      // true draws the Z=0 axial cross-section & geometry overlays
+  let solidAlpha = 1.0;         // 1.0 = solid 3D, 0.20 = faded 3D + section, 0.0 = pure section
+  let showSection = false;
   let lastAutoPartKey = '__init__';
 
   const FORCE_3D_IDS = ['pressureAngle', 'tangentialForce', 'axialThrustForce', 'radialSeparatingForce', 'normalForce'];
   const DEPTH_IDS = ['addendum', 'dedendum', 'wholeDepth', 'workingDepth', 'faceWidth', 'meanModule', 'lewisBendingStrength'];
   const TREDGOLD_IDS = ['backConeRadius', 'virtualTeeth'];
-  const PINION_FOCUS_IDS = [...FORCE_3D_IDS, ...DEPTH_IDS, ...TREDGOLD_IDS];
+  const DIA_IDS = ['pitchDia', 'meanPitchDia', 'outsideDia', 'crownBacking'];
+  const ANGLE_CONES_IDS = ['faceAngle', 'rootAngle'];
+  const PINION_FOCUS_IDS = [...FORCE_3D_IDS, ...DEPTH_IDS, ...TREDGOLD_IDS, ...DIA_IDS, ...ANGLE_CONES_IDS];
 
   function isBevelPart3D() {
     return true;
@@ -421,7 +422,7 @@
       solidAlpha = 1.0;
       showSection = false;
     } else if (mode === 'fade') {
-      solidAlpha = 0.24;
+      solidAlpha = 0.20;
       showSection = true;
     } else {
       solidAlpha = 0.0;
@@ -466,10 +467,12 @@
         <button type="button" class="seg-btn ${fm === 'fade' ? 'active' : ''}" data-bfade="fade">Fade Section</button>
         <button type="button" class="seg-btn ${fm === 'section' ? 'active' : ''}" data-bfade="section">Section</button>
       </div>
-      <div class="ctx-slider-panel">
-        <span class="ctx-label">3D <span id="bFadeRead">${pct}</span>%</span>
-        <input type="range" min="0" max="100" step="5" value="${pct}" class="flat-range" id="bFadeSlider" />
-      </div>
+      ${fm === 'fade' ? `
+        <div class="ctx-slider-panel">
+          <span class="ctx-label">3D <span id="bFadeRead">${pct}</span>%</span>
+          <input type="range" min="0" max="100" step="5" value="${pct}" class="flat-range" id="bFadeSlider" />
+        </div>
+      ` : ''}
     `;
   }
 
@@ -492,6 +495,10 @@
           activePreset3D = 'front';
           targetYaw3D = PRESETS_3D.front.yaw;
           targetPitch3D = PRESETS_3D.front.pitch;
+        } else if (mode === 'solid' && activePreset3D === 'front') {
+          activePreset3D = 'threeQuarter';
+          targetYaw3D = PRESETS_3D.threeQuarter.yaw;
+          targetPitch3D = PRESETS_3D.threeQuarter.pitch;
         }
         renderBevelContextBar(part, bar, refreshView);
       });
@@ -506,10 +513,6 @@
         showSection = pct < 98;
         sFade.value = String(pct);
         rFade.textContent = String(pct);
-        const cur = getFadeMode();
-        bar.querySelectorAll('[data-bfade]').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.bfade === cur);
-        });
       };
       sFade.addEventListener('input', (e) => setFade(e.target.value));
       sFade.addEventListener('change', (e) => setFade(e.target.value));
@@ -519,10 +522,46 @@
   function renderBevelContextBar(part, bar, refreshView) {
     syncDefaultFadeForPart(part);
     bar.classList.remove('is-hidden');
-
     const id = part ? part.id : null;
-    let extraHtml = '';
 
+    // Force prism views: clean single-row bar matching Helical & Worm force prisms
+    if (id && FORCE_3D_IDS.includes(id)) {
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          ${presetButtonsHtml()}
+          <div class="seg-group" role="group" aria-label="Pressure angle">
+            <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 14.5) < 0.1 ? 'active' : ''}" data-bphi="14.5">14.5&deg;</button>
+            <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 20) < 0.1 ? 'active' : ''}" data-bphi="20">20&deg;</button>
+            <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 25) < 0.1 ? 'active' : ''}" data-bphi="25">25&deg;</button>
+          </div>
+          <div class="ctx-slider-panel">
+            <span class="ctx-label">&gamma; = <span id="bGamRead">${bevelGammaDeg.toFixed(0)}</span>&deg;</span>
+            <input type="range" min="18" max="45" step="1" value="${bevelGammaDeg}" class="flat-range" id="bGamSlider" />
+          </div>
+        </div>
+      `;
+      bindCommonBevelControls(bar, part, refreshView);
+      bar.querySelectorAll('[data-bphi]').forEach((b) => {
+        b.addEventListener('click', () => {
+          bevelPhiDeg = parseFloat(b.dataset.bphi) || 20;
+          renderBevelContextBar(part, bar, refreshView);
+        });
+      });
+      const sG = document.getElementById('bGamSlider');
+      const rG = document.getElementById('bGamRead');
+      if (sG && rG) {
+        const setG = (v) => {
+          bevelGammaDeg = Math.max(18, Math.min(45, parseFloat(v)));
+          sG.value = String(bevelGammaDeg);
+          rG.textContent = bevelGammaDeg.toFixed(0);
+        };
+        sG.addEventListener('input', (e) => setG(e.target.value));
+        sG.addEventListener('change', (e) => setG(e.target.value));
+      }
+      return true;
+    }
+
+    let extraHtml = '';
     if (!part || id === 'bevel3D') {
       extraHtml = `
         <div class="seg-group" role="group" aria-label="Shaft angle">
@@ -543,18 +582,6 @@
           <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&Sigma; 110&deg;</button>
         </div>
       `;
-    } else if (FORCE_3D_IDS.includes(id)) {
-      extraHtml = `
-        <div class="seg-group" role="group" aria-label="Pressure angle">
-          <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 14.5) < 0.1 ? 'active' : ''}" data-bphi="14.5">14.5&deg;</button>
-          <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 20) < 0.1 ? 'active' : ''}" data-bphi="20">20&deg;</button>
-          <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 25) < 0.1 ? 'active' : ''}" data-bphi="25">25&deg;</button>
-        </div>
-        <div class="ctx-slider-panel">
-          <span class="ctx-label">&gamma; = <span id="bGamRead">${bevelGammaDeg.toFixed(1)}</span>&deg;</span>
-          <input type="range" min="18" max="45" step="0.5" value="${bevelGammaDeg}" class="flat-range" id="bGamSlider" />
-        </div>
-      `;
     }
 
     bar.innerHTML = `
@@ -566,40 +593,18 @@
     `;
 
     bindCommonBevelControls(bar, part, refreshView);
-
     bar.querySelectorAll('[data-bexp]').forEach((b) => {
       b.addEventListener('click', () => {
         exploded3D = b.dataset.bexp === '1';
         renderBevelContextBar(part, bar, refreshView);
       });
     });
-
     bar.querySelectorAll('[data-bsigma]').forEach((b) => {
       b.addEventListener('click', () => {
         bevelShaftDeg = parseInt(b.dataset.bsigma, 10) || 90;
         renderBevelContextBar(part, bar, refreshView);
       });
     });
-
-    bar.querySelectorAll('[data-bphi]').forEach((b) => {
-      b.addEventListener('click', () => {
-        bevelPhiDeg = parseFloat(b.dataset.bphi) || 20;
-        renderBevelContextBar(part, bar, refreshView);
-      });
-    });
-
-    const sG = document.getElementById('bGamSlider');
-    const rG = document.getElementById('bGamRead');
-    if (sG && rG) {
-      const setG = (v) => {
-        bevelGammaDeg = Math.max(18, Math.min(45, parseFloat(v)));
-        sG.value = String(bevelGammaDeg);
-        rG.textContent = bevelGammaDeg.toFixed(1);
-      };
-      sG.addEventListener('input', (e) => setG(e.target.value));
-      sG.addEventListener('change', (e) => setG(e.target.value));
-    }
-
     return true;
   }
 
@@ -781,14 +786,19 @@
     return { x: x1, y: y2, z: z2 };
   }
 
-  function getOrthoScale() {
-    return Math.min(viewW, viewH) / 285;
-  }
+  // Dynamic scene-aware projection so every view fills the viewport cleanly
+  let activeOrthoDiv = 250;
+  let activeScreenOffX = 0;
+  let activeScreenOffY = 8;
 
   function projectOrtho(p) {
     const r = rotateOrtho(p, yaw3D, pitch3D);
-    const sc = getOrthoScale();
-    return { x: viewW / 2 + r.x * sc, y: viewH / 2 - r.y * sc + 8, z: r.z };
+    const sc = Math.min(viewW, viewH) / activeOrthoDiv;
+    return {
+      x: viewW * 0.5 + activeScreenOffX * sc + r.x * sc,
+      y: viewH * 0.5 + activeScreenOffY - r.y * sc,
+      z: r.z,
+    };
   }
 
   function attachMeshEdges(faces, stats, creaseCos = 0.86) {
@@ -859,7 +869,6 @@
 
     const ptCyl = (r, y, theta) => ({ x: r * Math.cos(theta), y, z: r * Math.sin(theta) });
 
-    // Solid rim thickness (6px back skirt) + subdivided concentric rings so Painter's Z-order stays exact even at Sigma = 110 deg (gamma2 = 80.5 deg)
     const rOutRoot = Math.max(rBore + 2.0, ao * sg - hf * cg);
     const rInRoot  = Math.max(rBore + 2.0, ai * sg - hf * scaleIn * cg);
     const yOutRoot = ao * cg + hf * sg;
@@ -901,31 +910,21 @@
       const spans = [[a0, a1], [a1, a4], [a4, a5]];
       for (let s = 0; s < spans.length; s++) {
         const [sa, sb] = spans[s];
-
-        // Subdivided flat rear disk at y = yBack (+Y outward normal)
         for (let ri = 0; ri < backRadii.length - 1; ri++) {
           const rA = backRadii[ri], rB = backRadii[ri + 1];
           addPoly([ptCyl(rA, yBack, sb), ptCyl(rB, yBack, sb), ptCyl(rB, yBack, sa), ptCyl(rA, yBack, sa)]);
         }
-
-        // Solid cylindrical outer rim skirt from yOutRoot -> yBack (+radial outward normal)
         addPoly([ptCyl(rOutRoot, yOutRoot, sa), ptCyl(rOutRoot, yBack, sa), ptCyl(rOutRoot, yBack, sb), ptCyl(rOutRoot, yOutRoot, sb)]);
-
-        // Subdivided inner front web at y = yFront (-Y outward normal)
         for (let ri = 0; ri < frontRadii.length - 1; ri++) {
           const rA = frontRadii[ri], rB = frontRadii[ri + 1];
           addPoly([ptCyl(rA, yFront, sa), ptCyl(rB, yFront, sa), ptCyl(rB, yFront, sb), ptCyl(rA, yFront, sb)]);
         }
-
-        // Inner bore cylinder wall from yFront -> yBack (inward toward Y axis)
         addPoly([ptCyl(rBore, yFront, sb), ptCyl(rBore, yBack, sb), ptCyl(rBore, yBack, sa), ptCyl(rBore, yFront, sa)]);
       }
 
-      // Outer back-cone tooth cap & inner front-cone tooth cap
       addPoly([ringPt(1.0, -hf, a4), ringPt(1.0, ha, a3), ringPt(1.0, ha, a2), ringPt(1.0, -hf, a1)]);
       addPoly([ringPt(scaleIn, -hf, a1), ringPt(scaleIn, ha, a2), ringPt(scaleIn, ha, a3), ringPt(scaleIn, -hf, a4)]);
 
-      // 3 axial slices along tapered tooth flanks, tip land & root lands (matches back-plate rings for exact Z-order)
       const prof = [[-hf, a0], [-hf, a1], [ha, a2], [ha, a3], [-hf, a4], [-hf, a5]];
       for (let sl = 0; sl < toothSlices.length; sl++) {
         const [sHi, sLo] = toothSlices[sl];
@@ -998,8 +997,7 @@
     return entry;
   }
 
-  // Transform a local +Y bevel mesh by spinning rotY around its own axis, then tilting around Z by tiltZ
-  function transformBevelFaces(mesh, rotY, tiltZ, tx, ty, tz, outList, keyLight, alpha) {
+  function transformBevelFaces(mesh, rotY, tiltZ, tx, ty, tz, outList, keyLight, alpha, neutralGray = false) {
     if (alpha <= 0.01) return;
     const cy = Math.cos(rotY), sy = Math.sin(rotY);
     const cz = Math.cos(tiltZ), sz = Math.sin(tiltZ);
@@ -1040,9 +1038,16 @@
         const opp = f.adj[e];
         edges[e] = f.creases[e] || (opp >= 0 && !isFront[opp]);
       }
-      const shade = 0.68 + 0.32 * Math.max(0, vDot(nCams[i], keyLight));
-      const [r0, g0, b0] = f.tintRgb;
-      const fill = `rgb(${Math.round(r0 * shade)},${Math.round(g0 * shade)},${Math.round(b0 * shade)})`;
+      const ndl = Math.max(0, vDot(nCams[i], keyLight));
+      let fill;
+      if (neutralGray) {
+        const g = Math.round(212 + 40 * (0.35 + 0.65 * ndl));
+        fill = `rgb(${g},${g},${g})`;
+      } else {
+        const shade = 0.68 + 0.32 * ndl;
+        const [r0, g0, b0] = f.tintRgb;
+        fill = `rgb(${Math.round(r0 * shade)},${Math.round(g0 * shade)},${Math.round(b0 * shade)})`;
+      }
       outList.push({ proj, avgZ: avgZ / kLen, fill, edges, alpha });
     }
   }
@@ -1089,8 +1094,8 @@
     ctx3d.restore();
   }
 
-  function draw3DCircleYZ(xCenter, yCenter, radius, strokeCol, lw = 2.0, dash = []) {
-    const segs = 40;
+  function draw3DCircleYZ(xCenter, yCenter, radius, strokeCol, lw = 2.2, dash = []) {
+    const segs = 44;
     ctx3d.save();
     ctx3d.strokeStyle = strokeCol;
     ctx3d.lineWidth = lw;
@@ -1113,7 +1118,7 @@
     const p3 = projectOrtho({ x: V.x + uB.x * size, y: V.y + uB.y * size, z: V.z + uB.z * size });
     ctx3d.save();
     ctx3d.strokeStyle = color;
-    ctx3d.lineWidth = 1.3;
+    ctx3d.lineWidth = 1.35;
     ctx3d.beginPath();
     ctx3d.moveTo(p1.x, p1.y); ctx3d.lineTo(p2.x, p2.y); ctx3d.lineTo(p3.x, p3.y);
     ctx3d.stroke();
@@ -1151,7 +1156,6 @@
     return pts[Math.floor(pts.length / 2)];
   }
 
-  // Draw the axial Z = 0 cross-section of a bevel gear in 3D coordinates (matches the 3D solid & rim skirt!)
   function drawAxialCrossSection3D(O, axisAng, gam, rBore, bodyFill, toothFill, strokeCol, drawMeshTooth) {
     const uAx = { x: Math.cos(axisAng), y: Math.sin(axisAng) };
     const uP1 = { x: -Math.sin(axisAng), y: Math.cos(axisAng) };
@@ -1176,7 +1180,6 @@
     const sBack    = sOutRoot + 6.0;
     const rOutRoot = Math.max(rBore + 2.0, AO_3D * sg - HF_3D * cg);
 
-    // Upper & lower solid body webs including the 6px rear rim skirt
     for (const uP of [uP1, uP2]) {
       draw3DPoly([
         ptAx(uP, sInBore, rBore),
@@ -1187,15 +1190,13 @@
       ], bodyFill, strokeCol, 1.35);
     }
 
-    // Central shaft section rectangle
     draw3DPoly([
       ptAx(uP1, sInBore - 2, rBore - 0.5),
       ptAx(uP1, sBack + 26, rBore - 0.5),
       ptAx(uP2, sBack + 26, rBore - 0.5),
       ptAx(uP2, sInBore - 2, rBore - 0.5),
-    ], 'rgba(212, 198, 246, 0.35)', COL.gray600, 1.15);
+    ], 'rgba(212, 198, 246, 0.30)', COL.gray500, 1.1);
 
-    // Upper & lower tapered tooth profiles (strictly 90 deg back/front cones)
     const meshSide = axisAng === 0 ? uP1 : uP2;
     const outerSide = axisAng === 0 ? uP2 : uP1;
     draw3DPoly([
@@ -1214,8 +1215,16 @@
   }
 
   // ===========================================================================
-  // 6. MAIN 3D BEVEL ANIMATION + FADEABLE CROSS-SECTION RENDERER
+  // 6. MAIN 3D BEVEL ANIMATION, FOCUS/FADE PRISM & RIGHT-TRIANGLE RENDERER
   // ===========================================================================
+  const PRISM_FOCUS = {
+    pressureAngle:         { Wt: 1.00, Ws: 1.00, Wn: 1.00, Wa: 0.28, Wr: 0.28, phi: 1.00, gam: 0.24 },
+    tangentialForce:       { Wt: 1.00, Ws: 0.42, Wn: 0.55, Wa: 0.26, Wr: 0.26, phi: 0.45, gam: 0.20 },
+    axialThrustForce:      { Wt: 0.42, Ws: 0.90, Wn: 0.32, Wa: 1.00, Wr: 0.55, phi: 0.30, gam: 1.00 },
+    radialSeparatingForce: { Wt: 0.42, Ws: 0.90, Wn: 0.32, Wa: 0.55, Wr: 1.00, phi: 0.30, gam: 1.00 },
+    normalForce:           { Wt: 0.78, Ws: 0.65, Wn: 1.00, Wa: 0.65, Wr: 0.65, phi: 0.72, gam: 0.38 },
+  };
+
   function renderBevel3D(part) {
     resetLabelLayout();
     ctx3d.clearRect(0, 0, viewW, viewH);
@@ -1228,22 +1237,54 @@
     const sigmaDeg = isAngleView ? bevelShaftDeg : 90;
     const pair = getBevelPair3D(sigmaDeg);
 
+    const allowExplode = !part || id === 'bevel3D';
+    const expDist = allowExplode && exploded3D ? 34 : 0;
+
+    // Scene-aware orthographic framing so EVERY view fills the stage generously
+    const isNarrow = viewW < 460;
+    if (isForceView) {
+      activeOrthoDiv = isNarrow ? 225 : 202;
+      activeScreenOffX = -8;
+      activeScreenOffY = 10;
+    } else if (id && TREDGOLD_IDS.includes(id)) {
+      activeOrthoDiv = isNarrow ? 215 : 190;
+      activeScreenOffX = 0;
+      activeScreenOffY = 12;
+    } else if (id && (DEPTH_IDS.includes(id) || ANGLE_CONES_IDS.includes(id))) {
+      activeOrthoDiv = isNarrow ? 215 : 192;
+      activeScreenOffX = 0;
+      activeScreenOffY = 10;
+    } else if (id && DIA_IDS.includes(id)) {
+      activeOrthoDiv = isNarrow ? 218 : 196;
+      activeScreenOffX = 0;
+      activeScreenOffY = 8;
+    } else {
+      activeOrthoDiv = (expDist > 0 ? 305 : 252) + (isNarrow ? 22 : 0);
+      activeScreenOffX = 0;
+      activeScreenOffY = 8;
+    }
+
     const keyLight = vNorm({ x: -0.35, y: 0.72, z: 0.62 });
     const visible = [];
 
-    // Continuous 2:1 synchronized 3D rotation
     const phaseRad = (animPhase * Math.PI) / 180;
-    const thG = phaseRad * 0.5;
+    const thG = (!part || part.spin) ? phaseRad * 0.5 : 0;
     const thP = Math.PI + Math.PI / T1_3D - thG * (T2_3D / T1_3D);
 
-    const O = sigmaDeg === 60
-      ? { x: -50, y: -34, z: 0 }
-      : sigmaDeg === 110
-      ? { x: -10, y: -6, z: 0 }
-      : { x: -20, y: -18, z: 0 };
-
-    const allowExplode = !part || id === 'bevel3D';
-    const expDist = allowExplode && exploded3D ? 34 : 0;
+    let O;
+    if (isForceView) {
+      O = { x: -34, y: -12, z: 0 };
+    } else if (id && TREDGOLD_IDS.includes(id)) {
+      O = { x: -58, y: -14, z: 0 };
+    } else if (isPinionFocus) {
+      O = { x: -56, y: -6, z: 0 };
+    } else if (sigmaDeg === 60) {
+      O = { x: -50, y: -32, z: 0 };
+    } else if (sigmaDeg === 110) {
+      O = { x: -10, y: -6, z: 0 };
+    } else {
+      O = { x: -20, y: -18, z: 0 };
+    }
 
     const uPinAx = { x: 1, y: 0, z: 0 };
     const uGearAx = { x: Math.cos(pair.sigRad), y: Math.sin(pair.sigRad), z: 0 };
@@ -1252,28 +1293,31 @@
     const O_gear = { x: O.x + expDist * uGearAx.x, y: O.y + expDist * uGearAx.y, z: O.z };
 
     const showGearSolid = !isPinionFocus;
+    const meshAlpha = isForceView ? 0.20 : solidAlpha;
+    const useNeutralGray = isForceView || (Boolean(part) && id !== 'bevel3D' && showSection);
+
     if (showGearSolid) {
-      transformBevelFaces(pair.gearMesh, thG, pair.sigRad - Math.PI / 2, O_gear.x, O_gear.y, O_gear.z, visible, keyLight, solidAlpha);
+      transformBevelFaces(pair.gearMesh, thG, pair.sigRad - Math.PI / 2, O_gear.x, O_gear.y, O_gear.z, visible, keyLight, meshAlpha, useNeutralGray);
     }
-    transformBevelFaces(pair.pinionMesh, thP, -Math.PI / 2, O_pin.x, O_pin.y, O_pin.z, visible, keyLight, solidAlpha);
+    transformBevelFaces(pair.pinionMesh, thP, -Math.PI / 2, O_pin.x, O_pin.y, O_pin.z, visible, keyLight, meshAlpha, useNeutralGray);
 
     visible.sort((a, b) => a.avgZ - b.avgZ);
 
     // Shaft centerlines meeting at common apex O
     draw3DLine(
-      { x: O.x - 16, y: O.y, z: O.z },
-      { x: O_pin.x + 150, y: O_pin.y, z: O.z },
-      'rgba(20, 20, 20, 0.42)', 1.2, [7, 4, 2, 4]
+      { x: O.x - 14, y: O.y, z: O.z },
+      { x: O_pin.x + 142, y: O_pin.y, z: O.z },
+      'rgba(20, 20, 20, 0.38)', 1.15, [7, 4, 2, 4]
     );
     if (showGearSolid) {
       draw3DLine(
-        { x: O.x - 16 * uGearAx.x, y: O.y - 16 * uGearAx.y, z: O.z },
-        { x: O_gear.x + 148 * uGearAx.x, y: O_gear.y + 148 * uGearAx.y, z: O.z },
-        'rgba(20, 20, 20, 0.42)', 1.2, [7, 4, 2, 4]
+        { x: O.x - 14 * uGearAx.x, y: O.y - 14 * uGearAx.y, z: O.z },
+        { x: O_gear.x + 142 * uGearAx.x, y: O_gear.y + 142 * uGearAx.y, z: O.z },
+        'rgba(20, 20, 20, 0.38)', 1.15, [7, 4, 2, 4]
       );
     }
 
-    // Render 3D solid faces (opaque or smoothly faded)
+    // Render 3D solid faces
     for (let i = 0; i < visible.length; i++) {
       const f = visible[i];
       const pts = f.proj;
@@ -1330,99 +1374,124 @@
     const pWorkIn  = ptPinCone(ai, -HA_3D, 1);
 
     // -------------------------------------------------------------------------
-    // A. 3D FORCE PRISM OVERLAY (phi, Wt, Wa, Wr, Wn)
+    // A. WIDE-OPEN 3D FORCE & ANGLE PRISM (MATCHES HELICAL & WORM PRISM STYLE)
+    //    Wt along -Z (upper-left) | Wr along -Y (down) | Wa along +X (right)
+    //    Triangle 1 (phi):   M -> Pt (Wt) -> Pn (Wn), opp leg = Ws = Wt tan(phi)
+    //    Triangle 2 (gamma): M -> Pr (Wr) -> Ps (Ws), opp leg = Wa = Ws sin(gamma)
     // -------------------------------------------------------------------------
     if (isForceView) {
-      if (showSection) {
-        drawAxialCrossSection3D(O, 0, gam1, pair.rBore1, 'rgba(29,78,216,0.08)', 'rgba(29,78,216,0.16)', COL.blue, true);
-        draw3DLine(O, pOutTop, COL.ink, 1.35, [5, 3]);
-      }
-
+      const F = PRISM_FOCUS[id] || PRISM_FOCUS.normalForce;
       const phiR = (bevelPhiDeg * Math.PI) / 180;
       const gamR = (bevelGammaDeg * Math.PI) / 180;
-      const M = { x: O.x + am * Math.cos(gamR), y: O.y + am * Math.sin(gamR), z: O.z };
 
-      const Lt = 88;
+      // Pitch cone ray from apex O through mean pitch point M
+      const M = { x: O.x + am * cg1, y: O.y + am * sg1, z: O.z };
+      draw3DLine(O, pOutTop, 'rgba(20, 20, 20, 0.55)', 1.35, [5, 3]);
+
+      const Lt = 100;
       const Ls = Lt * Math.tan(phiR);
       const La = Ls * Math.sin(gamR);
       const Lr = Ls * Math.cos(gamR);
 
-      const Pt  = { x: M.x,      y: M.y,      z: M.z + Lt };
+      // Wt along -Z opens both triangles cleanly into separate screen quadrants!
+      const Pt  = { x: M.x,      y: M.y,      z: M.z - Lt };
       const Pa  = { x: M.x + La, y: M.y,      z: M.z };
       const Pr  = { x: M.x,      y: M.y - Lr, z: M.z };
-      const Par = { x: M.x + La, y: M.y - Lr, z: M.z };
-      const Pta = { x: M.x + La, y: M.y,      z: M.z + Lt };
-      const Ptr = { x: M.x,      y: M.y - Lr, z: M.z + Lt };
-      const Pn  = { x: M.x + La, y: M.y - Lr, z: M.z + Lt };
+      const Ps  = { x: M.x + La, y: M.y - Lr, z: M.z };
+      const Pta = { x: M.x + La, y: M.y,      z: M.z - Lt };
+      const Ptr = { x: M.x,      y: M.y - Lr, z: M.z - Lt };
+      const Pn  = { x: M.x + La, y: M.y - Lr, z: M.z - Lt };
 
-      const boxPairs = [
+      // Shade the two primary right triangles (focus/fade by active concept)
+      draw3DPoly([M, Pt, Pn], F.phi > 0.7 ? 'rgba(185, 28, 28, 0.16)' : 'rgba(67, 56, 202, 0.06)', null);
+      draw3DPoly([M, Pr, Ps], F.gam > 0.7 ? 'rgba(15, 118, 110, 0.17)' : 'rgba(15, 118, 110, 0.06)', null);
+
+      // Dashed rectangular force prism box
+      const boxEdges = [
         [M, Pt], [M, Pa], [M, Pr],
-        [Pa, Par], [Pr, Par], [Pt, Pta], [Pt, Ptr],
-        [Pa, Pta], [Pr, Ptr], [Par, Pn], [Pta, Pn], [Ptr, Pn],
+        [Pa, Ps], [Pr, Ps], [Pt, Pta], [Pt, Ptr],
+        [Pa, Pta], [Pr, Ptr], [Ps, Pn], [Pta, Pn], [Ptr, Pn],
       ];
-      boxPairs.forEach(([a, b]) => draw3DLine(a, b, COL.gray600, 1.1, [4.5, 3]));
+      boxEdges.forEach(([a, b]) => draw3DLine(a, b, 'rgba(74, 74, 82, 0.45)', 1.05, [4.5, 3]));
 
-      const isPhiFocus = id === 'pressureAngle';
-      if (isPhiFocus) {
-        draw3DPoly([M, Pt, Pn], 'rgba(185, 28, 28, 0.14)', null);
-        draw3DRightAngle(Pt, { x: 0, y: 0, z: -Lt }, { x: La, y: -Lr, z: 0 }, 9, COL.ink);
-        draw3DArrow(Pt, Pn, COL.orange, 2.6, false, true);
-      }
+      // Right-angle markers: (1) phi triangle at Pt, (2) gamma triangle at Pr, (3) Ws perpendicular to pitch cone at M
+      const sq = Math.min(9.5, Lr * 0.35, La * 0.45);
+      ctx3d.save(); ctx3d.globalAlpha = Math.max(0.32, F.phi);
+      draw3DRightAngle(Pt, { x: 0, y: 0, z: Lt }, { x: La, y: -Lr, z: 0 }, sq, COL.orange);
+      ctx3d.restore();
+      ctx3d.save(); ctx3d.globalAlpha = Math.max(0.32, F.gam);
+      draw3DRightAngle(Pr, { x: 0, y: Lr, z: 0 }, { x: La, y: 0, z: 0 }, sq, COL.emerald);
+      draw3DRightAngle(M, { x: Math.cos(gamR), y: Math.sin(gamR), z: 0 }, { x: La, y: -Lr, z: 0 }, sq * 0.9, COL.ink);
+      ctx3d.restore();
 
-      const phiMid = draw3DAngleSector(
-        M,
-        { x: 0, y: 0, z: Lt },
-        { x: La, y: -Lr, z: Lt },
-        isPhiFocus ? 52 : 44,
-        isPhiFocus ? COL.orange : COL.violet,
-        isPhiFocus ? 'rgba(185, 28, 28, 0.24)' : 'rgba(67, 56, 202, 0.16)'
-      );
-      draw3DAngleSector(M, { x: 0, y: -Lr, z: 0 }, { x: La, y: -Lr, z: 0 }, 34, COL.orange, 'rgba(185, 28, 28, 0.14)');
+      // Angle sectors: phi (between Wt and Wn) and gamma (between Wr and Ws)
+      ctx3d.save(); ctx3d.globalAlpha = F.phi;
+      const phiMid = draw3DAngleSector(M, { x: 0, y: 0, z: -Lt }, { x: La, y: -Lr, z: -Lt }, 48, COL.orange, 'rgba(185, 28, 28, 0.24)');
+      ctx3d.restore();
+      ctx3d.save(); ctx3d.globalAlpha = F.gam;
+      const gamMid = draw3DAngleSector(M, { x: 0, y: -Lr, z: 0 }, { x: La, y: -Lr, z: 0 }, Math.min(34, Ls * 0.72), COL.emerald, 'rgba(15, 118, 110, 0.24)');
+      ctx3d.restore();
 
-      draw3DArrow(M, Pt,  COL.blue,    id === 'tangentialForce' || isPhiFocus ? 3.3 : 2.3);
-      draw3DArrow(M, Pa,  COL.orange,  id === 'axialThrustForce'              ? 3.4 : 2.1);
-      draw3DArrow(M, Pr,  COL.emerald, id === 'radialSeparatingForce'         ? 3.4 : 2.1);
-      draw3DArrow(M, Par, COL.gray600, 1.8, false, true);
-      draw3DArrow(M, Pn,  COL.violet,  id === 'normalForce' || isPhiFocus     ? 3.5 : 2.5);
+      const drawPrismVec = (a, b, col, alpha, dashed = false) => {
+        ctx3d.save();
+        ctx3d.globalAlpha = alpha;
+        draw3DArrow(a, b, col, alpha > 0.85 ? 3.2 : 2.0, false, dashed);
+        ctx3d.restore();
+      };
 
-      const sM = projectOrtho(M), sPt = projectOrtho(Pt), sPa = projectOrtho(Pa), sPr = projectOrtho(Pr), sPn = projectOrtho(Pn);
+      drawPrismVec(M,  Pt, COL.blue,    F.Wt);
+      drawPrismVec(M,  Pa, COL.orange,  F.Wa);
+      drawPrismVec(Pr, Ps, COL.orange,  F.Wa * 0.85, true);
+      drawPrismVec(M,  Pr, COL.emerald, F.Wr);
+      drawPrismVec(M,  Ps, COL.ink,     F.Ws, false);
+      drawPrismVec(Pt, Pn, COL.ink,     F.Ws * 0.85, true);
+      drawPrismVec(M,  Pn, COL.violet,  F.Wn);
+
+      const sM = projectOrtho(M), sPt = projectOrtho(Pt), sPa = projectOrtho(Pa);
+      const sPr = projectOrtho(Pr), sPs = projectOrtho(Ps), sPn = projectOrtho(Pn);
       drawDot(ctx3d, sM.x, sM.y, COL.ink, 5.0);
 
-      if (isPhiFocus) {
+      // Crisp, focused callouts matching active right triangle
+      if (id === 'pressureAngle') {
         const sWsMid = projectOrtho({ x: (Pt.x + Pn.x) * 0.5, y: (Pt.y + Pn.y) * 0.5, z: (Pt.z + Pn.z) * 0.5 });
-        drawLabelPill(ctx3d, phiMid.x - 10, phiMid.y + 18, '\u03C6 \u00B7 Pressure Angle', COL.orange, 'right', COL.orangeTint, phiMid);
-        drawLabelPill(ctx3d, sPt.x - 12, sPt.y + 10, 'Wt \u00B7 Adjacent', COL.blue, 'right', COL.blueTint, sPt);
-        drawLabelPill(ctx3d, sWsMid.x + 12, sWsMid.y - 12, 'Ws = \u221A(Wa\u00B2+Wr\u00B2)', COL.orange, 'left', COL.orangeTint, sWsMid);
-        drawLabelPill(ctx3d, sPn.x + 12, sPn.y + 14, 'Wn \u00B7 Normal Load', COL.violet, 'left', COL.violetTint, sPn);
+        drawLabelPill(ctx3d, sPt.x - 10, sPt.y - 12, 'Wt \u00B7 Adjacent', COL.blue, 'right', COL.blueTint, sPt);
+        drawLabelPill(ctx3d, sWsMid.x - 12, sWsMid.y + 8, 'Ws = Wt tan\u03C6', COL.ink, 'right', '#FFFFFF', sWsMid);
+        drawLabelPill(ctx3d, sPn.x - 10, sPn.y + 18, 'Wn \u00B7 Normal Load', COL.violet, 'right', COL.violetTint, sPn);
+        drawLabelPill(ctx3d, phiMid.x + 12, phiMid.y - 14, `\u03C6 = ${bevelPhiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, phiMid);
+      } else if (id === 'axialThrustForce' || id === 'radialSeparatingForce') {
+        drawLabelPill(ctx3d, sPa.x + 12, sPa.y - 10, 'Wa = Ws sin\u03B3', COL.orange, 'left', COL.orangeTint, sPa);
+        drawLabelPill(ctx3d, sPr.x - 12, sPr.y + 12, 'Wr = Ws cos\u03B3', COL.emerald, 'right', COL.emeraldTint, sPr);
+        drawLabelPill(ctx3d, sPs.x + 12, sPs.y + 12, 'Ws = Wt tan\u03C6', COL.ink, 'left', '#FFFFFF', sPs);
+        drawLabelPill(ctx3d, gamMid.x + 12, gamMid.y + 24, `\u03B3 = ${bevelGammaDeg.toFixed(0)}\u00B0`, COL.emerald, 'left', COL.emeraldTint, gamMid);
+        drawLabelPill(ctx3d, sPt.x - 10, sPt.y - 10, 'Wt \u00B7 Tangential', COL.blue, 'right', COL.blueTint, sPt);
       } else {
-        drawLabelPill(ctx3d, sPt.x - 10, sPt.y + 12, 'Wt \u00B7 Tangential', COL.blue,    'right', COL.blueTint,    sPt);
-        drawLabelPill(ctx3d, sPa.x + 12, sPa.y - 10, 'Wa = Wt tan\u03C6 sin\u03B3', COL.orange,  'left',  COL.orangeTint,  sPa);
-        drawLabelPill(ctx3d, sPr.x - 12, sPr.y - 8,  'Wr = Wt tan\u03C6 cos\u03B3', COL.emerald, 'right', COL.emeraldTint, sPr);
-        drawLabelPill(ctx3d, sPn.x + 12, sPn.y + 12, 'Wn = Wt / cos\u03C6', COL.violet,  'left',  COL.violetTint,  sPn);
+        drawLabelPill(ctx3d, sPt.x - 10, sPt.y - 10, 'Wt \u00B7 Tangential', COL.blue, 'right', COL.blueTint, sPt);
+        drawLabelPill(ctx3d, sPa.x + 12, sPa.y - 10, 'Wa \u00B7 Axial Thrust', COL.orange, 'left', COL.orangeTint, sPa);
+        drawLabelPill(ctx3d, sPr.x - 12, sPr.y + 14, 'Wr \u00B7 Radial', COL.emerald, 'right', COL.emeraldTint, sPr);
+        drawLabelPill(ctx3d, sPn.x - 10, sPn.y + 16, 'Wn = Wt / cos\u03C6', COL.violet, 'right', COL.violetTint, sPn);
       }
       return;
     }
 
     // -------------------------------------------------------------------------
-    // B. AXIAL CROSS-SECTION OVERLAY ON Z = 0 PLANE (WORKS BOTH ASSEMBLED & EXPLODED!)
+    // B. AXIAL CROSS-SECTION OVERLAY ON Z = 0 PLANE (ASSEMBLED & EXPLODED)
     // -------------------------------------------------------------------------
     if (showSection) {
       if (showGearSolid) {
-        drawAxialCrossSection3D(O_gear, pair.sigRad, gam2, pair.rBore2, 'rgba(15,118,110,0.12)', 'rgba(15,118,110,0.22)', COL.emerald, false);
+        drawAxialCrossSection3D(O_gear, pair.sigRad, gam2, pair.rBore2, 'rgba(15,118,110,0.10)', 'rgba(15,118,110,0.20)', COL.emerald, false);
       }
-      drawAxialCrossSection3D(O_pin, 0, gam1, pair.rBore1, 'rgba(29,78,216,0.12)', 'rgba(29,78,216,0.24)', COL.blue, true);
+      drawAxialCrossSection3D(O_pin, 0, gam1, pair.rBore1, 'rgba(29,78,216,0.10)', 'rgba(29,78,216,0.22)', COL.blue, true);
 
       if (expDist === 0) {
-        // Shared pitch cone line & opposite pitch rays from common apex O
-        draw3DLine(O, pOutTop, COL.ink, 1.8);
-        draw3DLine(O, pOutBot, 'rgba(20,20,20,0.36)', 1.15, [4, 3]);
+        draw3DLine(O, pOutTop, COL.ink, 1.7);
+        draw3DLine(O, pOutBot, 'rgba(20,20,20,0.34)', 1.1, [4, 3]);
         if (showGearSolid) {
           const gOpp = {
             x: O.x + AO_3D * Math.cos(pair.sigRad + gam2),
             y: O.y + AO_3D * Math.sin(pair.sigRad + gam2),
             z: O.z,
           };
-          draw3DLine(O, gOpp, 'rgba(20,20,20,0.36)', 1.15, [4, 3]);
+          draw3DLine(O, gOpp, 'rgba(20,20,20,0.34)', 1.1, [4, 3]);
         }
 
         if (!isPinionFocus || isAngleView) {
@@ -1432,7 +1501,6 @@
           }
         }
       } else {
-        // Exploded pitch cone rays anchored to each separated gear's shifted apex
         draw3DLine(O_pin, ptPinCone(AO_3D, 0, 1, O_pin), COL.blue, 1.3, [5, 3]);
         draw3DLine(O_pin, ptPinCone(AO_3D, 0, -1, O_pin), COL.blue, 1.1, [4, 3]);
         if (showGearSolid) {
@@ -1443,7 +1511,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // C. PART-SPECIFIC 3D GEOMETRY CALLOUTS & TRIANGLES
+    // C. PART-SPECIFIC RIGHT TRIANGLES & DIMENSION CALLOUTS
     // -------------------------------------------------------------------------
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 4.6);
 
@@ -1469,6 +1537,15 @@
     }
 
     if (id === 'pitchConeAngle' || id === 'shaftAngle') {
+      // Highlight the pitch-cone right triangle (O -> P_foot -> pOutTop) at 90 deg shaft angle
+      if (id === 'pitchConeAngle' && sigmaDeg === 90) {
+        const pFoot = { x: pOutTop.x, y: O.y, z: O.z };
+        draw3DPoly([O, pFoot, pOutTop], 'rgba(29, 78, 216, 0.13)', null);
+        draw3DRightAngle(pFoot, { x: -1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, 8.5, COL.blue);
+        draw3DArrow(pFoot, pOutTop, COL.blue, 2.2, true);
+        const sR1 = projectOrtho({ x: pFoot.x, y: (pFoot.y + pOutTop.y) * 0.5, z: 0 });
+        drawLabelPill(ctx3d, sR1.x + 14, sR1.y, 'r\u2081 = d\u2081/2', COL.blue, 'left', COL.blueTint, sR1);
+      }
       const m1 = projectOrtho({ x: O.x + 56 * Math.cos(gam1 * 0.5), y: O.y + 56 * Math.sin(gam1 * 0.5), z: 0 });
       const m2 = projectOrtho({ x: O.x + 64 * Math.cos(gam1 + gam2 * 0.5), y: O.y + 64 * Math.sin(gam1 + gam2 * 0.5), z: 0 });
       drawLabelPill(ctx3d, sO.x - 12, sO.y + 18, 'O \u00B7 Common Apex', COL.ink, 'right', '#FFFFFF', sO);
@@ -1479,48 +1556,65 @@
     }
 
     if (id === 'coneDistance' || id === 'meanConeDistance') {
-      draw3DArrow(O, pOutTop, COL.emerald, 2.7, true);
+      const pFoot = { x: pOutTop.x, y: O.y, z: O.z };
+      draw3DPoly([O, pFoot, pOutTop], 'rgba(15, 118, 110, 0.12)', null);
+      draw3DRightAngle(pFoot, { x: -1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, 8.5, COL.emerald);
+      draw3DLine(pFoot, pOutTop, COL.blue, 1.5, [4, 3]);
+      draw3DLine(O, pFoot, COL.emerald, 1.5, [4, 3]);
+      draw3DArrow(O, pOutTop, COL.emerald, 2.8, true);
+
       const sOut = projectOrtho(pOutTop), sMid = projectOrtho(pMidTop);
+      const sR1 = projectOrtho({ x: pFoot.x, y: (O.y + pOutTop.y) * 0.5, z: 0 });
+      const sR2 = projectOrtho({ x: (O.x + pFoot.x) * 0.5, y: O.y, z: 0 });
       drawDot(ctx3d, sOut.x, sOut.y, COL.emerald, 4.6);
       drawLabelPill(ctx3d, sO.x - 12, sO.y + 16, 'O \u00B7 Apex', COL.ink, 'right', '#FFFFFF', sO);
-      drawLabelPill(ctx3d, sOut.x + 12, sOut.y - 12, 'Ao \u00B7 Outer Cone Dist.', COL.emerald, 'left', COL.emeraldTint, sOut);
+      drawLabelPill(ctx3d, sOut.x + 12, sOut.y - 12, 'Ao \u00B7 Hypotenuse', COL.emerald, 'left', COL.emeraldTint, sOut);
       if (id === 'meanConeDistance') {
-        draw3DArrow(O, pMidTop, COL.violet, 2.7, true);
+        draw3DArrow(O, pMidTop, COL.violet, 2.8, true);
         drawDot(ctx3d, sMid.x, sMid.y, COL.violet, 5.0);
         drawLabelPill(ctx3d, sMid.x - 12, sMid.y - 24, 'Am = Ao \u2212 F/2', COL.violet, 'right', COL.violetTint, sMid);
+      } else {
+        drawLabelPill(ctx3d, sR1.x + 12, sR1.y, 'r\u2081 = d\u2081/2', COL.blue, 'left', COL.blueTint, sR1);
+        drawLabelPill(ctx3d, sR2.x, sR2.y + 20, 'r\u2082 = d\u2082/2', COL.emerald, 'center', COL.emeraldTint, sR2);
       }
       return;
     }
 
     if (id === 'faceAngle' || id === 'rootAngle') {
-      const targetPt = id === 'faceAngle' ? pTipOut : pRootOut;
-      draw3DArrow(O, targetPt, COL.orange, 2.5);
-      draw3DAngleSector(O, uPinAx, { x: targetPt.x - O.x, y: targetPt.y - O.y, z: 0 }, 56, COL.orange, 'rgba(185, 28, 28, 0.16)');
-      const sT = projectOrtho(targetPt);
+      const isFace = id === 'faceAngle';
+      const targetPt = isFace ? pTipOut : pRootOut;
+      draw3DPoly([O, pOutTop, targetPt], 'rgba(185, 28, 28, 0.16)', null);
+      draw3DRightAngle(pOutTop, { x: O.x - pOutTop.x, y: O.y - pOutTop.y, z: 0 }, { x: targetPt.x - pOutTop.x, y: targetPt.y - pOutTop.y, z: 0 }, 7, COL.ink);
+      draw3DArrow(O, targetPt, COL.orange, 2.6);
+      draw3DArrow(pOutTop, targetPt, COL.blue, 2.3, true);
+      draw3DAngleSector(O, uPinAx, { x: targetPt.x - O.x, y: targetPt.y - O.y, z: 0 }, 52, COL.orange, 'rgba(185, 28, 28, 0.14)');
+      const sT = projectOrtho(targetPt), sOut = projectOrtho(pOutTop);
       drawDot(ctx3d, sT.x, sT.y, COL.orange, 4.6);
       drawLabelPill(ctx3d, sO.x - 12, sO.y + 16, 'O \u00B7 Apex', COL.ink, 'right', '#FFFFFF', sO);
-      drawLabelPill(ctx3d, sT.x + 14, sT.y - 12, id === 'faceAngle' ? '\u03B3o = \u03B3 + \u03B1a (Tip Cone)' : '\u03B3r = \u03B3 \u2212 \u03B1f (Root Cone)', COL.orange, 'left', COL.orangeTint, sT);
+      drawLabelPill(ctx3d, sT.x + 14, sT.y - 14, isFace ? '\u03B3o = \u03B3 + \u03B1a (Tip Cone)' : '\u03B3r = \u03B3 \u2212 \u03B1f (Root Cone)', COL.orange, 'left', COL.orangeTint, sT);
+      drawLabelPill(ctx3d, sOut.x + 14, sOut.y + 14, isFace ? 'tan \u03B1a = ha / Ao' : 'tan \u03B1f = hf / Ao', COL.blue, 'left', COL.blueTint, sOut);
       return;
     }
 
     if (id === 'pitchDia' || id === 'meanPitchDia' || id === 'outsideDia') {
       if (id === 'outsideDia') {
-        const rCrown = AO_3D * sg1 + HA_3D * cg1;
-        const xCrown = O.x + AO_3D * cg1 - HA_3D * sg1;
-        draw3DCircleYZ(xCrown, O.y, rCrown, COL.orange, 2.2, [5, 3]);
-        draw3DArrow(pTipBot, pTipOut, COL.orange, 2.5, true);
-        const sTop = projectOrtho(pTipOut);
-        drawLabelPill(ctx3d, sTop.x + 14, sTop.y - 10, 'da = d + 2ha cos \u03B3', COL.orange, 'left', COL.orangeTint, sTop);
+        const pRiseFoot = { x: pOutTop.x, y: pTipOut.y, z: O.z };
+        draw3DPoly([pOutTop, pRiseFoot, pTipOut], 'rgba(185, 28, 28, 0.20)', COL.orange, 1.3);
+        draw3DArrow(pTipBot, pTipOut, COL.orange, 2.6, true);
+        draw3DArrow(pOutBot, pOutTop, COL.blue, 2.0, true, true);
+        const sTop = projectOrtho(pTipOut), sOut = projectOrtho(pOutTop);
+        drawLabelPill(ctx3d, sTop.x + 14, sTop.y - 12, 'da = d + 2ha cos\u03B3', COL.orange, 'left', COL.orangeTint, sTop);
+        drawLabelPill(ctx3d, sOut.x + 14, sOut.y + 14, 'd \u00B7 Pitch Dia.', COL.blue, 'left', COL.blueTint, sOut);
       } else if (id === 'meanPitchDia') {
-        draw3DCircleYZ(O.x + am * cg1, O.y, am * sg1, COL.emerald, 2.3, [5, 3]);
-        draw3DArrow(pMidBot, pMidTop, COL.emerald, 2.5, true);
+        draw3DCircleYZ(O.x + am * cg1, O.y, am * sg1, COL.emerald, 2.4, [5, 3]);
+        draw3DArrow(pMidBot, pMidTop, COL.emerald, 2.6, true);
         const sMid = projectOrtho(pMidTop);
-        drawLabelPill(ctx3d, sMid.x + 14, sMid.y - 12, 'dm = d \u2212 F sin \u03B3', COL.emerald, 'left', COL.emeraldTint, sMid);
+        drawLabelPill(ctx3d, sMid.x + 14, sMid.y - 12, 'dm = d \u2212 F sin\u03B3', COL.emerald, 'left', COL.emeraldTint, sMid);
       } else {
-        draw3DCircleYZ(O.x + AO_3D * cg1, O.y, AO_3D * sg1, COL.blue, 2.3, [5, 3]);
-        draw3DArrow(pOutBot, pOutTop, COL.blue, 2.5, true);
+        draw3DCircleYZ(O.x + AO_3D * cg1, O.y, AO_3D * sg1, COL.blue, 2.4, [5, 3]);
+        draw3DArrow(pOutBot, pOutTop, COL.blue, 2.6, true);
         const sTop = projectOrtho(pOutTop);
-        drawLabelPill(ctx3d, sTop.x + 14, sTop.y - 12, 'd = 2 Ao sin \u03B3', COL.blue, 'left', COL.blueTint, sTop);
+        drawLabelPill(ctx3d, sTop.x + 14, sTop.y - 12, 'd = 2 Ao sin\u03B3', COL.blue, 'left', COL.blueTint, sTop);
       }
       drawLabelPill(ctx3d, sO.x - 12, sO.y + 16, 'O \u00B7 Apex', COL.ink, 'right', '#FFFFFF', sO);
       return;
@@ -1528,30 +1622,35 @@
 
     if (id === 'crownBacking') {
       const pAxCrown = { x: pTipOut.x, y: O.y, z: O.z };
-      draw3DLine(pTipOut, pAxCrown, COL.violet, 1.4, [4, 3]);
-      draw3DArrow(O, pAxCrown, COL.violet, 2.7, true);
+      const pAxPitch = { x: pOutTop.x, y: O.y, z: O.z };
+      draw3DPoly([O, pAxPitch, pOutTop], 'rgba(67, 56, 202, 0.10)', null);
+      draw3DLine(pTipOut, pAxCrown, COL.violet, 1.5, [4, 3]);
+      draw3DLine(pOutTop, pAxPitch, COL.blue, 1.2, [4, 3]);
+      draw3DArrow(O, pAxCrown, COL.violet, 2.8, true);
       const sTop = projectOrtho(pTipOut), sMid = projectOrtho({ x: (O.x + pAxCrown.x) * 0.5, y: O.y, z: O.z });
       drawDot(ctx3d, sTop.x, sTop.y, COL.violet, 4.6);
       drawLabelPill(ctx3d, sO.x - 12, sO.y + 16, 'O \u00B7 Apex', COL.ink, 'right', '#FFFFFF', sO);
-      drawLabelPill(ctx3d, sMid.x, sMid.y + 24, 'Xo = Ao cos \u03B3 \u2212 ha sin \u03B3', COL.violet, 'center', COL.violetTint, sMid);
+      drawLabelPill(ctx3d, sTop.x + 12, sTop.y - 12, 'Crown Tip Plane', COL.orange, 'left', COL.orangeTint, sTop);
+      drawLabelPill(ctx3d, sMid.x, sMid.y + 24, 'Xo = Ao cos\u03B3 \u2212 ha sin\u03B3', COL.violet, 'center', COL.violetTint, sMid);
       return;
     }
 
     if (TREDGOLD_IDS.includes(id)) {
       const V = { x: O.x + AO_3D / cg1, y: O.y, z: O.z };
       const rv = AO_3D * Math.tan(gam1);
-      draw3DPoly([O, pOutTop, V], 'rgba(15, 118, 110, 0.12)', null);
-      draw3DArrow(V, pOutTop, COL.emerald, 2.6, true);
+      draw3DPoly([O, pOutTop, V], 'rgba(15, 118, 110, 0.14)', null);
+      draw3DArrow(V, pOutTop, COL.emerald, 2.7, true);
       draw3DRightAngle(pOutTop, { x: O.x - pOutTop.x, y: O.y - pOutTop.y, z: 0 }, { x: V.x - pOutTop.x, y: V.y - pOutTop.y, z: 0 }, 9, COL.ink);
 
+      // Unfolded Tredgold virtual spur arc + virtual tooth profiles centered at V
       const aBack = Math.atan2(pOutTop.y - V.y, pOutTop.x - V.x);
       ctx3d.save();
       ctx3d.strokeStyle = COL.emerald;
       ctx3d.lineWidth = 2.0;
       ctx3d.setLineDash([5, 3]);
       ctx3d.beginPath();
-      for (let i = 0; i <= 20; i++) {
-        const a = aBack - 0.52 + (i / 20) * 0.96;
+      for (let i = 0; i <= 22; i++) {
+        const a = aBack - 0.52 + (i / 22) * 0.92;
         const p = projectOrtho({ x: V.x + rv * Math.cos(a), y: V.y + rv * Math.sin(a), z: O.z });
         if (i === 0) ctx3d.moveTo(p.x, p.y);
         else ctx3d.lineTo(p.x, p.y);
@@ -1559,41 +1658,64 @@
       ctx3d.stroke();
       ctx3d.restore();
 
+      for (let k = -2; k <= 1; k++) {
+        const aC = aBack + k * 0.20;
+        const rIn = rv - HF_3D * 0.75, rOut = rv + HA_3D * 0.75;
+        const dB = 0.052, dT = 0.028;
+        draw3DPoly([
+          { x: V.x + rIn * Math.cos(aC - dB),  y: V.y + rIn * Math.sin(aC - dB),  z: O.z },
+          { x: V.x + rOut * Math.cos(aC - dT), y: V.y + rOut * Math.sin(aC - dT), z: O.z },
+          { x: V.x + rOut * Math.cos(aC + dT), y: V.y + rOut * Math.sin(aC + dT), z: O.z },
+          { x: V.x + rIn * Math.cos(aC + dB),  y: V.y + rIn * Math.sin(aC + dB),  z: O.z },
+        ], 'rgba(15, 118, 110, 0.20)', COL.emerald, 1.25);
+      }
+
       const sV = projectOrtho(V), sOut = projectOrtho(pOutTop);
       drawDot(ctx3d, sV.x, sV.y, COL.emerald, 4.8);
       drawDot(ctx3d, sOut.x, sOut.y, COL.blue, 4.5);
       drawLabelPill(ctx3d, sO.x - 10, sO.y + 18, 'O \u00B7 Apex', COL.ink, 'right', '#FFFFFF', sO);
-      drawLabelPill(ctx3d, sV.x, sV.y + 22, 'Back-Cone Vertex', COL.emerald, 'center', COL.emeraldTint, sV);
-      drawLabelPill(ctx3d, (sV.x + sOut.x) * 0.5 + 14, (sV.y + sOut.y) * 0.5 - 10, 'rv = d / (2 cos \u03B3)', COL.emerald, 'left', COL.emeraldTint);
-      drawLabelPill(ctx3d, sOut.x - 12, sOut.y - 24, id === 'virtualTeeth' ? 'Tv = T / cos \u03B3' : 'Tredgold Virtual Arc', COL.blue, 'right', COL.blueTint, sOut);
+      drawLabelPill(ctx3d, sV.x, sV.y + 24, 'Back-Cone Vertex', COL.emerald, 'center', COL.emeraldTint, sV);
+      drawLabelPill(ctx3d, (sV.x + sOut.x) * 0.5 + 14, (sV.y + sOut.y) * 0.5 - 8, 'rv = d / (2 cos\u03B3)', COL.emerald, 'left', COL.emeraldTint);
+      drawLabelPill(ctx3d, sOut.x - 14, sOut.y - 26, id === 'virtualTeeth' ? 'Tv = T / cos\u03B3' : 'Tredgold Virtual Spur Teeth', COL.blue, 'right', COL.blueTint, sOut);
       return;
     }
 
     if (DEPTH_IDS.includes(id)) {
+      draw3DLine(O, pTipOut, 'rgba(20,20,20,0.22)', 1.0, [4, 3]);
+      draw3DLine(O, pRootOut, 'rgba(20,20,20,0.22)', 1.0, [4, 3]);
       draw3DLine(pWorkIn, pWorkOut, COL.emerald, 1.5, [4, 3]);
-      draw3DArrow(pTipIn, pTipOut, COL.amber, 2.5, true);
+      draw3DRightAngle(pOutTop, { x: O.x - pOutTop.x, y: O.y - pOutTop.y, z: 0 }, { x: pTipOut.x - pOutTop.x, y: pTipOut.y - pOutTop.y, z: 0 }, 7.5, COL.ink);
+
+      const offN = { x: -sg1 * 8, y: cg1 * 8, z: 0 };
+      draw3DArrow(
+        { x: pTipIn.x + offN.x, y: pTipIn.y + offN.y, z: 0 },
+        { x: pTipOut.x + offN.x, y: pTipOut.y + offN.y, z: 0 },
+        COL.amber, 2.5, true
+      );
+
+      const offB = { x: cg1 * 9, y: sg1 * 9, z: 0 };
       const sOut = projectOrtho(pOutTop), sMid = projectOrtho(pMidTop), sTip = projectOrtho(pTipOut);
       drawDot(ctx3d, sMid.x, sMid.y, COL.violet, 4.6);
 
       if (id === 'addendum') {
-        draw3DArrow(pOutTop, pTipOut, COL.blue, 2.6, true);
-        drawLabelPill(ctx3d, sTip.x + 14, sTip.y - 12, 'ha = m = 1/Pd', COL.blue, 'left', COL.blueTint, sTip);
+        draw3DArrow({ x: pOutTop.x + offB.x, y: pOutTop.y + offB.y, z: 0 }, { x: pTipOut.x + offB.x, y: pTipOut.y + offB.y, z: 0 }, COL.blue, 2.6, true);
+        drawLabelPill(ctx3d, sTip.x + 18, sTip.y - 12, 'ha = m = 1/Pd', COL.blue, 'left', COL.blueTint, sTip);
       } else if (id === 'dedendum') {
-        draw3DArrow(pOutTop, pRootOut, COL.orange, 2.6, true);
-        drawLabelPill(ctx3d, sOut.x + 14, sOut.y + 12, formulaStd === '14_5' ? 'hf = 1.157m' : 'hf = 1.25m', COL.orange, 'left', COL.orangeTint, sOut);
+        draw3DArrow({ x: pOutTop.x + offB.x, y: pOutTop.y + offB.y, z: 0 }, { x: pRootOut.x + offB.x, y: pRootOut.y + offB.y, z: 0 }, COL.orange, 2.6, true);
+        drawLabelPill(ctx3d, sOut.x + 18, sOut.y + 14, formulaStd === '14_5' ? 'hf = 1.157m' : 'hf = 1.25m', COL.orange, 'left', COL.orangeTint, sOut);
       } else if (id === 'workingDepth') {
-        draw3DArrow(pWorkOut, pTipOut, COL.emerald, 2.6, true);
-        drawLabelPill(ctx3d, sOut.x + 14, sOut.y - 8, 'hw = 2 ha = 2m', COL.emerald, 'left', COL.emeraldTint, sOut);
+        draw3DArrow({ x: pWorkOut.x + offB.x, y: pWorkOut.y + offB.y, z: 0 }, { x: pTipOut.x + offB.x, y: pTipOut.y + offB.y, z: 0 }, COL.emerald, 2.6, true);
+        drawLabelPill(ctx3d, sOut.x + 18, sOut.y - 8, 'hw = 2 ha = 2m', COL.emerald, 'left', COL.emeraldTint, sOut);
       } else if (id === 'lewisBendingStrength') {
-        draw3DArrow(pRootOut, pTipOut, COL.amber, 2.5, true);
-        drawLabelPill(ctx3d, sOut.x + 14, sOut.y - 8, 'Taper Factor (Ao \u2212 F)/Ao', COL.amber, 'left', COL.amberTint, sMid);
+        draw3DArrow({ x: pRootOut.x + offB.x, y: pRootOut.y + offB.y, z: 0 }, { x: pTipOut.x + offB.x, y: pTipOut.y + offB.y, z: 0 }, COL.amber, 2.5, true);
+        drawLabelPill(ctx3d, sOut.x + 18, sOut.y - 8, 'Taper (Ao \u2212 F) / Ao', COL.amber, 'left', COL.amberTint, sMid);
       } else {
-        draw3DArrow(pRootOut, pTipOut, COL.ink, 2.4, true);
-        drawLabelPill(ctx3d, sOut.x + 14, sOut.y - 8, id === 'meanModule' ? 'mm = m (Am / Ao)' : 'h = ha + hf', COL.ink, 'left', '#FFFFFF', sOut);
+        draw3DArrow({ x: pRootOut.x + offB.x, y: pRootOut.y + offB.y, z: 0 }, { x: pTipOut.x + offB.x, y: pTipOut.y + offB.y, z: 0 }, COL.ink, 2.4, true);
+        drawLabelPill(ctx3d, sOut.x + 18, sOut.y - 8, id === 'meanModule' ? 'mm = m (Am / Ao)' : 'h = ha + hf', COL.ink, 'left', '#FFFFFF', sOut);
       }
 
-      const sF = projectOrtho({ x: (pTipIn.x + pTipOut.x) * 0.5, y: (pTipIn.y + pTipOut.y) * 0.5, z: 0 });
-      drawLabelPill(ctx3d, sF.x - 10, sF.y - 24, 'F \u2264 Ao / 3', COL.amber, 'right', COL.amberTint, sF);
+      const sF = projectOrtho({ x: (pTipIn.x + pTipOut.x) * 0.5 + offN.x, y: (pTipIn.y + pTipOut.y) * 0.5 + offN.y, z: 0 });
+      drawLabelPill(ctx3d, sF.x - 10, sF.y - 22, 'F \u2264 Ao / 3', COL.amber, 'right', COL.amberTint, sF);
       drawLabelPill(ctx3d, sO.x - 10, sO.y + 18, 'O \u00B7 Apex (Ao)', COL.ink, 'right', '#FFFFFF', sO);
       drawLabelPill(ctx3d, sMid.x, sMid.y + 28, 'Am = Ao \u2212 F/2', COL.violet, 'center', COL.violetTint, sMid);
     }
