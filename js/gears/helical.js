@@ -33,9 +33,9 @@
     {
       id: 'pitchDia', cat: 'geom2d', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'd', name: 'Pitch Diameter',
-      takeaway: 'The reference rolling diameter of the helical gear measured in the transverse plane perpendicular to the shaft. It equals the number of teeth divided by the diametral pitch and is always in inches when using diametral pitch.',
+      takeaway: 'The reference rolling diameter of the helical gear measured in the transverse plane perpendicular to the shaft. It is measured in inches when working with diametral pitch.',
       terms: [
-        { sym: 'd', def: 'Pitch circle diameter (in inches for Pd and Pdn)' },
+        { sym: 'd', def: 'Pitch circle diameter (in inches for P<sub>d</sub> and P<sub>dn</sub>)' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse plane)', ref: 'transverseDiametralPitch' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
@@ -73,7 +73,7 @@
     {
       id: 'numTeeth', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T', name: 'Number of Teeth',
-      takeaway: 'The total whole count of helical teeth cut around the circumference of the gear. It equals the diametral pitch multiplied by the pitch diameter.',
+      takeaway: 'The total whole count of helical teeth cut around the circumference of the gear. Combined with transverse diametral pitch, it sets the pitch diameter and gear ratio.',
       terms: [
         { sym: 'T', def: 'Number of teeth' },
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse plane)', ref: 'transverseDiametralPitch' },
@@ -87,7 +87,7 @@
     {
       id: 'normalDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'P<sub>dn</sub>', name: 'Normal Diametral Pitch',
-      takeaway: 'How many teeth fit per inch of diameter when slicing straight at 90 degrees across the slanted teeth. Slicing perpendicularly gives narrower teeth than slicing across the front face, so more teeth pack into the same span and Pdn is always larger than Pd.',
+      takeaway: 'How many teeth fit per inch of diameter when slicing straight across the slanted teeth at 90&deg;. Because a perpendicular cut sees narrower teeth than the front face, normal diametral pitch P<sub>dn</sub> is always larger than transverse diametral pitch P<sub>d</sub>.',
       terms: [
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch (tooth density in normal plane)' },
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (tooth density in transverse plane)', ref: 'transverseDiametralPitch' },
@@ -101,7 +101,7 @@
     {
       id: 'transverseDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
-      takeaway: 'How many teeth fit per inch of pitch diameter on the front face (transverse plane), equal to T divided by d. For the exact same pitch diameter, a larger Pd packs more, smaller teeth around the circle.',
+      takeaway: 'How many teeth fit per inch of pitch diameter on the flat front face perpendicular to the shaft. For the same pitch diameter, a larger transverse diametral pitch P<sub>d</sub> packs more, smaller teeth around the circle.',
       terms: [
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch of pitch diameter in transverse plane)' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
@@ -117,7 +117,7 @@
     {
       id: 'normalCircularPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'P<sub>cn</sub>', name: 'Normal Circular Pitch',
-      takeaway: 'The shortest arc distance between adjacent teeth measured on the tilted normal plane at 90 degrees to the slanted tooth helix. Because crossing straight across tilted teeth is shorter than following the plane of rotation, Pcn equals circular pitch Pc multiplied by cos(psi).',
+      takeaway: 'The shortest arc distance between adjacent teeth measured on the tilted normal plane perpendicular to the slanted tooth helix. Because crossing straight across slanted teeth is shorter than following the front rotation plane, normal circular pitch P<sub>cn</sub> is always smaller than circular pitch P<sub>c</sub>.',
       terms: [
         { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch (90 deg shortest gap across slanted teeth)' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch along the pitch circle', ref: 'transverseCircularPitch' },
@@ -131,7 +131,7 @@
     {
       id: 'transverseCircularPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'P<sub>c</sub>', name: 'Circular Pitch',
-      takeaway: 'The arc length between matching points on adjacent teeth measured along the pitch circle in the transverse plane of rotation. It is simply the full pitch circumference pi d distributed evenly across all T teeth.',
+      takeaway: 'The arc distance between matching points on adjacent teeth measured along the pitch circle in the front transverse plane of rotation. It spreads the full pitch circumference evenly across all teeth.',
       terms: [
         { sym: 'P<sub>c</sub>', def: 'Circular pitch (arc distance along pitch circle in transverse plane)' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
@@ -177,7 +177,7 @@
     {
       id: 'helixAngle', cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&psi;', name: 'Helix Angle',
-      takeaway: 'The slant angle measured between the gear shaft axis and the helical tooth tangent on the pitch cylinder. Its tangent equals pitch circumference pi d divided by lead L, circular pitch Pc divided by axial pitch Px, or axial thrust load Wa divided by tangential load Wt.',
+      takeaway: 'The slant angle measured between the gear shaft axis and the helical tooth tangent on the pitch cylinder. It governs both the unwrapped pitch triangle and the ratio of axial thrust to tangential force.',
       terms: [
         { sym: '&psi;', def: 'Helix angle measured from shaft axis' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust load along shaft', ref: 'axialForce' },
@@ -194,7 +194,7 @@
     {
       id: 'normalPressureAngle', cat: 'angles', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
-      takeaway: 'The tooth flank pressure angle measured inside the diagonal normal plane perpendicular to the slanted tooth. On the 3D rectangular force prism it sits between pitch-plane resultant Wp and total normal force Wn, giving tan(phi_n) = Wr / Wp = tan(phi_t) cos(psi).',
+      takeaway: 'The tooth flank pressure angle measured inside the diagonal normal plane perpendicular to the slanted tooth. On the 3D rectangular force prism it lies between the pitch-plane resultant W<sub>p</sub> and the total normal load W<sub>n</sub>.',
       terms: [
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
@@ -208,7 +208,7 @@
     {
       id: 'transversePressureAngle', cat: 'angles', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&phi;<sub>t</sub>', name: 'Pressure Angle',
-      takeaway: 'The standard gear pressure angle measured in the transverse plane on the flat front face perpendicular to the gear shaft. On the 3D rectangular force prism it lies on the front X-Y face between Wt and the transverse resultant, so tan(phi_t) = Wr / Wt = tan(phi_n) / cos(psi).',
+      takeaway: 'The gear pressure angle measured in the transverse plane on the flat front face perpendicular to the shaft. On the 3D rectangular force prism it lies on the front face between tangential load W<sub>t</sub> and the transverse resultant.',
       terms: [
         { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse front face plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
@@ -222,7 +222,7 @@
     {
       id: 'baseHelixAngle', cat: 'angles', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: '&psi;<sub>b</sub>', name: 'Base Helix Angle',
-      takeaway: 'The helix angle measured on the smaller base cylinder rather than the pitch cylinder. Because both cylinders share the exact same axial lead L while base circumference shrinks by cos(phi_t), tan(psi_b) equals tan(psi) multiplied by cos(phi_t).',
+      takeaway: 'The helix angle measured on the smaller base cylinder rather than the pitch cylinder. Because both cylinders share the same axial lead while the base circumference is smaller, the base helix angle is always slightly gentler than the pitch helix angle.',
       terms: [
         { sym: '&psi;<sub>b</sub>', def: 'Base cylinder helix angle' },
         { sym: '&psi;', def: 'Pitch cylinder helix angle', ref: 'helixAngle' },
@@ -239,7 +239,7 @@
     {
       id: 'addendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h<sub>a</sub>', name: 'Addendum',
-      takeaway: 'The radial tooth height projecting outward above the pitch circle to the tip circle. Standard full-depth helical gears use 1 divided by the normal diametral pitch Pdn.',
+      takeaway: 'The radial tooth height projecting outward above the pitch circle to the tip circle. Helical tooth proportions are sized from the normal diametral pitch P<sub>dn</sub> because standard hobs cut straight across the normal plane.',
       terms: [
         { sym: 'h<sub>a</sub>', def: 'Addendum height above pitch circle' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
@@ -250,7 +250,7 @@
     {
       id: 'dedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'h<sub>f</sub>', name: 'Dedendum',
-      takeaway: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Standard full-depth helical gears use 1.25 divided by the normal diametral pitch Pdn.',
+      takeaway: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Like the addendum, standard full-depth helical dedendum is sized directly from the normal diametral pitch P<sub>dn</sub>.',
       terms: [
         { sym: 'h<sub>f</sub>', def: 'Dedendum depth below pitch circle' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
@@ -261,7 +261,7 @@
     {
       id: 'wholeDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h', name: 'Whole Depth',
-      takeaway: 'The total radial tooth height measured from root circle to tip circle. It equals the sum of addendum and dedendum, or 2.25 divided by Pdn.',
+      takeaway: 'The total radial tooth height measured from the root circle to the tip circle. It combines the normal-plane addendum and dedendum heights.',
       terms: [
         { sym: 'h', def: 'Whole depth of tooth' },
         { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
@@ -274,7 +274,7 @@
     {
       id: 'workingDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>w</sub>', name: 'Working Depth',
-      takeaway: 'The radial engagement depth reached by a mating tooth inside the tooth space during meshing. It equals twice the addendum, or 2 divided by Pdn.',
+      takeaway: 'The radial engagement depth reached by a mating tooth inside the tooth space during meshing. It spans twice the addendum height above the root clearance gap.',
       terms: [
         { sym: 'h<sub>w</sub>', def: 'Working depth of engagement' },
         { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
@@ -286,7 +286,7 @@
     {
       id: 'rootClearance', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'c', name: 'Root Clearance',
-      takeaway: 'The radial bottom gap between the tip of a mating tooth and the root floor of the tooth space. It equals dedendum minus addendum, or 0.25 divided by Pdn.',
+      takeaway: 'The radial bottom gap between the tip of a mating tooth and the root floor of the tooth space. It ensures smooth lubrication and prevents tip interference at the root fillet.',
       terms: [
         { sym: 'c', def: 'Root clearance gap' },
         { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' },
@@ -299,7 +299,7 @@
     {
       id: 'virtualTeeth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T<sub>v</sub>', name: 'Virtual Number of Teeth',
-      takeaway: 'The equivalent spur gear tooth count seen on the larger osculating circle fitted to the oblique normal-plane ellipse. It is always larger than actual tooth count T by 1 divided by cos cubed of psi and governs bending strength and minimum teeth against undercutting.',
+      takeaway: 'The equivalent spur gear tooth count seen on the larger osculating circle fitted to the oblique normal-plane ellipse. It is always larger than the actual tooth count and governs Lewis bending strength and minimum teeth against undercutting.',
       terms: [
         { sym: 'T<sub>v</sub>', def: 'Virtual (formative) number of teeth' },
         { sym: 'T', def: 'Actual number of helical teeth', ref: 'numTeeth' },
@@ -315,7 +315,7 @@
     {
       id: 'centerDistance', cat: 'mesh', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'C', name: 'Center Distance',
-      takeaway: 'The perpendicular distance between the two parallel gear shaft centerlines. It equals half the sum of both pitch diameters and increases as helix angle increases for fixed Pdn and tooth counts.',
+      takeaway: 'The perpendicular distance between the two parallel gear shaft centerlines. For fixed normal pitch and tooth counts, increasing the helix angle enlarges both pitch diameters and increases center distance.',
       terms: [
         { sym: 'C', def: 'Center distance between parallel shafts' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch diameters of mating gears', ref: 'pitchDia' },
@@ -329,7 +329,7 @@
     {
       id: 'velocityRatio', cat: 'mesh', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'VR', name: 'Velocity Ratio',
-      takeaway: 'The ratio of input pinion speed to output gear speed on parallel helical shafts. It equals the driven tooth count divided by the driving tooth count, or driven pitch diameter divided by driving pitch diameter.',
+      takeaway: 'The ratio of input pinion speed to output gear speed on parallel helical shafts. It depends directly on the ratio of driven teeth to driving teeth.',
       terms: [
         { sym: 'VR', def: 'Velocity (speed) ratio' },
         { sym: '&omega;<sub>1</sub>, &omega;<sub>2</sub>', def: 'Angular speeds of pinion and gear' },
@@ -342,7 +342,7 @@
     {
       id: 'overlapRatio', cat: 'mesh', mode: '2d', spin: false, fixedPhase: 0, color: COL.amber, tint: COL.amberTint,
       sym: 'm<sub>F</sub>', name: 'Overlap Ratio',
-      takeaway: 'How many axial pitches fit across the face width of a helical gear, also called the face contact ratio. Keeping mF at least 1.0 ensures the top end of one tooth advances by at least one full circular pitch before the trailing end leaves contact across the gear face.',
+      takeaway: 'How many axial pitches fit across the face width of a helical gear, also called the face contact ratio. Keeping m<sub>F</sub> at least 1.0 ensures the leading end of one tooth advances a full circular pitch before the trailing end leaves contact.',
       terms: [
         { sym: 'm<sub>F</sub>', def: 'Overlap (face contact) ratio' },
         { sym: 'F', def: 'Gear face width', ref: 'faceWidth' },
@@ -401,7 +401,7 @@
     {
       id: 'radialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Separating Force',
-      takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both pressure angle phi_t and normal pressure angle phi_n.',
+      takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both transverse pressure angle &phi;<sub>t</sub> and normal pressure angle &phi;<sub>n</sub>.',
       terms: [
         { sym: 'W<sub>r</sub>', def: 'Radial separating force' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
@@ -415,7 +415,7 @@
     {
       id: 'axialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'W<sub>a</sub>', name: 'Axial Thrust Force',
-      takeaway: 'The sideways force pushing along the gear shaft axis caused by the slanted helical teeth. On the top pitch plane of the 3D prism it is the opposite leg to helix angle psi, requiring thrust bearings unless canceled by a herringbone gear.',
+      takeaway: 'The sideways force pushing along the gear shaft axis caused by the slanted helical teeth. On the top pitch plane of the 3D prism it is the leg opposite the helix angle &psi;, requiring thrust bearings unless canceled by a herringbone gear.',
       terms: [
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
@@ -429,7 +429,7 @@
     {
       id: 'normalForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>n</sub>', name: 'Total Normal Force',
-      takeaway: 'The true 3D contact force pressing straight perpendicular to the slanted tooth flank. It forms the full space diagonal of the rectangular force prism built from orthogonal components Wt, Wr, and Wa.',
+      takeaway: 'The true 3D contact force pressing straight perpendicular to the slanted tooth flank. It forms the full space diagonal of the rectangular force prism built from orthogonal components W<sub>t</sub>, W<sub>r</sub>, and W<sub>a</sub>.',
       terms: [
         { sym: 'W<sub>n</sub>', def: 'Total 3D normal contact force (prism space diagonal)' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },

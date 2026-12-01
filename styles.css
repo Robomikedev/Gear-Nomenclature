@@ -630,6 +630,20 @@ html, body {
   color: var(--ink-soft);
 }
 
+.fp-desc sub,
+.term-def sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: -0.22em;
+}
+
+.fp-desc sup,
+.term-def sup {
+  font-size: 0.70em;
+  line-height: 0;
+  vertical-align: 0.35em;
+}
+
 .fp-terms {
   display: flex;
   flex-direction: column;

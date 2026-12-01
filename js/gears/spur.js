@@ -39,7 +39,7 @@
     {
       id: 'outsideDia', cat: 'circles', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'd<sub>a</sub>', name: 'Outside Diameter',
-      takeaway: 'The full outer tip-to-tip diameter of the gear blank, equal to pitch diameter plus two addendums or (T + 2) divided by Pd. This formula is the same for both 14.5 degree and 20 degree pressure angles.',
+      takeaway: 'The full outer tip-to-tip diameter of the gear blank measured across the tooth crests. Standard full-depth gears use the same outside diameter proportion for both 14.5&deg; and 20&deg; pressure angles.',
       terms: [ { sym: 'd<sub>a</sub>', def: 'Outside (tip) diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(`${mv('T')}${mop('+')}${mu('2')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.02 },
@@ -55,8 +55,8 @@
     {
       id: 'pitchDia', cat: 'circles', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'd', name: 'Pitch Circle Diameter',
-      takeaway: 'The diameter of the pitch circle, often shortened to PCD. It is the primary size of a gear, equals the number of teeth divided by the diametral pitch, and is always in inches when using diametral pitch.',
-      terms: [ { sym: 'd', def: 'Pitch circle diameter (in inches for Pd)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      takeaway: 'The reference rolling diameter of the pitch circle, often shortened to PCD. It is the primary sizing dimension of a gear and is measured in inches when working with diametral pitch.',
+      terms: [ { sym: 'd', def: 'Pitch circle diameter (in inches for P<sub>d</sub>)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
@@ -79,7 +79,7 @@
     {
       id: 'baseDia', cat: 'circles', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'd<sub>b</sub>', name: 'Base Diameter',
-      takeaway: 'The full diameter of the base circle. It is always smaller than the pitch diameter and equals the pitch diameter times the cosine of the pressure angle.',
+      takeaway: 'The diameter of the smaller base circle from which the involute tooth curves are generated. It is always smaller than the pitch diameter and shrinks as the pressure angle increases.',
       terms: [ { sym: 'd<sub>b</sub>', def: 'Base circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
       formula: `${mv('d<sub>b</sub>')}${mop('=')}${mv('d')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
       cam: { x: 0, y: -22, z: 1.05 },
@@ -95,7 +95,7 @@
     {
       id: 'rootDia', cat: 'circles', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
       sym: 'd<sub>f</sub>', name: 'Root Diameter',
-      takeaway: 'The full diameter measured across the bottoms of opposite tooth spaces. It equals the pitch diameter minus two dedendums.',
+      takeaway: 'The inner diameter measured across the bottoms of opposite tooth spaces at the root circle. It defines the solid rim left beneath the gear teeth.',
       terms: [ { sym: 'd<sub>f</sub>', def: 'Root circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.5')}`, mv('P<sub>d</sub>'))}`,
       formula145: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.314')}`, mv('P<sub>d</sub>'))}`,
@@ -108,7 +108,7 @@
     {
       id: 'addendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h<sub>a</sub>', name: 'Addendum',
-      takeaway: 'The radial height of a tooth above the pitch circle to the tip circle. Standard full-depth involute gears use 1 divided by diametral pitch Pd for both 14.5 degree and 20 degree pressure angles.',
+      takeaway: 'The radial height of a tooth extending outward above the pitch circle to the tip circle. Standard full-depth involute gears use the same addendum proportion for both 14.5&deg; and 20&deg; pressure angles.',
       terms: [ { sym: 'h<sub>a</sub>', def: 'Addendum (tooth height above pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('1'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -136, z: 3.15 },
@@ -116,8 +116,8 @@
     {
       id: 'dedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'h<sub>f</sub>', name: 'Dedendum',
-      takeaway: 'The radial depth of the tooth space below the pitch circle to the root circle. Standard full-depth gears use 1.25 divided by Pd at a 20 degree pressure angle and 1.157 divided by Pd at a 14.5 degree pressure angle.',
-      takeaway145: 'The radial depth of the tooth space below the pitch circle to the root circle. Standard full-depth gears use 1.157 divided by Pd at a 14.5 degree pressure angle and 1.25 divided by Pd at a 20 degree pressure angle.',
+      takeaway: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Standard full-depth gears cut a deeper dedendum at 20&deg; than at 14.5&deg; to provide extra root clearance and fillet room.',
+      takeaway145: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Standard 14.5&deg; full-depth gears use a slightly shallower dedendum than 20&deg; gears.',
       terms: [ { sym: 'h<sub>f</sub>', def: 'Dedendum (depth below pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
       formula145: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.157'), mv('P<sub>d</sub>'))}`,
@@ -126,8 +126,8 @@
     {
       id: 'wholeDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h', name: 'Whole Depth',
-      takeaway: 'The total radial height of the tooth from the root circle to the tip circle, equal to addendum plus dedendum. Whole depth is 2.25 divided by Pd for a 20 degree pressure angle and 2.157 divided by Pd for a 14.5 degree pressure angle.',
-      takeaway145: 'The total radial height of the tooth from the root circle to the tip circle, equal to addendum plus dedendum. Whole depth is 2.157 divided by Pd for a 14.5 degree pressure angle and 2.25 divided by Pd for a 20 degree pressure angle.',
+      takeaway: 'The total radial height of a tooth measured from the root circle to the tip circle. Standard 20&deg; full-depth teeth are slightly taller overall than 14.5&deg; teeth because of their larger root clearance.',
+      takeaway145: 'The total radial height of a tooth measured from the root circle to the tip circle. Standard 14.5&deg; full-depth teeth are slightly shorter overall than 20&deg; teeth because of their smaller root clearance.',
       terms: [ { sym: 'h', def: 'Whole depth (total tooth height)' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
       formula145: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.157'), mv('P<sub>d</sub>'))}`,
@@ -136,7 +136,7 @@
     {
       id: 'workingDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>w</sub>', name: 'Working Depth',
-      takeaway: 'The radial depth a mating tooth extends into the tooth space during mesh. Equal to twice the addendum (2 divided by Pd), this proportion is identical for both 14.5 degree and 20 degree pressure angles.',
+      takeaway: 'The radial depth a mating tooth extends into the tooth space during mesh. Standard full-depth gears use the same working depth for both 14.5&deg; and 20&deg; pressure angles.',
       terms: [ { sym: 'h<sub>w</sub>', def: 'Working depth (depth of engagement)' }, { sym: 'h<sub>a1</sub>, h<sub>a2</sub>', def: 'Addendums of the mating gears', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('2'), mv('P<sub>d</sub>'))}`,
       cam: { x: 12, y: -128, z: 3.0 },
@@ -144,8 +144,8 @@
     {
       id: 'rootClearance', cat: 'depths', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.orange, tint: COL.orangeTint,
       sym: 'c', name: 'Root Clearance',
-      takeaway: 'The radial bottom gap between the tip of a mating tooth and the root circle of the tooth space. For a 20 degree pressure angle standard clearance is 0.25 divided by Pd, while a 14.5 degree pressure angle uses 0.157 divided by Pd.',
-      takeaway145: 'The radial bottom gap between the tip of a mating tooth and the root circle of the tooth space. For a 14.5 degree pressure angle standard clearance is 0.157 divided by Pd, compared to 0.25 divided by Pd for a 20 degree pressure angle.',
+      takeaway: 'The radial bottom gap left between the tip of a mating tooth and the root floor of the tooth space. Standard 20&deg; gears provide a wider clearance gap than 14.5&deg; gears to allow lubrication and a stronger root fillet.',
+      takeaway145: 'The radial bottom gap left between the tip of a mating tooth and the root floor of the tooth space. Standard 14.5&deg; gears use a narrower clearance gap than 20&deg; gears.',
       terms: [ { sym: 'c', def: 'Root clearance (bottom gap)' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.25'), mv('P<sub>d</sub>'))}`,
       formula145: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.157'), mv('P<sub>d</sub>'))}`,
@@ -166,7 +166,7 @@
     {
       id: 'diametralPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
-      takeaway: 'The primary measure of tooth size, counting how many teeth fit per inch of pitch diameter. A larger Pd means smaller teeth, mating gears must share the same Pd, and Pd multiplied by circular pitch Pc always equals pi.',
+      takeaway: 'The primary US customary measure of tooth size, counting how many teeth fit per inch of pitch diameter. A larger P<sub>d</sub> means smaller, finer teeth, and mating gears must share the exact same diametral pitch.',
       terms: [ { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'd', def: 'Pitch circle diameter in inches', ref: 'pitchDia' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' } ],
       formula: `${mv('P<sub>d</sub>')}${mop('=')}${frac(mv('T'), mv('d'))}${mu(',&nbsp;&nbsp;')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('P<sub>c</sub>')}${mop('=')}${mu('&pi;')}`,
       cam: { x: 0, y: -40, z: 1.28 },
@@ -174,7 +174,7 @@
     {
       id: 'numTeeth', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T', name: 'Number of Teeth',
-      takeaway: 'The total whole number of teeth around the outside of a gear. It equals the diametral pitch multiplied by the pitch diameter.',
+      takeaway: 'The total whole count of teeth cut around the circumference of a gear. Combined with diametral pitch, it sets the pitch diameter and gear ratio.',
       terms: [ { sym: 'T', def: 'Number of teeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' } ],
       formula: `${mv('T')}${mop('=')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('d')}`,
       cam: { x: 0, y: -16, z: 1.05 },
@@ -182,7 +182,7 @@
     {
       id: 'circularPitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'P<sub>c</sub>', name: 'Circular Pitch',
-      takeaway: 'The curved distance measured along the pitch circle from one point on a tooth to the exact same spot on the next tooth. Multiplying Pd by Pc always equals pi.',
+      takeaway: 'The curved arc distance measured along the pitch circle from a point on one tooth to the matching point on the next tooth. Coarser teeth have a larger circular pitch and a smaller diametral pitch.',
       terms: [ { sym: 'P<sub>c</sub>', def: 'Circular pitch' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('P<sub>c</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}${mop('=')}${frac(mu('&pi;'), mv('P<sub>d</sub>'))}`,
       cam: { x: 24, y: -124, z: 2.8 },
@@ -198,7 +198,7 @@
     {
       id: 'circularThickness', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 's', name: 'Circular Thickness',
-      takeaway: 'The arc thickness of a single tooth measured along the pitch circle. Theoretical zero-backlash circular tooth thickness is half the circular pitch, or pi divided by 2 Pd (1.5708 divided by Pd), for both 14.5 degree and 20 degree pressure angles.',
+      takeaway: 'The curved arc thickness of a single tooth measured along the pitch circle. For theoretical zero-backlash gears, the tooth thickness and space width each occupy exactly half of one circular pitch.',
       terms: [ { sym: 's', def: 'Circular tooth thickness' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('s')}${mop('=')}${frac(mv('P<sub>c</sub>'), mu('2'))}${mop('=')}${frac(mu('&pi;'), `${mu('2')}${mv('P<sub>d</sub>')}`)}${mop('&approx;')}${frac(mu('1.5708'), mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -128, z: 3.65 },
@@ -274,7 +274,7 @@
     {
       id: 'filletRadius', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'r<sub>f</sub>', name: 'Fillet Radius',
-      takeaway: 'The concave curve radius at the base of the tooth flank where it blends into the root circle. Standard full-depth proportion tables specify 0.3 divided by Pd for both 14.5 degree and 20 degree pressure angles to reduce root bending stress.',
+      takeaway: 'The concave curve radius at the base of the tooth flank where it blends smoothly into the root circle. A generous fillet radius lowers stress concentration and prevents fatigue cracking at the root.',
       terms: [ { sym: 'r<sub>f</sub>', def: 'Root fillet radius' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('r<sub>f</sub>')}${mop('=')}${frac(mu('0.3'), mv('P<sub>d</sub>'))}`,
       formula145: `${mv('r<sub>f</sub>')}${mop('&approx;')}${frac(mu('0.209'), mv('P<sub>d</sub>'))}`,
@@ -299,7 +299,7 @@
     {
       id: 'stubTeeth', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'Stub', name: 'Stub Teeth',
-      takeaway: 'Shorter, stockier gear teeth made with a smaller addendum of 0.8 divided by Pd and a dedendum of 1.0 divided by Pd. Because they are shorter, they resist bending better under heavy shock loads.',
+      takeaway: 'Shorter, stockier gear teeth made with reduced addendum and dedendum heights. Because the teeth are shorter and wider at the base, they resist bending better under heavy shock loads.',
       terms: [ { sym: 'h<sub>a</sub>', def: 'Stub tooth addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Stub tooth dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.8'), mv('P<sub>d</sub>'))}${mu(',&nbsp;&nbsp;')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -126, z: 3.35 },
@@ -311,8 +311,8 @@
     {
       id: 'backlash', cat: 'mesh', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.orange, tint: COL.orangeTint,
       sym: 'j<sub>t</sub>', name: 'Circumferential Backlash',
-      takeaway: 'The circumferential play or gap between the non-driving flank of a tooth and the mating tooth space on the pitch circle. Standard proportion tables specify 0.035 divided by Pd for a 20 degree pressure angle and 0.141 divided by Pd for a 14.5 degree pressure angle.',
-      takeaway145: 'The circumferential play or gap between the non-driving flank of a tooth and the mating tooth space on the pitch circle. Standard proportion tables specify 0.141 divided by Pd for a 14.5 degree pressure angle and 0.035 divided by Pd for a 20 degree pressure angle.',
+      takeaway: 'The small circumferential play or gap between the non-driving flank of a tooth and the mating tooth space along the pitch circle. It prevents jamming from thermal expansion and allows a lubricant film, with tighter standard allowances on 20&deg; gears than on 14.5&deg; gears.',
+      takeaway145: 'The small circumferential play or gap between the non-driving flank of a tooth and the mating tooth space along the pitch circle. Standard 14.5&deg; proportion tables specify a wider nominal backlash allowance than 20&deg; tables.',
       formula145: `${mv('B')}${mop('=')}${frac(mu('0.141'), mv('P<sub>d</sub>'))}`,
       terms: [ { sym: 'j<sub>t</sub>', def: 'Circumferential backlash' }, { sym: 'e<sub>2</sub>', def: 'Space width of mating gear', ref: 'spaceWidth' }, { sym: 's<sub>1</sub>', def: 'Circular thickness of mating tooth', ref: 'circularThickness' } ],
       formula: `${mv('B')}${mop('=')}${frac(mu('0.035'), mv('P<sub>d</sub>'))}`,
@@ -369,7 +369,7 @@
     {
       id: 'pressureAngle', cat: 'mesh', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: '&alpha;', name: 'Pressure Angle',
-      takeaway: 'The angle between the line of action and the pitch-circle tangent at the pitch point, showing how steeply the teeth push against each other. On the force right triangle at the pitch point, its tangent equals radial force Wr over tangential force Wt, its cosine equals Wt over normal force Wn (and base diameter db over pitch diameter d), and its sine equals Wr over Wn.',
+      takeaway: 'The angle between the line of action and the pitch-circle tangent at the pitch point, showing how steeply the teeth push against each other. On the pitch-point force right triangle, it sets the split between useful turning force and inward separating force, with common board exam values of 14.5&deg;, 20&deg;, and 25&deg;.',
       terms: [
         { sym: '&alpha;', def: 'Standard pressure angle (14.5, 20, or 25 deg)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },

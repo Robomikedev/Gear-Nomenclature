@@ -16,12 +16,12 @@
     badge: 'OVERVIEW \u00B7 BEVEL GEAR',
     title: 'Straight Bevel Gearset',
     formula: `${mv('VR')}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}`, `${mfn('sin')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}`)}`,
-    takeaway: 'Conical gears mounted on intersecting shafts whose pitch cones roll together along a common apex. Most industrial drives use a 90 degree shaft angle (where equal-tooth miter gears have 45 degree pitch cones and pinions typically use at least 16 teeth to avoid undercutting), while angular bevel pairs handle acute or obtuse shaft angles.',
+    takeaway: 'Conical gears mounted on intersecting shafts whose pitch cones roll together along a common apex. Most industrial drives use a 90&deg; shaft angle (where equal-tooth miter gears have 45&deg; pitch cones and pinions typically use at least 16 teeth to avoid undercutting), while angular bevel pairs handle acute or obtuse shaft angles.',
     terms: [
       { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles of pinion and gear', ref: 'pitchConeAngle' },
       { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Tooth counts of pinion and gear', ref: 'pitchDia' },
       { sym: 'A<sub>o</sub>', def: 'Outer cone distance from apex to pitch circle', ref: 'coneDistance' },
-      { sym: '&Sigma;', def: 'Shaft angle between intersecting axes (commonly 90 deg)', ref: 'shaftAngle' },
+      { sym: '&Sigma;', def: 'Shaft angle between intersecting axes (commonly 90&deg;)', ref: 'shaftAngle' },
     ],
     defaultCam: { x: 0, y: 0, z: 0.94 },
     preset3d: 'threeQuarter',
@@ -35,7 +35,7 @@
     {
       id: 'pitchConeAngle', cat: 'cones', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&gamma;', name: 'Pitch Cone Angle',
-      takeaway: 'The half-apex angle of a bevel gear pitch cone measured from its shaft centerline to the shared pitch contact line. On standard 90 degree shafts, dropping a perpendicular from the outer pitch point forms a right triangle whose legs are pitch radii r1 and r2, so tan(gamma_1) equals T1 divided by T2 (45 degrees each for miter gears).',
+      takeaway: 'The half-apex angle of a bevel gear pitch cone measured from its shaft centerline to the shared pitch contact line. On standard 90&deg; shafts, the two pitch cone angles are complementary and equal 45&deg; each for equal-tooth miter gears.',
       terms: [
         { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles of pinion and gear' },
         { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on pinion and gear', ref: 'pitchDia' },
@@ -47,7 +47,7 @@
     {
       id: 'shaftAngle', cat: 'cones', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: '&Sigma;', name: 'Shaft Angle',
-      takeaway: 'The angle between the intersecting axes of the pinion and gear shafts measured in the plane containing both centerlines. It equals the sum of both pitch cone angles and is 90 degrees for standard right-angle bevel drives.',
+      takeaway: 'The angle between the intersecting axes of the pinion and gear shafts measured in the plane containing both centerlines. It spans both pitch cone angles together and is 90&deg; for standard right-angle bevel drives.',
       terms: [
         { sym: '&Sigma;', def: 'Angle between intersecting shaft centerlines' },
         { sym: '&gamma;<sub>1</sub>', def: 'Pinion pitch cone angle', ref: 'pitchConeAngle' },
@@ -59,7 +59,7 @@
     {
       id: 'coneDistance', cat: 'cones', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'A<sub>o</sub>', name: 'Outer Cone Distance',
-      takeaway: 'The slant hypotenuse measured along the pitch cone element from the common apex O to the outer pitch point. On 90 degree shafts, outer pitch radii r1 and r2 form the two perpendicular legs of this right triangle, so Ao equals half the square root of d1 squared plus d2 squared.',
+      takeaway: 'The slant hypotenuse measured along the pitch cone element from the common apex to the outer pitch point. On 90&deg; shafts, the pinion and gear outer pitch radii form the two perpendicular legs of this shared right triangle.',
       terms: [
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance (pitch cone hypotenuse)' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Outer pitch diameters of pinion and gear', ref: 'pitchDia' },
@@ -71,7 +71,7 @@
     {
       id: 'meanConeDistance', cat: 'cones', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'A<sub>m</sub>', name: 'Mean Cone Distance',
-      takeaway: 'The slant distance from the cone apex to the midpoint of the tooth face width. Gear tooth loads and mean pitch diameters are evaluated at Am because the resultant tooth force acts near the center of the face.',
+      takeaway: 'The slant distance from the cone apex to the midpoint of the tooth face width. Tooth loads and mean pitch diameters are evaluated here because the resultant mesh force acts near mid-face.',
       terms: [
         { sym: 'A<sub>m</sub>', def: 'Mean cone distance to mid-face' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
@@ -83,11 +83,11 @@
     {
       id: 'faceAngle', cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&gamma;<sub>o</sub>', name: 'Face Angle',
-      takeaway: 'The angle between the gear shaft axis and the outer tip cone of the bevel teeth. At the outer back cone, addendum ha stands perpendicular to cone distance Ao, forming a narrow right triangle whose apex angle is addendum angle alpha_a.',
+      takeaway: 'The angle between the gear shaft axis and the outer tip cone of the bevel teeth. At the outer back cone, the addendum rises perpendicular to the pitch cone, forming a narrow right triangle at the apex.',
       terms: [
         { sym: '&gamma;<sub>o</sub>', def: 'Face (tip) cone angle from shaft axis' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
-        { sym: '&alpha;<sub>a</sub>', def: 'Addendum angle (opposite leg ha, adjacent leg Ao)' },
+        { sym: '&alpha;<sub>a</sub>', def: 'Addendum angle (opposite outer addendum)' },
         { sym: 'h<sub>a</sub>, A<sub>o</sub>', def: 'Outer addendum and outer cone distance', ref: 'addendum' },
       ],
       formula: `${mv('&gamma;<sub>o</sub>')}${mop('=')}${mv('&gamma;')}${mop('+')}${mv('&alpha;<sub>a</sub>')}${mu(',  ')}${mfn('tan')}${mu('(')}${mv('&alpha;<sub>a</sub>')}${mu(')')}${mop('=')}${frac(mv('h<sub>a</sub>'), mv('A<sub>o</sub>'))}`,
@@ -96,11 +96,11 @@
     {
       id: 'rootAngle', cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&gamma;<sub>r</sub>', name: 'Root Angle',
-      takeaway: 'The angle between the gear shaft axis and the bottom root cone of the tooth spaces. At the outer back cone, dedendum hf drops perpendicular to cone distance Ao, forming a right triangle whose apex angle is dedendum angle alpha_f.',
+      takeaway: 'The angle between the gear shaft axis and the bottom root cone of the tooth spaces. At the outer back cone, the dedendum drops perpendicular to the pitch cone, forming a narrow right triangle below the pitch line.',
       terms: [
         { sym: '&gamma;<sub>r</sub>', def: 'Root cone angle from shaft axis' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
-        { sym: '&alpha;<sub>f</sub>', def: 'Dedendum angle (opposite leg hf, adjacent leg Ao)' },
+        { sym: '&alpha;<sub>f</sub>', def: 'Dedendum angle (opposite outer dedendum)' },
         { sym: 'h<sub>f</sub>, A<sub>o</sub>', def: 'Outer dedendum and outer cone distance', ref: 'dedendum' },
       ],
       formula: `${mv('&gamma;<sub>r</sub>')}${mop('=')}${mv('&gamma;')}${mop('&minus;')}${mv('&alpha;<sub>f</sub>')}${mu(',  ')}${mfn('tan')}${mu('(')}${mv('&alpha;<sub>f</sub>')}${mu(')')}${mop('=')}${frac(mv('h<sub>f</sub>'), mv('A<sub>o</sub>'))}`,
@@ -126,7 +126,7 @@
     {
       id: 'meanPitchDia', cat: 'diameters', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'd<sub>m</sub>', name: 'Mean Pitch Diameter',
-      takeaway: 'The pitch circle diameter measured halfway along the tooth face width at mean cone distance Am. Tangential force and pitch-line velocity in power calculations use this mean diameter rather than the outer diameter.',
+      takeaway: 'The pitch circle diameter measured halfway along the tooth face width at the mean cone distance. Tangential force and pitch-line velocity in power calculations use this mid-face diameter rather than the outer diameter.',
       terms: [
         { sym: 'd<sub>m</sub>', def: 'Mean pitch diameter at mid-face' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
@@ -140,7 +140,7 @@
     {
       id: 'outsideDia', cat: 'diameters', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'd<sub>a</sub>', name: 'Outside (Crown) Diameter',
-      takeaway: 'The maximum outer diameter measured across the sharp crown tips of a bevel gear. Because addendum ha stands perpendicular to the pitch cone, its radial rise is ha cos(gamma) on each side, giving da equal to d plus 2 ha cos(gamma).',
+      takeaway: 'The maximum outer diameter measured across the sharp crown tips of a bevel gear. Because the addendum projects perpendicular to the tilted pitch cone, only its radial component adds to the outer pitch diameter on each side.',
       terms: [
         { sym: 'd<sub>a</sub>', def: 'Outside diameter at the tooth crown' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
@@ -153,7 +153,7 @@
     {
       id: 'crownBacking', cat: 'diameters', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'X<sub>o</sub>', name: 'Crown-to-Crossing Distance',
-      takeaway: 'The axial distance measured parallel to the gear shaft from the apex crossing point to the outer crown tip plane. It equals the axial pitch projection Ao cos(gamma) minus the small back-cone pullback ha sin(gamma).',
+      takeaway: 'The axial distance measured parallel to the gear shaft from the apex crossing point to the outer crown tip plane. Machinists use this mounting dimension to position the bevel gear axially so both cones meet at one apex.',
       terms: [
         { sym: 'X<sub>o</sub>', def: 'Axial distance from apex crossing to crown plane' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
@@ -166,7 +166,7 @@
     {
       id: 'backConeRadius', cat: 'diameters', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'r<sub>v</sub>', name: 'Back-Cone Distance (Tredgold)',
-      takeaway: 'The slant length of the complementary back cone measured perpendicular to the pitch cone from the outer pitch circle to the shaft centerline. In the shaded right triangle, outer pitch radius d/2 is adjacent to gamma, so rv equals d divided by 2 cos(gamma).',
+      takeaway: 'The slant length of the complementary back cone measured perpendicular to the pitch cone from the outer pitch circle to the shaft centerline. Unfolding this back cone produces the pitch radius of Tredgold equivalent spur gear.',
       terms: [
         { sym: 'r<sub>v</sub>', def: 'Back-cone radius (equivalent spur pitch radius)' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
@@ -179,7 +179,7 @@
     {
       id: 'virtualTeeth', cat: 'diameters', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T<sub>v</sub>', name: 'Virtual (Formative) Teeth',
-      takeaway: 'The number of teeth on Tredgold equivalent spur gear of radius rv having the same outer module or diametral pitch. Designers use Tv to look up the Lewis bending form factor Y and check undercutting limits.',
+      takeaway: 'The tooth count of Tredgold equivalent spur gear built on the unfolded back cone with the same outer pitch. Engineers use this larger formative tooth count to look up the Lewis bending factor and check undercutting limits.',
       terms: [
         { sym: 'T<sub>v</sub>', def: 'Formative (virtual) spur tooth count' },
         { sym: 'T', def: 'Actual number of bevel gear teeth', ref: 'pitchDia' },
@@ -196,7 +196,7 @@
     {
       id: 'addendum', cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>a</sub>', name: 'Outer Addendum',
-      takeaway: 'The radial height of the bevel tooth above the pitch cone measured perpendicular to the pitch line along the outer back cone. For equal-addendum full-depth teeth it equals one outer module or 1 divided by outer diametral pitch.',
+      takeaway: 'The height of the bevel tooth above the pitch cone measured perpendicular to the pitch line along the outer back cone. Equal-addendum full-depth bevel gears size it directly from the outer module or diametral pitch.',
       terms: [
         { sym: 'h<sub>a</sub>', def: 'Outer addendum at large end' },
         { sym: 'm', def: 'Outer module (metric)', ref: 'pitchDia' },
@@ -208,7 +208,7 @@
     {
       id: 'dedendum', cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'h<sub>f</sub>', name: 'Outer Dedendum',
-      takeaway: 'The radial depth of the tooth space below the pitch cone measured along the outer back cone. Standard 20 degree full-depth teeth use 1.25 divided by Pd while 14.5 degree full-depth teeth use 1.157 divided by Pd.',
+      takeaway: 'The depth of the tooth space below the pitch cone measured along the outer back cone. Standard 20&deg; full-depth bevel gears use a slightly deeper root cut than 14.5&deg; gears to provide extra clearance and fillet room.',
       terms: [
         { sym: 'h<sub>f</sub>', def: 'Outer dedendum at large end' },
         { sym: 'm', def: 'Outer module', ref: 'pitchDia' },
@@ -221,7 +221,7 @@
     {
       id: 'wholeDepth', cat: 'depths', mode: '3d', spin: false, color: COL.ink, tint: COL.gray100,
       sym: 'h', name: 'Whole Depth',
-      takeaway: 'The total tooth height from the outer tip cone to the root cone along the back cone. It equals the sum of outer addendum and outer dedendum.',
+      takeaway: 'The total tooth height from the outer tip cone to the root cone measured along the back cone. It combines the outer addendum and outer dedendum heights.',
       terms: [
         { sym: 'h', def: 'Outer whole depth' },
         { sym: 'h<sub>a</sub>', def: 'Outer addendum', ref: 'addendum' },
@@ -234,7 +234,7 @@
     {
       id: 'workingDepth', cat: 'depths', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'h<sub>w</sub>', name: 'Working Depth',
-      takeaway: 'The depth of engagement of the mating bevel teeth measured along the outer back cone. For standard full-depth teeth it equals twice the outer addendum, leaving root clearance c at the bottom of the space.',
+      takeaway: 'The depth of engagement of the mating bevel teeth measured along the outer back cone. Standard full-depth teeth leave a small root clearance gap beneath this working depth.',
       terms: [
         { sym: 'h<sub>w</sub>', def: 'Outer working depth' },
         { sym: 'h<sub>a</sub>', def: 'Outer addendum', ref: 'addendum' },
@@ -246,7 +246,7 @@
     {
       id: 'faceWidth', cat: 'depths', mode: '3d', spin: false, color: COL.amber, tint: COL.amberTint,
       sym: 'F', name: 'Face Width Limit',
-      takeaway: 'The length of the bevel gear teeth measured along the pitch cone element. Because teeth taper toward the apex, AGMA limits face width F to the smaller of one-third the outer cone distance or 10 times the module to prevent load concentration at the small toe.',
+      takeaway: 'The length of the bevel gear teeth measured along the pitch cone element. Because teeth taper narrower toward the apex, AGMA caps the face width so the thin inner toe does not overload or chip.',
       terms: [
         { sym: 'F', def: 'Bevel tooth face width along pitch cone' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
@@ -258,7 +258,7 @@
     {
       id: 'meanModule', cat: 'depths', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'm<sub>m</sub>', name: 'Mean Module & Pitch',
-      takeaway: 'The effective tooth module and diametral pitch at the midpoint of the face width. Because tooth cross-sections scale linearly with cone distance from the apex, mean module equals outer module multiplied by Am over Ao.',
+      takeaway: 'The effective tooth module at the midpoint of the face width. Because bevel tooth profiles shrink linearly toward the apex, the mid-face tooth cross-section scales directly with the ratio of mean to outer cone distance.',
       terms: [
         { sym: 'm<sub>m</sub>', def: 'Mean module at mid-face' },
         { sym: 'P<sub>dm</sub>', def: 'Mean diametral pitch at mid-face' },
@@ -275,10 +275,10 @@
     {
       id: 'pressureAngle', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;', name: 'Pressure Angle',
-      takeaway: 'The tooth flank inclination measured in the transverse plane at the mean pitch point (typically 20 degrees on modern straight bevel gears, with 14.5 degrees on older drives and 25 degrees for high loads). On the 3D force prism it sits between tangential force Wt and normal load Wn, with the axial-radial resultant Ws acting perpendicular to the pitch cone.',
+      takeaway: 'The tooth flank inclination measured in the transverse plane at the mean pitch point (typically 20&deg; on modern straight bevel gears, with 14.5&deg; on older drives and 25&deg; for heavy loads). On the 3D force prism it sits between tangential load W<sub>t</sub> and normal tooth load W<sub>n</sub>, with the separating resultant W<sub>s</sub> acting perpendicular to the pitch cone.',
       terms: [
-        { sym: '&phi;', def: 'Tooth pressure angle (commonly 20 deg, 14.5 deg, or 25 deg)' },
-        { sym: 'W<sub>s</sub>', def: 'Separating resultant perpendicular to pitch cone (sqrt of Wa^2 + Wr^2)' },
+        { sym: '&phi;', def: 'Tooth pressure angle (commonly 20&deg;, 14.5&deg;, or 25&deg;)' },
+        { sym: 'W<sub>s</sub>', def: 'Separating resultant perpendicular to pitch cone' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load (hypotenuse)', ref: 'normalForce' },
         { sym: 'W<sub>a</sub>, W<sub>r</sub>', def: 'Axial thrust and radial separating forces', ref: 'axialThrustForce' },
@@ -289,7 +289,7 @@
     {
       id: 'tangentialForce', cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>t</sub>', name: 'Tangential Force (Mean Circle)',
-      takeaway: 'The power-transmitting force acting tangent to the mean pitch circle of radius rm at mid-face. It equals transmitted shaft torque divided by mean pitch radius rm, or 2 times torque divided by mean pitch diameter dm.',
+      takeaway: 'The power-transmitting force acting tangent to the mean pitch circle at mid-face. It creates shaft torque and serves as the reference leg for resolving the axial, radial, and normal loads.',
       terms: [
         { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force' },
         { sym: '&tau;', def: 'Transmitted shaft torque' },
@@ -301,9 +301,9 @@
     {
       id: 'axialThrustForce', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>a</sub>', name: 'Axial (Thrust) Force',
-      takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. Because separating force Ws acts perpendicular to the pitch cone, Wa is the opposite leg of the gamma right triangle (Ws sin gamma). On 90 degree shafts, pinion thrust equals mating gear radial load.',
+      takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. Because separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>a</sub> is the opposite leg of the &gamma; right triangle, and on 90&deg; shafts pinion thrust equals the mating gear radial load.',
       terms: [
-        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft axis (opposite leg of gamma triangle)' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft axis (opposite leg of &gamma; triangle)' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
@@ -314,9 +314,9 @@
     {
       id: 'radialSeparatingForce', cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>r</sub>', name: 'Radial (Separating) Force',
-      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline to separate the meshing cones. Because separating force Ws acts perpendicular to the pitch cone, Wr is the adjacent leg of the gamma right triangle (Ws cos gamma). On 90 degree shafts, pinion radial load equals mating gear thrust.',
+      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline to separate the meshing cones. Because separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>r</sub> is the adjacent leg of the &gamma; right triangle, and on 90&deg; shafts pinion radial load equals the mating gear thrust.',
       terms: [
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force perpendicular to shaft (adjacent leg of gamma triangle)' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating force perpendicular to shaft (adjacent leg of &gamma; triangle)' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
@@ -327,7 +327,7 @@
     {
       id: 'normalForce', cat: 'forces', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'W<sub>n</sub>', name: 'Total Normal Tooth Load',
-      takeaway: 'The resultant 3D contact force acting perpendicular to the straight bevel tooth flank at the mean pitch point. It is the space diagonal of the orthogonal Wt, Wa, Wr force prism and equals Wt divided by cos(phi).',
+      takeaway: 'The resultant 3D contact force acting perpendicular to the straight bevel tooth flank at the mean pitch point. It forms the full space diagonal of the orthogonal W<sub>t</sub>, W<sub>a</sub>, and W<sub>r</sub> force prism.',
       terms: [
         { sym: 'W<sub>n</sub>', def: 'Resultant normal tooth load' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
@@ -345,12 +345,12 @@
     {
       id: 'lewisBendingStrength', cat: 'strength', mode: '3d', spin: false, color: COL.amber, tint: COL.amberTint,
       sym: 'F<sub>b</sub>', name: 'Lewis Bending Strength',
-      takeaway: 'The allowable tangential beam load of a straight bevel tooth using Tredgold virtual tooth form factor Y and the bevel taper factor (Ao minus F) over Ao. The taper factor accounts for the narrowing tooth thickness from heel to toe.',
+      takeaway: 'The allowable tangential beam load of a straight bevel tooth evaluated with Tredgold virtual tooth form factor and a bevel taper factor. The taper factor reduces the outer-end beam capacity to account for the narrowing tooth profile from heel to toe.',
       terms: [
         { sym: 'F<sub>b</sub>', def: 'Allowable tangential bending load' },
-        { sym: 'S<sub>d</sub>', def: 'Dynamic allowable bending stress (S_o K_v)' },
+        { sym: 'S<sub>d</sub>', def: 'Dynamic allowable bending stress' },
         { sym: 'F', def: 'Face width', ref: 'faceWidth' },
-        { sym: 'Y, y', def: 'Lewis form factor evaluated at virtual teeth Tv', ref: 'virtualTeeth' },
+        { sym: 'Y, y', def: 'Lewis form factor evaluated at virtual teeth T<sub>v</sub>', ref: 'virtualTeeth' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
       ],
       formula: `${mv('F<sub>b</sub>')}${mop('=')}${frac(`${mv('S<sub>d</sub>')}${mop('&middot;')}${mv('F')}${mop('&middot;')}${mv('Y')}`, mv('P<sub>d</sub>'))}${mu('(')}${mu('1')}${mop('&minus;')}${frac(mv('F'), mv('A<sub>o</sub>'))}${mu(')')}<span style="flex-basis:100%;height:0"></span>${mv('F<sub>b</sub>')}${mop('=')}${mv('S<sub>d</sub>')}${mop('&middot;')}${mv('F')}${mop('&middot;')}${mv('y')}${mop('&middot;')}${mv('m')}${mu('(')}${frac(`${mv('A<sub>o</sub>')}${mop('&minus;')}${mv('F')}`, mv('A<sub>o</sub>'))}${mu(')')}`,
@@ -359,11 +359,11 @@
     {
       id: 'bevel3D', cat: 'strength', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: '3D', name: '3D Intersecting Bevel Pair',
-      takeaway: 'Strict orthographic 3D solid assembly showing a straight bevel pinion and mating bevel gear meshing along a shared pitch cone generator. Switch between acute, standard 90 degree, and obtuse shaft angles, or fade into the axial cross-section to inspect the cone triangles inside.',
+      takeaway: 'Strict orthographic 3D solid assembly showing a straight bevel pinion and mating bevel gear meshing along a shared pitch cone generator. Switch between acute, standard 90&deg;, and obtuse shaft angles, or fade into the axial cross-section to inspect the cone triangles inside.',
       terms: [
         { sym: 'T<sub>1</sub>', def: 'Bevel pinion tooth count on input shaft (typically at least 16 teeth)', ref: 'pitchConeAngle' },
         { sym: 'T<sub>2</sub>', def: 'Bevel gear tooth count on intersecting output shaft', ref: 'pitchConeAngle' },
-        { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pinion and gear pitch cone angles (45 deg each for miter gears)', ref: 'pitchConeAngle' },
+        { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pinion and gear pitch cone angles (45&deg; each for miter gears)', ref: 'pitchConeAngle' },
         { sym: 'O', def: 'Common cone apex where shaft axes intersect', ref: 'shaftAngle' },
         { sym: 'A<sub>o</sub>', def: 'Shared outer cone distance', ref: 'coneDistance' },
       ],
@@ -398,11 +398,11 @@
   // ===========================================================================
   // 2. INTERACTIVE STATE & CLEAN CONTEXT BAR CONTROLS
   // ===========================================================================
-  let bevelShaftDeg = 90;       // 60, 90, 110 deg
-  let bevelPhiDeg = 20;         // 14.5, 20, 25 deg for 3D force prism
-  let bevelGammaDeg = 30;       // 18..45 deg for 3D force prism
+  let bevelShaftDeg = 90;       // 60, 90, 110 deg (pair views)
+  let bevelPhiDeg = 20;         // 14.5, 20, 25 deg (3D force prism)
+  let bevelGammaDeg = 30;       // 18..45 deg (standalone single bevel cone angle on force prism)
   let exploded3D = false;
-  let solidAlpha = 1.0;         // 1.0 = solid 3D, 0.20 = faded 3D + section, 0.0 = pure section
+  let solidAlpha = 1.0;
   let showSection = false;
   let lastAutoPartKey = '__init__';
 
@@ -524,7 +524,6 @@
     bar.classList.remove('is-hidden');
     const id = part ? part.id : null;
 
-    // Force prism views: clean single-row bar matching Helical & Worm force prisms
     if (id && FORCE_3D_IDS.includes(id)) {
       bar.innerHTML = `
         <div class="ctx-cluster">
@@ -551,7 +550,7 @@
       const rG = document.getElementById('bGamRead');
       if (sG && rG) {
         const setG = (v) => {
-          bevelGammaDeg = Math.max(18, Math.min(45, parseFloat(v)));
+          bevelGammaDeg = Math.max(18, Math.min(45, Math.round(parseFloat(v) || 30)));
           sG.value = String(bevelGammaDeg);
           rG.textContent = bevelGammaDeg.toFixed(0);
         };
@@ -746,7 +745,7 @@
   }
 
   // ===========================================================================
-  // 4. 3D MATH & WATERTIGHT 2-MANIFOLD BEVEL SOLIDS (CACHED PER SHAFT ANGLE)
+  // 4. 3D MATH & WATERTIGHT 2-MANIFOLD BEVEL SOLIDS (PAIR + STANDALONE PINION)
   // ===========================================================================
   function vNorm(v) {
     const m = Math.hypot(v.x, v.y, v.z) || 1;
@@ -786,7 +785,6 @@
     return { x: x1, y: y2, z: z2 };
   }
 
-  // Dynamic scene-aware projection so every view fills the viewport cleanly
   let activeOrthoDiv = 250;
   let activeScreenOffX = 0;
   let activeScreenOffY = 8;
@@ -966,6 +964,26 @@
   const HF_3D = 6.5;
 
   const pairCache = new Map();
+  const singleCache = new Map();
+
+  function getSingleBevel3D(gammaDeg) {
+    const key = Math.max(18, Math.min(45, Math.round(gammaDeg)));
+    if (singleCache.has(key)) return singleCache.get(key);
+    const gam = (key * Math.PI) / 180;
+    const stats = { openEdges: 0, nonManifold: 0 };
+    const rBore = Math.max(7.0, Math.min(11.0, (AO_3D - FW_3D) * Math.sin(gam) * 0.38));
+    const gear = buildBevelGearMesh3D(18, gam, AO_3D, FW_3D, HA_3D, HF_3D, rBore, [178, 214, 255], stats);
+    const shaft = buildShaftMesh3D(rBore - 0.3, (AO_3D - FW_3D) * Math.cos(gam) + 2, AO_3D * Math.cos(gam) + 32, 24, [212, 198, 246], stats);
+    const mesh = concatMeshes(gear, shaft);
+    const entry = {
+      gammaDeg: key, gam, rBore, mesh,
+      openEdges: stats.openEdges,
+      nonManifold: stats.nonManifold,
+      vol: computeSignedVolume(mesh),
+    };
+    singleCache.set(key, entry);
+    return entry;
+  }
 
   function getBevelPair3D(sigmaDeg) {
     if (pairCache.has(sigmaDeg)) return pairCache.get(sigmaDeg);
@@ -1215,7 +1233,7 @@
   }
 
   // ===========================================================================
-  // 6. MAIN 3D BEVEL ANIMATION, FOCUS/FADE PRISM & RIGHT-TRIANGLE RENDERER
+  // 6. MAIN 3D BEVEL RENDERER (SELF-CENTERED PINION & CENTROID-CENTERED PAIR)
   // ===========================================================================
   const PRISM_FOCUS = {
     pressureAngle:         { Wt: 1.00, Ws: 1.00, Wn: 1.00, Wa: 0.28, Wr: 0.28, phi: 1.00, gam: 0.24 },
@@ -1235,35 +1253,13 @@
     const isPinionFocus = Boolean(id && PINION_FOCUS_IDS.includes(id));
     const isAngleView = !part || id === 'bevel3D' || id === 'pitchConeAngle' || id === 'shaftAngle';
     const sigmaDeg = isAngleView ? bevelShaftDeg : 90;
-    const pair = getBevelPair3D(sigmaDeg);
 
     const allowExplode = !part || id === 'bevel3D';
     const expDist = allowExplode && exploded3D ? 34 : 0;
-
-    // Scene-aware orthographic framing so EVERY view fills the stage generously
     const isNarrow = viewW < 460;
-    if (isForceView) {
-      activeOrthoDiv = isNarrow ? 225 : 202;
-      activeScreenOffX = -8;
-      activeScreenOffY = 10;
-    } else if (id && TREDGOLD_IDS.includes(id)) {
-      activeOrthoDiv = isNarrow ? 215 : 190;
-      activeScreenOffX = 0;
-      activeScreenOffY = 12;
-    } else if (id && (DEPTH_IDS.includes(id) || ANGLE_CONES_IDS.includes(id))) {
-      activeOrthoDiv = isNarrow ? 215 : 192;
-      activeScreenOffX = 0;
-      activeScreenOffY = 10;
-    } else if (id && DIA_IDS.includes(id)) {
-      activeOrthoDiv = isNarrow ? 218 : 196;
-      activeScreenOffX = 0;
-      activeScreenOffY = 8;
-    } else {
-      activeOrthoDiv = (expDist > 0 ? 305 : 252) + (isNarrow ? 22 : 0);
-      activeScreenOffX = 0;
-      activeScreenOffY = 8;
-    }
 
+    const ai = AO_3D - FW_3D;
+    const am = AO_3D - FW_3D * 0.5;
     const keyLight = vNorm({ x: -0.35, y: 0.72, z: 0.62 });
     const visible = [];
 
@@ -1271,45 +1267,90 @@
     const thG = (!part || part.spin) ? phaseRad * 0.5 : 0;
     const thP = Math.PI + Math.PI / T1_3D - thG * (T2_3D / T1_3D);
 
-    let O;
-    if (isForceView) {
-      O = { x: -34, y: -12, z: 0 };
-    } else if (id && TREDGOLD_IDS.includes(id)) {
-      O = { x: -58, y: -14, z: 0 };
-    } else if (isPinionFocus) {
-      O = { x: -56, y: -6, z: 0 };
-    } else if (sigmaDeg === 60) {
-      O = { x: -50, y: -32, z: 0 };
-    } else if (sigmaDeg === 110) {
-      O = { x: -10, y: -6, z: 0 };
+    let O, O_pin, O_gear, gam1, gam2, rBore1, rBore2, sigRad, uPinAx, uGearAx;
+    uPinAx = { x: 1, y: 0, z: 0 };
+
+    if (isPinionFocus) {
+      // Standalone self-centered bevel pinion: orbits cleanly around its OWN center (0,0,0)!
+      const single = getSingleBevel3D(isForceView ? bevelGammaDeg : 27);
+      gam1 = single.gam;
+      gam2 = Math.PI / 2 - gam1;
+      sigRad = Math.PI / 2;
+      rBore1 = single.rBore;
+      rBore2 = 10;
+      uGearAx = { x: 0, y: 1, z: 0 };
+
+      const cg1 = Math.cos(gam1);
+      if (isForceView) {
+        // Mid-face center at (0,0,0), Force Point M right at top pitch circle (0, +r_m, 0)!
+        activeOrthoDiv = isNarrow ? 245 : 222;
+        activeScreenOffX = -8;
+        activeScreenOffY = 10;
+        O = { x: -am * cg1, y: 0, z: 0 };
+      } else if (TREDGOLD_IDS.includes(id)) {
+        // Center the O -> P -> V right triangle symmetrically on (0,0,0)
+        activeOrthoDiv = isNarrow ? 225 : 200;
+        activeScreenOffX = 0;
+        activeScreenOffY = 14;
+        O = { x: -0.5 * (AO_3D / cg1), y: -8, z: 0 };
+      } else if (ANGLE_CONES_IDS.includes(id) || id === 'crownBacking') {
+        // Center between cone apex O and outer crown rim on (0,0,0)
+        activeOrthoDiv = isNarrow ? 220 : 196;
+        activeScreenOffX = 0;
+        activeScreenOffY = 8;
+        O = { x: -0.54 * AO_3D * cg1, y: 0, z: 0 };
+      } else {
+        // Diameters & Tooth Proportions: gear body dead-center at (0,0,0) so orbit spins smoothly in place
+        activeOrthoDiv = isNarrow ? 225 : 200;
+        activeScreenOffX = 0;
+        activeScreenOffY = 8;
+        O = { x: -am * cg1, y: 0, z: 0 };
+      }
+      O_pin = O;
+      O_gear = O;
+
+      const meshAlpha = isForceView ? 0.20 : solidAlpha;
+      const useNeutralGray = isForceView || showSection;
+      transformBevelFaces(single.mesh, Math.PI, -Math.PI / 2, O_pin.x, O_pin.y, O_pin.z, visible, keyLight, meshAlpha, useNeutralGray);
     } else {
-      O = { x: -20, y: -18, z: 0 };
+      // Two-gear meshing pair: centroid of pinion + gear mid-faces sits at world (0,0,0)
+      const pair = getBevelPair3D(sigmaDeg);
+      gam1 = pair.gam1;
+      gam2 = pair.gam2;
+      sigRad = pair.sigRad;
+      rBore1 = pair.rBore1;
+      rBore2 = pair.rBore2;
+      uGearAx = { x: Math.cos(sigRad), y: Math.sin(sigRad), z: 0 };
+
+      activeOrthoDiv = (expDist > 0 ? 310 : 258) + (isNarrow ? 22 : 0);
+      activeScreenOffX = 0;
+      activeScreenOffY = 8;
+
+      const pMidX = am * Math.cos(gam1);
+      const gMidX = am * Math.cos(gam2) * uGearAx.x;
+      const gMidY = am * Math.cos(gam2) * uGearAx.y;
+      O = {
+        x: -0.39 * (pMidX + gMidX),
+        y: -0.39 * gMidY,
+        z: 0,
+      };
+      O_pin  = { x: O.x + expDist * uPinAx.x,  y: O.y + expDist * uPinAx.y,  z: O.z };
+      O_gear = { x: O.x + expDist * uGearAx.x, y: O.y + expDist * uGearAx.y, z: O.z };
+
+      const useNeutralGray = Boolean(part) && id !== 'bevel3D' && showSection;
+      transformBevelFaces(pair.gearMesh, thG, sigRad - Math.PI / 2, O_gear.x, O_gear.y, O_gear.z, visible, keyLight, solidAlpha, useNeutralGray);
+      transformBevelFaces(pair.pinionMesh, thP, -Math.PI / 2, O_pin.x, O_pin.y, O_pin.z, visible, keyLight, solidAlpha, useNeutralGray);
     }
-
-    const uPinAx = { x: 1, y: 0, z: 0 };
-    const uGearAx = { x: Math.cos(pair.sigRad), y: Math.sin(pair.sigRad), z: 0 };
-
-    const O_pin  = { x: O.x + expDist * uPinAx.x,  y: O.y + expDist * uPinAx.y,  z: O.z };
-    const O_gear = { x: O.x + expDist * uGearAx.x, y: O.y + expDist * uGearAx.y, z: O.z };
-
-    const showGearSolid = !isPinionFocus;
-    const meshAlpha = isForceView ? 0.20 : solidAlpha;
-    const useNeutralGray = isForceView || (Boolean(part) && id !== 'bevel3D' && showSection);
-
-    if (showGearSolid) {
-      transformBevelFaces(pair.gearMesh, thG, pair.sigRad - Math.PI / 2, O_gear.x, O_gear.y, O_gear.z, visible, keyLight, meshAlpha, useNeutralGray);
-    }
-    transformBevelFaces(pair.pinionMesh, thP, -Math.PI / 2, O_pin.x, O_pin.y, O_pin.z, visible, keyLight, meshAlpha, useNeutralGray);
 
     visible.sort((a, b) => a.avgZ - b.avgZ);
 
-    // Shaft centerlines meeting at common apex O
+    // Shaft centerlines
     draw3DLine(
       { x: O.x - 14, y: O.y, z: O.z },
       { x: O_pin.x + 142, y: O_pin.y, z: O.z },
       'rgba(20, 20, 20, 0.38)', 1.15, [7, 4, 2, 4]
     );
-    if (showGearSolid) {
+    if (!isPinionFocus) {
       draw3DLine(
         { x: O.x - 14 * uGearAx.x, y: O.y - 14 * uGearAx.y, z: O.z },
         { x: O_gear.x + 142 * uGearAx.x, y: O_gear.y + 142 * uGearAx.y, z: O.z },
@@ -1348,10 +1389,7 @@
     }
 
     const sO = projectOrtho(O);
-    const gam1 = pair.gam1, gam2 = pair.gam2;
     const cg1 = Math.cos(gam1), sg1 = Math.sin(gam1);
-    const ai = AO_3D - FW_3D;
-    const am = AO_3D - FW_3D * 0.5;
 
     const ptPinCone = (dist, dh, side = 1, baseO = O) => {
       const k = dist / AO_3D;
@@ -1374,26 +1412,22 @@
     const pWorkIn  = ptPinCone(ai, -HA_3D, 1);
 
     // -------------------------------------------------------------------------
-    // A. WIDE-OPEN 3D FORCE & ANGLE PRISM (MATCHES HELICAL & WORM PRISM STYLE)
-    //    Wt along -Z (upper-left) | Wr along -Y (down) | Wa along +X (right)
-    //    Triangle 1 (phi):   M -> Pt (Wt) -> Pn (Wn), opp leg = Ws = Wt tan(phi)
-    //    Triangle 2 (gamma): M -> Pr (Wr) -> Ps (Ws), opp leg = Wa = Ws sin(gamma)
+    // A. WIDE-OPEN 3D FORCE & ANGLE PRISM ON SELF-CENTERED STANDALONE PINION
     // -------------------------------------------------------------------------
     if (isForceView) {
       const F = PRISM_FOCUS[id] || PRISM_FOCUS.normalForce;
       const phiR = (bevelPhiDeg * Math.PI) / 180;
-      const gamR = (bevelGammaDeg * Math.PI) / 180;
+      const gamR = gam1; // Exact match to live 3D standalone bevel pinion!
 
-      // Pitch cone ray from apex O through mean pitch point M
-      const M = { x: O.x + am * cg1, y: O.y + am * sg1, z: O.z };
+      // Mean pitch contact point M sits directly above (0,0,0) on the live cone
+      const M = pMidTop;
       draw3DLine(O, pOutTop, 'rgba(20, 20, 20, 0.55)', 1.35, [5, 3]);
 
-      const Lt = 100;
+      const Lt = 96;
       const Ls = Lt * Math.tan(phiR);
       const La = Ls * Math.sin(gamR);
       const Lr = Ls * Math.cos(gamR);
 
-      // Wt along -Z opens both triangles cleanly into separate screen quadrants!
       const Pt  = { x: M.x,      y: M.y,      z: M.z - Lt };
       const Pa  = { x: M.x + La, y: M.y,      z: M.z };
       const Pr  = { x: M.x,      y: M.y - Lr, z: M.z };
@@ -1402,11 +1436,9 @@
       const Ptr = { x: M.x,      y: M.y - Lr, z: M.z - Lt };
       const Pn  = { x: M.x + La, y: M.y - Lr, z: M.z - Lt };
 
-      // Shade the two primary right triangles (focus/fade by active concept)
       draw3DPoly([M, Pt, Pn], F.phi > 0.7 ? 'rgba(185, 28, 28, 0.16)' : 'rgba(67, 56, 202, 0.06)', null);
       draw3DPoly([M, Pr, Ps], F.gam > 0.7 ? 'rgba(15, 118, 110, 0.17)' : 'rgba(15, 118, 110, 0.06)', null);
 
-      // Dashed rectangular force prism box
       const boxEdges = [
         [M, Pt], [M, Pa], [M, Pr],
         [Pa, Ps], [Pr, Ps], [Pt, Pta], [Pt, Ptr],
@@ -1414,7 +1446,6 @@
       ];
       boxEdges.forEach(([a, b]) => draw3DLine(a, b, 'rgba(74, 74, 82, 0.45)', 1.05, [4.5, 3]));
 
-      // Right-angle markers: (1) phi triangle at Pt, (2) gamma triangle at Pr, (3) Ws perpendicular to pitch cone at M
       const sq = Math.min(9.5, Lr * 0.35, La * 0.45);
       ctx3d.save(); ctx3d.globalAlpha = Math.max(0.32, F.phi);
       draw3DRightAngle(Pt, { x: 0, y: 0, z: Lt }, { x: La, y: -Lr, z: 0 }, sq, COL.orange);
@@ -1424,7 +1455,6 @@
       draw3DRightAngle(M, { x: Math.cos(gamR), y: Math.sin(gamR), z: 0 }, { x: La, y: -Lr, z: 0 }, sq * 0.9, COL.ink);
       ctx3d.restore();
 
-      // Angle sectors: phi (between Wt and Wn) and gamma (between Wr and Ws)
       ctx3d.save(); ctx3d.globalAlpha = F.phi;
       const phiMid = draw3DAngleSector(M, { x: 0, y: 0, z: -Lt }, { x: La, y: -Lr, z: -Lt }, 48, COL.orange, 'rgba(185, 28, 28, 0.24)');
       ctx3d.restore();
@@ -1451,7 +1481,6 @@
       const sPr = projectOrtho(Pr), sPs = projectOrtho(Ps), sPn = projectOrtho(Pn);
       drawDot(ctx3d, sM.x, sM.y, COL.ink, 5.0);
 
-      // Crisp, focused callouts matching active right triangle
       if (id === 'pressureAngle') {
         const sWsMid = projectOrtho({ x: (Pt.x + Pn.x) * 0.5, y: (Pt.y + Pn.y) * 0.5, z: (Pt.z + Pn.z) * 0.5 });
         drawLabelPill(ctx3d, sPt.x - 10, sPt.y - 12, 'Wt \u00B7 Adjacent', COL.blue, 'right', COL.blueTint, sPt);
@@ -1477,35 +1506,34 @@
     // B. AXIAL CROSS-SECTION OVERLAY ON Z = 0 PLANE (ASSEMBLED & EXPLODED)
     // -------------------------------------------------------------------------
     if (showSection) {
-      if (showGearSolid) {
-        drawAxialCrossSection3D(O_gear, pair.sigRad, gam2, pair.rBore2, 'rgba(15,118,110,0.10)', 'rgba(15,118,110,0.20)', COL.emerald, false);
+      if (!isPinionFocus) {
+        drawAxialCrossSection3D(O_gear, sigRad, gam2, rBore2, 'rgba(15,118,110,0.10)', 'rgba(15,118,110,0.20)', COL.emerald, false);
       }
-      drawAxialCrossSection3D(O_pin, 0, gam1, pair.rBore1, 'rgba(29,78,216,0.10)', 'rgba(29,78,216,0.22)', COL.blue, true);
+      drawAxialCrossSection3D(O_pin, 0, gam1, rBore1, 'rgba(29,78,216,0.10)', 'rgba(29,78,216,0.22)', COL.blue, true);
 
       if (expDist === 0) {
         draw3DLine(O, pOutTop, COL.ink, 1.7);
         draw3DLine(O, pOutBot, 'rgba(20,20,20,0.34)', 1.1, [4, 3]);
-        if (showGearSolid) {
+        if (!isPinionFocus) {
           const gOpp = {
-            x: O.x + AO_3D * Math.cos(pair.sigRad + gam2),
-            y: O.y + AO_3D * Math.sin(pair.sigRad + gam2),
+            x: O.x + AO_3D * Math.cos(sigRad + gam2),
+            y: O.y + AO_3D * Math.sin(sigRad + gam2),
             z: O.z,
           };
           draw3DLine(O, gOpp, 'rgba(20,20,20,0.34)', 1.1, [4, 3]);
         }
-
         if (!isPinionFocus || isAngleView) {
           draw3DAngleSector(O, uPinAx, { x: cg1, y: sg1, z: 0 }, 42, COL.blue, 'rgba(29, 78, 216, 0.20)');
-          if (showGearSolid) {
+          if (!isPinionFocus) {
             draw3DAngleSector(O, { x: cg1, y: sg1, z: 0 }, uGearAx, 52, COL.emerald, 'rgba(15, 118, 110, 0.20)');
           }
         }
       } else {
         draw3DLine(O_pin, ptPinCone(AO_3D, 0, 1, O_pin), COL.blue, 1.3, [5, 3]);
         draw3DLine(O_pin, ptPinCone(AO_3D, 0, -1, O_pin), COL.blue, 1.1, [4, 3]);
-        if (showGearSolid) {
+        if (!isPinionFocus) {
           draw3DLine(O_gear, { x: O_gear.x + AO_3D * Math.cos(gam1), y: O_gear.y + AO_3D * Math.sin(gam1), z: O.z }, COL.emerald, 1.3, [5, 3]);
-          draw3DLine(O_gear, { x: O_gear.x + AO_3D * Math.cos(pair.sigRad + gam2), y: O_gear.y + AO_3D * Math.sin(pair.sigRad + gam2), z: O.z }, COL.emerald, 1.1, [4, 3]);
+          draw3DLine(O_gear, { x: O_gear.x + AO_3D * Math.cos(sigRad + gam2), y: O_gear.y + AO_3D * Math.sin(sigRad + gam2), z: O.z }, COL.emerald, 1.1, [4, 3]);
         }
       }
     }
@@ -1537,7 +1565,6 @@
     }
 
     if (id === 'pitchConeAngle' || id === 'shaftAngle') {
-      // Highlight the pitch-cone right triangle (O -> P_foot -> pOutTop) at 90 deg shaft angle
       if (id === 'pitchConeAngle' && sigmaDeg === 90) {
         const pFoot = { x: pOutTop.x, y: O.y, z: O.z };
         draw3DPoly([O, pFoot, pOutTop], 'rgba(29, 78, 216, 0.13)', null);
@@ -1642,7 +1669,6 @@
       draw3DArrow(V, pOutTop, COL.emerald, 2.7, true);
       draw3DRightAngle(pOutTop, { x: O.x - pOutTop.x, y: O.y - pOutTop.y, z: 0 }, { x: V.x - pOutTop.x, y: V.y - pOutTop.y, z: 0 }, 9, COL.ink);
 
-      // Unfolded Tredgold virtual spur arc + virtual tooth profiles centered at V
       const aBack = Math.atan2(pOutTop.y - V.y, pOutTop.x - V.x);
       ctx3d.save();
       ctx3d.strokeStyle = COL.emerald;
@@ -1735,6 +1761,7 @@
     pinionVol: defaultPair.pinionVol,
     gearVol: defaultPair.gearVol,
     getPairForTest: (sig) => getBevelPair3D(sig),
+    getSingleForTest: (gdeg) => getSingleBevel3D(gdeg),
     setFadeModeForTest: (mode) => applyFadeMode(mode),
     setExplodedForTest: (flag) => { exploded3D = Boolean(flag); },
     setShaftDegForTest: (deg) => { bevelShaftDeg = deg; },

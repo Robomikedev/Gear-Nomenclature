@@ -87,7 +87,7 @@
     {
       id: 'numPlanets', cat: 'components', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'N<sub>p</sub>', name: 'Number of Planets',
-      takeaway: 'The count of identical planet gears spaced evenly around the carrier at angular pitch 360 degrees divided by Np. Adding more planets increases torque capacity by splitting the load across more mesh paths, bounded by assembly and tip-clearance limits.',
+      takeaway: 'The count of identical planet gears spaced evenly around the carrier at equal angular intervals. Adding more planets increases torque capacity by splitting the load across more mesh paths, bounded by assembly and tip-clearance limits.',
       terms: [
         { sym: '&theta;<sub>p</sub>', def: 'Angular spacing between adjacent planet pins' },
         { sym: 'N<sub>p</sub>', def: 'Number of equally spaced planet gears' },
@@ -116,7 +116,7 @@
     {
       id: 'coaxialCondition', cat: 'geometry', mode: '2d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'T<sub>r</sub>', name: 'Coaxial Center Condition',
-      takeaway: 'The geometric requirement that the sun and ring gears share the exact same centerline while both meshing with the planet gear. Because the ring pitch radius must equal the sun pitch radius plus a full planet pitch diameter, Tr must equal Ts plus 2 Tp.',
+      takeaway: 'The geometric requirement that the sun and ring gears share the exact same centerline while both meshing with the planet gear. The internal ring pitch diameter must exactly span the central sun plus two opposite planet pitch diameters.',
       terms: [
         { sym: 'T<sub>r</sub>', def: 'Ring gear teeth', ref: 'ringGear' },
         { sym: 'T<sub>s</sub>', def: 'Sun gear teeth', ref: 'sunGear' },
@@ -129,7 +129,7 @@
     {
       id: 'assemblyCondition', cat: 'geometry', mode: '2d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'k', name: 'Equal-Spacing Assembly Condition',
-      takeaway: 'For equally spaced planets to mesh cleanly with both the sun and ring simultaneously without binding, the sum of sun and ring teeth divided by the number of planets must be a whole integer.',
+      takeaway: 'For equally spaced planets to mesh cleanly with both the sun and ring simultaneously without binding, the tooth counts must satisfy a whole-number phasing rule for the chosen number of planets.',
       terms: [
         { sym: 'k', def: 'Positive integer confirming synchronous mesh at every planet' },
         { sym: 'T<sub>s</sub>', def: 'Sun gear teeth', ref: 'sunGear' },
@@ -155,7 +155,7 @@
     {
       id: 'pitchDiameters', cat: 'geometry', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'd<sub>i</sub>', name: 'Pitch Circle Diameters',
-      takeaway: 'The tangent rolling reference circles of the sun, planet, and internal ring gears. Because all three gears mesh together in the same plane, they must share an identical diametral pitch Pd so each pitch diameter scales directly with its tooth count.',
+      takeaway: 'The tangent rolling reference circles of the sun, planet, and internal ring gears. Because all three gears mesh together in the same plane, they must share an identical diametral pitch P<sub>d</sub> so each pitch diameter scales directly with its tooth count.',
       terms: [
         { sym: 'd<sub>s</sub>, d<sub>p</sub>, d<sub>r</sub>', def: 'Pitch diameters of sun, planet, and ring' },
         { sym: 'T<sub>s</sub>, T<sub>p</sub>, T<sub>r</sub>', def: 'Tooth counts of sun, planet, and ring', ref: 'coaxialCondition' },
@@ -197,7 +197,7 @@
     {
       id: 'trainValue', cat: 'kinematics', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'e', name: 'Basic Train Value',
-      takeaway: 'The speed ratio of the ring gear to the sun gear when the planet carrier is held fixed. The planet acts as a pure idler so Tp cancels out, leaving a negative ratio because the internal ring turns opposite to the external sun.',
+      takeaway: 'The speed ratio of the ring gear to the sun gear when the planet carrier is held fixed. Each planet acts as a pure idler so its tooth count cancels out, leaving a negative ratio because the internal ring turns opposite to the external sun.',
       terms: [
         { sym: 'e', def: 'Basic epicyclic train value (carrier fixed)' },
         { sym: '&omega;<sub>r</sub>, &omega;<sub>s</sub>', def: 'Ring and sun angular velocities' },
@@ -249,7 +249,7 @@
     {
       id: 'reductionRatio', cat: 'modes', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
       sym: 'VR<sub>1</sub>', name: 'Standard Reduction (Ring Fixed)',
-      takeaway: 'The most common planetary drive configuration where the ring gear is grounded, the sun receives high-speed input, and the carrier delivers high-torque output in the same direction. Adding 1 to Tr divided by Ts produces large reduction in minimal space.',
+      takeaway: 'The most common planetary drive configuration where the ring gear is grounded, the sun receives high-speed input, and the carrier delivers high-torque output in the same direction. This layout packs large speed reduction into minimal radial space.',
       terms: [
         { sym: 'VR', def: 'Speed reduction ratio (input over output)' },
         { sym: '&omega;<sub>s</sub>, &omega;<sub>c</sub>', def: 'Sun input and carrier output speeds', ref: 'willisEquation' },
@@ -285,7 +285,7 @@
     {
       id: 'sunFixedRatio', cat: 'modes', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'VR<sub>4</sub>', name: 'Mild Reduction (Sun Fixed)',
-      takeaway: 'Holding the sun gear fixed and driving the outer ring gear produces a mild, high-efficiency forward reduction at the planet carrier. Because Ts is smaller than Tr, the ratio always lies between 1 and 2.',
+      takeaway: 'Holding the sun gear fixed and driving the outer ring gear produces a mild, high-efficiency forward reduction at the planet carrier. Because the sun is always smaller than the ring, the speed ratio always stays modest.',
       terms: [
         { sym: 'VR', def: 'Speed reduction ratio between 1 and 2' },
         { sym: '&omega;<sub>r</sub>, &omega;<sub>c</sub>', def: 'Ring input and carrier output speeds', ref: 'willisEquation' },
@@ -323,7 +323,7 @@
     {
       id: 'tangentialLoad', cat: 'loads', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>t</sub>', name: 'Per-Planet Tangential Load',
-      takeaway: 'Because torque enters the sun gear and splits across Np parallel planet meshes, each planet tooth carries only 1 divided by Np of the total tangential force. A floating sun or flexible pin carrier helps equalize load sharing across all planets.',
+      takeaway: 'Because torque enters the sun gear and splits evenly across all N<sub>p</sub> parallel planet meshes, each planet tooth carries only a fraction of the total tangential force. A floating sun or flexible pin carrier helps equalize load sharing across every planet.',
       terms: [
         { sym: 'W<sub>t</sub>', def: 'Tangential tooth load at each planet mesh' },
         { sym: '&tau;<sub>s</sub>', def: 'Input torque on sun gear', ref: 'torqueEquilibrium' },

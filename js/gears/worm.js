@@ -93,7 +93,7 @@
     {
       id: 'lead', cat: 'wormGeom', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'L', name: 'Lead',
-      takeaway: 'The axial distance a single thread advances along the worm shaft during one complete revolution. It equals the number of starts multiplied by the axial pitch.',
+      takeaway: 'The axial distance a single thread advances along the worm shaft during one complete revolution. Multi-start worms advance farther per turn, trading reduction ratio for higher efficiency.',
       terms: [
         { sym: 'L', def: 'Axial lead per revolution' },
         { sym: 'N<sub>w</sub>', def: 'Number of worm threads (starts)', ref: 'numStarts' },
@@ -107,7 +107,7 @@
     {
       id: 'leadAngle', cat: 'wormGeom', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&lambda;', name: 'Lead Angle',
-      takeaway: 'The slant angle of the worm thread found by unwrapping one full turn of the pitch cylinder into a right triangle. Its tangent equals the vertical lead divided by the horizontal pitch circumference.',
+      takeaway: 'The slant angle of the worm thread found by unwrapping one full turn of the pitch cylinder into a right triangle. It sits opposite the axial lead and adjacent to the worm pitch circumference.',
       terms: [ { sym: '&lambda;', def: 'Worm lead angle' }, { sym: 'L', def: 'Lead (opposite side of unwrapped right triangle)', ref: 'lead' }, { sym: '&pi;D<sub>w</sub>', def: 'Worm pitch circumference (adjacent base)', ref: 'wormPitchDia' } ],
       formula: `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}`,
       cam: { x: 0, y: -135, z: 1.25 },
@@ -131,9 +131,9 @@
     {
       id: 'gearPitchDia', cat: 'gearGeom', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'D<sub>g</sub>', name: 'Gear Pitch Diameter',
-      takeaway: 'The reference rolling diameter of the worm wheel measured in its central plane. It equals the number of gear teeth divided by the diametral pitch and is in inches when using Pd.',
+      takeaway: 'The reference rolling diameter of the worm wheel measured in its central plane. It is measured in inches when working with diametral pitch P<sub>d</sub>.',
       terms: [
-        { sym: 'D<sub>g</sub>', def: 'Worm gear pitch diameter (in inches for Pd)' },
+        { sym: 'D<sub>g</sub>', def: 'Worm gear pitch diameter (in inches for P<sub>d</sub>)' },
         { sym: 'N<sub>g</sub>', def: 'Number of gear teeth', ref: 'gearTeeth' },
         { sym: 'P<sub>d</sub>', def: 'Gear diametral pitch', ref: 'gearDiametralPitch' },
         { sym: 'P<sub>cg</sub>', def: 'Gear circular pitch', ref: 'gearCircularPitch' },
@@ -171,7 +171,7 @@
     {
       id: 'gearDiametralPitch', cat: 'gearGeom', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'P<sub>d</sub>', name: 'Gear Diametral Pitch',
-      takeaway: 'The tooth size measure of the worm gear wheel, counting how many teeth fit per inch of gear pitch diameter. Multiplying diametral pitch by circular pitch always equals pi.',
+      takeaway: 'The tooth size measure of the worm gear wheel, counting how many teeth fit per inch of gear pitch diameter. A larger diametral pitch corresponds to smaller, more closely spaced teeth.',
       terms: [
         { sym: 'P<sub>d</sub>', def: 'Gear diametral pitch (teeth per inch)' },
         { sym: 'N<sub>g</sub>', def: 'Number of gear teeth', ref: 'gearTeeth' },
@@ -239,7 +239,7 @@
     {
       id: 'wormAddendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'a', name: 'Addendum',
-      takeaway: 'The radial height of a worm thread or gear tooth sticking outward above its pitch circle. For standard full-depth worm gears it equals 1 divided by Pd, or 0.3183 times the axial pitch.',
+      takeaway: 'The radial height of a worm thread or gear tooth projecting outward above its pitch circle. Standard full-depth worm proportions size it directly from diametral pitch or axial pitch.',
       terms: [
         { sym: 'a', def: 'Addendum height' },
         { sym: 'P<sub>d</sub>', def: 'Gear diametral pitch', ref: 'gearDiametralPitch' },
@@ -251,7 +251,7 @@
     {
       id: 'wormDedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'b', name: 'Dedendum',
-      takeaway: 'The radial depth of the thread groove or tooth space cut below the pitch circle down to the root. For standard full-depth worm gears it equals 1.157 divided by Pd, or 0.3683 times the axial pitch.',
+      takeaway: 'The radial depth of the thread groove or tooth space cut below the pitch circle down to the root. Standard 14.5&deg; full-depth worm geometry includes root clearance beneath the working depth.',
       terms: [
         { sym: 'b', def: 'Dedendum depth' },
         { sym: 'P<sub>d</sub>', def: 'Gear diametral pitch', ref: 'gearDiametralPitch' },
@@ -304,7 +304,7 @@
     {
       id: 'normalPitch', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'P<sub>cn</sub>', name: 'Normal Circular Pitch',
-      takeaway: 'The shortest straight-across distance between two neighboring worm threads measured at a 90 degree angle to the slanted ridges. Think of axial pitch Px as walking sideways along the shaft and normal pitch Pcn as taking the shortest 90 degree crosswalk straight across the slanted groove, so Pcn is always shorter than Px by cos(lambda).',
+      takeaway: 'The shortest straight-across distance between two neighboring worm threads measured perpendicular to the slanted ridges. Think of axial pitch P<sub>x</sub> as stepping along the shaft and normal pitch P<sub>cn</sub> as taking the shortest 90&deg; crosswalk across the thread groove, so normal pitch is always shorter.',
       terms: [
         { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
@@ -316,15 +316,15 @@
     {
       id: 'normalPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
-      takeaway: 'The pressure angle measured inside the diagonal normal plane perpendicular to the slanted worm thread. On the 3D force prism, the vertical radial force Wr and pitch-plane normal force Wp form a right triangle whose tangent equals tan(phi_x) multiplied by cos(lambda).',
-      terms: [ { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)' }, { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle on front X-Y face (tan &phi;<sub>x</sub> = W<sub>r</sub> / W<sub>x</sub>)', ref: 'axialPressureAngle' }, { sym: '&lambda;', def: 'Lead angle on top pitch plane (cos &lambda; = W<sub>x</sub> / W<sub>p</sub>)', ref: 'leadAngle' } ],
+      takeaway: 'The pressure angle measured inside the diagonal normal plane perpendicular to the slanted worm thread. On the 3D force prism it lies between the vertical radial load W<sub>r</sub> and the diagonal pitch-plane resultant W<sub>p</sub>.',
+      terms: [ { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)' }, { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle on front X-Y face', ref: 'axialPressureAngle' }, { sym: '&lambda;', def: 'Lead angle on top pitch plane', ref: 'leadAngle' } ],
       formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>x</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'axialPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&phi;<sub>x</sub>', name: 'Pressure Angle',
-      takeaway: 'The standard worm pressure angle measured in the axial plane along the worm shaft, which also equals the transverse pressure angle of the mating worm gear. On the 3D force prism it lies on the front X-Y face between worm axial force Wx and the axial resultant, so tan(phi_x) equals Wr divided by Wx, or tan(phi_n) divided by cos(lambda).',
+      takeaway: 'The worm pressure angle measured in the axial plane along the worm shaft, which matches the transverse pressure angle of the mating worm gear. On the 3D force prism it lies on the front vertical face between worm axial load W<sub>x</sub> and the axial resultant.',
       terms: [
         { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle (worm axial / gear transverse plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' },
@@ -338,8 +338,8 @@
     {
       id: 'helixAngle', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: '&psi;', name: 'Helix Angle',
-      takeaway: 'The slant angle measured from the shaft axis to the thread line. On the unwrapped right triangle, worm helix angle psi_w sits opposite the pitch circumference pi Dw and adjacent to lead L, so psi_w = 90 degrees minus lambda while gear helix angle psi_g equals lambda.',
-      terms: [ { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle (measured from worm shaft axis)' }, { sym: '&psi;<sub>g</sub>', def: 'Gear helix angle (equals &lambda; on 90 deg shafts)' }, { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' }, { sym: '&pi;D<sub>w</sub>', def: 'Worm pitch circumference (opposite leg)', ref: 'wormPitchDia' }, { sym: 'L', def: 'Worm lead (adjacent leg)', ref: 'lead' } ],
+      takeaway: 'The slant angle measured from the shaft axis to the thread line. On the unwrapped right triangle, the worm helix angle &psi;<sub>w</sub> complements the lead angle &lambda;, while on 90&deg; shafts the mating worm gear helix angle &psi;<sub>g</sub> matches the worm lead angle.',
+      terms: [ { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle (measured from worm shaft axis)' }, { sym: '&psi;<sub>g</sub>', def: 'Gear helix angle (matches &lambda; on 90&deg; shafts)' }, { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' }, { sym: '&pi;D<sub>w</sub>', def: 'Worm pitch circumference (opposite leg)', ref: 'wormPitchDia' }, { sym: 'L', def: 'Worm lead (adjacent leg)', ref: 'lead' } ],
       formula: `${mv('&psi;<sub>w</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&lambda;')}${mu(',&nbsp;&nbsp;')}${mfn('tan')}${mu('(')}${mv('&psi;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('D<sub>w</sub>')}`, mv('L'))}`,
       cam: { x: 0, y: -158, z: 1.55 },
     },
@@ -362,7 +362,7 @@
     {
       id: 'velocityRatio', cat: 'mesh', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'VR', name: 'Velocity Ratio',
-      takeaway: 'How many full turns the worm must make to turn the worm gear one full revolution. It equals the number of gear teeth divided by the number of worm threads (starts).',
+      takeaway: 'How many full turns the worm must make to rotate the worm gear one complete revolution. Using a single-start worm produces the highest possible speed reduction in one compact stage.',
       terms: [ { sym: 'VR', def: 'Velocity (speed) ratio' }, { sym: '&omega;<sub>w</sub>, &omega;<sub>g</sub>', def: 'Angular speeds of worm and gear' }, { sym: 'N<sub>g</sub>', def: 'Number of gear teeth', ref: 'gearTeeth' }, { sym: 'N<sub>w</sub>', def: 'Number of worm threads (starts)', ref: 'numStarts' } ],
       formula: `${mv('VR')}${mop('=')}${frac(mv('&omega;<sub>w</sub>'), mv('&omega;<sub>g</sub>'))}${mop('=')}${frac(mv('N<sub>g</sub>'), mv('N<sub>w</sub>'))}`,
       cam: { x: 0, y: -62, z: 0.90 },
@@ -451,7 +451,7 @@
       id: 'wormTangentialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>tw</sub>', name: 'Worm Tangential = Gear Axial',
       takeaway: 'The turning force acting tangent to the worm pitch cylinder. Because the shafts sit at 90 degrees, this force is equal in magnitude and opposite in direction to the axial thrust load on the worm gear.',
-      terms: [ { sym: 'W<sub>tw</sub>', def: 'Tangential force on the worm' }, { sym: 'W<sub>ag</sub>', def: 'Axial thrust force on the worm gear (equal to W<sub>tw</sub>)' }, { sym: '&tau;<sub>w</sub>', def: 'Input torque on the worm shaft' }, { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' } ],
+      terms: [ { sym: 'W<sub>tw</sub>', def: 'Tangential force on the worm' }, { sym: 'W<sub>ag</sub>', def: 'Axial thrust force on the worm gear (matches W<sub>tw</sub>)' }, { sym: '&tau;<sub>w</sub>', def: 'Input torque on the worm shaft' }, { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' } ],
       formula: `${mv('W<sub>tw</sub>')}${mop('=')}${mv('W<sub>ag</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>w</sub>')}`, mv('D<sub>w</sub>'))}`,
       preset3d: 'threeQuarter',
     },
@@ -459,7 +459,7 @@
       id: 'gearTangentialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>tg</sub>', name: 'Gear Tangential = Worm Axial',
       takeaway: 'The useful turning force acting tangent to the worm gear pitch circle. Because the shafts sit at 90 degrees, this force is equal in magnitude and opposite in direction to the axial thrust load on the worm shaft.',
-      terms: [ { sym: 'W<sub>tg</sub>', def: 'Tangential force on the worm gear' }, { sym: 'W<sub>aw</sub>', def: 'Axial thrust force on the worm (equal to W<sub>tg</sub>)' }, { sym: '&tau;<sub>g</sub>', def: 'Output torque on the worm gear shaft' }, { sym: 'D<sub>g</sub>', def: 'Gear pitch diameter', ref: 'gearPitchDia' } ],
+      terms: [ { sym: 'W<sub>tg</sub>', def: 'Tangential force on the worm gear' }, { sym: 'W<sub>aw</sub>', def: 'Axial thrust force on the worm (matches W<sub>tg</sub>)' }, { sym: '&tau;<sub>g</sub>', def: 'Output torque on the worm gear shaft' }, { sym: 'D<sub>g</sub>', def: 'Gear pitch diameter', ref: 'gearPitchDia' } ],
       formula: `${mv('W<sub>tg</sub>')}${mop('=')}${mv('W<sub>aw</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>g</sub>')}`, mv('D<sub>g</sub>'))}`,
       preset3d: 'threeQuarter',
     },
