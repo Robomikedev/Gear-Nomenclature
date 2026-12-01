@@ -2,7 +2,7 @@
 
 (() => {
   // ===========================================================================
-  // 1. BEVEL GEAR CATEGORIES & 25 NOMENCLATURE TERMS
+  // 1. BEVEL GEAR CATEGORIES & 26 NOMENCLATURE TERMS
   // ===========================================================================
   const BEVEL_CATEGORIES = [
     { id: 'cones',     title: '1. Pitch & Cone Geometry',     color: COL.blue },
@@ -312,10 +312,10 @@
       takeaway: 'The tooth flank inclination measured in the transverse plane at the mean pitch point (typically 20&deg; on modern straight bevel gears, with 14.5&deg; on older drives and 25&deg; for heavy loads). On the 3D force prism it sits between tangential load W<sub>t</sub> and normal tooth load W<sub>n</sub>, with the separating resultant W<sub>s</sub> acting perpendicular to the pitch cone.',
       terms: [
         { sym: '&phi;', def: 'Tooth pressure angle (commonly 20&deg;, 14.5&deg;, or 25&deg;)' },
-        { sym: 'W<sub>s</sub>', def: 'Separating resultant perpendicular to pitch cone' },
+        { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load (hypotenuse)', ref: 'normalForce' },
-        { sym: 'W<sub>a</sub>, W<sub>r</sub>', def: 'Axial thrust and radial separating forces', ref: 'axialThrustForce' },
+        { sym: 'W<sub>a</sub>, W<sub>r</sub>', def: 'Axial thrust and radial forces', ref: 'axialThrustForce' },
       ],
       formula: fstack([
         { tag: 'Tangent', expr: `${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>s</sub>'), mv('W<sub>t</sub>'))}${mop('=')}${frac(msqrt(`${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`), mv('W<sub>t</sub>'))}` },
@@ -336,29 +336,45 @@
       preset3d: 'threeQuarter',
     },
     {
+      id: 'separatingForce', cat: 'forces', mode: '3d', spin: false, color: COL.ink, tint: COL.gray100,
+      sym: 'W<sub>s</sub>', name: 'Separating Force',
+      takeaway: 'The resultant separating load pushing straight into the pitch cone perpendicular to its slanted surface. Unlike a spur gear where this force acts purely radially, the tilted bevel cone splits W<sub>s</sub> into both radial load W<sub>r</sub> and axial thrust W<sub>a</sub>.',
+      terms: [
+        { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone' },
+        { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force', ref: 'tangentialForce' },
+        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: 'W<sub>r</sub>', def: 'Radial force perpendicular to shaft', ref: 'radialSeparatingForce' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft', ref: 'axialThrustForce' },
+      ],
+      formula: `${mv('W<sub>s</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${msqrt(`${mv('W<sub>r</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>`)}`,
+      preset3d: 'threeQuarter',
+    },
+    {
       id: 'axialThrustForce', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>a</sub>', name: 'Axial (Thrust) Force',
       takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. Because separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>a</sub> is the opposite leg of the &gamma; right triangle, and on 90&deg; shafts pinion thrust equals the mating gear radial load.',
       terms: [
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft axis (opposite leg of &gamma; triangle)' },
+        { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'radialSeparatingForce', cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'W<sub>r</sub>', name: 'Radial (Separating) Force',
-      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline to separate the meshing cones. Because separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>r</sub> is the adjacent leg of the &gamma; right triangle, and on 90&deg; shafts pinion radial load equals the mating gear thrust.',
+      sym: 'W<sub>r</sub>', name: 'Radial Force',
+      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline. Because total separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>r</sub> is the adjacent leg of the &gamma; right triangle, and on 90&deg; shafts pinion radial load equals the mating gear axial thrust.',
       terms: [
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force perpendicular to shaft (adjacent leg of &gamma; triangle)' },
+        { sym: 'W<sub>r</sub>', def: 'Radial force perpendicular to shaft (adjacent leg of &gamma; triangle)' },
+        { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -369,7 +385,7 @@
         { sym: 'W<sub>n</sub>', def: 'Resultant normal tooth load' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force', ref: 'axialThrustForce' },
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force', ref: 'radialSeparatingForce' },
+        { sym: 'W<sub>r</sub>', def: 'Radial force', ref: 'radialSeparatingForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`)}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}`,
@@ -431,6 +447,7 @@
     'faceWidth',
     'pressureAngle',
     'tangentialForce',
+    'separatingForce',
     'axialThrustForce',
     'radialSeparatingForce',
     'normalForce',
@@ -449,7 +466,7 @@
   let showSection = false;
   let lastAutoPartKey = '__init__';
 
-  const FORCE_3D_IDS = ['pressureAngle', 'tangentialForce', 'axialThrustForce', 'radialSeparatingForce', 'normalForce'];
+  const FORCE_3D_IDS = ['pressureAngle', 'tangentialForce', 'separatingForce', 'axialThrustForce', 'radialSeparatingForce', 'normalForce'];
   const DEPTH_IDS = ['addendum', 'dedendum', 'wholeDepth', 'workingDepth', 'faceWidth', 'meanModule', 'lewisBendingStrength'];
   const TREDGOLD_IDS = ['backConeRadius', 'virtualTeeth'];
   const DIA_IDS = ['pitchDia', 'meanPitchDia', 'outsideDia', 'crownBacking'];
@@ -1302,6 +1319,7 @@
   // ===========================================================================
   const PRISM_FOCUS = {
     pressureAngle:         { Wt: 1.00, Ws: 1.00, Wn: 1.00, Wa: 0.22, Wr: 0.22, phi: 1.00, gam: 0.00 },
+    separatingForce:       { Wt: 0.78, Ws: 1.00, Wn: 0.42, Wa: 0.78, Wr: 0.78, phi: 0.85, gam: 0.85 },
     axialThrustForce:      { Wt: 0.38, Ws: 0.92, Wn: 0.26, Wa: 1.00, Wr: 0.45, phi: 0.26, gam: 1.00 },
     radialSeparatingForce: { Wt: 0.38, Ws: 0.92, Wn: 0.26, Wa: 0.45, Wr: 1.00, phi: 0.26, gam: 1.00 },
     normalForce:           { Wt: 0.80, Ws: 0.35, Wn: 1.00, Wa: 0.80, Wr: 0.80, phi: 0.85, gam: 0.00 },
@@ -1581,6 +1599,13 @@
         drawLabelPill(ctx3d, oPt.x, oPt.y, 'Wt \u00B7 Tangential', COL.blue, oPt.align, COL.blueTint, sPt);
         drawLabelPill(ctx3d, oWs.x, oWs.y, 'Ws \u00B7 Separating', COL.ink, oWs.align, '#FFFFFF', sWsMid);
         drawLabelPill(ctx3d, oPn.x, oPn.y, 'Wn \u00B7 Normal Load', COL.violet, oPn.align, COL.violetTint, sPn);
+        drawLabelPill(ctx3d, phiMid.x + 14, phiMid.y - 18, `\u03C6 = ${bevelPhiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, phiMid);
+      } else if (id === 'separatingForce') {
+        const oPs = pushOut(sPs, 26), oPt = pushOut(sPt, 18), oPa = pushOut(sPa, 22), oPr = pushOut(sPr, 22);
+        drawLabelPill(ctx3d, oPs.x, oPs.y, 'Ws \u00B7 Separating Force', COL.ink, oPs.align, '#FFFFFF', sPs);
+        drawLabelPill(ctx3d, oPt.x, oPt.y, 'Wt', COL.blue, oPt.align, COL.blueTint, sPt);
+        drawLabelPill(ctx3d, oPa.x, oPa.y, 'Wa', COL.orange, oPa.align, COL.orangeTint, sPa);
+        drawLabelPill(ctx3d, oPr.x, oPr.y, 'Wr', COL.emerald, oPr.align, COL.emeraldTint, sPr);
         drawLabelPill(ctx3d, phiMid.x + 14, phiMid.y - 18, `\u03C6 = ${bevelPhiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, phiMid);
       } else if (id === 'axialThrustForce') {
         const oPa = pushOut(sPa, 26), oPs = pushOut(sPs, 26), oPt = pushOut(sPt, 18);
