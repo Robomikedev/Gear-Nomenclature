@@ -55,7 +55,7 @@ const cam = { x: 0, y: -64, z: 0.90 };
 const targetCam = { x: 0, y: -64, z: 0.90 };
 
 // Contextual Part Controls State
-let activeAlphaDeg = 20;
+let activeAlphaDeg = 14.5;
 let backlashAutoRock = true;
 let showFrictionRollers = true;
 let profileShiftX = 0.25;   // -0.4 to +0.6
