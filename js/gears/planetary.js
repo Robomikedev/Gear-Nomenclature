@@ -1412,11 +1412,11 @@
     const hBase = step * 0.30;
     const hTip  = step * 0.16;
 
-    const addQuad = (v0, v1, v2, v3, isCap = false) => {
-      const e1 = { x: v1.x - v0.x, y: v1.y - v0.y, z: v1.z - v0.z };
-      const e2 = { x: v2.x - v0.x, y: v2.y - v0.y, z: v2.z - v0.z };
+    const addPoly = (verts, isCap = false) => {
+      const e1 = { x: verts[1].x - verts[0].x, y: verts[1].y - verts[0].y, z: verts[1].z - verts[0].z };
+      const e2 = { x: verts[2].x - verts[0].x, y: verts[2].y - verts[0].y, z: verts[2].z - verts[0].z };
       const n = vNorm(vCross(e1, e2));
-      faces.push({ verts: [v0, v1, v2, v3], normal: n, tintRgb, isCap });
+      faces.push({ verts, normal: n, tintRgb, isCap });
     };
 
     const pt = (r, a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
@@ -1430,22 +1430,28 @@
       const a4 = a + hBase;
       const a5 = a + step * 0.5;
 
-      addQuad(pt(rBore, a0, z1), pt(rF, a0, z1), pt(rF, a5, z1), pt(rBore, a5, z1), true);
-      addQuad(pt(rBore, a5, z0), pt(rF, a5, z0), pt(rF, a0, z0), pt(rBore, a0, z0), true);
+      // Split hub caps into 3 matching sectors (eliminates T-junctions so internal cap lines stay 100% invisible)
+      const spans = [[a0, a1], [a1, a4], [a4, a5]];
+      for (let s = 0; s < spans.length; s++) {
+        const [sa, sb] = spans[s];
+        addPoly([pt(rBore, sa, z1), pt(rF, sa, z1), pt(rF, sb, z1), pt(rBore, sb, z1)], true);
+        addPoly([pt(rBore, sb, z0), pt(rF, sb, z0), pt(rF, sa, z0), pt(rBore, sa, z0)], true);
+        addPoly([pt(rBore, sb, z0), pt(rBore, sa, z0), pt(rBore, sa, z1), pt(rBore, sb, z1)], false);
+      }
 
-      addQuad(pt(rF, a1, z1), pt(rA, a2, z1), pt(rA, a3, z1), pt(rF, a4, z1), true);
-      addQuad(pt(rF, a4, z0), pt(rA, a3, z0), pt(rA, a2, z0), pt(rF, a1, z0), true);
+      // Tooth caps
+      addPoly([pt(rF, a1, z1), pt(rA, a2, z1), pt(rA, a3, z1), pt(rF, a4, z1)], true);
+      addPoly([pt(rF, a4, z0), pt(rA, a3, z0), pt(rA, a2, z0), pt(rF, a1, z0)], true);
 
+      // Outer toothed perimeter walls
       const ringPts = [[rF, a0], [rF, a1], [rA, a2], [rA, a3], [rF, a4], [rF, a5]];
       for (let k = 0; k < ringPts.length - 1; k++) {
         const [ra, aa] = ringPts[k];
         const [rb, ab] = ringPts[k + 1];
-        addQuad(pt(ra, aa, z0), pt(rb, ab, z0), pt(rb, ab, z1), pt(ra, aa, z1), false);
+        addPoly([pt(ra, aa, z0), pt(rb, ab, z0), pt(rb, ab, z1), pt(ra, aa, z1)], false);
       }
-
-      addQuad(pt(rBore, a5, z0), pt(rBore, a0, z0), pt(rBore, a0, z1), pt(rBore, a5, z1), false);
     }
-    return faces;
+    return attachMeshEdges(faces);
   }
 
   function buildInternalRingMesh3D(z, rTip, rRoot, rOuter, z0, z1, tintRgb) {
@@ -1454,11 +1460,11 @@
     const hBase = step * 0.30;
     const hTip  = step * 0.16;
 
-    const addQuad = (v0, v1, v2, v3, isCap = false) => {
-      const e1 = { x: v1.x - v0.x, y: v1.y - v0.y, z: v1.z - v0.z };
-      const e2 = { x: v2.x - v0.x, y: v2.y - v0.y, z: v2.z - v0.z };
+    const addPoly = (verts, isCap = false) => {
+      const e1 = { x: verts[1].x - verts[0].x, y: verts[1].y - verts[0].y, z: verts[1].z - verts[0].z };
+      const e2 = { x: verts[2].x - verts[0].x, y: verts[2].y - verts[0].y, z: verts[2].z - verts[0].z };
       const n = vNorm(vCross(e1, e2));
-      faces.push({ verts: [v0, v1, v2, v3], normal: n, tintRgb, isCap });
+      faces.push({ verts, normal: n, tintRgb, isCap });
     };
 
     const pt = (r, a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
@@ -1472,78 +1478,143 @@
       const a4 = a + hBase;
       const a5 = a + step * 0.5;
 
-      addQuad(pt(rRoot, a0, z1), pt(rOuter, a0, z1), pt(rOuter, a5, z1), pt(rRoot, a5, z1), true);
-      addQuad(pt(rRoot, a5, z0), pt(rOuter, a5, z0), pt(rOuter, a0, z0), pt(rRoot, a0, z0), true);
+      // Split outer rim into 3 matching sectors (eliminates T-junctions on front/back faces)
+      const spans = [[a0, a1], [a1, a4], [a4, a5]];
+      for (let s = 0; s < spans.length; s++) {
+        const [sa, sb] = spans[s];
+        addPoly([pt(rRoot, sa, z1), pt(rOuter, sa, z1), pt(rOuter, sb, z1), pt(rRoot, sb, z1)], true);
+        addPoly([pt(rRoot, sb, z0), pt(rOuter, sb, z0), pt(rOuter, sa, z0), pt(rRoot, sa, z0)], true);
+        addPoly([pt(rOuter, sa, z0), pt(rOuter, sb, z0), pt(rOuter, sb, z1), pt(rOuter, sa, z1)], false);
+      }
 
-      addQuad(pt(rTip, a2, z1), pt(rRoot, a1, z1), pt(rRoot, a4, z1), pt(rTip, a3, z1), true);
-      addQuad(pt(rTip, a3, z0), pt(rRoot, a4, z0), pt(rRoot, a1, z0), pt(rTip, a2, z0), true);
+      // Inward-pointing tooth caps
+      addPoly([pt(rTip, a2, z1), pt(rRoot, a1, z1), pt(rRoot, a4, z1), pt(rTip, a3, z1)], true);
+      addPoly([pt(rTip, a3, z0), pt(rRoot, a4, z0), pt(rRoot, a1, z0), pt(rTip, a2, z0)], true);
 
-      addQuad(pt(rOuter, a0, z0), pt(rOuter, a5, z0), pt(rOuter, a5, z1), pt(rOuter, a0, z1), false);
-
+      // Inner toothed side walls
       const innerPts = [[rRoot, a5], [rRoot, a4], [rTip, a3], [rTip, a2], [rRoot, a1], [rRoot, a0]];
       for (let k = 0; k < innerPts.length - 1; k++) {
         const [ra, aa] = innerPts[k];
         const [rb, ab] = innerPts[k + 1];
-        addQuad(pt(ra, aa, z0), pt(rb, ab, z0), pt(rb, ab, z1), pt(ra, aa, z1), false);
+        addPoly([pt(ra, aa, z0), pt(rb, ab, z0), pt(rb, ab, z1), pt(ra, aa, z1)], false);
       }
     }
-    return faces;
+    return attachMeshEdges(faces);
   }
 
   function buildCylinderMesh3D(r, z0, z1, segs, tintRgb) {
     const faces = [];
-    const addQuad = (v0, v1, v2, v3, isCap = false) => {
-      const e1 = { x: v1.x - v0.x, y: v1.y - v0.y, z: v1.z - v0.z };
-      const e2 = { x: v2.x - v0.x, y: v2.y - v0.y, z: v2.z - v0.z };
+    const addPoly = (verts, isCap = false) => {
+      const e1 = { x: verts[1].x - verts[0].x, y: verts[1].y - verts[0].y, z: verts[1].z - verts[0].z };
+      const e2 = { x: verts[2].x - verts[0].x, y: verts[2].y - verts[0].y, z: verts[2].z - verts[0].z };
       const n = vNorm(vCross(e1, e2));
-      faces.push({ verts: [v0, v1, v2, v3], normal: n, tintRgb, isCap });
+      faces.push({ verts, normal: n, tintRgb, isCap });
     };
     const pt = (rr, a, zz) => ({ x: rr * Math.cos(a), y: rr * Math.sin(a), z: zz });
     for (let i = 0; i < segs; i++) {
       const a0 = (i / segs) * Math.PI * 2;
       const a1 = ((i + 1) / segs) * Math.PI * 2;
-      addQuad(pt(r, a0, z0), pt(r, a1, z0), pt(r, a1, z1), pt(r, a0, z1), false);
-      addQuad({ x: 0, y: 0, z: z1 }, pt(r, a0, z1), pt(r, a1, z1), { x: 0, y: 0, z: z1 }, true);
-      addQuad({ x: 0, y: 0, z: z0 }, pt(r, a1, z0), pt(r, a0, z0), { x: 0, y: 0, z: z0 }, true);
+      addPoly([pt(r, a0, z0), pt(r, a1, z0), pt(r, a1, z1), pt(r, a0, z1)], false);
+      addPoly([{ x: 0, y: 0, z: z1 }, pt(r, a0, z1), pt(r, a1, z1)], true);
+      addPoly([{ x: 0, y: 0, z: z0 }, pt(r, a1, z0), pt(r, a0, z0)], true);
     }
+    return attachMeshEdges(faces);
+  }
+
+  // Compute manifold adjacency and sharp feature creases (hides coplanar cap & smooth cylinder facet lines)
+  function attachMeshEdges(faces, creaseCos = 0.88) {
+    const vKey = (v) => `${Math.round(v.x * 100)},${Math.round(v.y * 100)},${Math.round(v.z * 100)}`;
+    const edgeMap = new Map();
+    for (let fi = 0; fi < faces.length; fi++) {
+      const vs = faces[fi].verts;
+      const k = vs.length;
+      faces[fi].adj = new Array(k).fill(-1);
+      faces[fi].creases = new Array(k).fill(false);
+      for (let e = 0; e < k; e++) {
+        const ka = vKey(vs[e]);
+        const kb = vKey(vs[(e + 1) % k]);
+        if (ka === kb) continue;
+        const ek = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+        let lst = edgeMap.get(ek);
+        if (!lst) { lst = []; edgeMap.set(ek, lst); }
+        lst.push({ fi, e });
+      }
+    }
+    edgeMap.forEach((lst) => {
+      if (lst.length === 2) {
+        const a = lst[0], b = lst[1];
+        faces[a.fi].adj[a.e] = b.fi;
+        faces[b.fi].adj[b.e] = a.fi;
+        const isCrease = vDot(faces[a.fi].normal, faces[b.fi].normal) < creaseCos;
+        faces[a.fi].creases[a.e] = isCrease;
+        faces[b.fi].creases[b.e] = isCrease;
+      } else if (lst.length === 1) {
+        faces[lst[0].fi].creases[lst[0].e] = true;
+      }
+    });
     return faces;
   }
 
+  function concatMeshes(a, b) {
+    const offset = a.length;
+    const shifted = b.map((f) => ({
+      ...f,
+      adj: f.adj.map((idx) => (idx >= 0 ? idx + offset : -1)),
+    }));
+    return a.concat(shifted);
+  }
+
+  // Distinct soft pastel palette matching each member's CAD label color
   const S3 = 0.72;
   const FW3 = 22;
-  const SUN_MESH_3D = [
-    ...buildExternalGearMesh3D(TS, RS * S3, RAS * S3, RFS * S3, 10, -FW3 / 2, FW3 / 2, [224, 234, 250]),
-    ...buildCylinderMesh3D(10, -FW3 / 2 - 4, FW3 / 2 + 28, 16, [212, 224, 246]),
-  ];
-  const PLANET_MESH_3D = buildExternalGearMesh3D(TP, RP * S3, RAP * S3, RFP * S3, 6.5, -FW3 / 2, FW3 / 2, [224, 244, 240]);
-  const RING_MESH_3D   = buildInternalRingMesh3D(TR, RAR * S3, RFR * S3, (RFR + 13) * S3, -FW3 / 2, FW3 / 2, [248, 230, 230]);
-  const PIN_MESH_3D    = buildCylinderMesh3D(6.2, -FW3 / 2 - 8, FW3 / 2 + 3, 12, [232, 230, 248]);
-  const PLATE_MESH_3D  = [
-    ...buildCylinderMesh3D((A_CD + 14) * S3, -FW3 / 2 - 14, -FW3 / 2 - 6, 30, [232, 230, 248]),
-    ...buildCylinderMesh3D(12, -FW3 / 2 - 38, -FW3 / 2 - 14, 16, [222, 220, 244]),
-  ];
+  const SUN_MESH_3D = concatMeshes(
+    buildExternalGearMesh3D(TS, RS * S3, RAS * S3, RFS * S3, 10, -FW3 / 2, FW3 / 2, [178, 214, 255]),
+    buildCylinderMesh3D(10, -FW3 / 2 - 4, FW3 / 2 + 28, 24, [160, 200, 248])
+  );
+  const PLANET_MESH_3D = buildExternalGearMesh3D(TP, RP * S3, RAP * S3, RFP * S3, 6.5, -FW3 / 2, FW3 / 2, [174, 234, 210]);
+  const RING_MESH_3D   = buildInternalRingMesh3D(TR, RAR * S3, RFR * S3, (RFR + 13) * S3, -FW3 / 2, FW3 / 2, [252, 204, 196]);
+  const PIN_MESH_3D    = buildCylinderMesh3D(6.2, -FW3 / 2 - 8, FW3 / 2 + 3, 18, [206, 188, 244]);
+  const PLATE_MESH_3D  = concatMeshes(
+    buildCylinderMesh3D((A_CD + 14) * S3, -FW3 / 2 - 14, -FW3 / 2 - 6, 36, [220, 204, 248]),
+    buildCylinderMesh3D(12, -FW3 / 2 - 38, -FW3 / 2 - 14, 24, [208, 190, 244])
+  );
 
   function transformFaces(mesh, rotZ, tx, ty, tz, outList, keyLight) {
     const c = Math.cos(rotZ), s = Math.sin(rotZ);
-    for (let i = 0; i < mesh.length; i++) {
+    const n = mesh.length;
+    const isFront = new Uint8Array(n);
+    const nCams = new Array(n);
+
+    for (let i = 0; i < n; i++) {
       const f = mesh[i];
       const nrLocal = { x: f.normal.x * c - f.normal.y * s, y: f.normal.x * s + f.normal.y * c, z: f.normal.z };
       const nrCam = rotateOrtho(nrLocal, yaw3D, pitch3D);
-      if (nrCam.z <= 1e-4) continue;
+      nCams[i] = nrCam;
+      if (nrCam.z > 1e-4) isFront[i] = 1;
+    }
 
-      const proj = new Array(f.verts.length);
+    for (let i = 0; i < n; i++) {
+      if (!isFront[i]) continue;
+      const f = mesh[i];
+      const kLen = f.verts.length;
+      const proj = new Array(kLen);
       let avgZ = 0;
-      for (let k = 0; k < f.verts.length; k++) {
+      for (let k = 0; k < kLen; k++) {
         const v = f.verts[k];
         const wv = { x: v.x * c - v.y * s + tx, y: v.x * s + v.y * c + ty, z: v.z + tz };
         const p = projectOrtho(wv);
         proj[k] = p;
         avgZ += p.z;
       }
-      const shade = 0.68 + 0.32 * Math.max(0, vDot(nrCam, keyLight));
+      const edges = new Array(kLen);
+      for (let e = 0; e < kLen; e++) {
+        const opp = f.adj[e];
+        edges[e] = f.creases[e] || (opp >= 0 && !isFront[opp]);
+      }
+      const shade = 0.68 + 0.32 * Math.max(0, vDot(nCams[i], keyLight));
       const [r0, g0, b0] = f.tintRgb;
       const fill = `rgb(${Math.round(r0 * shade)},${Math.round(g0 * shade)},${Math.round(b0 * shade)})`;
-      outList.push({ proj, avgZ: avgZ / f.verts.length, fill, isCap: f.isCap });
+      outList.push({ proj, avgZ: avgZ / kLen, fill, edges });
     }
   }
 
@@ -1591,15 +1662,31 @@
 
     for (let i = 0; i < visible.length; i++) {
       const f = visible[i];
+      const pts = f.proj;
       ctx3d.beginPath();
-      ctx3d.moveTo(f.proj[0].x, f.proj[0].y);
-      for (let k = 1; k < f.proj.length; k++) ctx3d.lineTo(f.proj[k].x, f.proj[k].y);
+      ctx3d.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx3d.lineTo(pts[k].x, pts[k].y);
       ctx3d.closePath();
+
+      // Solid fill + face-matched seam seal (zero internal tessellation lines)
       ctx3d.fillStyle = f.fill;
       ctx3d.fill();
-      ctx3d.strokeStyle = f.isCap ? 'rgba(20, 20, 20, 0.22)' : 'rgba(20, 20, 20, 0.38)';
-      ctx3d.lineWidth = 0.75;
+      ctx3d.strokeStyle = f.fill;
+      ctx3d.lineWidth = 0.55;
       ctx3d.stroke();
+
+      // Thin CAD ink outline strictly on true geometric creases and outer silhouettes
+      ctx3d.strokeStyle = COL.inkSoft;
+      ctx3d.lineWidth = 0.9;
+      for (let e = 0; e < pts.length; e++) {
+        if (!f.edges[e]) continue;
+        const pA = pts[e];
+        const pB = pts[(e + 1) % pts.length];
+        ctx3d.beginPath();
+        ctx3d.moveTo(pA.x, pA.y);
+        ctx3d.lineTo(pB.x, pB.y);
+        ctx3d.stroke();
+      }
     }
 
     const pSun   = projectOrtho({ x: 0, y: 0, z: dzSun + 32 });
@@ -1608,10 +1695,10 @@
     const { gk } = planetAngleFor(0, kin.thS, kin.thC);
     const pPlan  = projectOrtho({ x: A_CD * S3 * Math.cos(gk), y: A_CD * S3 * Math.sin(gk), z: dzPlanets + 12 });
 
-    drawLabelPill(ctx3d, pSun.x + 14,  pSun.y - 14,  'Sun Gear (Ts)',  COL.blue,    'left',  COL.blueTint,    pSun);
-    drawLabelPill(ctx3d, pPlan.x - 14, pPlan.y - 16, 'Planet Gear (Tp)',    COL.emerald, 'right', COL.emeraldTint, pPlan);
-    drawLabelPill(ctx3d, pRing.x + 12, pRing.y + 12, 'Ring Gear (Tr)', COL.orange,  'left',  COL.orangeTint,  pRing);
-    drawLabelPill(ctx3d, pCar.x - 14,  pCar.y + 14,  'Planet Carrier (C)',   COL.violet,  'right', COL.violetTint,  pCar);
+    drawLabelPill(ctx3d, pSun.x + 14,  pSun.y - 14,  'Sun Gear (Ts)',      COL.blue,    'left',  COL.blueTint,    pSun);
+    drawLabelPill(ctx3d, pPlan.x - 14, pPlan.y - 16, 'Planet Gear (Tp)',   COL.emerald, 'right', COL.emeraldTint, pPlan);
+    drawLabelPill(ctx3d, pRing.x + 12, pRing.y + 12, 'Ring Gear (Tr)',     COL.orange,  'left',  COL.orangeTint,  pRing);
+    drawLabelPill(ctx3d, pCar.x - 14,  pCar.y + 14,  'Planet Carrier (C)', COL.violet,  'right', COL.violetTint,  pCar);
   }
 
   const PLANETARY_STATS = {
