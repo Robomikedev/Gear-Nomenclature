@@ -1453,17 +1453,6 @@ html, body {
   text-overflow: ellipsis;
 }
 
-.fp-kbd {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  padding: 1px 5px;
-  border: 1px solid var(--gray-300);
-  border-radius: 2px;
-  background: var(--panel-bg);
-  color: var(--gray-600);
-  flex-shrink: 0;
-}
 
 @media (pointer: coarse), (max-width: 720px) {
   .fp-back-btn {
@@ -1472,7 +1461,4 @@ html, body {
     font-size: 12.5px;
   }
 
-  .fp-kbd {
-    display: none;
-  }
 }

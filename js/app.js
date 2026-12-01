@@ -106,6 +106,17 @@ function pushNavHistory(gearId, partId) {
   if (navHistory.length > MAX_NAV_HISTORY) navHistory.shift();
 }
 
+function pushWhereBack(gearId, partId) {
+  const prev = whereBackStack.length ? whereBackStack[whereBackStack.length - 1] : null;
+  if (prev && prev.gearId === gearId && prev.partId === partId) return;
+  whereBackStack.push({ gearId, partId: partId || null });
+  if (whereBackStack.length > MAX_NAV_HISTORY) whereBackStack.shift();
+}
+
+function clearWhereBack() {
+  whereBackStack.length = 0;
+}
+
 function getHistoryLabel(entry) {
   if (!entry) return 'Previous';
   const g = window.GEAR_REGISTRY.list().find((item) => item.id === entry.gearId);
@@ -118,9 +129,13 @@ function getHistoryLabel(entry) {
   return entry.gearId !== activeGearId ? `${g.name} \u00B7 ${p.name}` : p.name;
 }
 
-function goBackHistory() {
-  if (!navHistory.length) return;
-  const prev = navHistory.pop();
+function goBackWhere() {
+  if (!whereBackStack.length) return;
+  const prev = whereBackStack.pop();
+  const topNav = navHistory.length ? navHistory[navHistory.length - 1] : null;
+  if (topNav && topNav.gearId === prev.gearId && topNav.partId === prev.partId) {
+    navHistory.pop();
+  }
   const targetGear = window.GEAR_REGISTRY.list().find((g) => g.id === prev.gearId);
   if (targetGear && targetGear.id !== activeGearId) {
     activeGearId = targetGear.id;
@@ -130,7 +145,30 @@ function goBackHistory() {
     buildGearSwitcher();
     buildSidebar();
   }
-  selectPart(prev.partId || null, { recordHistory: false });
+  selectPart(prev.partId || null, { recordHistory: false, preserveWhere: true });
+}
+
+function goBackHistory() {
+  if (!navHistory.length) return;
+  const prev = navHistory.pop();
+  const topWhere = whereBackStack.length ? whereBackStack[whereBackStack.length - 1] : null;
+  let keepWhere = false;
+  if (topWhere && topWhere.gearId === prev.gearId && topWhere.partId === prev.partId) {
+    whereBackStack.pop();
+    keepWhere = true;
+  } else {
+    clearWhereBack();
+  }
+  const targetGear = window.GEAR_REGISTRY.list().find((g) => g.id === prev.gearId);
+  if (targetGear && targetGear.id !== activeGearId) {
+    activeGearId = targetGear.id;
+    sidebarScope = 'core';
+    modalScope = 'core';
+    searchInput.value = '';
+    buildGearSwitcher();
+    buildSidebar();
+  }
+  selectPart(prev.partId || null, { recordHistory: false, preserveWhere: keepWhere });
 }
 
 function updatePlayButton() {
@@ -282,6 +320,7 @@ function buildGearSwitcher() {
     btn.textContent = g.name;
     btn.addEventListener('click', () => {
       if (activeGearId === g.id) return;
+      clearWhereBack();
       pushNavHistory(activeGearId, selectedId);
       activeGearId = g.id;
       sidebarScope = 'core';
@@ -644,12 +683,11 @@ function renderFormulaPane(part, triggerPulse = false) {
       </div>`
     : '';
 
-  const prevEntry = navHistory.length ? navHistory[navHistory.length - 1] : null;
+  const prevEntry = whereBackStack.length ? whereBackStack[whereBackStack.length - 1] : null;
   const backBtnHtml = prevEntry
-    ? `<button type="button" class="fp-back-btn" id="btnFormulaBack" title="Go back to previous page (Ctrl+Z)">
+    ? `<button type="button" class="fp-back-btn" id="btnFormulaBack" title="Back to ${getHistoryLabel(prevEntry)}">
         <span class="fp-back-arrow" aria-hidden="true">&larr;</span>
         <span class="fp-back-text">Back to ${getHistoryLabel(prevEntry)}</span>
-        <kbd class="fp-kbd">Ctrl+Z</kbd>
       </button>`
     : '';
 
@@ -671,7 +709,7 @@ function renderFormulaPane(part, triggerPulse = false) {
 
   const backBtn = document.getElementById('btnFormulaBack');
   if (backBtn) {
-    backBtn.addEventListener('click', goBackHistory);
+    backBtn.addEventListener('click', goBackWhere);
   }
 
   formulaPane.querySelectorAll('[data-fp-std]').forEach((btn) => {
@@ -691,7 +729,7 @@ function renderFormulaPane(part, triggerPulse = false) {
           if (chev) chev.innerHTML = '&minus;';
         }
       }
-      selectPart(targetId);
+      selectPart(targetId, { fromWhere: true });
     });
   });
 
@@ -863,9 +901,15 @@ function renderContextBar(part) {
 }
 
 function selectPart(id, opts = {}) {
-  const { recordHistory = true, skipScroll = false, instantCam = false } = opts;
+  const { recordHistory = true, fromWhere = false, preserveWhere = false, skipScroll = false, instantCam = false } = opts;
   const gear = getActiveGear();
   const nextId = id || null;
+
+  if (fromWhere && nextId !== selectedId) {
+    pushWhereBack(activeGearId, selectedId);
+  } else if (!preserveWhere) {
+    clearWhereBack();
+  }
 
   if (recordHistory && nextId !== selectedId) {
     pushNavHistory(activeGearId, selectedId);

@@ -76,6 +76,7 @@ let orbitStart = { x: 0, y: 0, yaw: 0, pitch: 0 };
 
 const sidebarBtns = new Map();
 const navHistory = [];
+const whereBackStack = [];
 
 // =============================================================================
 // HIGH-DPI RESPONSIVE CANVAS SIZING
