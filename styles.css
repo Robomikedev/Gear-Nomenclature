@@ -551,12 +551,13 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 3px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 0;
   font-family: var(--font-math);
-  font-size: 1.75rem;
+  font-size: 1.64rem;
   color: var(--ink);
-  line-height: 1.2;
+  line-height: 1.25;
   text-align: center;
 }
 .math-expr .msqrt {
@@ -639,8 +640,9 @@ html, body {
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: 3px;
-  line-height: 1.2;
+  white-space: nowrap;
+  gap: 0;
+  line-height: 1.25;
 }
 
 .formula-table .formula-stack {
@@ -666,10 +668,62 @@ html, body {
   justify-content: flex-start;
 }
 
+
+/* Auto-Aligned Chained Equalities (LaTeX-style aligned '=' column) */
+.math-expr:has(.formula-align) {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.formula-align {
+  display: inline-grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  column-gap: 0.14em;
+  row-gap: 0.42em;
+  line-height: 1.2;
+}
+
+.fa-lhs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.fa-op {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.fa-rhs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+.formula-conn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-math);
+  font-size: 0.64em;
+  color: var(--gray-500);
+  margin-bottom: 2px;
+  line-height: 1;
+}
+
+.formula-table .formula-align {
+  row-gap: 0.26em;
+}
+
 .mv { font-style: italic; font-weight: 600; }
 .mu { font-style: normal; font-weight: 500; }
-.mfn { font-style: normal; font-weight: 500; margin-right: 2px; }
-.mop { font-style: normal; margin: 0 3px; }
+.mfn { font-style: normal; font-weight: 500; margin-right: 0.05em; }
+.mop { font-style: normal; margin: 0 0.22em; }
 
 .frac {
   display: inline-flex;
@@ -681,6 +735,10 @@ html, body {
 }
 
 .frac .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   padding: 0 6px 3px 6px;
   border-bottom: 1.8px solid var(--ink);
   font-size: 0.86em;
@@ -688,6 +746,10 @@ html, body {
 }
 
 .frac .den {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   padding: 3px 6px 0 6px;
   font-size: 0.86em;
   text-align: center;

@@ -597,6 +597,8 @@ function renderFormulaModal() {
     </table>
   `;
 
+  layoutModalFormulas();
+
   formulaModalBody.querySelectorAll('.ft-row').forEach((row) => {
     const pick = () => {
       const pid = row.dataset.partId;
@@ -658,32 +660,211 @@ if (btnModalStd145) {
   btnModalStd145.addEventListener('click', () => setFormulaStd('14_5', false));
 }
 
+function splitFormulaClauses(topNodes) {
+  const clauses = [];
+  let current = [];
+  let pendingConn = null;
+  let parenDepth = 0;
+
+  for (let i = 0; i < topNodes.length; i++) {
+    const n = topNodes[i];
+    const txt = (n.textContent || '').trim();
+    const isMu = Boolean(n.classList && n.classList.contains('mu'));
+    const isMop = Boolean(n.classList && n.classList.contains('mop'));
+
+    if (parenDepth === 0) {
+      if (isMu && /^,[\s\u00A0]*$/.test(txt)) {
+        if (current.length) {
+          clauses.push({ conn: pendingConn, nodes: current });
+          current = [];
+          pendingConn = null;
+        }
+        continue;
+      }
+      if (isMop && (txt === '\u21D4' || txt === '\u21D2')) {
+        if (current.length) {
+          clauses.push({ conn: pendingConn, nodes: current });
+          current = [];
+        }
+        pendingConn = txt;
+        continue;
+      }
+    }
+
+    current.push(n);
+
+    if (isMu || n.nodeType === 3) {
+      for (let k = 0; k < txt.length; k++) {
+        if (txt[k] === '(' || txt[k] === '[' || txt[k] === '{') parenDepth++;
+        else if (txt[k] === ')' || txt[k] === ']' || txt[k] === '}') parenDepth = Math.max(0, parenDepth - 1);
+      }
+    }
+  }
+
+  if (current.length) {
+    clauses.push({ conn: pendingConn, nodes: current });
+  }
+  return clauses;
+}
+
+function splitAlignedChain(nodes) {
+  const segments = [];
+  const ops = [];
+  let current = [];
+  let parenDepth = 0;
+
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    const txt = (n.textContent || '').trim();
+    const isMu = Boolean(n.classList && n.classList.contains('mu'));
+    const isMop = Boolean(n.classList && n.classList.contains('mop'));
+
+    if (parenDepth === 0 && isMop && (txt === '=' || txt === '\u2264' || txt === '\u2265' || txt === '<' || txt === '>')) {
+      segments.push(current);
+      ops.push(n);
+      current = [];
+      continue;
+    }
+
+    current.push(n);
+    if (isMu || n.nodeType === 3) {
+      for (let k = 0; k < txt.length; k++) {
+        if (txt[k] === '(' || txt[k] === '[' || txt[k] === '{') parenDepth++;
+        else if (txt[k] === ')' || txt[k] === ']' || txt[k] === '}') parenDepth = Math.max(0, parenDepth - 1);
+      }
+    }
+  }
+  segments.push(current);
+
+  if (ops.length < 2) return null;
+  if (segments.some((s) => s.length === 0)) return null;
+
+  const lhs = segments[0];
+  const rows = [];
+  for (let r = 0; r < ops.length; r++) {
+    rows.push({ op: ops[r], rhs: segments[r + 1] });
+  }
+  return { lhs, rows };
+}
+
+function renderNodesHtml(nodes) {
+  return nodes.map((n) => (n.nodeType === 1 ? n.outerHTML : n.textContent)).join('');
+}
+
+function buildAlignedHtml(chain) {
+  let html = '<span class="formula-align">';
+  for (let i = 0; i < chain.rows.length; i++) {
+    const lhsHtml = i === 0 ? renderNodesHtml(chain.lhs) : '';
+    const opHtml = chain.rows[i].op.outerHTML;
+    const rhsHtml = renderNodesHtml(chain.rows[i].rhs);
+    html += `<span class="fa-lhs">${lhsHtml}</span><span class="fa-op">${opHtml}</span><span class="fa-rhs">${rhsHtml}</span>`;
+  }
+  html += '</span>';
+  return html;
+}
+
+function layoutFormulaExpr(expr, avail, opts = {}) {
+  if (!expr) return;
+  const isModal = Boolean(opts.isModal);
+
+  if (!expr.dataset.rawFormula) {
+    expr.dataset.rawFormula = expr.innerHTML;
+  }
+  const rawHtml = expr.dataset.rawFormula;
+  expr.style.fontSize = '';
+  expr.innerHTML = rawHtml;
+
+  const basePx = parseFloat(window.getComputedStyle(expr).fontSize) || (isModal ? 19 : 26);
+
+  // Helper to scale a single nowrap container down cleanly if wider than available width
+  const fitBlock = (el, maxW) => {
+    if (!el) return;
+    el.style.fontSize = '';
+    const actual = el.scrollWidth;
+    if (actual > maxW && maxW > 80) {
+      const scaled = Math.max(12.5, Math.floor(((basePx * maxW) / actual) * 10) / 10);
+      el.style.fontSize = scaled + 'px';
+    }
+  };
+
+  // Case A: Explicit fstack() formula ? keep its labeled rows, auto-align any overflowing row, and fit cleanly
+  if (expr.querySelector && expr.querySelector('.formula-stack')) {
+    const rowEqs = expr.querySelectorAll ? Array.from(expr.querySelectorAll('.formula-row-eq')) : [];
+    rowEqs.forEach((row) => {
+      const nodes = Array.from(row.childNodes || []).filter((n) => !(n.nodeType === 3 && !n.textContent.trim()));
+      const clauses = splitFormulaClauses(nodes);
+      if (clauses.length > 1 && row.scrollWidth > avail) {
+        row.innerHTML = clauses
+          .map((c) => `<span class="formula-row-eq">${renderNodesHtml(c.nodes)}</span>`)
+          .join('<span class="mu">,&nbsp;</span>');
+      } else if (row.scrollWidth > avail * 1.06) {
+        const chain = splitAlignedChain(nodes);
+        if (chain) row.innerHTML = buildAlignedHtml(chain);
+      }
+      fitBlock(row, avail);
+    });
+    return;
+  }
+
+  // Case B: Standard formula across any gear ? split independent clauses & auto-align overflowing '=' chains
+  const topNodes = Array.from(expr.childNodes || []).filter((n) => !(n.nodeType === 3 && !n.textContent.trim()));
+  if (!topNodes.length) return;
+
+  const clauses = splitFormulaClauses(topNodes);
+
+  if (clauses.length > 1) {
+    expr.innerHTML = `<span class="formula-stack">${clauses
+      .map((c) => {
+        const connHtml = c.conn ? `<span class="formula-conn" aria-hidden="true">${c.conn}</span>` : '';
+        return `<span class="formula-row">${connHtml}<span class="formula-row-eq">${renderNodesHtml(c.nodes)}</span></span>`;
+      })
+      .join('')}</span>`;
+
+    const rowEqs = expr.querySelectorAll ? Array.from(expr.querySelectorAll('.formula-row-eq')) : [];
+    rowEqs.forEach((row) => {
+      if (row.scrollWidth > avail * 1.06) {
+        const subNodes = Array.from(row.childNodes || []).filter((n) => !(n.nodeType === 3 && !n.textContent.trim()));
+        const chain = splitAlignedChain(subNodes);
+        if (chain) row.innerHTML = buildAlignedHtml(chain);
+      }
+      fitBlock(row, avail);
+    });
+    return;
+  }
+
+  // Single clause: keep on 1 crisp unbroken line if it fits comfortably; otherwise stack into aligned '=' grid
+  const chain = splitAlignedChain(topNodes);
+  if (chain && !isModal && expr.scrollWidth > avail * 1.04) {
+    expr.innerHTML = buildAlignedHtml(chain);
+    fitBlock(expr.querySelector('.formula-align') || expr, avail);
+    return;
+  }
+  if (chain && isModal && expr.scrollWidth > avail * 1.15) {
+    expr.innerHTML = buildAlignedHtml(chain);
+    fitBlock(expr.querySelector('.formula-align') || expr, avail);
+    return;
+  }
+
+  fitBlock(expr, avail);
+}
+
 function fitFormulaExpr() {
   const card = formulaPane ? formulaPane.querySelector('.formula-card') : null;
   const expr = card ? card.querySelector('.math-expr') : null;
   if (!card || !expr) return;
-  const avail = Math.max(120, card.clientWidth - 28);
-  const rows = expr.querySelectorAll ? Array.from(expr.querySelectorAll('.formula-row-eq')) : [];
-  if (rows.length > 0) {
-    expr.style.fontSize = '';
-    const basePx = parseFloat(window.getComputedStyle(expr).fontSize) || 24;
-    rows.forEach((row) => {
-      row.style.fontSize = '';
-      const actual = row.scrollWidth;
-      if (actual > avail) {
-        const scaled = Math.max(13, Math.floor(((basePx * avail) / actual) * 10) / 10);
-        row.style.fontSize = scaled + 'px';
-      }
-    });
-    return;
-  }
-  expr.style.fontSize = '';
-  const actual = expr.scrollWidth;
-  if (actual > avail) {
-    const basePx = parseFloat(window.getComputedStyle(expr).fontSize) || 24;
-    const scaled = Math.max(13, Math.floor(((basePx * avail) / actual) * 10) / 10);
-    expr.style.fontSize = scaled + 'px';
-  }
+  const avail = Math.max(140, card.clientWidth - 28);
+  layoutFormulaExpr(expr, avail, { isModal: false });
+}
+
+function layoutModalFormulas() {
+  if (!formulaModalBody) return;
+  const cells = formulaModalBody.querySelectorAll ? Array.from(formulaModalBody.querySelectorAll('.ft-formula-cell')) : [];
+  cells.forEach((cell) => {
+    const expr = cell.querySelector ? cell.querySelector('.math-expr') : null;
+    if (!expr) return;
+    const avail = Math.max(180, (cell.clientWidth || 360) - 24);
+    layoutFormulaExpr(expr, avail, { isModal: true });
+  });
 }
 
 function renderFormulaPane(part, triggerPulse = false) {
@@ -782,6 +963,8 @@ function renderFormulaPane(part, triggerPulse = false) {
       selectPart(targetId, { fromWhere: true });
     });
   });
+
+  fitFormulaExpr();
 
   if (triggerPulse) {
     const card = document.getElementById('formulaCard');
@@ -1152,3 +1335,5 @@ selectPart(restored.partId, { recordHistory: false, skipScroll: true, instantCam
 updatePlayButton();
 updateScrubberUI();
 requestAnimationFrame(tick);
+
+window.addEventListener('resize', fitFormulaExpr);
