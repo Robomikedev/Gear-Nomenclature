@@ -1168,7 +1168,7 @@
       drawVector(ctx2d, xDim, pTop.y, xDim, pBot.y, COL.orange, 2.4, true);
       drawDot(ctx2d, pTop.x, pTop.y, COL.orange, 4.6);
       drawDot(ctx2d, pBot.x, pBot.y, COL.orange, 4.6);
-      drawLabelPill(ctx2d, xDim + 12, (pTop.y + pBot.y) / 2 - 12, 'Dt \u00B7 Throat Diameter', COL.orange, 'left', COL.orangeTint);
+      drawLabelPill(ctx2d, xDim + 12, (pTop.y + pBot.y) / 2 - 12, 'Dt \u00B7 Throat Dia.', COL.orange, 'left', COL.orangeTint);
       drawLabelPill(ctx2d, xDim + 12, (pTop.y + pBot.y) / 2 + 14, '(Center Dip of Saddle)', COL.gray600, 'left', COL.gray100);
     } else if (part.id === 'gearOutsideDia') {
       const pTop = w2s(faceHalf, -rOuterRim);
@@ -1188,7 +1188,7 @@
       drawDot(ctx2d, pTop.x, pTop.y, COL.amber, 4.6);
       drawDot(ctx2d, pBot.x, pBot.y, COL.amber, 4.6);
       drawDot(ctx2d, pThTop.x, pThTop.y, COL.gray500, 3.6);
-      drawLabelPill(ctx2d, xDim + 12, (pTop.y + pBot.y) / 2 - 12, 'Dog \u00B7 Gear Outside Dia.', COL.amber, 'left', COL.amberTint);
+      drawLabelPill(ctx2d, xDim + 12, (pTop.y + pBot.y) / 2 - 12, 'Dog \u00B7 Outside Dia.', COL.amber, 'left', COL.amberTint);
       drawLabelPill(ctx2d, xDim + 12, (pTop.y + pBot.y) / 2 + 14, '(Outer Flared Rim Edges)', COL.gray600, 'left', COL.gray100);
     } else if (part.id === 'throatRadius') {
       const oW = w2s(0, wormCy);
@@ -1200,8 +1200,8 @@
       drawDot(ctx2d, pArc.x, pArc.y, COL.violet, 4.8);
       drawDot(ctx2d, pPitchW.x, pPitchW.y, COL.blue, 3.8);
       drawLabelPill(ctx2d, pArc.x + 14, pArc.y + 8, 'Rt \u00B7 Throat Radius', COL.violet, 'left', COL.violetTint);
-      drawLabelPill(ctx2d, oW.x + 14, oW.y - 18, 'Ow \u00B7 Worm Shaft Center', COL.ink, 'left', COL.gray100);
-      drawLabelPill(ctx2d, pRootW.x - 16, pRootW.y + 20, 'Worm Pitch Circle (Dw)', COL.blue, 'right', COL.blueTint);
+      drawLabelPill(ctx2d, oW.x + 14, oW.y - 18, 'Ow \u00B7 Worm Center', COL.ink, 'left', COL.gray100);
+      drawLabelPill(ctx2d, pRootW.x - 16, pRootW.y + 20, 'Dw \u00B7 Worm Pitch', COL.blue, 'right', COL.blueTint);
     }
   }
 
@@ -1399,13 +1399,13 @@
     drawDot(ctx2d, xR, yBot, COL.ink, 4.0);
     drawDot(ctx2d, xR, yTop, COL.emerald, 4.4);
 
-    drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 26 : 32), 'Worm Pitch Cyl. (Dw)', COL.gray600, 'center', '#FFFFFF');
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 34, isNarrow ? 'Adj = \u03C0Dw (Unrolled)' : 'Adjacent = \u03C0Dw (Unrolled Circumference)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, isNarrow ? 'Opp = L' : 'Opposite = L', COL.emerald, 'left', COL.emeraldTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 8, (yBot + yTop) * 0.5 - 22, 'Unwrapped Thread', COL.orange, 'right', COL.orangeTint);
+    drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 26 : 32), 'Worm Pitch Cyl.', COL.gray600, 'center', '#FFFFFF');
+    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 34, '\u03C0Dw \u00B7 Pitch Circ.', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, 'L \u00B7 Lead', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 8, (yBot + yTop) * 0.5 - 22, 'Thread Helix', COL.orange, 'right', COL.orangeTint);
     drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
     if (triH > 52) {
-      drawLabelPill(ctx2d, xR - 12, yTop - 16, `\u03C8w = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
+      ctx2d.save(); ctx2d.globalAlpha = 0.40; drawLabelPill(ctx2d, xR - 12, yTop - 16, `\u03C8w = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint); ctx2d.restore();
     }
   }
 
@@ -1502,10 +1502,10 @@
     drawDot(ctx2d, xR, yTop, COL.violet, 4.4);
 
     drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 26 : 32), 'Worm Cyl.', COL.gray600, 'center', '#FFFFFF');
-    drawLabelPill(ctx2d, xR - 12, yTop - 18, `\u03C8w = 90\u00B0 - \u03BB = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
-    drawLabelPill(ctx2d, xL + lamR + 6, yBot - Math.max(15, lamR * Math.sin(lamRad * 0.5)), `\u03C8g = \u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'left', COL.emeraldTint);
-    drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, isNarrow ? 'Worm (L)' : 'Worm Axis (Adj = L)', COL.violet, 'left', COL.violetTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 38, isNarrow ? 'Gear Axis (\u03C0Dw)' : 'Gear Axis (Opp = \u03C0Dw)', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, xR - 12, yTop - 18, `\u03C8w = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
+    drawLabelPill(ctx2d, xL + lamR + 6, yBot - Math.max(15, lamR * Math.sin(lamRad * 0.5)), `\u03C8g = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, 'L \u00B7 Worm Axis', COL.violet, 'left', COL.violetTint);
+    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 38, '\u03C0Dw \u00B7 Gear Axis', COL.blue, 'center', COL.blueTint);
   }
   function renderNormalPitch2D() {
     // Straight-On Worm Screw Cylinder View showing Px (sideways along shaft) vs Pcn (shortest 90 deg crosswalk across slanted threads)
@@ -1643,24 +1643,27 @@
       drawRightAngleMark(ctx2d, Foot.x, Foot.y, -nx, -ny, tx, ty, 11, COL.ink);
     }
 
-    // Two ruler arrows: Blue Px (Along Shaft) & Emerald Pcn (Shortest 90 deg Across Groove)
-    drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, 2.5, true);
-    drawVector(ctx2d, A.x, A.y, Foot.x, Foot.y, COL.emerald, 3.0, true);
+    // Faded Px along shaft, highlighted Pcn perpendicular across groove
+    ctx2d.save(); ctx2d.globalAlpha = 0.40;
+    drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, 2.1, true);
+    ctx2d.restore();
+    drawVector(ctx2d, A.x, A.y, Foot.x, Foot.y, COL.emerald, 3.2, true);
 
-    drawDot(ctx2d, A.x, A.y, COL.ink, 4.4);
-    drawDot(ctx2d, B.x, B.y, COL.blue, 4.4);
+    drawDot(ctx2d, A.x, A.y, COL.ink, 4.2);
+    drawDot(ctx2d, B.x, B.y, COL.blue, 3.6);
     drawDot(ctx2d, Foot.x, Foot.y, COL.emerald, 4.8);
 
-    // Clear visual callouts above and below the worm cylinder (zero overlap)
-    drawLabelPill(ctx2d, cx, cy - cylHalfH - 22, 'Px \u00B7 Axial Pitch (Sideways Along Shaft \u2022 Hypotenuse)', COL.blue, 'center', COL.blueTint);
-    const pcnText = wormLeadDeg < 0.3
-      ? 'Pcn = Px (Zero Tilt \u2022 Threads Straight Vertical)'
-      : 'Pcn \u00B7 Normal Pitch (Shortest 90\u00B0 Gap \u2022 Adj = Px cos \u03BB)';
-    drawLabelPill(ctx2d, cx, cy + cylHalfH + 22, pcnText, COL.emerald, 'center', COL.emeraldTint);
+    // Short uniform labels anchored directly beside their arrows
+    ctx2d.save(); ctx2d.globalAlpha = 0.45;
+    drawLabelPill(ctx2d, (A.x + B.x) * 0.5, A.y - 18, 'Px \u00B7 Axial Pitch', COL.blue, 'center', COL.blueTint);
+    ctx2d.restore();
+    drawLabelPill(ctx2d, (A.x + Foot.x) * 0.5, (A.y + Foot.y) * 0.5 + 22, 'Pcn \u00B7 Normal Pitch', COL.emerald, 'center', COL.emeraldTint);
     if (wormLeadDeg >= 0.3) {
-      drawLabelPill(ctx2d, A.x - 14, A.y + 22, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint);
+      drawLabelPill(ctx2d, A.x - 12, A.y + 18, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint);
     }
-    drawLabelPill(ctx2d, cx - cylHalfW - shaftW * 0.5, cy + shaftHalfH + 18, 'Worm Shaft', COL.ink, 'center', COL.gray100);
+    ctx2d.save(); ctx2d.globalAlpha = 0.55;
+    drawLabelPill(ctx2d, cx - cylHalfW - shaftW * 0.5, cy + shaftHalfH + 18, 'Worm Shaft', COL.gray600, 'center', '#FFFFFF');
+    ctx2d.restore();
   }
 
   function renderNormalPressureAngle2D() {
@@ -1935,9 +1938,9 @@
     drawDot(ctx2d, xR, yTop, COL.amber, 4.4);
 
     drawLabelPill(ctx2d, 12, 16, 'Top-Down Contact View (Worm Thread & Gear Rim)', COL.gray600, 'left', '#FFFFFF');
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 24, 'Adj = Vw (Worm Tangential)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, xR + 12, (yBot + yTop) * 0.5, 'Opp = Vg (Gear)', COL.emerald, 'left', COL.emeraldTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 10, (yBot + yTop) * 0.5 - 24, 'Hyp = Vs (Along Thread)', COL.amber, 'right', COL.amberTint);
+    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 24, 'Vw \u00B7 Worm Velocity', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, xR + 12, (yBot + yTop) * 0.5, 'Vg \u00B7 Gear Velocity', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 10, (yBot + yTop) * 0.5 - 24, 'Vs \u00B7 Rubbing Velocity', COL.amber, 'right', COL.amberTint);
     drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
   }
   function renderSelfLockOrEff2D(part) {
@@ -2037,7 +2040,7 @@
       drawLabelPill(ctx2d, cx, Math.max(topSafe + 12, Math.min(yTop, y0 - lockH) - 24), statusTxt, statusCol, 'center', statusTint);
       drawLabelPill(ctx2d, x0 + arcR + 10, y0 - 14, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint);
       drawLabelPill(ctx2d, x1 + 10, y0 - lockH, `Limit ${lockLimitDeg.toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
-      drawLabelPill(ctx2d, (x0 + x1) * 0.5, y0 + 24, 'Adjacent = \u03C0Dw  |  Opp = L (tan \u03BB = L / \u03C0Dw)', COL.ink, 'center');
+      drawLabelPill(ctx2d, (x0 + x1) * 0.5, y0 + 24, '\u03C0Dw \u00B7 Pitch Circ.', COL.ink, 'center');
       return;
     }
 
@@ -2109,7 +2112,7 @@
     ctx2d.restore();
 
     drawDot(ctx2d, curX, curY, COL.emerald, 5.4);
-    drawLabelPill(ctx2d, curX + 12, curY - 16, `\u03B7 = ${effPct.toFixed(1)}% (\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0, f = ${wormFriction.toFixed(2)})`, COL.emerald, curX > viewW * 0.58 ? 'right' : 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, curX + 12, curY - 16, `\u03B7 = ${effPct.toFixed(1)}%`, COL.emerald, curX > viewW * 0.58 ? 'right' : 'left', COL.emeraldTint);
     drawLabelPill(ctx2d, padL + gW - 4, y50 - 12, '50% Self-Lock Limit', COL.orange, 'right', COL.orangeTint);
     drawLabelPill(ctx2d, padL + gW * 0.5, padT + gH + 34, 'Lead Angle (\u03BB)', COL.ink, 'center');
   }
@@ -3625,21 +3628,27 @@
       const phxMid = draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: -Lr, z: 0 }, 46, COL.blue, 'rgba(29, 78, 216, 0.20)');
       const phnMid = draw3DAngleSector(O, { x: Lx, y: 0, z: Lz }, { x: Lx, y: -Lr, z: Lz }, 54, COL.orange, 'rgba(185, 28, 28, 0.28)');
 
-      draw3DArrow(O, Px,  COL.blue,    2.4);
-      draw3DArrow(O, Pz,  COL.gray600, 1.9);
-      draw3DArrow(O, Pr,  COL.orange,  2.4);
-      draw3DArrow(O, Pxz, COL.emerald, 2.7);
-      draw3DArrow(O, Pxr, COL.blue,    2.0, true);
+      ctx3d.save(); ctx3d.globalAlpha = 0.34;
+      draw3DArrow(O, Px,  COL.blue,    2.0);
+      draw3DArrow(O, Pz,  COL.gray600, 1.7);
+      draw3DArrow(O, Pxr, COL.blue,    1.8, true);
+      ctx3d.restore();
+
+      draw3DArrow(O, Pr,  COL.orange,  2.8);
+      draw3DArrow(O, Pxz, COL.emerald, 2.9);
       draw3DArrow(O, Pn,  COL.orange,  3.3);
       drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
 
-      drawLabelPill(ctx3d, sPx.x + 10,  sPx.y - 12,  'Wx (Axial Adj)', COL.blue, 'left', COL.blueTint);
-      drawLabelPill(ctx3d, sPxz.x + 10, sPxz.y - 6,  'Wp (Normal Plane Adj)', COL.emerald, 'left', COL.emeraldTint);
-      drawLabelPill(ctx3d, sPr.x - 10,  sPr.y + 12,  'Wr (Radial Opp)', COL.orange, 'right', COL.orangeTint);
-      drawLabelPill(ctx3d, sPn.x + 10,  sPn.y + 14,  'Wn (Normal Force \u2022 Hyp)', COL.orange, 'left', COL.orangeTint);
+      drawLabelPill(ctx3d, sPxz.x + 10, sPxz.y - 6,   'Wp \u00B7 Pitch Plane', COL.emerald, 'left', COL.emeraldTint);
+      drawLabelPill(ctx3d, (sO.x + sPr.x) * 0.5 - 12, (sO.y + sPr.y) * 0.5, 'Wr \u00B7 Radial', COL.orange, 'right', COL.orangeTint);
+      drawLabelPill(ctx3d, sPn.x + 10,  sPn.y + 14,   'Wn \u00B7 Normal Force', COL.orange, 'left', COL.orangeTint);
       drawLabelPill(ctx3d, phnMid.x,    phnMid.y + 20, `\u03C6n = ${phiNDeg.toFixed(1)}\u00B0`, COL.orange, 'center', COL.orangeTint);
-      drawLabelPill(ctx3d, phxMid.x + 12, phxMid.y - 14, `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint);
+
+      ctx3d.save(); ctx3d.globalAlpha = 0.38;
+      drawLabelPill(ctx3d, (sO.x + sPx.x) * 0.5, (sO.y + sPx.y) * 0.5 - 14, 'Wx \u00B7 Axial', COL.blue, 'center', COL.blueTint);
+      drawLabelPill(ctx3d, phxMid.x + 10, phxMid.y - 14, `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint);
       drawLabelPill(ctx3d, lamMid.x - 10, lamMid.y - 16, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'right', COL.emeraldTint);
+      ctx3d.restore();
       return;
     }
 
@@ -3773,13 +3782,13 @@
     ctx3d.save();
     ctx3d.globalAlpha = alphaFor('wormTangentialForce');
     draw3DArrow(O, P_TW, COL.blue, part.id === 'wormTangentialForce' ? 3.2 : 2.1);
-    drawLabelPill(ctx3d, sTW.x - 10, sTW.y + 14, 'Wtw = Wag (Worm Tang. = Gear Axial)', COL.blue, 'right', COL.blueTint);
+    drawLabelPill(ctx3d, sTW.x - 10, sTW.y + 14, 'Wtw \u00B7 Worm Tangential', COL.blue, 'right', COL.blueTint);
     ctx3d.restore();
 
     ctx3d.save();
     ctx3d.globalAlpha = alphaFor('gearTangentialForce');
     draw3DArrow(O, P_TG, COL.emerald, part.id === 'gearTangentialForce' ? 3.2 : 2.1);
-    drawLabelPill(ctx3d, sTG.x + 10, sTG.y - 10, 'Wtg = Waw (Gear Tang. = Worm Axial)', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx3d, sTG.x + 10, sTG.y - 10, 'Wtg \u00B7 Gear Tangential', COL.emerald, 'left', COL.emeraldTint);
     ctx3d.restore();
 
     if (part.id === 'wormRadialForce') {
@@ -3802,13 +3811,13 @@
       ctx3d.stroke();
       ctx3d.restore();
       draw3DArrow(O, P_N, COL.violet, 2.6);
-      drawLabelPill(ctx3d, sN.x + 10, sN.y + 10, 'Wn (Hyp \u00B7 sin \u03C6n = Wr / Wn)', COL.violet, 'left', COL.violetTint);
+      drawLabelPill(ctx3d, sN.x + 10, sN.y + 10, 'Wn \u00B7 Normal Force', COL.violet, 'left', COL.violetTint);
     }
 
     ctx3d.save();
     ctx3d.globalAlpha = alphaFor('wormRadialForce');
     draw3DArrow(O, P_R, COL.orange, part.id === 'wormRadialForce' ? 3.2 : 2.1);
-    drawLabelPill(ctx3d, sR.x - 10, sR.y + 14, 'Wrw = Wrg (Opp = Wn sin \u03C6n)', COL.orange, 'right', COL.orangeTint);
+    drawLabelPill(ctx3d, sR.x - 10, sR.y + 14, 'Wr \u00B7 Radial Force', COL.orange, 'right', COL.orangeTint);
     ctx3d.restore();
 
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);

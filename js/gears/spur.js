@@ -1107,8 +1107,8 @@
           drawVector(ctx2d, pT.x, pT.y, pP.x, pP.y, COL.gray600, 1.5, false, true);
           drawDot(ctx2d, pT.x, pT.y, COL.emerald, 4.4);
           drawDot(ctx2d, pP.x, pP.y, COL.blue, 4.4);
-          drawLabelPill(ctx2d, pT.x - 10, pT.y - 8, 'Adj = rb (cos \u03B1 = db / d)', COL.emerald, 'right', COL.emeraldTint);
-          drawLabelPill(ctx2d, pP.x + 12, pP.y + 10, 'Hyp = r', COL.blue, 'left', COL.blueTint);
+          drawLabelPill(ctx2d, pT.x - 10, pT.y - 8, 'rb \u00B7 Base Radius', COL.emerald, 'right', COL.emeraldTint);
+          ctx2d.save(); ctx2d.globalAlpha = 0.45; drawLabelPill(ctx2d, (o.x + pP.x) * 0.5 + 12, (o.y + pP.y) * 0.5, 'r \u00B7 Pitch Radius', COL.blue, 'left', COL.blueTint); ctx2d.restore();
         }
         break;
       }
@@ -1357,9 +1357,9 @@
         drawDot(ctx2d, pP2.x, pP2.y, COL.blue, 4.4);
         drawDot(ctx2d, pF.x, pF.y, COL.emerald, 4.4);
 
-        drawLabelPill(ctx2d, (pP1.x + pP2.x) * 0.5, Math.min(pP1.y, pP2.y) - 26, 'Hyp = Pc (Pitch Circle)', COL.blue, 'center', COL.blueTint);
-        drawLabelPill(ctx2d, pF.x + 14, pF.y + 12, 'Adj = pb = Pc cos(\u03B1)', COL.emerald, 'left', COL.emeraldTint);
-        drawLabelPill(ctx2d, (pB1.x + pB2.x) * 0.5 - 12, (pB1.y + pB2.y) * 0.5 + 22, 'pb \u00B7 Base Pitch Arc', COL.emerald, 'right', COL.emeraldTint);
+        ctx2d.save(); ctx2d.globalAlpha = 0.45; drawLabelPill(ctx2d, (pP1.x + pP2.x) * 0.5, Math.min(pP1.y, pP2.y) - 22, 'Pc \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint); ctx2d.restore();
+        drawLabelPill(ctx2d, pF.x + 14, pF.y + 12, 'pb \u00B7 Base Pitch', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx2d, (pB1.x + pB2.x) * 0.5 - 12, (pB1.y + pB2.y) * 0.5 + 22, 'pb \u00B7 Base Arc', COL.emerald, 'right', COL.emeraldTint);
         break;
       }
 
@@ -1490,8 +1490,8 @@
         drawDot(ctx2d, pL.x, pL.y, COL.orange, 4.4);
         drawDot(ctx2d, pR.x, pR.y, COL.orange, 4.4);
         drawLabelPill(ctx2d, pMid.x, pMid.y - 24, 's\u0304 \u00B7 Chordal Thickness', COL.orange, 'center', COL.orangeTint);
-        drawLabelPill(ctx2d, pR.x + 18, pMid.y + 38, 'Angle at O = 90\u00B0 / T', COL.blue, 'left', COL.blueTint);
-        drawLabelPill(ctx2d, pR.x + 18, pMid.y + 64, 'Hyp = d / 2  |  Opp = s\u0304 / 2', COL.ink, 'left', COL.gray100);
+        drawLabelPill(ctx2d, pR.x + 18, pMid.y + 38, 'Half-Tooth Angle', COL.blue, 'left', COL.blueTint);
+        ctx2d.save(); ctx2d.globalAlpha = 0.50; drawLabelPill(ctx2d, pR.x + 18, pMid.y + 64, 'r \u00B7 Pitch Radius', COL.blue, 'left', COL.blueTint); ctx2d.restore();
         break;
       }
 
@@ -1953,9 +1953,9 @@
         drawVector(ctx2d, pPt.x, pPt.y, wnX, wnY, COL.emerald, 2.7);
         drawDot(ctx2d, pPt.x, pPt.y, COL.ink, 4.6);
 
-        drawLabelPill(ctx2d, pPt.x + wtPx * 0.5, pPt.y + 20, 'Adj = Wt (Tangential)', COL.blue, 'center', COL.blueTint);
-        drawLabelPill(ctx2d, wnX + 12, pPt.y - wrPx * 0.5, 'Opp = Wr (Radial)', COL.orange, 'left', COL.orangeTint);
-        drawLabelPill(ctx2d, wnX + 10, wnY - 18, 'Hyp = Wn (Normal)', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx2d, pPt.x + wtPx * 0.5, pPt.y + 20, 'Wt \u00B7 Tangential', COL.blue, 'center', COL.blueTint);
+        drawLabelPill(ctx2d, wnX + 12, pPt.y - wrPx * 0.5, 'Wr \u00B7 Radial', COL.orange, 'left', COL.orangeTint);
+        drawLabelPill(ctx2d, wnX + 10, wnY - 18, 'Wn \u00B7 Normal Force', COL.emerald, 'left', COL.emeraldTint);
         drawLabelPill(ctx2d, pPt.x - 16, pPt.y - 30, `\u03B1 = ${activeAlphaDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint);
         break;
       }
@@ -2008,8 +2008,8 @@
         drawVector(ctx2d, t1.x, t1.y, t2.x, t2.y, COL.amber, 2.4, true);
         drawDot(ctx2d, t1.x, t1.y, COL.emerald, 4.4);
         drawDot(ctx2d, pPt.x, pPt.y, COL.ink, 4.6);
-        drawLabelPill(ctx2d, t1.x - 10, t1.y + 12, 'Adj = rb (Fixed)', COL.emerald, 'right', COL.emeraldTint);
-        drawLabelPill(ctx2d, pPt.x + 18, pPt.y + 24, `\u03B1w = ${((alphaW * 180) / Math.PI).toFixed(1)}\u00B0 (cos \u03B1w = rb / rw)`, COL.amber, 'left', COL.amberTint);
+        drawLabelPill(ctx2d, t1.x - 10, t1.y + 12, 'rb \u00B7 Base Radius', COL.emerald, 'right', COL.emeraldTint);
+        drawLabelPill(ctx2d, pPt.x + 18, pPt.y + 24, `\u03B1w = ${((alphaW * 180) / Math.PI).toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
         break;
       }
 

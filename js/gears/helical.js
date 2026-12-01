@@ -99,7 +99,7 @@
     },
     {
       id: 'transverseDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
-      sym: 'P<sub>t</sub>', name: 'Transverse Diametral Pitch',
+      sym: 'P<sub>t</sub>', name: 'Diametral Pitch',
       takeaway: 'The diametral pitch measured in the transverse plane perpendicular to the gear shaft axis. It directly governs the pitch diameter d = T / Pt and equals Pn multiplied by cos(psi).',
       terms: [
         { sym: 'P<sub>t</sub>', def: 'Transverse diametral pitch (adjacent leg)' },
@@ -126,8 +126,8 @@
     },
     {
       id: 'transverseCircularPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
-      sym: 'p<sub>t</sub>', name: 'Transverse Circular Pitch',
-      takeaway: 'The tooth-to-tooth spacing measured along the pitch circle in the plane perpendicular to the gear shaft. It forms the hypotenuse of the normal-pitch right triangle and equals pn divided by cos(psi).',
+      sym: 'p<sub>t</sub>', name: 'Circular Pitch',
+      takeaway: 'The tooth-to-tooth spacing measured along the pitch circle in the transverse plane perpendicular to the gear shaft. It forms the hypotenuse of the normal-pitch right triangle and equals pn divided by cos(psi).',
       terms: [
         { sym: 'p<sub>t</sub>', def: 'Transverse circular pitch' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
@@ -199,8 +199,8 @@
     },
     {
       id: 'transversePressureAngle', cat: 'angles', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: '&phi;<sub>t</sub>', name: 'Transverse Pressure Angle',
-      takeaway: 'The pressure angle seen on the flat front face perpendicular to the gear shaft. On the 3D rectangular force prism it lies on the front X-Y face between Wt and the transverse resultant, so tan(phi_t) = Wr / Wt = tan(phi_n) / cos(psi).',
+      sym: '&phi;<sub>t</sub>', name: 'Pressure Angle',
+      takeaway: 'The standard gear pressure angle measured in the transverse plane on the flat front face perpendicular to the gear shaft. On the 3D rectangular force prism it lies on the front X-Y face between Wt and the transverse resultant, so tan(phi_t) = Wr / Wt = tan(phi_n) / cos(psi).',
       terms: [
         { sym: '&phi;<sub>t</sub>', def: 'Transverse pressure angle (front face plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
@@ -591,7 +591,7 @@
 
     if (PSI_2D_IDS.includes(part.id)) {
       bar.classList.remove('is-hidden');
-      const minPsi = part.id === 'normalCircularPitch' || part.id === 'transverseCircularPitch' ? 0 : 8;
+      const minPsi = part.id === 'normalCircularPitch' || part.id === 'transverseCircularPitch' ? 0 : part.id === 'axialPitch' ? 10 : 8;
       const curPsi = Math.max(minPsi, helicalPsiDeg);
       bar.innerHTML = `
         <div class="ctx-cluster">
@@ -902,7 +902,175 @@
   // ===========================================================================
   // 6. DEDICATED 2D HELICAL TRIGONOMETRIC & SCHEMATIC VIEWS
   // ===========================================================================
+  function drawFadedLabel(ctx, alpha, sx, sy, text, borderColor, align, fillBg, anchor = null) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    drawLabelPill(ctx, sx, sy, text, borderColor, align, fillBg, anchor);
+    ctx.restore();
+  }
+
+  function renderAxialPitch2D() {
+    // Dedicated Axial Pitch (px) Diagram:
+    // Vertical-shaft helical cylinder showing Tooth 1 -> Tooth 2 straight along a shaft-parallel line
+    // Exact right triangle A (90 deg) -> B (pt horizontal) -> C (px vertical along shaft, Tooth 2 = hypotenuse)
+    const psiRad = (helicalPsiDeg * Math.PI) / 180;
+    const cosP = Math.cos(psiRad);
+    const sinP = Math.sin(psiRad);
+    const tanP = Math.max(0.16, Math.tan(psiRad));
+    const cx = viewW * 0.5;
+    const cy = viewH * 0.51;
+
+    const cylHalfW = Math.min(viewW * 0.36, 174);
+    const cylHalfH = Math.min(viewH * 0.34, 118);
+    const shaftHalfW = Math.max(13, cylHalfW * 0.19);
+    const shaftH = Math.min(24, Math.max(12, (viewH * 0.5 - cylHalfH) - 16));
+
+    // Scale px and pt together so Tooth 1 (A) and Tooth 2 (B, C) ALWAYS fit cleanly inside the cylinder
+    const maxPx = cylHalfH * 1.38;
+    const maxPt = cylHalfW * 0.96;
+    let pxPx = maxPx;
+    let ptPx = pxPx * tanP;
+    if (ptPx > maxPt) {
+      ptPx = maxPt;
+      pxPx = ptPx / tanP;
+    }
+
+    const xA = cx - ptPx * 0.42;
+    const yTop = cy - pxPx * 0.5;
+    const yBot = cy + pxPx * 0.5;
+    const A = { x: xA, y: yTop };
+    const B = { x: xA + ptPx, y: yTop };
+    const C = { x: xA, y: yBot };
+
+    // Unit tangent along slanted teeth t = (sinP, -cosP), normal n = (cosP, sinP)
+    const tx = sinP, ty = -cosP;
+    const nx = cosP, ny = sinP;
+    const stripeHalf = Math.max(5, Math.min(13, ptPx * cosP * 0.18));
+
+    ctx2d.save();
+    // Faded vertical shaft stubs
+    ctx2d.fillStyle = 'rgba(242, 242, 242, 0.72)';
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.28)';
+    ctx2d.lineWidth = 1.15;
+    ctx2d.fillRect(cx - shaftHalfW, cy - cylHalfH - shaftH, shaftHalfW * 2, shaftH);
+    ctx2d.strokeRect(cx - shaftHalfW, cy - cylHalfH - shaftH, shaftHalfW * 2, shaftH);
+    ctx2d.fillRect(cx - shaftHalfW, cy + cylHalfH, shaftHalfW * 2, shaftH);
+    ctx2d.strokeRect(cx - shaftHalfW, cy + cylHalfH, shaftHalfW * 2, shaftH);
+
+    // Shaded helical cylinder body
+    const grad = ctx2d.createLinearGradient(cx - cylHalfW, 0, cx + cylHalfW, 0);
+    grad.addColorStop(0, '#E4E4E8');
+    grad.addColorStop(0.30, '#FFFFFF');
+    grad.addColorStop(0.72, '#F7F7F9');
+    grad.addColorStop(1, '#DCDCE2');
+    ctx2d.fillStyle = grad;
+    ctx2d.fillRect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+
+    // Clipped slanted teeth where k = 0 passes through A and k = 1 passes through BOTH B and C
+    ctx2d.save();
+    ctx2d.beginPath();
+    ctx2d.rect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+    ctx2d.clip();
+
+    const span = (cylHalfH * 2) / Math.max(0.4, cosP) + 60;
+    for (let k = -4; k <= 5; k++) {
+      const xm = xA + k * ptPx;
+      const pUp = { x: xm + tx * span, y: yTop + ty * span };
+      const pDn = { x: xm - tx * span, y: yTop - ty * span };
+      const isPair = k === 0 || k === 1;
+
+      ctx2d.beginPath();
+      ctx2d.moveTo(pUp.x - nx * stripeHalf, pUp.y - ny * stripeHalf);
+      ctx2d.lineTo(pUp.x + nx * stripeHalf, pUp.y + ny * stripeHalf);
+      ctx2d.lineTo(pDn.x + nx * stripeHalf, pDn.y + ny * stripeHalf);
+      ctx2d.lineTo(pDn.x - nx * stripeHalf, pDn.y - ny * stripeHalf);
+      ctx2d.closePath();
+      ctx2d.fillStyle = isPair ? 'rgba(67, 56, 202, 0.11)' : 'rgba(20, 20, 20, 0.035)';
+      ctx2d.fill();
+      ctx2d.strokeStyle = isPair ? 'rgba(67, 56, 202, 0.42)' : 'rgba(20, 20, 20, 0.16)';
+      ctx2d.lineWidth = isPair ? 1.25 : 0.9;
+      ctx2d.stroke();
+
+      ctx2d.strokeStyle = isPair ? COL.ink : 'rgba(20, 20, 20, 0.25)';
+      ctx2d.lineWidth = isPair ? 1.45 : 0.85;
+      ctx2d.setLineDash([5, 4]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(pDn.x, pDn.y);
+      ctx2d.lineTo(pUp.x, pUp.y);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+    }
+    ctx2d.restore();
+
+    // Cylinder border + faint shaft axis centerline
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.45)';
+    ctx2d.lineWidth = 1.35;
+    ctx2d.strokeRect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.28)';
+    ctx2d.lineWidth = 1.0;
+    ctx2d.setLineDash([7, 4, 2, 4]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(cx, cy - cylHalfH - shaftH - 6);
+    ctx2d.lineTo(cx, cy + cylHalfH + shaftH + 6);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+
+    // Shaded right triangle A-B-C directly between Tooth 1 (A) and Tooth 2 (B -> C)
+    ctx2d.beginPath();
+    ctx2d.moveTo(A.x, A.y);
+    ctx2d.lineTo(B.x, B.y);
+    ctx2d.lineTo(C.x, C.y);
+    ctx2d.closePath();
+    ctx2d.fillStyle = 'rgba(67, 56, 202, 0.16)';
+    ctx2d.fill();
+
+    // Helix angle psi arc at bottom vertex C (between upward vertical px and Tooth 2 crest B-C)
+    const arcR = Math.min(40, pxPx * 0.42);
+    ctx2d.beginPath();
+    ctx2d.moveTo(C.x, C.y);
+    ctx2d.arc(C.x, C.y, arcR, -Math.PI / 2, -Math.PI / 2 + psiRad, false);
+    ctx2d.closePath();
+    ctx2d.fillStyle = 'rgba(185, 28, 28, 0.24)';
+    ctx2d.fill();
+    ctx2d.strokeStyle = COL.orange;
+    ctx2d.lineWidth = 1.8;
+    ctx2d.stroke();
+
+    // Highlight Tooth 2 hypotenuse segment B -> C
+    ctx2d.strokeStyle = COL.ink;
+    ctx2d.lineWidth = 1.75;
+    ctx2d.beginPath();
+    ctx2d.moveTo(B.x, B.y);
+    ctx2d.lineTo(C.x, C.y);
+    ctx2d.stroke();
+    ctx2d.restore();
+
+    // Right-angle square at A (horizontal pt vs vertical axial px)
+    drawRightAngleMark(ctx2d, A.x, A.y, 1, 0, 0, 1, Math.min(10, ptPx * 0.35), COL.ink);
+
+    // Secondary faded circular pitch pt (A <-> B)
+    ctx2d.save();
+    ctx2d.globalAlpha = 0.42;
+    drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, 2.0, true);
+    ctx2d.restore();
+
+    // Primary focused axial pitch px (A <-> C straight along shaft direction from Tooth 1 to Tooth 2)
+    drawVector(ctx2d, A.x, A.y, C.x, C.y, COL.violet, 3.2, true);
+
+    drawDot(ctx2d, A.x, A.y, COL.violet, 4.8);
+    drawDot(ctx2d, C.x, C.y, COL.violet, 4.8);
+    drawDot(ctx2d, B.x, B.y, COL.blue, 3.8);
+
+    // Uniform short labels anchored directly beside their arrows (focused first!)
+    drawLabelPill(ctx2d, xA - 12, cy, 'px \u00B7 Axial Pitch', COL.violet, 'right', COL.violetTint, { x: xA, y: cy });
+    drawLabelPill(ctx2d, C.x + Math.max(16, ptPx * 0.45), C.y - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, C);
+    drawFadedLabel(ctx2d, 0.48, (A.x + B.x) * 0.5, A.y - 16, 'pt \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, { x: (A.x + B.x) * 0.5, y: A.y });
+    drawFadedLabel(ctx2d, 0.55, cx, cy - cylHalfH - shaftH - 12, 'Shaft Axis', COL.gray600, 'center', '#FFFFFF');
+  }
+
   function renderPitchCylinderTriangle2D(part) {
+    // Shared by normalCircularPitch (pn) & transverseCircularPitch (pt): fades the non-focused pitch
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
@@ -912,18 +1080,22 @@
     const cylHalfW = Math.min(viewW * 0.36, 178);
     const cylHalfH = Math.min(viewH * 0.32, 114);
     const shaftHalfW = Math.max(14, cylHalfW * 0.20);
-    const shaftH = Math.min(26, Math.max(14, (viewH * 0.5 - cylHalfH) - 18));
+    const shaftH = Math.min(24, Math.max(12, (viewH * 0.5 - cylHalfH) - 16));
 
     const ptPx = Math.min(cylHalfW * 0.62, 108);
     const stripeHalf = ptPx * 0.16;
-
     const tx = sinP, ty = -cosP;
     const nx = cosP, ny = sinP;
 
+    const isPt = part.id === 'transverseCircularPitch';
+    const isPn = part.id === 'normalCircularPitch';
+    const aPt = isPt ? 1.0 : 0.36;
+    const aPn = isPn ? 1.0 : 0.36;
+
     ctx2d.save();
     ctx2d.fillStyle = COL.gray100;
-    ctx2d.strokeStyle = COL.ink;
-    ctx2d.lineWidth = 1.25;
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.32)';
+    ctx2d.lineWidth = 1.2;
     ctx2d.fillRect(cx - shaftHalfW, cy - cylHalfH - shaftH, shaftHalfW * 2, shaftH);
     ctx2d.strokeRect(cx - shaftHalfW, cy - cylHalfH - shaftH, shaftHalfW * 2, shaftH);
     ctx2d.fillRect(cx - shaftHalfW, cy + cylHalfH, shaftHalfW * 2, shaftH);
@@ -958,11 +1130,11 @@
       ctx2d.fillStyle = isMain ? 'rgba(20, 20, 20, 0.08)' : 'rgba(20, 20, 20, 0.04)';
       ctx2d.fill();
       ctx2d.strokeStyle = isMain ? COL.gray600 : COL.gray300;
-      ctx2d.lineWidth = isMain ? 1.25 : 0.95;
+      ctx2d.lineWidth = isMain ? 1.2 : 0.9;
       ctx2d.stroke();
 
       ctx2d.strokeStyle = isMain ? COL.ink : COL.gray500;
-      ctx2d.lineWidth = isMain ? 1.5 : 0.9;
+      ctx2d.lineWidth = isMain ? 1.45 : 0.85;
       ctx2d.setLineDash([5, 4]);
       ctx2d.beginPath();
       ctx2d.moveTo(pBot.x, pBot.y);
@@ -972,11 +1144,11 @@
     }
     ctx2d.restore();
 
-    ctx2d.strokeStyle = COL.ink;
-    ctx2d.lineWidth = 1.5;
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.45)';
+    ctx2d.lineWidth = 1.4;
     ctx2d.strokeRect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
 
-    ctx2d.strokeStyle = COL.gray500;
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.26)';
     ctx2d.lineWidth = 1.0;
     ctx2d.setLineDash([7, 4, 2, 4]);
     ctx2d.beginPath();
@@ -990,43 +1162,28 @@
     const pnLen = ptPx * cosP;
     const Foot = { x: A.x + nx * pnLen, y: A.y + ny * pnLen };
 
-    const showPx = part.id === 'axialPitch' && helicalPsiDeg >= 6;
-    const pxLen = showPx ? Math.min(cylHalfH * 1.45, ptPx / Math.max(0.14, Math.tan(psiRad))) : 0;
-    const C = { x: A.x, y: A.y + pxLen };
-
     if (helicalPsiDeg > 0.3) {
       ctx2d.beginPath();
-      if (showPx) {
-        const trueC = { x: A.x, y: A.y + ptPx / Math.tan(psiRad) };
-        const cPt = trueC.y <= cy + cylHalfH + 14 ? trueC : C;
-        ctx2d.moveTo(A.x, A.y);
-        ctx2d.lineTo(B.x, B.y);
-        ctx2d.lineTo(cPt.x, cPt.y);
-        ctx2d.closePath();
-        ctx2d.fillStyle = 'rgba(67, 56, 202, 0.14)';
-        ctx2d.fill();
-      } else {
-        ctx2d.moveTo(A.x, A.y);
-        ctx2d.lineTo(B.x, B.y);
-        ctx2d.lineTo(Foot.x, Foot.y);
-        ctx2d.closePath();
-        ctx2d.fillStyle = 'rgba(15, 118, 110, 0.20)';
-        ctx2d.fill();
-      }
+      ctx2d.moveTo(A.x, A.y);
+      ctx2d.lineTo(B.x, B.y);
+      ctx2d.lineTo(Foot.x, Foot.y);
+      ctx2d.closePath();
+      ctx2d.fillStyle = isPt ? 'rgba(29, 78, 216, 0.14)' : 'rgba(15, 118, 110, 0.18)';
+      ctx2d.fill();
 
-      const arcR = Math.min(36, pnLen * 0.45);
+      const arcR = Math.min(34, pnLen * 0.44);
       ctx2d.beginPath();
       ctx2d.moveTo(A.x, A.y);
       ctx2d.arc(A.x, A.y, arcR, 0, psiRad, false);
       ctx2d.closePath();
-      ctx2d.fillStyle = 'rgba(185, 28, 28, 0.24)';
+      ctx2d.fillStyle = 'rgba(185, 28, 28, 0.22)';
       ctx2d.fill();
       ctx2d.strokeStyle = COL.orange;
       ctx2d.lineWidth = 1.7;
       ctx2d.stroke();
 
-      ctx2d.strokeStyle = COL.ink;
-      ctx2d.lineWidth = 1.6;
+      ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.55)';
+      ctx2d.lineWidth = 1.5;
       ctx2d.setLineDash([4, 3]);
       ctx2d.beginPath();
       ctx2d.moveTo(Foot.x, Foot.y);
@@ -1040,34 +1197,32 @@
       drawRightAngleMark(ctx2d, Foot.x, Foot.y, -nx, -ny, tx, ty, 10, COL.ink);
     }
 
-    const isPt = part.id === 'transverseCircularPitch';
-    const isPn = part.id === 'normalCircularPitch';
-    drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, isPt ? 3.0 : 2.3, true);
-    drawVector(ctx2d, A.x, A.y, Foot.x, Foot.y, COL.emerald, isPn ? 3.0 : 2.4, true);
+    ctx2d.save(); ctx2d.globalAlpha = aPt;
+    drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, isPt ? 3.2 : 2.1, true);
+    ctx2d.restore();
 
-    if (showPx) {
-      const cY = Math.min(cy + cylHalfH - 4, A.y + ptPx / Math.tan(psiRad));
-      drawRightAngleMark(ctx2d, A.x, A.y, 1, 0, 0, 1, 10, COL.violet);
-      drawVector(ctx2d, A.x, A.y, A.x, cY, COL.violet, 3.0, true);
-      drawDot(ctx2d, A.x, cY, COL.violet, 4.4);
-      drawLabelPill(ctx2d, A.x - 14, (A.y + cY) * 0.5, 'px = pt / tan(\u03C8)', COL.violet, 'right', COL.violetTint, { x: A.x, y: (A.y + cY) * 0.5 });
-    }
+    ctx2d.save(); ctx2d.globalAlpha = aPn;
+    drawVector(ctx2d, A.x, A.y, Foot.x, Foot.y, COL.emerald, isPn ? 3.2 : 2.1, true);
+    ctx2d.restore();
 
     drawDot(ctx2d, A.x, A.y, COL.ink, 4.2);
-    drawDot(ctx2d, B.x, B.y, COL.blue, 4.2);
-    drawDot(ctx2d, Foot.x, Foot.y, COL.emerald, 4.5);
+    drawDot(ctx2d, B.x, B.y, COL.blue, isPt ? 4.6 : 3.4);
+    drawDot(ctx2d, Foot.x, Foot.y, COL.emerald, isPn ? 4.8 : 3.4);
 
-    const ptLabel = isPt
-      ? 'pt \u00B7 Transverse Pitch (Hyp = pn / cos \u03C8)'
-      : 'pt \u00B7 Transverse Pitch (Hypotenuse)';
-    const pnLabel = helicalPsiDeg < 0.3
-      ? 'pn = pt (Zero Helix Angle)'
-      : 'pn \u00B7 Normal Pitch (90\u00B0 Gap \u2022 Adj = pt cos \u03C8)';
+    // Focused label drawn first directly beside its arrow; secondary label faded
+    const ptMid = { x: (A.x + B.x) * 0.5, y: A.y };
+    const pnMid = { x: (A.x + Foot.x) * 0.5, y: (A.y + Foot.y) * 0.5 };
+    const pnText = helicalPsiDeg < 0.3 ? 'pn \u00B7 Normal Pitch (= pt)' : 'pn \u00B7 Normal Pitch';
 
-    drawLabelPill(ctx2d, cx, cy - cylHalfH - shaftH - 12, ptLabel, COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, cx, cy + cylHalfH + shaftH + 14, pnLabel, COL.emerald, 'center', COL.emeraldTint);
+    if (isPt) {
+      drawLabelPill(ctx2d, ptMid.x, ptMid.y - 18, 'pt \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, ptMid);
+      drawFadedLabel(ctx2d, aPn, pnMid.x, pnMid.y + 22, pnText, COL.emerald, 'center', COL.emeraldTint, pnMid);
+    } else {
+      drawLabelPill(ctx2d, pnMid.x, pnMid.y + 22, pnText, COL.emerald, 'center', COL.emeraldTint, pnMid);
+      drawFadedLabel(ctx2d, aPt, ptMid.x, ptMid.y - 18, 'pt \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, ptMid);
+    }
     if (helicalPsiDeg >= 0.3) {
-      drawLabelPill(ctx2d, B.x + 14, A.y + 18, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+      drawLabelPill(ctx2d, A.x - 12, A.y + 18, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint, A);
     }
   }
 
@@ -1078,7 +1233,6 @@
     const rShaft = Math.max(5, rCyl * 0.34);
 
     ctx.save();
-    // Faded vertical shaft stubs
     ctx.fillStyle = 'rgba(242, 242, 242, 0.72)';
     ctx.strokeStyle = 'rgba(20, 20, 20, 0.24)';
     ctx.lineWidth = 1.05;
@@ -1087,7 +1241,6 @@
     ctx.fillRect(cx - rShaft, yBot, rShaft * 2, stub);
     ctx.strokeRect(cx - rShaft, yBot, rShaft * 2, stub);
 
-    // Outer pitch cylinder body
     const grad = ctx.createLinearGradient(cx - rCyl, 0, cx + rCyl, 0);
     grad.addColorStop(0, 'rgba(218, 218, 224, 0.42)');
     grad.addColorStop(0.32, 'rgba(255, 255, 255, 0.72)');
@@ -1102,7 +1255,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Optional concentric inner base cylinder (for baseHelixAngle)
     if (opts.innerR && opts.innerR > 4) {
       const rIn = opts.innerR;
       const ryIn = Math.max(4, rIn * 0.30);
@@ -1124,7 +1276,6 @@
       ctx.beginPath(); ctx.ellipse(cx, yTop, rIn, ryIn, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(cx, yBot, rIn, ryIn, 0, 0, Math.PI, false); ctx.stroke();
 
-      // Inner 1-turn helix wrapping around base cylinder across shared Lead L
       const steps = 32;
       for (let i = 0; i < steps; i++) {
         const t0 = i / steps, t1 = (i + 1) / steps;
@@ -1144,7 +1295,6 @@
       ctx.globalAlpha = 1.0;
     }
 
-    // Outer cylinder outline
     ctx.strokeStyle = 'rgba(20, 20, 20, 0.26)';
     ctx.lineWidth = 1.1;
     if (opts.dashedOuter) ctx.setLineDash([4, 3]);
@@ -1158,7 +1308,6 @@
     ctx.beginPath(); ctx.ellipse(cx, yBot, rCyl, ry, 0, Math.PI, Math.PI * 2, false); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Vertical shaft axis centerline
     ctx.strokeStyle = 'rgba(20, 20, 20, 0.22)';
     ctx.lineWidth = 0.95;
     ctx.setLineDash([6, 3, 2, 3]);
@@ -1168,7 +1317,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Outer 1-turn helix wrapping from yTop down to yBot (matching triangle hypotenuse)
     const steps = 36;
     for (let i = 0; i < steps; i++) {
       const t0 = i / steps, t1 = (i + 1) / steps;
@@ -1187,7 +1335,6 @@
     ctx.setLineDash([]);
     ctx.globalAlpha = 1.0;
 
-    // Horizontal projection lines connecting 1-turn cylinder height (L) to the triangle
     if (opts.projectToX !== undefined) {
       ctx.strokeStyle = 'rgba(20, 20, 20, 0.24)';
       ctx.lineWidth = 1.0;
@@ -1199,7 +1346,6 @@
       ctx.setLineDash([]);
     }
 
-    // Curved unroll indicator arrow at bottom
     if (opts.unrollToX !== undefined && opts.unrollToX > cx + rCyl + 6) {
       const midX = (cx + rCyl + opts.unrollToX) * 0.5;
       const arcY = yBot + ry + 8;
@@ -1216,8 +1362,7 @@
   }
 
   function renderDiametralPitchTriangle2D(part) {
-    // Faded Helical Gear Cylinder + Slanted Tooth Ridges behind the Pt / Pn Right Triangle
-    // Teeth slant along (sin psi, cos psi), perpendicular to the Pn vector (cos psi, -sin psi)
+    // Shared by normalDiametralPitch (Pn) & transverseDiametralPitch (Pt): fades the other
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
@@ -1233,8 +1378,9 @@
     const midX = (xL + xR) * 0.5;
     const midY = (yBot + yTop) * 0.5;
     const isPn = part.id === 'normalDiametralPitch';
+    const aPn = isPn ? 1.0 : 0.36;
+    const aPt = isPn ? 0.36 : 1.0;
 
-    // 1. Faded Helical Gear Cylinder + parallel slanted teeth aligned perpendicular to Pn
     const cylHalfW = Math.min(viewW * 0.40, adj * 0.72 + 44);
     const cylHalfH = Math.min(viewH * 0.34, Math.max(opp * 0.72 + 34, 78));
     const shHalfW = Math.max(12, cylHalfW * 0.18);
@@ -1247,7 +1393,6 @@
     ctx2d.fillStyle = grad;
     ctx2d.fillRect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
 
-    // Shaft stubs
     ctx2d.fillStyle = 'rgba(236, 236, 240, 0.55)';
     ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.20)';
     ctx2d.lineWidth = 1.0;
@@ -1256,7 +1401,6 @@
     ctx2d.fillRect(midX - shHalfW, midY + cylHalfH, shHalfW * 2, 14);
     ctx2d.strokeRect(midX - shHalfW, midY + cylHalfH, shHalfW * 2, 14);
 
-    // Clipped slanted teeth perpendicular to Pn: tangent t = (sinP, cosP), normal n = (cosP, -sinP)
     ctx2d.save();
     ctx2d.beginPath();
     ctx2d.rect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
@@ -1288,7 +1432,6 @@
     ctx2d.lineWidth = 1.1;
     ctx2d.strokeRect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
 
-    // 2. Right Triangle showing cos(psi) = Pt / Pn directly over the slanted tooth planes
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.lineTo(xR, yBot);
@@ -1297,7 +1440,7 @@
     ctx2d.fillStyle = isPn ? 'rgba(252, 244, 244, 0.84)' : 'rgba(243, 246, 252, 0.84)';
     ctx2d.fill();
 
-    const arcR = Math.min(50, adj * 0.36);
+    const arcR = Math.min(48, adj * 0.36);
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.arc(xL, yBot, arcR, 0, -psiRad, true);
@@ -1305,11 +1448,11 @@
     ctx2d.fillStyle = 'rgba(185, 28, 28, 0.20)';
     ctx2d.fill();
     ctx2d.strokeStyle = COL.orange;
-    ctx2d.lineWidth = 1.9;
+    ctx2d.lineWidth = 1.8;
     ctx2d.stroke();
 
     ctx2d.strokeStyle = COL.gray500;
-    ctx2d.lineWidth = 1.5;
+    ctx2d.lineWidth = 1.4;
     ctx2d.setLineDash([5, 4]);
     ctx2d.beginPath();
     ctx2d.moveTo(xR, yBot);
@@ -1318,23 +1461,34 @@
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(14, opp * 0.35), COL.ink);
+    drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(13, opp * 0.35), COL.ink);
 
-    drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, isPn ? 2.4 : 3.1, true);
-    drawVector(ctx2d, xL, yBot, xR, yTop, COL.orange, isPn ? 3.1 : 2.4, true);
+    ctx2d.save(); ctx2d.globalAlpha = aPt;
+    drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, isPn ? 2.1 : 3.2, true);
+    ctx2d.restore();
 
-    drawDot(ctx2d, xL, yBot, COL.ink, 4.4);
-    drawDot(ctx2d, xR, yBot, COL.blue, 4.4);
-    drawDot(ctx2d, xR, yTop, COL.orange, 4.4);
+    ctx2d.save(); ctx2d.globalAlpha = aPn;
+    drawVector(ctx2d, xL, yBot, xR, yTop, COL.orange, isPn ? 3.2 : 2.1, true);
+    ctx2d.restore();
 
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 26, 'Adj = Pt (Transverse Cut \u2022 Pn cos \u03C8)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 10, (yBot + yTop) * 0.5 - 24, 'Hyp = Pn (90\u00B0 Across Teeth \u2022 Pt / cos \u03C8)', COL.orange, 'center', COL.orangeTint);
+    drawDot(ctx2d, xL, yBot, COL.ink, 4.2);
+    drawDot(ctx2d, xR, yBot, COL.blue, isPn ? 3.4 : 4.6);
+    drawDot(ctx2d, xR, yTop, COL.orange, isPn ? 4.6 : 3.4);
+
+    const ptMid = { x: (xL + xR) * 0.5, y: yBot };
+    const pnMid = { x: (xL + xR) * 0.5, y: (yBot + yTop) * 0.5 };
+    if (isPn) {
+      drawLabelPill(ctx2d, pnMid.x - 8, pnMid.y - 20, 'Pn \u00B7 Normal Diametral Pitch', COL.orange, 'center', COL.orangeTint, pnMid);
+      drawFadedLabel(ctx2d, aPt, ptMid.x, ptMid.y + 20, 'Pt \u00B7 Diametral Pitch', COL.blue, 'center', COL.blueTint, ptMid);
+    } else {
+      drawLabelPill(ctx2d, ptMid.x, ptMid.y + 20, 'Pt \u00B7 Diametral Pitch', COL.blue, 'center', COL.blueTint, ptMid);
+      drawFadedLabel(ctx2d, aPn, pnMid.x - 8, pnMid.y - 20, 'Pn \u00B7 Normal Diametral Pitch', COL.orange, 'center', COL.orangeTint, pnMid);
+    }
     drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(psiRad * 0.5)), `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
-    drawLabelPill(ctx2d, cx, Math.max(16, midY - cylHalfH - 22), 'Helical Tooth Plane Comparison (Pn > Pt)', COL.ink, 'center', COL.gray100);
   }
 
   function renderHelixLeadTriangle2D(part) {
-    // Faded 3D Helical Gear Pitch Cylinder on the left unrolling into the Lead / Helix Right Triangle
+    // Shared by helixAngle (psi) & lead (L): fades non-focused concept
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const tanP = Math.tan(psiRad);
     const isNarrow = viewW < 460;
@@ -1363,7 +1517,7 @@
     const yBot = yTop + legL;
     const isLead = part.id === 'lead';
 
-    drawFadedHelicalUnrollCylinder(ctx2d, cylCx, yTop, yBot, rCyl, COL.orange, {
+    drawFadedHelicalUnrollCylinder(ctx2d, cylCx, yTop, yBot, rCyl, isLead ? COL.emerald : COL.orange, {
       projectToX: xL,
       unrollToX: xL,
       stub: isNarrow ? 12 : 16,
@@ -1379,6 +1533,8 @@
     ctx2d.fill();
 
     const arcR = Math.min(50, legL * 0.44);
+    ctx2d.save();
+    ctx2d.globalAlpha = isLead ? 0.36 : 1.0;
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop);
     ctx2d.arc(xL, yTop, arcR, Math.PI / 2 - psiRad, Math.PI / 2, false);
@@ -1390,31 +1546,46 @@
     ctx2d.stroke();
 
     ctx2d.strokeStyle = COL.orange;
-    ctx2d.lineWidth = 2.6;
+    ctx2d.lineWidth = isLead ? 1.8 : 2.8;
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop);
     ctx2d.lineTo(xR, yBot);
     ctx2d.stroke();
     ctx2d.restore();
+    ctx2d.restore();
 
     drawRightAngleMark(ctx2d, xL, yBot, 1, 0, 0, -1, Math.min(13, legCirc * 0.28, legL * 0.28), COL.ink);
 
-    drawVector(ctx2d, xL, yTop, xL, yBot, COL.emerald, isLead ? 3.0 : 2.3, true);
-    drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, 2.4, true);
+    ctx2d.save(); ctx2d.globalAlpha = isLead ? 1.0 : 0.58;
+    drawVector(ctx2d, xL, yTop, xL, yBot, COL.emerald, isLead ? 3.2 : 2.1, true);
+    ctx2d.restore();
 
-    drawDot(ctx2d, xL, yTop, COL.orange, 4.4);
+    ctx2d.save(); ctx2d.globalAlpha = isLead ? 0.40 : 0.58;
+    drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, 2.2, true);
+    ctx2d.restore();
+
+    drawDot(ctx2d, xL, yTop, isLead ? COL.emerald : COL.orange, 4.4);
     drawDot(ctx2d, xL, yBot, COL.ink, 4.0);
-    drawDot(ctx2d, xR, yBot, COL.blue, 4.4);
+    drawDot(ctx2d, xR, yBot, COL.blue, 4.0);
 
-    drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 26 : 32), 'Pitch Cyl. (d)', COL.gray600, 'center', '#FFFFFF');
-    drawLabelPill(ctx2d, xL - 8, (yTop + yBot) * 0.5, 'Adj = L', COL.emerald, 'right', COL.emeraldTint, { x: xL, y: (yTop + yBot) * 0.5 });
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 24, isNarrow ? 'Opp = \u03C0d (Unrolled)' : 'Opp = \u03C0d (Unrolled Pitch Circ.)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5 + 14, (yTop + yBot) * 0.5 - 10, 'Tooth Helix (Hyp)', COL.orange, 'left', COL.orangeTint);
-    drawLabelPill(ctx2d, xL + 10, yTop - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0 (tan \u03C8 = \u03C0d / L)`, COL.orange, 'left', COL.orangeTint);
+    const midL = { x: xL, y: (yTop + yBot) * 0.5 };
+    const midC = { x: (xL + xR) * 0.5, y: yBot };
+    const midH = { x: (xL + xR) * 0.5, y: (yTop + yBot) * 0.5 };
+
+    if (isLead) {
+      drawLabelPill(ctx2d, xL - 10, midL.y, 'L \u00B7 Lead', COL.emerald, 'right', COL.emeraldTint, midL);
+      drawFadedLabel(ctx2d, 0.42, xL + 12, yTop - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+      drawFadedLabel(ctx2d, 0.42, midC.x, yBot + 20, '\u03C0d \u00B7 Pitch Circ.', COL.blue, 'center', COL.blueTint, midC);
+    } else {
+      drawLabelPill(ctx2d, xL + 12, yTop - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+      drawLabelPill(ctx2d, midH.x + 12, midH.y - 10, 'Tooth Helix', COL.orange, 'left', COL.orangeTint, midH);
+      drawFadedLabel(ctx2d, 0.62, xL - 10, midL.y, 'L \u00B7 Lead', COL.emerald, 'right', COL.emeraldTint, midL);
+      drawFadedLabel(ctx2d, 0.62, midC.x, yBot + 20, '\u03C0d \u00B7 Pitch Circ.', COL.blue, 'center', COL.blueTint, midC);
+    }
+    drawFadedLabel(ctx2d, 0.52, cylCx, yTop - (isNarrow ? 24 : 30), 'Pitch Cyl.', COL.gray600, 'center', '#FFFFFF');
   }
 
   function renderBaseHelixAngle2D() {
-    // Faded Concentric Pitch Cylinder (d) + Inner Base Cylinder (db) unrolling over shared Lead L
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const phiTRad = (getPhiTDeg() * Math.PI) / 180;
     const psiBRad = Math.atan(Math.tan(psiRad) * Math.cos(phiTRad));
@@ -1459,7 +1630,7 @@
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop); ctx2d.lineTo(xL, yBot); ctx2d.lineTo(xPitch, yBot);
     ctx2d.closePath();
-    ctx2d.fillStyle = COL.orangeTint;
+    ctx2d.fillStyle = 'rgba(252, 244, 244, 0.55)';
     ctx2d.fill();
 
     ctx2d.beginPath();
@@ -1470,6 +1641,8 @@
 
     const rArcOut = Math.min(58, legL * 0.48);
     const rArcIn = Math.min(38, legL * 0.32);
+
+    ctx2d.save(); ctx2d.globalAlpha = 0.42;
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop);
     ctx2d.arc(xL, yTop, rArcOut, Math.PI / 2 - psiRad, Math.PI / 2, false);
@@ -1477,44 +1650,50 @@
     ctx2d.fillStyle = 'rgba(185, 28, 28, 0.14)';
     ctx2d.fill();
     ctx2d.strokeStyle = COL.orange;
-    ctx2d.lineWidth = 1.6;
+    ctx2d.lineWidth = 1.5;
     ctx2d.stroke();
+    ctx2d.strokeStyle = COL.orange;
+    ctx2d.lineWidth = 1.8;
+    ctx2d.setLineDash([5, 4]);
+    ctx2d.beginPath(); ctx2d.moveTo(xL, yTop); ctx2d.lineTo(xPitch, yBot); ctx2d.stroke();
+    ctx2d.setLineDash([]);
+    ctx2d.restore();
 
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop);
     ctx2d.arc(xL, yTop, rArcIn, Math.PI / 2 - psiBRad, Math.PI / 2, false);
     ctx2d.closePath();
-    ctx2d.fillStyle = 'rgba(67, 56, 202, 0.24)';
+    ctx2d.fillStyle = 'rgba(67, 56, 202, 0.26)';
     ctx2d.fill();
     ctx2d.strokeStyle = COL.violet;
-    ctx2d.lineWidth = 2.0;
+    ctx2d.lineWidth = 2.1;
     ctx2d.stroke();
 
-    ctx2d.strokeStyle = COL.orange;
-    ctx2d.lineWidth = 2.0;
-    ctx2d.setLineDash([5, 4]);
-    ctx2d.beginPath(); ctx2d.moveTo(xL, yTop); ctx2d.lineTo(xPitch, yBot); ctx2d.stroke();
-    ctx2d.setLineDash([]);
-
     ctx2d.strokeStyle = COL.violet;
-    ctx2d.lineWidth = 2.8;
+    ctx2d.lineWidth = 2.9;
     ctx2d.beginPath(); ctx2d.moveTo(xL, yTop); ctx2d.lineTo(xBase, yBot); ctx2d.stroke();
     ctx2d.restore();
 
     drawRightAngleMark(ctx2d, xL, yBot, 1, 0, 0, -1, 11, COL.ink);
-    drawVector(ctx2d, xL, yTop, xL, yBot, COL.emerald, 2.3, true);
-    drawVector(ctx2d, xL, yBot, xBase, yBot, COL.violet, 2.6, true);
+    ctx2d.save(); ctx2d.globalAlpha = 0.58;
+    drawVector(ctx2d, xL, yTop, xL, yBot, COL.emerald, 2.2, true);
+    ctx2d.restore();
+
+    drawVector(ctx2d, xL, yBot, xBase, yBot, COL.violet, 2.8, true);
+
+    ctx2d.save(); ctx2d.globalAlpha = 0.40;
     drawVector(ctx2d, xL, yBot + 16, xPitch, yBot + 16, COL.orange, 1.8, true);
+    ctx2d.restore();
 
     drawDot(ctx2d, xL, yTop, COL.ink, 4.2);
-    drawDot(ctx2d, xBase, yBot, COL.violet, 4.2);
-    drawDot(ctx2d, xPitch, yBot, COL.orange, 4.0);
+    drawDot(ctx2d, xBase, yBot, COL.violet, 4.5);
+    drawDot(ctx2d, xPitch, yBot, COL.orange, 3.6);
 
-    drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 24 : 30), 'Pitch & Base Cyls.', COL.violet, 'center', COL.violetTint);
-    drawLabelPill(ctx2d, xL - 8, (yTop + yBot) * 0.5, 'Shared L', COL.emerald, 'right', COL.emeraldTint, { x: xL, y: (yTop + yBot) * 0.5 });
-    drawLabelPill(ctx2d, (xL + xBase) * 0.5, yBot - 16, '\u03C0db = \u03C0d cos \u03C6t', COL.violet, 'center', COL.violetTint);
-    drawLabelPill(ctx2d, (xL + xPitch) * 0.5, yBot + 36, 'Pitch Circ. (\u03C0d)', COL.orange, 'center', COL.orangeTint);
-    drawLabelPill(ctx2d, xL + 10, yTop - 16, `\u03C8b = ${psiBDeg.toFixed(1)}\u00B0 (< \u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0)`, COL.violet, 'left', COL.violetTint);
+    drawLabelPill(ctx2d, xL + 10, yTop - 16, `\u03C8b = ${psiBDeg.toFixed(1)}\u00B0`, COL.violet, 'left', COL.violetTint);
+    drawLabelPill(ctx2d, (xL + xBase) * 0.5, yBot - 16, '\u03C0db \u00B7 Base Circ.', COL.violet, 'center', COL.violetTint);
+    drawFadedLabel(ctx2d, 0.45, (xL + xPitch) * 0.5, yBot + 34, '\u03C0d \u00B7 Pitch Circ.', COL.orange, 'center', COL.orangeTint);
+    drawFadedLabel(ctx2d, 0.55, xL - 10, (yTop + yBot) * 0.5, 'L \u00B7 Lead', COL.emerald, 'right', COL.emeraldTint, { x: xL, y: (yTop + yBot) * 0.5 });
+    drawFadedLabel(ctx2d, 0.50, cylCx, yTop - (isNarrow ? 24 : 30), 'Base & Pitch Cyls.', COL.violet, 'center', COL.violetTint);
   }
 
   function renderVirtualTeeth2D() {
@@ -1532,9 +1711,8 @@
     const yVirtCenter = yTop + rVirt;
 
     ctx2d.save();
-    // 1. Faded Actual Gear Involute Silhouette around Pitch Circle
     ctx2d.save();
-    ctx2d.globalAlpha = 0.24;
+    ctx2d.globalAlpha = 0.22;
     traceInvoluteGear(ctx2d, cx, cy, 16, rPitch, rPitch * 1.11, rPitch * 0.87, 0);
     ctx2d.fillStyle = COL.blueTint;
     ctx2d.fill();
@@ -1543,7 +1721,6 @@
     ctx2d.stroke();
     ctx2d.restore();
 
-    // 2. Osculating Virtual Circle + 3 faint flatter virtual teeth along top arc
     ctx2d.beginPath();
     ctx2d.arc(cx, yVirtCenter, rVirt, -Math.PI * 0.78, -Math.PI * 0.22, false);
     ctx2d.strokeStyle = COL.emerald;
@@ -1573,25 +1750,22 @@
     });
     ctx2d.restore();
 
-    // 3. Oblique Normal-Plane Ellipse
     ctx2d.beginPath();
     ctx2d.ellipse(cx, cy, semiA, rPitch, 0, 0, Math.PI * 2);
     ctx2d.fillStyle = 'rgba(15, 118, 110, 0.06)';
     ctx2d.fill();
-    ctx2d.strokeStyle = COL.orange;
-    ctx2d.lineWidth = 1.8;
+    ctx2d.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+    ctx2d.lineWidth = 1.6;
     ctx2d.setLineDash([6, 4]);
     ctx2d.stroke();
     ctx2d.setLineDash([]);
 
-    // 4. Actual Pitch Circle
     ctx2d.beginPath();
     ctx2d.arc(cx, cy, rPitch, 0, Math.PI * 2);
-    ctx2d.strokeStyle = COL.blue;
-    ctx2d.lineWidth = 2.0;
+    ctx2d.strokeStyle = 'rgba(29, 78, 216, 0.55)';
+    ctx2d.lineWidth = 1.8;
     ctx2d.stroke();
 
-    // 5. Faded 3D Oblique Cylinder Cut Mini-Origin in top-left corner (on wide enough viewports)
     if (viewW >= 420) {
       const ix = 54, iy = 64, ir = 20, ih = 32;
       ctx2d.save();
@@ -1600,7 +1774,6 @@
       ctx2d.lineWidth = 1.0;
       ctx2d.fillRect(ix - ir, iy - ih, ir * 2, ih * 2);
       ctx2d.strokeRect(ix - ir, iy - ih, ir * 2, ih * 2);
-      // Oblique cut plane at helix angle psi
       const dy = ir * Math.tan(psiRad) * 0.85;
       ctx2d.beginPath();
       ctx2d.moveTo(ix - ir - 6, iy + dy);
@@ -1614,7 +1787,7 @@
       ctx2d.fill();
       ctx2d.stroke();
       ctx2d.restore();
-      drawLabelPill(ctx2d, ix, iy + ih + 14, 'Oblique Cut', COL.orange, 'center', COL.orangeTint);
+      drawFadedLabel(ctx2d, 0.68, ix, iy + ih + 14, 'Oblique Cut', COL.orange, 'center', COL.orangeTint);
     }
 
     ctx2d.strokeStyle = COL.gray300;
@@ -1625,16 +1798,18 @@
     ctx2d.stroke();
     ctx2d.restore();
 
-    drawVector(ctx2d, cx, cy, cx, yTop, COL.blue, 2.2);
-    drawVector(ctx2d, cx, cy, cx + semiA, cy, COL.orange, 2.2);
-    drawDot(ctx2d, cx, cy, COL.ink, 4.2);
+    ctx2d.save(); ctx2d.globalAlpha = 0.55;
+    drawVector(ctx2d, cx, cy, cx, yTop, COL.blue, 2.0);
+    drawVector(ctx2d, cx, cy, cx + semiA, cy, COL.orange, 2.0);
+    ctx2d.restore();
+    drawDot(ctx2d, cx, cy, COL.ink, 4.0);
     drawDot(ctx2d, cx, yTop, COL.emerald, 5.0);
 
-    drawLabelPill(ctx2d, cx, yTop - 26, `Virtual Circle (rv = r / cos\u00B2\u03C8 \u2022 Tv = ${factor.toFixed(2)} \u00B7 T)`, COL.emerald, 'center', COL.emeraldTint);
-    drawLabelPill(ctx2d, cx + semiA * 0.5, cy + 20, 'Normal Ellipse (a = r / cos \u03C8)', COL.orange, 'center', COL.orangeTint);
-    drawLabelPill(ctx2d, cx - 14, (cy + yTop) * 0.5, 'Actual r', COL.blue, 'right', COL.blueTint);
-    drawLabelPill(ctx2d, cx, cy + rPitch + 24, 'Flatter Normal Curvature Acts Like Larger Spur Gear', COL.ink, 'center', COL.gray100);
+    drawLabelPill(ctx2d, cx, yTop - 26, `Tv \u00B7 Virtual Circle (${factor.toFixed(2)}\u00D7 T)`, COL.emerald, 'center', COL.emeraldTint);
+    drawFadedLabel(ctx2d, 0.62, cx + semiA * 0.55, cy + 18, 'Normal Ellipse', COL.orange, 'center', COL.orangeTint);
+    drawFadedLabel(ctx2d, 0.62, cx - 12, (cy + yTop) * 0.5, 'r \u00B7 Actual Radius', COL.blue, 'right', COL.blueTint);
   }
+
   function renderOverlapRatio2D() {
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const tanP = Math.tan(psiRad);
@@ -1697,12 +1872,12 @@
     drawVector(ctx2d, xDimR, yBot, xDimR, yBot - pxShow, COL.violet, 2.3, true);
     drawVector(ctx2d, x0, yTop - 12, Math.min(cx + gearHalfW, xAdv), yTop - 12, COL.amber, 2.2, true);
 
-    drawLabelPill(ctx2d, xDimL - 8, cy, 'F (Face)', COL.blue, 'right', COL.blueTint);
-    drawLabelPill(ctx2d, xDimR + 8, yBot - pxShow * 0.5, 'px (Axial)', COL.violet, 'left', COL.violetTint);
     const statusCol = ok ? COL.emerald : COL.orange;
     const statusTint = ok ? COL.emeraldTint : COL.orangeTint;
-    drawLabelPill(ctx2d, cx, yTop - 32, `mF = F / px = ${mF.toFixed(2)} (${ok ? 'Continuous Overlap' : 'Needs Wider F or Larger \u03C8'})`, statusCol, 'center', statusTint);
-    drawLabelPill(ctx2d, cx, yBot + 24, 'Helical Advance = F tan(\u03C8)  |  mF \u2265 1.0 Recommended', COL.ink, 'center', COL.gray100);
+    drawLabelPill(ctx2d, cx, yTop - 34, `mF = ${mF.toFixed(2)} \u00B7 ${ok ? 'Continuous Overlap' : 'Low Overlap'}`, statusCol, 'center', statusTint);
+    drawLabelPill(ctx2d, xDimL - 8, cy, 'F \u00B7 Face Width', COL.blue, 'right', COL.blueTint);
+    drawLabelPill(ctx2d, xDimR + 8, yBot - pxShow * 0.5, 'px \u00B7 Axial Pitch', COL.violet, 'left', COL.violetTint);
+    drawLabelPill(ctx2d, cx, yBot + 22, 'Helical Face Advance', COL.amber, 'center', COL.amberTint);
   }
 
   function renderHandOfHelix2D() {
@@ -1765,11 +1940,11 @@
       drawLabelPill(ctx2d, midX, yT - 48, title, accent, 'center', tint);
     };
 
-    drawCyl(xL,  1, COL.blue,    COL.blueTint,    `Right-Hand (+\u03C8 = ${helicalPsiDeg.toFixed(0)}\u00B0)`);
-    drawCyl(xR, -1, COL.emerald, COL.emeraldTint, `Left-Hand (-\u03C8 = ${helicalPsiDeg.toFixed(0)}\u00B0)`);
+    drawCyl(xL,  1, COL.blue,    COL.blueTint,    'Right-Hand (+\u03C8)');
+    drawCyl(xR, -1, COL.emerald, COL.emeraldTint, 'Left-Hand (-\u03C8)');
 
     drawDot(ctx2d, cx, cy, COL.orange, 4.8);
-    drawLabelPill(ctx2d, cx, yB + 48, 'Parallel Shafts Require Opposite Hands (RH + LH)', COL.amber, 'center', COL.amberTint);
+    drawLabelPill(ctx2d, cx, yB + 48, 'Opposite Hands Required on Parallel Shafts', COL.amber, 'center', COL.amberTint);
   }
 
   // ===========================================================================
@@ -1779,7 +1954,11 @@
     resetLabelLayout();
 
     if (part) {
-      if (part.id === 'normalCircularPitch' || part.id === 'transverseCircularPitch' || part.id === 'axialPitch') {
+      if (part.id === 'axialPitch') {
+        renderAxialPitch2D();
+        return;
+      }
+      if (part.id === 'normalCircularPitch' || part.id === 'transverseCircularPitch') {
         renderPitchCylinderTriangle2D(part);
         return;
       }
@@ -1939,8 +2118,8 @@
         drawVector(ctx2d, p1.x, p1.y, p2.x, p2.y, col, 2.5, true);
         drawDot(ctx2d, p1.x, p1.y, col, 4.0);
         drawDot(ctx2d, p2.x, p2.y, col, 4.0);
-        const lbl = part.id === 'addendum' ? 'ha = 1 / Pn (Addendum)' : part.id === 'dedendum' ? 'hf = 1.25 / Pn (Dedendum)' : 'h = 2.25 / Pn (Whole Depth)';
-        drawLabelPill(ctx2d, p2.x + 20, (p1.y + p2.y) * 0.5, lbl, col, 'left', part.tint);
+        const lbl = part.id === 'addendum' ? 'ha \u00B7 Addendum' : part.id === 'dedendum' ? 'hf \u00B7 Dedendum' : 'h \u00B7 Whole Depth';
+        drawLabelPill(ctx2d, p2.x + 18, (p1.y + p2.y) * 0.5, lbl, col, 'left', part.tint);
         break;
       }
 
@@ -1957,7 +2136,7 @@
         ctx2d.stroke();
         ctx2d.restore();
         drawVector(ctx2d, pTop.x, pTop.y, pBot.x, pBot.y, COL.blue, 2.5, true);
-        drawLabelPill(ctx2d, pTop.x + 20, (pTop.y + pBot.y) * 0.5, 'hw = 2 / Pn (Working Depth)', COL.blue, 'left', COL.blueTint);
+        drawLabelPill(ctx2d, pTop.x + 18, (pTop.y + pBot.y) * 0.5, 'hw \u00B7 Working Depth', COL.blue, 'left', COL.blueTint);
         break;
       }
 
@@ -1969,7 +2148,7 @@
         ctx2d.fillRect(pTip.x - 34, pTip.y, 68, pRoot.y - pTip.y);
         ctx2d.restore();
         drawVector(ctx2d, pTip.x, pTip.y, pRoot.x, pRoot.y, COL.orange, 2.3, true);
-        drawLabelPill(ctx2d, pRoot.x + 20, (pTip.y + pRoot.y) * 0.5, 'c = 0.25 / Pn (Clearance)', COL.orange, 'left', COL.orangeTint);
+        drawLabelPill(ctx2d, pRoot.x + 18, (pTip.y + pRoot.y) * 0.5, 'c \u00B7 Root Clearance', COL.orange, 'left', COL.orangeTint);
         break;
       }
 
@@ -1979,7 +2158,7 @@
         drawVector(ctx2d, o1.x, o1.y, o2.x, o2.y, COL.emerald, 2.4, true, true, -animPhase * 0.4);
         drawDot(ctx2d, o1.x, o1.y, COL.emerald, 4.5);
         drawDot(ctx2d, o2.x, o2.y, COL.emerald, 4.5);
-        drawLabelPill(ctx2d, o1.x + 18, (o1.y + o2.y) * 0.5, 'C = (d1 + d2) / 2', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx2d, o1.x + 18, (o1.y + o2.y) * 0.5, 'C \u00B7 Center Distance', COL.emerald, 'left', COL.emeraldTint);
         break;
       }
 
@@ -1988,8 +2167,8 @@
         const o2 = w2s(0, -CD_2D);
         drawCurvedDirArrow(ctx2d, o1.x, o1.y, 62 * sc, -2.2, -0.8, false, COL.blue, 2.5);
         drawCurvedDirArrow(ctx2d, o2.x, o2.y, 48 * sc, 0.8, 2.2, false, COL.emerald, 2.5);
-        drawLabelPill(ctx2d, o2.x + (RA2 + 12) * sc, o2.y, 'Pinion (T1 \u00B7 \u03C91)', COL.emerald, 'left', COL.emeraldTint);
-        drawLabelPill(ctx2d, o1.x + (RA1 + 12) * sc, o1.y, 'Gear (T2 \u00B7 \u03C92)', COL.blue, 'left', COL.blueTint);
+        drawLabelPill(ctx2d, o2.x + (RA2 + 12) * sc, o2.y, 'Pinion (T1)', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx2d, o1.x + (RA1 + 12) * sc, o1.y, 'Gear (T2)', COL.blue, 'left', COL.blueTint);
         break;
       }
     }
@@ -2414,7 +2593,7 @@
       drawVector(ctx3d, dB.x, dB.y, dF.x, dF.y, COL.blue, 2.5, true);
       drawDot(ctx3d, dB.x, dB.y, COL.blue, 4.0);
       drawDot(ctx3d, dF.x, dF.y, COL.blue, 4.0);
-      drawLabelPill(ctx3d, (dB.x + dF.x) * 0.5, (dB.y + dF.y) * 0.5 - 20, `F \u00B7 Face Width (\u03C8 = ${helicalPsiDeg.toFixed(0)}\u00B0)`, COL.blue, 'center', COL.blueTint);
+      drawLabelPill(ctx3d, (dB.x + dF.x) * 0.5, (dB.y + dF.y) * 0.5 - 20, 'F \u00B7 Face Width', COL.blue, 'center', COL.blueTint);
       return;
     }
 
@@ -2431,13 +2610,13 @@
       draw3DArrow(pL1, pL2, COL.emerald, 2.8);
       draw3DArrow(pR1, pR2, COL.emerald, 2.8);
       drawDot(ctx3d, sMid.x, sMid.y, COL.ink, 4.4);
-      drawLabelPill(ctx3d, sL1.x - 8, sL1.y - 14, 'Wa,L (Opposing Thrust)', COL.emerald, 'right', COL.emeraldTint, sL1);
-      drawLabelPill(ctx3d, sR1.x + 8, sR1.y - 14, 'Wa,R (Opposing Thrust)', COL.emerald, 'left', COL.emeraldTint, sR1);
-      drawLabelPill(ctx3d, sMid.x, sMid.y - 26, 'Net Axial Thrust = 0 (V-Chevron)', COL.ink, 'center', COL.gray100);
+      drawLabelPill(ctx3d, sL1.x - 8, sL1.y - 14, 'Wa,L \u00B7 Left Thrust', COL.emerald, 'right', COL.emeraldTint, sL1);
+      drawLabelPill(ctx3d, sR1.x + 8, sR1.y - 14, 'Wa,R \u00B7 Right Thrust', COL.emerald, 'left', COL.emeraldTint, sR1);
+      drawLabelPill(ctx3d, sMid.x, sMid.y - 26, 'Net Thrust = 0', COL.ink, 'center', COL.gray100);
       return;
     }
 
-    // 3D Rectangular Force & Angle Prism on Faded Helical Gear
+    // 3D Rectangular Force & Angle Prism on Faded Helical Gear (focus/fade per active concept)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const phiNRad = (helicalPhiNDeg * Math.PI) / 180;
     const phiTRad = Math.atan(Math.tan(phiNRad) / Math.cos(psiRad));
@@ -2459,6 +2638,16 @@
     const sO = projectOrtho(O),   sPt = projectOrtho(Pt),   sPa = projectOrtho(Pa),   sPp = projectOrtho(Pp);
     const sPr = projectOrtho(Pr), sPtr = projectOrtho(Ptr), sPar = projectOrtho(Par), sPn = projectOrtho(Pn);
 
+    const PRISM_FOCUS = {
+      normalPressureAngle:     { Wt: 0.24, Wa: 0.24, Wr: 1.00, Wp: 1.00, Wtr: 0.22, Wn: 1.00, psi: 0.24, phit: 0.24, phin: 1.00 },
+      transversePressureAngle: { Wt: 1.00, Wa: 0.24, Wr: 1.00, Wp: 0.24, Wtr: 1.00, Wn: 0.24, psi: 0.24, phit: 1.00, phin: 0.24 },
+      tangentialForce:         { Wt: 1.00, Wa: 0.28, Wr: 0.28, Wp: 0.42, Wtr: 0.24, Wn: 0.45, psi: 0.34, phit: 0.24, phin: 0.34 },
+      radialForce:             { Wt: 0.46, Wa: 0.24, Wr: 1.00, Wp: 0.28, Wtr: 0.46, Wn: 0.46, psi: 0.24, phit: 0.62, phin: 0.46 },
+      axialForce:              { Wt: 0.58, Wa: 1.00, Wr: 0.24, Wp: 0.78, Wtr: 0.22, Wn: 0.28, psi: 1.00, phit: 0.24, phin: 0.24 },
+      normalForce:             { Wt: 0.68, Wa: 0.68, Wr: 0.68, Wp: 0.42, Wtr: 0.24, Wn: 1.00, psi: 0.42, phit: 0.30, phin: 0.55 },
+    };
+    const F = PRISM_FOCUS[part.id] || PRISM_FOCUS.normalForce;
+
     const fillTri = (a, b, c, color) => {
       ctx3d.save();
       ctx3d.beginPath();
@@ -2468,11 +2657,9 @@
       ctx3d.fill();
       ctx3d.restore();
     };
-    const isFocus = (...ids) => ids.includes(part.id);
-
-    fillTri(sO, sPt, sPp,  isFocus('axialForce', 'normalForce') ? 'rgba(67, 56, 202, 0.16)' : 'rgba(15, 118, 110, 0.11)');
-    fillTri(sO, sPt, sPtr, isFocus('transversePressureAngle', 'tangentialForce') ? 'rgba(29, 78, 216, 0.17)' : 'rgba(29, 78, 216, 0.09)');
-    fillTri(sO, sPp, sPn,  isFocus('normalPressureAngle', 'radialForce', 'normalForce') ? 'rgba(185, 28, 28, 0.18)' : 'rgba(185, 28, 28, 0.10)');
+    fillTri(sO, sPt, sPp,  F.psi  > 0.7 ? 'rgba(67, 56, 202, 0.16)' : 'rgba(15, 118, 110, 0.06)');
+    fillTri(sO, sPt, sPtr, F.phit > 0.7 ? 'rgba(29, 78, 216, 0.17)' : 'rgba(29, 78, 216, 0.05)');
+    fillTri(sO, sPp, sPn,  F.phin > 0.7 ? 'rgba(185, 28, 28, 0.18)' : 'rgba(185, 28, 28, 0.06)');
 
     const boxEdges = [
       [sO, sPt], [sO, sPa], [sPt, sPp], [sPa, sPp],
@@ -2480,8 +2667,8 @@
       [sO, sPr], [sPt, sPtr], [sPa, sPar], [sPp, sPn],
     ];
     ctx3d.save();
-    ctx3d.strokeStyle = COL.gray600;
-    ctx3d.lineWidth = 1.15;
+    ctx3d.strokeStyle = 'rgba(74, 74, 74, 0.48)';
+    ctx3d.lineWidth = 1.05;
     ctx3d.setLineDash([5, 3.5]);
     boxEdges.forEach(([a, b]) => {
       ctx3d.beginPath();
@@ -2491,54 +2678,61 @@
     ctx3d.restore();
 
     const sqSize = Math.min(10, Lr * 0.35, La * 0.42);
+    ctx3d.save(); ctx3d.globalAlpha = Math.max(0.28, F.psi);
     draw3DRightAngle(Pt, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, sqSize, COL.violet);
+    ctx3d.restore();
+    ctx3d.save(); ctx3d.globalAlpha = Math.max(0.28, F.phit);
     draw3DRightAngle(Pt, { x: -1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, sqSize, COL.blue);
+    ctx3d.restore();
+    ctx3d.save(); ctx3d.globalAlpha = Math.max(0.28, F.phin);
     draw3DRightAngle(Pp, { x: -Lt, y: 0, z: -La }, { x: 0, y: -1, z: 0 }, sqSize, COL.orange);
-
-    const psiMid  = draw3DAngleSector(O, { x: Lt, y: 0, z: 0 },   { x: Lt, y: 0, z: La },   36, COL.violet, 'rgba(67, 56, 202, 0.24)');
-    const phitMid = draw3DAngleSector(O, { x: Lt, y: 0, z: 0 },   { x: Lt, y: -Lr, z: 0 },  44, COL.blue,   'rgba(29, 78, 216, 0.20)');
-    const phinMid = draw3DAngleSector(O, { x: Lt, y: 0, z: La },  { x: Lt, y: -Lr, z: La }, 52, COL.orange, 'rgba(185, 28, 28, 0.26)');
-
-    const wFor = (active) => (active ? 3.3 : 2.1);
-    const aFor = (active) => (active ? 1.0 : 0.62);
-
-    ctx3d.save(); ctx3d.globalAlpha = aFor(isFocus('tangentialForce', 'transversePressureAngle', 'axialForce', 'normalForce'));
-    draw3DArrow(O, Pt, COL.blue, wFor(isFocus('tangentialForce')));
     ctx3d.restore();
 
-    ctx3d.save(); ctx3d.globalAlpha = aFor(isFocus('axialForce', 'normalForce'));
-    draw3DArrow(O, Pa, COL.violet, wFor(isFocus('axialForce')));
-    draw3DArrow(Pt, Pp, COL.violet, isFocus('axialForce') ? 2.4 : 1.5, true);
+    ctx3d.save(); ctx3d.globalAlpha = F.psi;
+    const psiMid  = draw3DAngleSector(O, { x: Lt, y: 0, z: 0 },  { x: Lt, y: 0, z: La },   36, COL.violet, 'rgba(67, 56, 202, 0.24)');
+    ctx3d.restore();
+    ctx3d.save(); ctx3d.globalAlpha = F.phit;
+    const phitMid = draw3DAngleSector(O, { x: Lt, y: 0, z: 0 },  { x: Lt, y: -Lr, z: 0 },  44, COL.blue,   'rgba(29, 78, 216, 0.20)');
+    ctx3d.restore();
+    ctx3d.save(); ctx3d.globalAlpha = F.phin;
+    const phinMid = draw3DAngleSector(O, { x: Lt, y: 0, z: La }, { x: Lt, y: -Lr, z: La }, 52, COL.orange, 'rgba(185, 28, 28, 0.26)');
     ctx3d.restore();
 
-    ctx3d.save(); ctx3d.globalAlpha = aFor(isFocus('radialForce', 'normalPressureAngle', 'transversePressureAngle', 'normalForce'));
-    draw3DArrow(O, Pr, COL.orange, wFor(isFocus('radialForce')));
-    draw3DArrow(Pp, Pn, COL.orange, isFocus('radialForce', 'normalPressureAngle') ? 2.4 : 1.5, true);
-    ctx3d.restore();
+    const drawPrismVec = (a, b, col, alpha, dashed = false) => {
+      ctx3d.save();
+      ctx3d.globalAlpha = alpha;
+      draw3DArrow(a, b, col, alpha > 0.85 ? 3.2 : 2.0, dashed);
+      ctx3d.restore();
+    };
 
-    ctx3d.save(); ctx3d.globalAlpha = aFor(isFocus('normalPressureAngle', 'axialForce', 'normalForce'));
-    draw3DArrow(O, Pp, COL.emerald, wFor(isFocus('normalPressureAngle')));
-    ctx3d.restore();
-
-    ctx3d.save(); ctx3d.globalAlpha = aFor(isFocus('transversePressureAngle', 'radialForce'));
-    draw3DArrow(O, Ptr, COL.blue, isFocus('transversePressureAngle') ? 2.6 : 1.7, true);
-    ctx3d.restore();
-
-    ctx3d.save(); ctx3d.globalAlpha = aFor(isFocus('normalForce', 'normalPressureAngle', 'radialForce'));
-    draw3DArrow(O, Pn, COL.orange, wFor(isFocus('normalForce', 'normalPressureAngle')));
-    ctx3d.restore();
-
+    drawPrismVec(O,  Pt,  COL.blue,    F.Wt);
+    drawPrismVec(O,  Pa,  COL.violet,  F.Wa);
+    drawPrismVec(Pt, Pp,  COL.violet,  F.Wa * 0.8, true);
+    drawPrismVec(O,  Pr,  COL.orange,  F.Wr);
+    drawPrismVec(Pp, Pn,  COL.orange,  F.Wr * 0.8, true);
+    drawPrismVec(O,  Pp,  COL.emerald, F.Wp);
+    drawPrismVec(O,  Ptr, COL.blue,    F.Wtr, true);
+    drawPrismVec(O,  Pn,  COL.orange,  F.Wn);
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
 
-    drawLabelPill(ctx3d, sPt.x + 12,  sPt.y - 12,  'Wt (Tangential)',  COL.blue,    'left',   COL.blueTint,    sPt);
-    drawLabelPill(ctx3d, sPa.x - 12,  sPa.y + 4,   'Wa (Axial Thrust)',COL.violet,  'right',  COL.violetTint,  sPa);
-    drawLabelPill(ctx3d, sPr.x - 12,  sPr.y + 12,  'Wr (Radial)',      COL.orange,  'right',  COL.orangeTint,  sPr);
-    drawLabelPill(ctx3d, sPp.x + 12,  sPp.y - 4,   'Wp (Pitch Plane)', COL.emerald, 'left',   COL.emeraldTint, sPp);
-    drawLabelPill(ctx3d, sPn.x + 12,  sPn.y + 14,  'Wn (Normal Force)',COL.orange,  'left',   COL.orangeTint,  sPn);
+    // Midpoint/tip arrow-adjacent pills sorted by focus alpha so primary labels ALWAYS lock near their arrow
+    const mPt = { x: (sO.x + sPt.x) * 0.5, y: (sO.y + sPt.y) * 0.5 };
+    const mPa = { x: (sO.x + sPa.x) * 0.5, y: (sO.y + sPa.y) * 0.5 };
+    const mPr = { x: (sO.x + sPr.x) * 0.5, y: (sO.y + sPr.y) * 0.5 };
+    const mPn = { x: (sO.x + sPn.x) * 0.5, y: (sO.y + sPn.y) * 0.5 };
 
-    drawLabelPill(ctx3d, psiMid.x - 10,  psiMid.y - 18,  `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`,  COL.violet, 'right',  COL.violetTint, psiMid);
-    drawLabelPill(ctx3d, phitMid.x + 12, phitMid.y - 16, `\u03C6t = ${phiTDeg.toFixed(1)}\u00B0`,       COL.blue,   'left',   COL.blueTint,   phitMid);
-    drawLabelPill(ctx3d, phinMid.x,      phinMid.y + 22, `\u03C6n = ${helicalPhiNDeg.toFixed(1)}\u00B0`,COL.orange, 'center', COL.orangeTint, phinMid);
+    const labels = [
+      { a: F.Wt,   x: mPt.x,          y: mPt.y - 16,     t: 'Wt \u00B7 Tangential',      c: COL.blue,    al: 'center', bg: COL.blueTint,    an: mPt },
+      { a: F.Wa,   x: mPa.x - 10,     y: mPa.y + 4,      t: 'Wa \u00B7 Axial Thrust',    c: COL.violet,  al: 'right',  bg: COL.violetTint,  an: mPa },
+      { a: F.Wr,   x: mPr.x - 12,     y: mPr.y,          t: 'Wr \u00B7 Radial',          c: COL.orange,  al: 'right',  bg: COL.orangeTint,  an: mPr },
+      { a: F.Wp,   x: sPp.x + 10,     y: sPp.y - 6,      t: 'Wp \u00B7 Pitch Plane',     c: COL.emerald, al: 'left',   bg: COL.emeraldTint, an: sPp },
+      { a: F.Wn,   x: sPn.x + 10,     y: sPn.y + 12,     t: 'Wn \u00B7 Normal Force',    c: COL.orange,  al: 'left',   bg: COL.orangeTint,  an: mPn },
+      { a: F.psi,  x: psiMid.x - 8,   y: psiMid.y - 16,  t: `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`,  c: COL.violet, al: 'right',  bg: COL.violetTint, an: psiMid },
+      { a: F.phit, x: phitMid.x + 10, y: phitMid.y - 14, t: `\u03C6t = ${phiTDeg.toFixed(1)}\u00B0`,       c: COL.blue,   al: 'left',   bg: COL.blueTint,   an: phitMid },
+      { a: F.phin, x: phinMid.x,      y: phinMid.y + 20, t: `\u03C6n = ${helicalPhiNDeg.toFixed(1)}\u00B0`,c: COL.orange, al: 'center', bg: COL.orangeTint, an: phinMid },
+    ];
+    labels.sort((p, q) => q.a - p.a);
+    labels.forEach((l) => drawFadedLabel(ctx3d, l.a, l.x, l.y, l.t, l.c, l.al, l.bg, l.an));
   }
 
   const HELICAL_CORE_IDS = [
