@@ -317,8 +317,22 @@
       id: 'normalPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
       takeaway: 'The pressure angle measured inside the diagonal normal plane perpendicular to the slanted worm thread. On the 3D force prism, the vertical radial force Wr and pitch-plane normal force Wp form a right triangle whose tangent equals tan(phi_x) multiplied by cos(lambda).',
-      terms: [ { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)' }, { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle on front X-Y face (tan &phi;<sub>x</sub> = W<sub>r</sub> / W<sub>x</sub>)' }, { sym: '&lambda;', def: 'Lead angle on top pitch plane (cos &lambda; = W<sub>x</sub> / W<sub>p</sub>)', ref: 'leadAngle' } ],
+      terms: [ { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)' }, { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle on front X-Y face (tan &phi;<sub>x</sub> = W<sub>r</sub> / W<sub>x</sub>)', ref: 'axialPressureAngle' }, { sym: '&lambda;', def: 'Lead angle on top pitch plane (cos &lambda; = W<sub>x</sub> / W<sub>p</sub>)', ref: 'leadAngle' } ],
       formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>x</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`,
+      preset3d: 'threeQuarter',
+    },
+    {
+      id: 'axialPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      sym: '&phi;<sub>x</sub>', name: 'Pressure Angle',
+      takeaway: 'The standard worm pressure angle measured in the axial plane along the worm shaft, which also equals the transverse pressure angle of the mating worm gear. On the 3D force prism it lies on the front X-Y face between worm axial force Wx and the axial resultant, so tan(phi_x) equals Wr divided by Wx, or tan(phi_n) divided by cos(lambda).',
+      terms: [
+        { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle (worm axial / gear transverse plane)' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' },
+        { sym: 'W<sub>x</sub>', def: 'Worm axial force (adjacent horizontal leg, ideal gear tangential load)', ref: 'gearTangentialForce' },
+        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)', ref: 'normalPressureAngle' },
+        { sym: '&lambda;', def: 'Worm lead angle on top pitch plane', ref: 'leadAngle' },
+      ],
+      formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>x</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>x</sub>'))}${mop('=')}${frac(`${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`, `${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`)}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -569,7 +583,7 @@
       return true;
     }
 
-    if (part.id === 'normalPressureAngle') {
+    if (part.id === 'normalPressureAngle' || part.id === 'axialPressureAngle') {
       bar.classList.remove('is-hidden');
       const phiNNow = (Math.atan(Math.tan((wormAxialPhiDeg * Math.PI) / 180) * Math.cos((wormLeadDeg * Math.PI) / 180)) * 180) / Math.PI;
       bar.innerHTML = `
@@ -3341,7 +3355,7 @@
   function renderWorm3D(part) {
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
-    const isNpaPrism = part.id === 'normalPressureAngle';
+    const isNpaPrism = part.id === 'normalPressureAngle' || part.id === 'axialPressureAngle';
     const solids = isSlicedThroat
       ? [SLICE_WHEEL_SOLID, SLICE_WORM_SOLID]
       : isGearOnly
@@ -3566,6 +3580,7 @@
     // B. NORMAL PRESSURE ANGLE 3D RECTANGULAR PRISM ON FADED WORM GEAR
     // -------------------------------------------------------------------------
     if (isNpaPrism) {
+      const isAxialFocus = part.id === 'axialPressureAngle';
       const phiXRad = (wormAxialPhiDeg * Math.PI) / 180;
       const lamRad = (wormLeadDeg * Math.PI) / 180;
       const phiNRad = Math.atan(Math.tan(phiXRad) * Math.cos(lamRad));
@@ -3597,9 +3612,9 @@
         ctx3d.fill();
         ctx3d.restore();
       };
-      fillTri(sO, sPx, sPxz, 'rgba(15, 118, 110, 0.13)');
-      fillTri(sO, sPx, sPxr, 'rgba(29, 78, 216, 0.12)');
-      fillTri(sO, sPxz, sPn, 'rgba(185, 28, 28, 0.16)');
+      fillTri(sO, sPx, sPxz, isAxialFocus ? 'rgba(15, 118, 110, 0.06)' : 'rgba(15, 118, 110, 0.13)');
+      fillTri(sO, sPx, sPxr, isAxialFocus ? 'rgba(29, 78, 216, 0.20)'  : 'rgba(29, 78, 216, 0.07)');
+      fillTri(sO, sPxz, sPn, isAxialFocus ? 'rgba(185, 28, 28, 0.06)'  : 'rgba(185, 28, 28, 0.17)');
 
       const boxEdges = [
         [sO, sPx], [sO, sPz], [sPx, sPxz], [sPz, sPxz],
@@ -3608,7 +3623,7 @@
       ];
       ctx3d.save();
       ctx3d.strokeStyle = COL.gray600;
-      ctx3d.lineWidth = 1.2;
+      ctx3d.lineWidth = 1.15;
       ctx3d.setLineDash([5, 3.5]);
       boxEdges.forEach(([a, b]) => {
         ctx3d.beginPath();
@@ -3618,31 +3633,60 @@
       ctx3d.restore();
 
       const sqSize = Math.min(10, Lr * 0.35, Lz * 0.45);
+      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 0.32 : 0.72;
       draw3DRightAngle(Px,  { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, sqSize, COL.emerald);
+      ctx3d.restore();
+      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 1.0 : 0.34;
       draw3DRightAngle(Px,  { x: -1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, sqSize, COL.blue);
+      ctx3d.restore();
+      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 0.32 : 1.0;
       draw3DRightAngle(Pxz, { x: -Lx, y: 0, z: -Lz }, { x: 0, y: -1, z: 0 }, sqSize, COL.orange);
-
-      const lamMid = draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: 0, z: Lz }, 40, COL.emerald, 'rgba(15, 118, 110, 0.24)');
-      const phxMid = draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: -Lr, z: 0 }, 46, COL.blue, 'rgba(29, 78, 216, 0.20)');
-      const phnMid = draw3DAngleSector(O, { x: Lx, y: 0, z: Lz }, { x: Lx, y: -Lr, z: Lz }, 54, COL.orange, 'rgba(185, 28, 28, 0.28)');
-
-      ctx3d.save(); ctx3d.globalAlpha = 0.34;
-      draw3DArrow(O, Px,  COL.blue,    2.0);
-      draw3DArrow(O, Pz,  COL.gray600, 1.7);
-      draw3DArrow(O, Pxr, COL.blue,    1.8, true);
       ctx3d.restore();
 
-      draw3DArrow(O, Pr,  COL.orange,  2.8);
-      draw3DArrow(O, Pxz, COL.emerald, 2.9);
-      draw3DArrow(O, Pn,  COL.orange,  3.3);
-      drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
+      ctx3d.save(); ctx3d.globalAlpha = 0.32;
+      draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: 0, z: Lz }, 40, COL.emerald, 'rgba(15, 118, 110, 0.22)');
+      ctx3d.restore();
+      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 1.0 : 0.26;
+      const phxMid = draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: -Lr, z: 0 }, 46, COL.blue, 'rgba(29, 78, 216, 0.24)');
+      ctx3d.restore();
+      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 0.26 : 1.0;
+      const phnMid = draw3DAngleSector(O, { x: Lx, y: 0, z: Lz }, { x: Lx, y: -Lr, z: Lz }, 54, COL.orange, 'rgba(185, 28, 28, 0.28)');
+      ctx3d.restore();
 
-      drawLabelPill(ctx3d, sPxz.x + 10, sPxz.y - 6,   'Wp \u00B7 Pitch Plane', COL.emerald, 'left', COL.emeraldTint);
-      drawLabelPill(ctx3d, (sO.x + sPr.x) * 0.5 - 12, (sO.y + sPr.y) * 0.5, 'Wr \u00B7 Radial', COL.orange, 'right', COL.orangeTint);
-      drawLabelPill(ctx3d, sPn.x + 10,  sPn.y + 14,   'Wn \u00B7 Normal Force', COL.orange, 'left', COL.orangeTint);
-      drawLabelPill(ctx3d, phnMid.x,    phnMid.y + 20, `\u03C6n = ${phiNDeg.toFixed(1)}\u00B0`, COL.orange, 'center', COL.orangeTint);
+      if (isAxialFocus) {
+        ctx3d.save(); ctx3d.globalAlpha = 0.26;
+        draw3DArrow(O, Pz,  COL.gray600, 1.7);
+        draw3DArrow(O, Pxz, COL.emerald, 2.0);
+        draw3DArrow(O, Pn,  COL.orange,  2.0, true);
+        ctx3d.restore();
 
+        draw3DArrow(O,  Px,  COL.blue,   3.0);
+        draw3DArrow(O,  Pr,  COL.orange, 2.9);
+        draw3DArrow(Px, Pxr, COL.orange, 2.3, true);
+        draw3DArrow(O,  Pxr, COL.blue,   3.2);
+        drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
 
+        drawLabelPill(ctx3d, (sO.x + sPx.x) * 0.5, (sO.y + sPx.y) * 0.5 - 16, 'Wx \u00B7 Worm Axial', COL.blue, 'center', COL.blueTint);
+        drawLabelPill(ctx3d, (sO.x + sPr.x) * 0.5 - 12, (sO.y + sPr.y) * 0.5, 'Wr \u00B7 Radial', COL.orange, 'right', COL.orangeTint);
+        drawLabelPill(ctx3d, sPxr.x + 10, sPxr.y + 12, 'Wxr \u00B7 Axial Resultant', COL.blue, 'left', COL.blueTint);
+        drawLabelPill(ctx3d, phxMid.x + 8, phxMid.y - 14, `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint);
+      } else {
+        ctx3d.save(); ctx3d.globalAlpha = 0.30;
+        draw3DArrow(O, Px,  COL.blue,    2.0);
+        draw3DArrow(O, Pz,  COL.gray600, 1.7);
+        draw3DArrow(O, Pxr, COL.blue,    1.8, true);
+        ctx3d.restore();
+
+        draw3DArrow(O, Pr,  COL.orange,  2.8);
+        draw3DArrow(O, Pxz, COL.emerald, 2.9);
+        draw3DArrow(O, Pn,  COL.orange,  3.3);
+        drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
+
+        drawLabelPill(ctx3d, sPxz.x + 10, sPxz.y - 6,   'Wp \u00B7 Pitch Plane', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx3d, (sO.x + sPr.x) * 0.5 - 12, (sO.y + sPr.y) * 0.5, 'Wr \u00B7 Radial', COL.orange, 'right', COL.orangeTint);
+        drawLabelPill(ctx3d, sPn.x + 10,  sPn.y + 14,   'Wn \u00B7 Normal Force', COL.orange, 'left', COL.orangeTint);
+        drawLabelPill(ctx3d, phnMid.x,    phnMid.y + 20, `\u03C6n = ${phiNDeg.toFixed(1)}\u00B0`, COL.orange, 'center', COL.orangeTint);
+      }
       return;
     }
 
@@ -3832,6 +3876,8 @@
     'gearPitchDia',
     'lead',
     'leadAngle',
+    'axialPressureAngle',
+    'normalPressureAngle',
     'axialPitch',
     'numStarts',
     'gearTeeth',
