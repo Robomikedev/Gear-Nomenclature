@@ -87,7 +87,7 @@
     {
       id: 'normalDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'P<sub>dn</sub>', name: 'Normal Diametral Pitch',
-      takeaway: 'Tooth density (teeth per inch of diameter) measured on the tilted normal plane perpendicular to the helical teeth. Because normal tooth spacing Pcn is narrower than transverse spacing Pc, more teeth pack per unit span, making Pdn always larger than Pd by 1 divided by cos(psi).',
+      takeaway: 'How many teeth fit per inch of diameter when slicing straight at 90 degrees across the slanted teeth. Slicing perpendicularly gives narrower teeth than slicing across the front face, so more teeth pack into the same span and Pdn is always larger than Pd.',
       terms: [
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch (tooth density in normal plane)' },
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (tooth density in transverse plane)', ref: 'transverseDiametralPitch' },
@@ -101,7 +101,7 @@
     {
       id: 'transverseDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
-      takeaway: 'Tooth density measured in the transverse plane perpendicular to the gear shaft, equal to total teeth T divided by pitch diameter d. Larger Pd means more teeth packed per inch of diameter and therefore smaller teeth.',
+      takeaway: 'How many teeth fit per inch of pitch diameter on the front face (transverse plane), equal to T divided by d. For the exact same pitch diameter, a larger Pd packs more, smaller teeth around the circle.',
       terms: [
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch of pitch diameter in transverse plane)' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
@@ -456,7 +456,9 @@
   // ===========================================================================
   let helicalPsiDeg = 25;
   let helicalPhiNDeg = 20;
-  let pitchViewMode = '3d'; // '3d' (3D Plane + Pitch Circle Arc) or '2d' (2D Flat / Density)
+  let circPitchView = '3d';     // '3d' (3D Plane + Arc) or '2d' (2D Flat) for Pc & Pcn
+  let diaPitchView = 'sameDia'; // 'sameDia' | 'cut' | '3d' for Pd
+  let normDiaPitchView = 'cut'; // 'cut' | '3d' for Pdn
 
   const Z1 = 18;
   const Z2 = 14;
@@ -480,12 +482,9 @@
     'normalForce',
   ];
 
-  const PITCH_3D_IDS = [
-    'normalDiametralPitch',
-    'transverseDiametralPitch',
-    'normalCircularPitch',
-    'transverseCircularPitch',
-  ];
+  const CIRC_PITCH_IDS = ['normalCircularPitch', 'transverseCircularPitch'];
+  const DIA_PITCH_IDS  = ['normalDiametralPitch', 'transverseDiametralPitch'];
+  const PITCH_3D_IDS   = [...CIRC_PITCH_IDS, ...DIA_PITCH_IDS];
 
   const PSI_2D_IDS = [
     'axialPitch',
@@ -499,7 +498,9 @@
 
   function isHelicalPart3D(part) {
     if (!part) return false;
-    if (PITCH_3D_IDS.includes(part.id)) return pitchViewMode === '3d';
+    if (CIRC_PITCH_IDS.includes(part.id)) return circPitchView === '3d';
+    if (part.id === 'transverseDiametralPitch') return diaPitchView === '3d';
+    if (part.id === 'normalDiametralPitch') return normDiaPitchView === '3d';
     return part.mode === '3d';
   }
 
@@ -538,31 +539,120 @@
   function renderHelicalContextBar(part, bar, refreshView) {
     if (!part) return false;
 
-    if (PITCH_3D_IDS.includes(part.id)) {
+    if (part.id === 'transverseDiametralPitch') {
       bar.classList.remove('is-hidden');
-      const in3D = pitchViewMode === '3d';
-      const isDia = part.id === 'normalDiametralPitch' || part.id === 'transverseDiametralPitch';
-      const minPsi = isDia ? 8 : 0;
-      const curPsi = Math.max(minPsi, helicalPsiDeg);
-      const label2D = isDia ? '2D Density' : '2D Flat';
+      const showPsi = diaPitchView !== 'sameDia';
+      const in3D = diaPitchView === '3d';
       bar.innerHTML = `
         <div class="ctx-cluster">
-          <div class="seg-group" role="group" aria-label="Pitch view mode">
-            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-pitch-mode="3d">3D Plane</button>
-            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-pitch-mode="2d">${label2D}</button>
+          <div class="seg-group" role="group" aria-label="Diametral pitch view">
+            <button type="button" class="seg-btn ${diaPitchView === 'sameDia' ? 'active' : ''}" data-pd-mode="sameDia">Same Diameter</button>
+            <button type="button" class="seg-btn ${diaPitchView === 'cut' ? 'active' : ''}" data-pd-mode="cut">Helix Cut</button>
+            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-pd-mode="3d">3D Plane</button>
+          </div>
+          ${in3D ? presetButtonsHtml() : ''}
+          ${showPsi ? `
+            <div class="ctx-slider-panel">
+              <span class="ctx-label">&psi; = <span id="hPdPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+              <input type="range" min="0" max="42" step="0.5" value="${helicalPsiDeg}" class="flat-range" id="hPdPsiSlider" />
+            </div>
+          ` : ''}
+        </div>
+      `;
+      bar.querySelectorAll('[data-pd-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const next = b.dataset.pdMode;
+          if (diaPitchView === next) return;
+          const was3D = diaPitchView === '3d';
+          diaPitchView = next;
+          if (typeof refreshView === 'function') refreshView(part, !was3D && next === '3d');
+          else renderHelicalContextBar(part, bar, refreshView);
+        });
+      });
+      if (in3D) bindPresetButtons(bar, part, refreshView);
+      const sPsi = document.getElementById('hPdPsiSlider');
+      const rPsi = document.getElementById('hPdPsiRead');
+      if (sPsi && rPsi) {
+        const setPsi = (v) => {
+          helicalPsiDeg = Math.max(0, Math.min(42, parseFloat(v)));
+          sPsi.value = String(helicalPsiDeg);
+          rPsi.textContent = helicalPsiDeg.toFixed(1);
+        };
+        sPsi.addEventListener('input', (e) => setPsi(e.target.value));
+        sPsi.addEventListener('change', (e) => setPsi(e.target.value));
+      }
+      return true;
+    }
+
+    if (part.id === 'normalDiametralPitch') {
+      bar.classList.remove('is-hidden');
+      const in3D = normDiaPitchView === '3d';
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          <div class="seg-group" role="group" aria-label="Normal diametral pitch view">
+            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-pdn-mode="cut">Normal Cut</button>
+            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-pdn-mode="3d">3D Plane</button>
           </div>
           ${in3D ? presetButtonsHtml() : ''}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&psi; = <span id="hPitchPsiRead">${curPsi.toFixed(1)}</span>&deg;</span>
-            <input type="range" min="${minPsi}" max="42" step="0.5" value="${curPsi}" class="flat-range" id="hPitchPsiSlider" />
+            <span class="ctx-label">&psi; = <span id="hPdnPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+            <input type="range" min="0" max="42" step="0.5" value="${helicalPsiDeg}" class="flat-range" id="hPdnPsiSlider" />
+          </div>
+          ${!in3D ? `
+            <div class="seg-group">
+              <button type="button" class="seg-btn ${Math.abs(helicalPsiDeg) < 0.2 ? 'active' : ''}" data-pdn-snap="0">0&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(helicalPsiDeg - 25) < 0.2 ? 'active' : ''}" data-pdn-snap="25">25&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(helicalPsiDeg - 40) < 0.2 ? 'active' : ''}" data-pdn-snap="40">40&deg;</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      bar.querySelectorAll('[data-pdn-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const next = b.dataset.pdnMode === '3d' ? '3d' : 'cut';
+          if (normDiaPitchView === next) return;
+          normDiaPitchView = next;
+          if (typeof refreshView === 'function') refreshView(part, next === '3d');
+          else renderHelicalContextBar(part, bar, refreshView);
+        });
+      });
+      if (in3D) bindPresetButtons(bar, part, refreshView);
+      const sPsi = document.getElementById('hPdnPsiSlider');
+      const rPsi = document.getElementById('hPdnPsiRead');
+      const snaps = bar.querySelectorAll('[data-pdn-snap]');
+      const setPsi = (v) => {
+        helicalPsiDeg = Math.max(0, Math.min(42, parseFloat(v)));
+        sPsi.value = String(helicalPsiDeg);
+        rPsi.textContent = helicalPsiDeg.toFixed(1);
+        snaps.forEach((btn) => btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.pdnSnap) - helicalPsiDeg) < 0.2));
+      };
+      sPsi.addEventListener('input', (e) => setPsi(e.target.value));
+      sPsi.addEventListener('change', (e) => setPsi(e.target.value));
+      snaps.forEach((btn) => btn.addEventListener('click', () => setPsi(btn.dataset.pdnSnap)));
+      return true;
+    }
+
+    if (CIRC_PITCH_IDS.includes(part.id)) {
+      bar.classList.remove('is-hidden');
+      const in3D = circPitchView === '3d';
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          <div class="seg-group" role="group" aria-label="Circular pitch view mode">
+            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-circ-mode="3d">3D Plane</button>
+            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-circ-mode="2d">2D Flat</button>
+          </div>
+          ${in3D ? presetButtonsHtml() : ''}
+          <div class="ctx-slider-panel">
+            <span class="ctx-label">&psi; = <span id="hPitchPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+            <input type="range" min="0" max="42" step="0.5" value="${helicalPsiDeg}" class="flat-range" id="hPitchPsiSlider" />
           </div>
         </div>
       `;
-      bar.querySelectorAll('[data-pitch-mode]').forEach((b) => {
+      bar.querySelectorAll('[data-circ-mode]').forEach((b) => {
         b.addEventListener('click', () => {
-          const next = b.dataset.pitchMode === '2d' ? '2d' : '3d';
-          if (pitchViewMode === next) return;
-          pitchViewMode = next;
+          const next = b.dataset.circMode === '2d' ? '2d' : '3d';
+          if (circPitchView === next) return;
+          circPitchView = next;
           if (typeof refreshView === 'function') refreshView(part, next === '3d');
           else renderHelicalContextBar(part, bar, refreshView);
         });
@@ -571,7 +661,7 @@
       const sPsi = document.getElementById('hPitchPsiSlider');
       const rPsi = document.getElementById('hPitchPsiRead');
       const setPsi = (v) => {
-        helicalPsiDeg = Math.max(minPsi, Math.min(42, parseFloat(v)));
+        helicalPsiDeg = Math.max(0, Math.min(42, parseFloat(v)));
         sPsi.value = String(helicalPsiDeg);
         rPsi.textContent = helicalPsiDeg.toFixed(1);
       };
@@ -1401,159 +1491,285 @@
     ctx.restore();
   }
 
-  function renderDiametralPitchTriangle2D(part) {
-    // 2D Tooth-Density Comparison (Top) + Ratio Right Triangle (Bottom)
-    // Physically explains Diametral Pitch = teeth packed per inch of diameter (higher = more & smaller teeth)
+  function renderDiametralSameDia2D() {
+    // Crystal-Clear 1-Second Visual for Diametral Pitch (Pd = T / d):
+    // Two gears of the EXACT SAME Pitch Diameter d (2 in):
+    // Left = Coarse (Pd = 5 -> 10 large teeth) | Right = Fine (Pd = 10 -> 20 small teeth)
+    const isNarrow = viewW < 460;
+    const cy = viewH * 0.51;
+    const xL = viewW * 0.27;
+    const xR = viewW * 0.73;
+    const rP = Math.min(viewW * 0.165, viewH * 0.24, 92);
+
+    const drawCompareGear = (cx, zCount, accent, tint, topLbl, botLbl) => {
+      const m = (rP * 2) / zCount;
+      const rA = rP + m * 0.90;
+      const rF = rP - m * 1.12;
+      const rBore = rP * 0.26;
+
+      ctx2d.save();
+      traceInvoluteGear(ctx2d, cx, cy, zCount, rP, rA, rF, 0);
+      ctx2d.fillStyle = tint;
+      ctx2d.fill();
+      ctx2d.strokeStyle = COL.ink;
+      ctx2d.lineWidth = 1.25;
+      ctx2d.stroke();
+
+      // Hub bore
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, rBore, 0, Math.PI * 2);
+      ctx2d.fillStyle = '#FFFFFF';
+      ctx2d.fill();
+      ctx2d.stroke();
+
+      // Exact identical Pitch Circle (d) on both gears
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, rP, 0, Math.PI * 2);
+      ctx2d.strokeStyle = accent;
+      ctx2d.lineWidth = 1.8;
+      ctx2d.setLineDash([7, 4, 2, 4]);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.restore();
+
+      // Horizontal Pitch Diameter d arrow across pitch circle
+      drawVector(ctx2d, cx - rP, cy, cx + rP, cy, accent, 2.0, true);
+      drawDot(ctx2d, cx - rP, cy, accent, 3.6);
+      drawDot(ctx2d, cx + rP, cy, accent, 3.6);
+
+      const yTop = cy - rA - (isNarrow ? 18 : 24);
+      const yBot = cy + rA + (isNarrow ? 18 : 24);
+      drawLabelPill(ctx2d, cx, yTop, topLbl, accent, 'center', tint);
+      drawLabelPill(ctx2d, cx, yBot, botLbl, COL.ink, 'center', '#FFFFFF');
+    };
+
+    // Subtle vertical divider between the two identical-diameter gears
+    ctx2d.save();
+    ctx2d.strokeStyle = COL.gray200;
+    ctx2d.lineWidth = 1.0;
+    ctx2d.setLineDash([4, 4]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(viewW * 0.5, 22);
+    ctx2d.lineTo(viewW * 0.5, viewH - 22);
+    ctx2d.stroke();
+    ctx2d.restore();
+
+    drawCompareGear(
+      xL, 10, COL.blue, COL.blueTint,
+      isNarrow ? 'Pd = 5 (10 Teeth)' : 'Pd = 5 \u00B7 10 Teeth',
+      isNarrow ? 'Same d \u00B7 Coarse' : 'Same d \u00B7 Larger Teeth'
+    );
+    drawCompareGear(
+      xR, 20, COL.emerald, COL.emeraldTint,
+      isNarrow ? 'Pd = 10 (20 Teeth)' : 'Pd = 10 \u00B7 20 Teeth',
+      isNarrow ? 'Same d \u00B7 Fine' : 'Same d \u00B7 Smaller Teeth'
+    );
+  }
+
+  function renderDiametralCutCompare2D(part) {
+    // 2-Panel Physical Cutaway (NO abstract arrow triangle):
+    // LEFT: Top-down helical gear cylinder with horizontal Front Cut (Pd) vs 90 deg Normal Cut (Pdn)
+    // RIGHT: Exact sliced teeth packed inside an IDENTICAL fixed-width ruler span
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
-    const cx = viewW * 0.5;
     const isPdn = part.id === 'normalDiametralPitch';
-    const aPdn = isPdn ? 1.0 : 0.36;
-    const aPd  = isPdn ? 0.36 : 1.0;
-    const isNarrow = viewW < 460;
+    const aPdn = isPdn ? 1.0 : 0.34;
+    const aPd  = isPdn ? 0.34 : 1.0;
+    const isNarrow = viewW < 520;
 
-    // --- TOP HALF: Equal-Length Reference Span Tooth-Packing Comparison ---
-    const spanW = Math.min(viewW * 0.72, 310);
-    const xS0 = cx - spanW * 0.5;
-    const xS1 = cx + spanW * 0.5;
-    const toothH = isNarrow ? 15 : 22;
-    const yRow1 = isNarrow ? 34 : 58;
-    const yRow2 = yRow1 + toothH + (isNarrow ? 28 : 42);
+    // -------------------------------------------------------------------------
+    // LEFT PANEL: Top-Down Helical Gear Cylinder + Two Section Cut Lines
+    // -------------------------------------------------------------------------
+    const cylCx = viewW * (isNarrow ? 0.22 : 0.25);
+    const cylCy = viewH * 0.52;
+    const cylHalfW = Math.min(viewW * (isNarrow ? 0.16 : 0.17), 96);
+    const cylHalfH = Math.min(viewH * 0.30, 104);
+    const shHalfW = Math.max(9, cylHalfW * 0.24);
+    const shH = Math.min(18, Math.max(10, (viewH * 0.48 - cylHalfH) - 16));
 
-    const drawRackStrip = (yBase, pitchPx, accent, tint, alpha) => {
+    const toothStep = Math.max(24, cylHalfW * 0.56);
+    const bandHalf = toothStep * 0.20;
+    const tx = sinP, ty = -cosP;
+    const nx = cosP, ny = sinP;
+
+    ctx2d.save();
+    // Vertical shaft stubs
+    ctx2d.fillStyle = COL.gray100;
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.32)';
+    ctx2d.lineWidth = 1.1;
+    ctx2d.fillRect(cylCx - shHalfW, cylCy - cylHalfH - shH, shHalfW * 2, shH);
+    ctx2d.strokeRect(cylCx - shHalfW, cylCy - cylHalfH - shH, shHalfW * 2, shH);
+    ctx2d.fillRect(cylCx - shHalfW, cylCy + cylHalfH, shHalfW * 2, shH);
+    ctx2d.strokeRect(cylCx - shHalfW, cylCy + cylHalfH, shHalfW * 2, shH);
+
+    // Cylinder shading
+    const grad = ctx2d.createLinearGradient(cylCx - cylHalfW, 0, cylCx + cylHalfW, 0);
+    grad.addColorStop(0, '#E4E4E8');
+    grad.addColorStop(0.32, '#FFFFFF');
+    grad.addColorStop(0.72, '#F7F7F9');
+    grad.addColorStop(1, '#DCDCE2');
+    ctx2d.fillStyle = grad;
+    ctx2d.fillRect(cylCx - cylHalfW, cylCy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+
+    // Clipped slanted teeth
+    ctx2d.save();
+    ctx2d.beginPath();
+    ctx2d.rect(cylCx - cylHalfW, cylCy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+    ctx2d.clip();
+    const diagSpan = cylHalfH / Math.max(0.45, cosP) + 40;
+    for (let k = -4; k <= 4; k++) {
+      const xm = cylCx + k * toothStep;
+      const pTop = { x: xm + tx * diagSpan, y: cylCy + ty * diagSpan };
+      const pBot = { x: xm - tx * diagSpan, y: cylCy - ty * diagSpan };
+      ctx2d.beginPath();
+      ctx2d.moveTo(pTop.x - nx * bandHalf, pTop.y - ny * bandHalf);
+      ctx2d.lineTo(pTop.x + nx * bandHalf, pTop.y + ny * bandHalf);
+      ctx2d.lineTo(pBot.x + nx * bandHalf, pBot.y + ny * bandHalf);
+      ctx2d.lineTo(pBot.x - nx * bandHalf, pBot.y - ny * bandHalf);
+      ctx2d.closePath();
+      ctx2d.fillStyle = 'rgba(20, 20, 20, 0.08)';
+      ctx2d.fill();
+      ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.24)';
+      ctx2d.lineWidth = 1.0;
+      ctx2d.stroke();
+    }
+    ctx2d.restore();
+
+    ctx2d.strokeStyle = COL.ink;
+    ctx2d.lineWidth = 1.35;
+    ctx2d.strokeRect(cylCx - cylHalfW, cylCy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+
+    // Cut Line A: Horizontal Front / Rotation Cut (Blue)
+    const cutLen = cylHalfW + 10;
+    ctx2d.save();
+    ctx2d.globalAlpha = aPd;
+    ctx2d.strokeStyle = COL.blue;
+    ctx2d.lineWidth = isPdn ? 1.8 : 2.8;
+    ctx2d.setLineDash([7, 4]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(cylCx - cutLen, cylCy - 18);
+    ctx2d.lineTo(cylCx + cutLen, cylCy - 18);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+    ctx2d.restore();
+
+    // Cut Line B: Tilted 90-deg Normal Cut perpendicular to teeth (Orange)
+    const nCutHalf = cylHalfW + 8;
+    const nX1 = cylCx - nx * nCutHalf;
+    const nY1 = cylCy + 14 - ny * nCutHalf;
+    const nX2 = cylCx + nx * nCutHalf;
+    const nY2 = cylCy + 14 + ny * nCutHalf;
+    ctx2d.save();
+    ctx2d.globalAlpha = aPdn;
+    ctx2d.strokeStyle = COL.orange;
+    ctx2d.lineWidth = isPdn ? 2.8 : 1.8;
+    ctx2d.setLineDash([7, 4]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(nX1, nY1);
+    ctx2d.lineTo(nX2, nY2);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+    ctx2d.restore();
+
+    // 90-deg square where Normal Cut crosses center tooth ridge
+    if (helicalPsiDeg > 1) {
+      ctx2d.save();
+      ctx2d.globalAlpha = Math.max(0.45, aPdn);
+      drawRightAngleMark(ctx2d, cylCx, cylCy + 14, nx, ny, tx, ty, 8, COL.ink);
+      ctx2d.restore();
+    }
+
+    // Subtle divider between Left Gear and Right Cross-Sections
+    const divX = viewW * (isNarrow ? 0.44 : 0.48);
+    ctx2d.strokeStyle = COL.gray200;
+    ctx2d.lineWidth = 1.0;
+    ctx2d.setLineDash([4, 4]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(divX, 18);
+    ctx2d.lineTo(divX, viewH - 18);
+    ctx2d.stroke();
+    ctx2d.restore();
+
+    // -------------------------------------------------------------------------
+    // RIGHT PANEL: Sliced Tooth Profiles Inside Identical Fixed-Width Span
+    // -------------------------------------------------------------------------
+    const rightLeft = divX + (isNarrow ? 12 : 24);
+    const rightRight = viewW - (isNarrow ? 12 : 26);
+    const spanW = Math.max(120, rightRight - rightLeft);
+    const rightCx = (rightLeft + rightRight) * 0.5;
+    const toothH = isNarrow ? 22 : 34;
+
+    const yRowTop = viewH * 0.42;
+    const yRowBot = viewH * 0.78;
+
+    const drawSlicedTeeth = (yBase, pitchPx, accent, tint, alpha) => {
       ctx2d.save();
       ctx2d.globalAlpha = alpha;
 
-      // Clip rack teeth cleanly inside reference span
+      // Clipped teeth filling the exact fixed ruler width
       ctx2d.save();
       ctx2d.beginPath();
-      ctx2d.rect(xS0, yBase - toothH - 2, spanW, toothH + 8);
+      ctx2d.rect(rightLeft, yBase - toothH - 2, spanW, toothH + 10);
       ctx2d.clip();
 
       ctx2d.beginPath();
-      ctx2d.moveTo(xS0, yBase + 4);
+      ctx2d.moveTo(rightLeft, yBase + 6);
       const count = Math.ceil(spanW / pitchPx) + 1;
       for (let i = 0; i < count; i++) {
-        const bx = xS0 + i * pitchPx;
+        const bx = rightLeft + i * pitchPx;
         ctx2d.lineTo(bx + pitchPx * 0.14, yBase);
         ctx2d.lineTo(bx + pitchPx * 0.28, yBase - toothH);
         ctx2d.lineTo(bx + pitchPx * 0.62, yBase - toothH);
         ctx2d.lineTo(bx + pitchPx * 0.76, yBase);
         ctx2d.lineTo(bx + pitchPx, yBase);
       }
-      ctx2d.lineTo(xS1, yBase + 4);
+      ctx2d.lineTo(rightRight, yBase + 6);
       ctx2d.closePath();
       ctx2d.fillStyle = tint;
       ctx2d.fill();
       ctx2d.strokeStyle = accent;
-      ctx2d.lineWidth = 1.6;
+      ctx2d.lineWidth = alpha > 0.8 ? 2.0 : 1.3;
       ctx2d.stroke();
       ctx2d.restore();
 
-      // Fixed reference span bracket walls
-      ctx2d.strokeStyle = COL.gray600;
-      ctx2d.lineWidth = 1.1;
-      ctx2d.beginPath();
-      ctx2d.moveTo(xS0, yBase - toothH - 4); ctx2d.lineTo(xS0, yBase + 5);
-      ctx2d.moveTo(xS1, yBase - toothH - 4); ctx2d.lineTo(xS1, yBase + 5);
-      ctx2d.stroke();
-
-      // Pitch spacing ticks across first tooth
-      ctx2d.strokeStyle = accent;
+      // Solid black end stops marking the exact identical span width
+      ctx2d.strokeStyle = COL.ink;
       ctx2d.lineWidth = 1.3;
       ctx2d.beginPath();
-      ctx2d.moveTo(xS0 + pitchPx * 0.45, yBase - toothH * 0.5);
-      ctx2d.lineTo(xS0 + pitchPx * 1.45, yBase - toothH * 0.5);
+      ctx2d.moveTo(rightLeft, yBase - toothH - 4);  ctx2d.lineTo(rightLeft, yBase + 7);
+      ctx2d.moveTo(rightRight, yBase - toothH - 4); ctx2d.lineTo(rightRight, yBase + 7);
       ctx2d.stroke();
       ctx2d.restore();
     };
 
-    const basePitch = spanW / 4.0;          // 4.0 teeth in reference span (Transverse Pd)
-    const normPitch = basePitch * cosP;     // 4.0 / cos(psi) teeth in same span (Normal Pdn)
-    const pdCount = 4.0;
-    const pdnCount = pdCount / cosP;
+    const pdTeeth = 4.0;
+    const pdnTeeth = pdTeeth / cosP;
+    const frontPitchPx = spanW / pdTeeth;
+    const normPitchPx  = frontPitchPx * cosP;
 
-    drawRackStrip(yRow1, basePitch, COL.blue,   COL.blueTint,   aPd);
-    drawRackStrip(yRow2, normPitch, COL.orange, COL.orangeTint, aPdn);
+    drawSlicedTeeth(yRowTop, frontPitchPx, COL.blue,   COL.blueTint,   aPd);
+    drawSlicedTeeth(yRowBot, normPitchPx,  COL.orange, COL.orangeTint, aPdn);
 
-    // Labels for both density strips
+    // Fixed-width reference ruler bar above top strip
+    const yRuler = yRowTop - toothH - (isNarrow ? 34 : 44);
+    drawVector(ctx2d, rightLeft, yRuler, rightRight, yRuler, COL.gray600, 1.5, true);
+    drawLabelPill(ctx2d, rightCx, Math.max(14, yRuler - 14), 'Same Cut Width', COL.gray600, 'center', '#FFFFFF');
+
+    // Clean short labels on left & right (focused drawn first)
+    const pdLbl  = isNarrow ? `Pd \u00B7 ${pdTeeth.toFixed(1)} Teeth`  : `Front Cut (Pd) \u00B7 ${pdTeeth.toFixed(1)} Teeth`;
+    const pdnLbl = isNarrow ? `Pdn \u00B7 ${pdnTeeth.toFixed(1)} Teeth` : `Normal Cut (Pdn) \u00B7 ${pdnTeeth.toFixed(1)} Teeth`;
+
     if (isPdn) {
-      drawLabelPill(ctx2d, cx, yRow2 - toothH - 12, `Pdn \u00B7 Normal Cut (${pdnCount.toFixed(1)} Teeth / Span)`, COL.orange, 'center', COL.orangeTint);
-      drawFadedLabel(ctx2d, aPd, cx, yRow1 - toothH - 12, `Pd \u00B7 Rotation Cut (${pdCount.toFixed(1)} Teeth / Span)`, COL.blue, 'center', COL.blueTint);
+      drawLabelPill(ctx2d, rightCx, yRowBot - toothH - 15, pdnLbl, COL.orange, 'center', COL.orangeTint);
+      drawFadedLabel(ctx2d, aPd, rightCx, yRowTop - toothH - 15, pdLbl, COL.blue, 'center', COL.blueTint);
+      drawLabelPill(ctx2d, cylCx, cylCy + cylHalfH + shH + 14, '90\u00B0 Normal Cut', COL.orange, 'center', COL.orangeTint);
     } else {
-      drawLabelPill(ctx2d, cx, yRow1 - toothH - 12, `Pd \u00B7 Rotation Cut (${pdCount.toFixed(1)} Teeth / Span)`, COL.blue, 'center', COL.blueTint);
-      drawFadedLabel(ctx2d, aPdn, cx, yRow2 - toothH - 12, `Pdn \u00B7 Normal Cut (${pdnCount.toFixed(1)} Teeth / Span)`, COL.orange, 'center', COL.orangeTint);
+      drawLabelPill(ctx2d, rightCx, yRowTop - toothH - 15, pdLbl, COL.blue, 'center', COL.blueTint);
+      drawFadedLabel(ctx2d, aPdn, rightCx, yRowBot - toothH - 15, pdnLbl, COL.orange, 'center', COL.orangeTint);
+      drawLabelPill(ctx2d, cylCx, cylCy + cylHalfH + shH + 14, 'Front Cut', COL.blue, 'center', COL.blueTint);
     }
-
-    // --- BOTTOM HALF: Right Triangle relating Density Ratio Pd & Pdn ---
-    const triTopBound = yRow2 + (isNarrow ? 18 : 34);
-    const triBotBound = viewH - (isNarrow ? 28 : 42);
-    const availH = Math.max(46, triBotBound - triTopBound);
-    const maxAdj = Math.min(viewW * 0.50, 210);
-    let adj = Math.min(maxAdj, availH / Math.max(0.16, Math.tan(psiRad)));
-    let opp = adj * Math.tan(psiRad);
-    if (opp > availH) {
-      opp = availH;
-      adj = opp / Math.max(0.16, Math.tan(psiRad));
-    }
-
-    const xL = cx - adj * 0.5;
-    const xR = xL + adj;
-    const yBot = triBotBound;
-    const yTop = yBot - opp;
-
-    ctx2d.save();
-    ctx2d.beginPath();
-    ctx2d.moveTo(xL, yBot);
-    ctx2d.lineTo(xR, yBot);
-    ctx2d.lineTo(xR, yTop);
-    ctx2d.closePath();
-    ctx2d.fillStyle = isPdn ? COL.orangeTint : COL.blueTint;
-    ctx2d.fill();
-
-    const arcR = Math.min(40, adj * 0.34);
-    ctx2d.beginPath();
-    ctx2d.moveTo(xL, yBot);
-    ctx2d.arc(xL, yBot, arcR, 0, -psiRad, true);
-    ctx2d.closePath();
-    ctx2d.fillStyle = 'rgba(185, 28, 28, 0.20)';
-    ctx2d.fill();
-    ctx2d.strokeStyle = COL.orange;
-    ctx2d.lineWidth = 1.7;
-    ctx2d.stroke();
-
-    ctx2d.strokeStyle = COL.gray500;
-    ctx2d.lineWidth = 1.3;
-    ctx2d.setLineDash([4, 3]);
-    ctx2d.beginPath(); ctx2d.moveTo(xR, yBot); ctx2d.lineTo(xR, yTop); ctx2d.stroke();
-    ctx2d.setLineDash([]);
-    ctx2d.restore();
-
-    drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(11, opp * 0.35), COL.ink);
-
-    ctx2d.save(); ctx2d.globalAlpha = aPd;
-    drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, isPdn ? 2.0 : 3.0, true);
-    ctx2d.restore();
-
-    ctx2d.save(); ctx2d.globalAlpha = aPdn;
-    drawVector(ctx2d, xL, yBot, xR, yTop, COL.orange, isPdn ? 3.0 : 2.0, true);
-    ctx2d.restore();
-
-    drawDot(ctx2d, xL, yBot, COL.ink, 4.0);
-    drawDot(ctx2d, xR, yBot, COL.blue, isPdn ? 3.4 : 4.4);
-    drawDot(ctx2d, xR, yTop, COL.orange, isPdn ? 4.4 : 3.4);
-
-    const pdMid  = { x: (xL + xR) * 0.5, y: yBot };
-    const pdnMid = { x: (xL + xR) * 0.5, y: (yBot + yTop) * 0.5 };
-    if (isPdn) {
-      drawLabelPill(ctx2d, pdnMid.x - 8, pdnMid.y - 16, 'Pdn \u00B7 Normal Density', COL.orange, 'center', COL.orangeTint, pdnMid);
-      drawFadedLabel(ctx2d, aPd, pdMid.x, pdMid.y + 16, 'Pd \u00B7 Rotation Density', COL.blue, 'center', COL.blueTint, pdMid);
-    } else {
-      drawLabelPill(ctx2d, pdMid.x, pdMid.y + 16, 'Pd \u00B7 Rotation Density', COL.blue, 'center', COL.blueTint, pdMid);
-      drawFadedLabel(ctx2d, aPdn, pdnMid.x - 8, pdnMid.y - 16, 'Pdn \u00B7 Normal Density', COL.orange, 'center', COL.orangeTint, pdnMid);
-    }
-    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(13, arcR * Math.sin(psiRad * 0.5)), `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+    drawLabelPill(ctx2d, cylCx, cylCy - cylHalfH - shH - 14, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.ink, 'center', '#FFFFFF');
   }
   function renderHelixLeadTriangle2D(part) {
     // Shared by helixAngle (psi) & lead (L): fades non-focused concept
@@ -2030,8 +2246,13 @@
         renderPitchCylinderTriangle2D(part);
         return;
       }
-      if (part.id === 'normalDiametralPitch' || part.id === 'transverseDiametralPitch') {
-        renderDiametralPitchTriangle2D(part);
+      if (part.id === 'transverseDiametralPitch') {
+        if (diaPitchView === 'sameDia') renderDiametralSameDia2D();
+        else renderDiametralCutCompare2D(part);
+        return;
+      }
+      if (part.id === 'normalDiametralPitch') {
+        renderDiametralCutCompare2D(part);
         return;
       }
       if (part.id === 'helixAngle' || part.id === 'lead') {
@@ -2638,8 +2859,8 @@
 
     // -------------------------------------------------------------------------
     // 0. 3D PITCH PLANES & PITCH CIRCLE ARC (Pc, Pcn, Pd, Pdn)
-    //    Shows the actual Transverse Plane (rotation slice), full Pitch Circle,
-    //    curved Pitch Circle Arc (Pc), and tilted 90-deg Normal Plane (Pcn)
+    //    - Pc / Pcn: Rotation Plane + Pitch Circle Arc vs 90 deg Normal Plane Arc
+    //    - Pd / Pdn: Clean Cutting Planes only (NO misleading distance arrow!)
     // -------------------------------------------------------------------------
     if (isPitch3D) {
       const psiRad = (helicalPsiDeg * Math.PI) / 180;
@@ -2650,9 +2871,9 @@
       const rArc = RP_3D + 0.8;
 
       const isNormalFocus = part.id === 'normalCircularPitch' || part.id === 'normalDiametralPitch';
-      const isDiaMode = part.id === 'normalDiametralPitch' || part.id === 'transverseDiametralPitch';
-      const aTrans = isNormalFocus ? 0.34 : 1.0;
-      const aNorm  = isNormalFocus ? 1.0 : 0.34;
+      const isDiaMode = DIA_PITCH_IDS.includes(part.id);
+      const aTrans = isNormalFocus ? 0.30 : 1.0;
+      const aNorm  = isNormalFocus ? 1.0 : 0.30;
 
       const cylPt = (a, z, rad = rArc) => ({
         x: rad * Math.cos(a),
@@ -2660,7 +2881,6 @@
         z,
       });
 
-      // 1. Translucent Transverse Plane (z = 0, perpendicular to gear shaft)
       const drawPlaneQuad = (pts3d, fillCol, strokeCol, alpha) => {
         const sPts = pts3d.map(projectOrtho);
         ctx3d.save();
@@ -2672,11 +2892,12 @@
         ctx3d.fillStyle = fillCol;
         ctx3d.fill();
         ctx3d.strokeStyle = strokeCol;
-        ctx3d.lineWidth = 1.25;
+        ctx3d.lineWidth = 1.3;
         ctx3d.stroke();
         ctx3d.restore();
       };
 
+      // 1. Translucent Rotation (Transverse) Plane at z = 0
       const tPlane = [
         { x: -24, y: yC + 46, z: 0 },
         { x:  52, y: yC + 46, z: 0 },
@@ -2685,7 +2906,7 @@
       ];
       drawPlaneQuad(tPlane, 'rgba(29, 78, 216, 0.12)', COL.blue, aTrans);
 
-      // 2. Translucent Tilted Normal Plane (cut 90 deg perpendicular to Tooth 0 helix at A)
+      // 2. Translucent Tilted 90-deg Normal Plane perpendicular to Tooth 0 helix
       const nSpan = (s, yVal) => ({ x: s * cosP, y: yC + yVal, z: s * sinP });
       const nPlane = [
         nSpan(-16, 46),
@@ -2693,15 +2914,16 @@
         nSpan(44, 88),
         nSpan(-16, 88),
       ];
-      const normCol = isDiaMode ? COL.orange : COL.emerald;
-      const normFill = isDiaMode ? 'rgba(185, 28, 28, 0.13)' : 'rgba(15, 118, 110, 0.14)';
+      const normCol  = isDiaMode ? COL.orange : COL.emerald;
+      const normTint = isDiaMode ? COL.orangeTint : COL.emeraldTint;
+      const normFill = isDiaMode ? 'rgba(185, 28, 28, 0.15)' : 'rgba(15, 118, 110, 0.15)';
       drawPlaneQuad(nPlane, normFill, normCol, aNorm);
 
-      // 3. Full Pitch Circle on Transverse Plane (z = 0)
+      // 3. Full Pitch Circle on Rotation Plane (z = 0)
       ctx3d.save();
-      ctx3d.globalAlpha = isDiaMode && !isNormalFocus ? 0.95 : Math.max(0.42, aTrans * 0.85);
+      ctx3d.globalAlpha = Math.max(0.38, aTrans * 0.90);
       ctx3d.strokeStyle = COL.blue;
-      ctx3d.lineWidth = isDiaMode && !isNormalFocus ? 2.1 : 1.45;
+      ctx3d.lineWidth = isDiaMode && !isNormalFocus ? 2.2 : 1.45;
       ctx3d.setLineDash([6, 4]);
       ctx3d.beginPath();
       for (let i = 0; i <= 48; i++) {
@@ -2713,12 +2935,13 @@
       ctx3d.setLineDash([]);
       ctx3d.restore();
 
-      // 4. Trace Tooth 0 & Adjacent Tooth -1 helical ridges across the pitch cylinder
-      [Math.PI / 2, Math.PI / 2 - pitchAng].forEach((aBase) => {
+      // 4. Trace Tooth 0 helical crest (plus Tooth -1 for Pc/Pcn)
+      const crestBases = isDiaMode ? [Math.PI / 2] : [Math.PI / 2, Math.PI / 2 - pitchAng];
+      crestBases.forEach((aBase) => {
         ctx3d.save();
         ctx3d.strokeStyle = COL.ink;
-        ctx3d.globalAlpha = 0.72;
-        ctx3d.lineWidth = 1.65;
+        ctx3d.globalAlpha = 0.78;
+        ctx3d.lineWidth = 1.7;
         ctx3d.setLineDash([4, 3]);
         ctx3d.beginPath();
         for (let s = 0; s <= 16; s++) {
@@ -2732,8 +2955,41 @@
         ctx3d.restore();
       });
 
-      // Exact points on Tooth 0 (A) and Tooth -1 (B on transverse plane, Foot on normal plane)
       const A = cylPt(Math.PI / 2, 0);
+      const sTPlane = projectOrtho({ x: 46, y: yC + 86, z: 0 });
+      const sNPlane = projectOrtho(nSpan(40, 86));
+
+      if (isDiaMode) {
+        // Clean cutting-plane-only view for Pd / Pdn (no misleading distance arrow)
+        const d1 = { x: -RP_3D, y: yC, z: 0 };
+        const d2 = { x:  RP_3D, y: yC, z: 0 };
+        ctx3d.save(); ctx3d.globalAlpha = aTrans;
+        draw3DArrow(d1, d2, COL.blue, isNormalFocus ? 1.6 : 2.5, true);
+        draw3DArrow(d2, d1, COL.blue, isNormalFocus ? 1.6 : 2.5, true);
+        ctx3d.restore();
+
+        // 3D right-angle mark where Normal Plane intersects Tooth 0 at 90 degrees
+        if (helicalPsiDeg > 1) {
+          ctx3d.save(); ctx3d.globalAlpha = Math.max(0.45, aNorm);
+          draw3DRightAngle(A, { x: cosP, y: 0, z: sinP }, { x: -sinP, y: 0, z: cosP }, 7.0, COL.ink);
+          ctx3d.restore();
+        }
+
+        const sA = projectOrtho(A);
+        const sDiaMid = projectOrtho({ x: 0, y: yC, z: 0 });
+        drawDot(ctx3d, sA.x, sA.y, normCol, 4.5);
+
+        const pills = [
+          { a: aNorm,  x: sNPlane.x + 10, y: sNPlane.y - 8,  t: 'Normal Cut Plane (Pdn)',   c: COL.orange, al: 'left',   bg: COL.orangeTint, an: sNPlane },
+          { a: aTrans, x: sTPlane.x - 10, y: sTPlane.y - 8,  t: 'Rotation Cut Plane (Pd)',  c: COL.blue,   al: 'right',  bg: COL.blueTint,   an: sTPlane },
+          { a: aTrans, x: sDiaMid.x,      y: sDiaMid.y + 18, t: 'd \u00B7 Pitch Diameter',  c: COL.blue,   al: 'center', bg: COL.blueTint,   an: sDiaMid },
+        ];
+        pills.sort((p, q) => q.a - p.a);
+        pills.forEach((l) => drawFadedLabel(ctx3d, l.a, l.x, l.y, l.t, l.c, l.al, l.bg, l.an));
+        return;
+      }
+
+      // Circular Pitch (Pc) & Normal Circular Pitch (Pcn): exact curved arcs on the 3D pitch cylinder
       const B = cylPt(Math.PI / 2 - pitchAng, 0);
       const pcArcLen = RP_3D * pitchAng;
       const pcnArcLen = pcArcLen * cosP;
@@ -2741,7 +2997,6 @@
       const aFoot = Math.PI / 2 - pitchAng * cosP * cosP;
       const Foot = cylPt(aFoot, zFoot);
 
-      // 5. Curved Pitch Circle Arc (Pc) from A to B along z = 0
       ctx3d.save();
       ctx3d.globalAlpha = aTrans;
       ctx3d.strokeStyle = COL.blue;
@@ -2766,7 +3021,6 @@
       }
       ctx3d.restore();
 
-      // 6. Curved 90-deg Normal Geodesic Arc (Pcn) from A to Foot across the slanted teeth
       ctx3d.save();
       ctx3d.globalAlpha = aNorm;
       ctx3d.strokeStyle = normCol;
@@ -2793,30 +3047,13 @@
       }
       ctx3d.restore();
 
-      // Exact 3D right-angle corner at Foot proving Pcn hits Tooth -1 at 90 degrees
       if (helicalPsiDeg > 1) {
         const vBackN = { x: -Math.sin(aFoot) * cosP, y: Math.cos(aFoot) * cosP, z: -sinP };
         const vToB   = { x:  Math.sin(aFoot) * sinP, y: -Math.cos(aFoot) * sinP, z: -cosP };
         ctx3d.save(); ctx3d.globalAlpha = Math.max(0.45, aNorm);
         draw3DRightAngle(Foot, vBackN, vToB, 5.5, COL.ink);
         ctx3d.restore();
-
-        // Helix angle sector psi at A between Pc (+X) and Pcn (cosP, 0, sinP)
         draw3DAngleSector(A, { x: 1, y: 0, z: 0 }, { x: cosP, y: 0, z: sinP }, 14, COL.orange, 'rgba(185, 28, 28, 0.24)');
-      }
-
-      // 7. On Diametral Pitch views (Pd / Pdn), also highlight Pitch Diameter d & teeth around circle
-      if (isDiaMode) {
-        const d1 = { x: -RP_3D, y: yC, z: 0 };
-        const d2 = { x:  RP_3D, y: yC, z: 0 };
-        ctx3d.save(); ctx3d.globalAlpha = aTrans;
-        draw3DArrow(d1, d2, COL.blue, isNormalFocus ? 1.8 : 2.5, true);
-        draw3DArrow(d2, d1, COL.blue, isNormalFocus ? 1.8 : 2.5, true);
-        for (let i = 0; i < Z_3D; i++) {
-          const sp = projectOrtho(cylPt(Math.PI / 2 + i * pitchAng, 0, RP_3D));
-          drawDot(ctx3d, sp.x, sp.y, COL.blue, isNormalFocus ? 2.2 : 3.2);
-        }
-        ctx3d.restore();
       }
 
       const sA = projectOrtho(A);
@@ -2824,28 +3061,17 @@
       const sF = projectOrtho(Foot);
       const sPcMid  = projectOrtho(cylPt(Math.PI / 2 - pitchAng * 0.5, 0));
       const sPcnMid = projectOrtho(cylPt(Math.PI / 2 - (pcnArcLen * 0.5 * cosP) / RP_3D, pcnArcLen * 0.5 * sinP));
-      const sDiaMid = projectOrtho({ x: 0, y: yC, z: 0 });
-      const sTPlane = projectOrtho({ x: 46, y: yC + 86, z: 0 });
-      const sNPlane = projectOrtho(nSpan(40, 86));
 
       drawDot(ctx3d, sA.x, sA.y, COL.ink, 4.4);
       drawDot(ctx3d, sB.x, sB.y, COL.blue, isNormalFocus ? 3.4 : 4.6);
       drawDot(ctx3d, sF.x, sF.y, normCol, isNormalFocus ? 4.8 : 3.4);
 
-      const normTint = isDiaMode ? COL.orangeTint : COL.emeraldTint;
-      const pills = [];
-      if (isDiaMode) {
-        pills.push({ a: aNorm,  x: sPcnMid.x + 12, y: sPcnMid.y + 18, t: 'Pdn \u00B7 Normal Density', c: COL.orange, al: 'left',   bg: COL.orangeTint, an: sPcnMid });
-        pills.push({ a: aTrans, x: sDiaMid.x,      y: sDiaMid.y + 20, t: 'd \u00B7 Pitch Diameter',   c: COL.blue,   al: 'center', bg: COL.blueTint,   an: sDiaMid });
-        pills.push({ a: aTrans, x: sPcMid.x,       y: sPcMid.y - 22,  t: 'Pc \u00B7 Pitch Circle Arc',c: COL.blue,   al: 'center', bg: COL.blueTint,   an: sPcMid });
-        pills.push({ a: aNorm * 0.85,  x: sNPlane.x + 10, y: sNPlane.y - 8, t: 'Normal Plane (90\u00B0)', c: COL.orange, al: 'left',  bg: COL.orangeTint, an: sNPlane });
-        pills.push({ a: aTrans * 0.85, x: sTPlane.x - 10, y: sTPlane.y - 8, t: 'Rotation Plane',          c: COL.blue,   al: 'right', bg: COL.blueTint,   an: sTPlane });
-      } else {
-        pills.push({ a: aNorm,  x: sPcnMid.x + 12, y: sPcnMid.y + 18, t: 'Pcn \u00B7 Normal Pitch',   c: normCol,  al: 'left',   bg: normTint,     an: sPcnMid });
-        pills.push({ a: aTrans, x: sPcMid.x,       y: sPcMid.y - 22,  t: 'Pc \u00B7 Pitch Circle Arc',c: COL.blue, al: 'center', bg: COL.blueTint, an: sPcMid });
-        pills.push({ a: aNorm * 0.85,  x: sNPlane.x + 10, y: sNPlane.y - 8, t: 'Normal Plane (90\u00B0)', c: normCol,  al: 'left',  bg: normTint,     an: sNPlane });
-        pills.push({ a: aTrans * 0.85, x: sTPlane.x - 10, y: sTPlane.y - 8, t: 'Rotation Plane',          c: COL.blue, al: 'right', bg: COL.blueTint, an: sTPlane });
-      }
+      const pills = [
+        { a: aNorm,  x: sPcnMid.x + 12, y: sPcnMid.y + 18, t: 'Pcn \u00B7 Normal Pitch',    c: normCol,  al: 'left',   bg: normTint,     an: sPcnMid },
+        { a: aTrans, x: sPcMid.x,       y: sPcMid.y - 22,  t: 'Pc \u00B7 Pitch Circle Arc', c: COL.blue, al: 'center', bg: COL.blueTint, an: sPcMid },
+        { a: aNorm * 0.85,  x: sNPlane.x + 10, y: sNPlane.y - 8, t: 'Normal Plane (90\u00B0)', c: normCol,  al: 'left',  bg: normTint,     an: sNPlane },
+        { a: aTrans * 0.85, x: sTPlane.x - 10, y: sTPlane.y - 8, t: 'Rotation Plane',          c: COL.blue, al: 'right', bg: COL.blueTint, an: sTPlane },
+      ];
       pills.sort((p, q) => q.a - p.a);
       pills.forEach((l) => drawFadedLabel(ctx3d, l.a, l.x, l.y, l.t, l.c, l.al, l.bg, l.an));
       return;
