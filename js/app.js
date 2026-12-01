@@ -314,7 +314,7 @@ window.addEventListener('keydown', (e) => {
 
 function syncLabelsButton() {
   if (!btnToggleNames) return;
-  btnToggleNames.innerHTML = '<span class="lbl-dot" aria-hidden="true"></span>Labels';
+  btnToggleNames.textContent = 'Labels';
   btnToggleNames.classList.toggle('is-active', showLabels);
   btnToggleNames.title = showLabels ? 'Hide diagram callout labels' : 'Show diagram callout labels';
 }
@@ -711,7 +711,7 @@ function renderFormulaPane(part, triggerPulse = false) {
     ${backBtnHtml}
     <div class="fp-header">
       <div class="fp-header-top">
-        <span class="fp-tag" style="--tag-accent:${accent}"><span class="fp-tag-dot"></span>FORMULA</span>
+        <span class="fp-tag" style="background:${accent}">FORMULA</span>
         ${stdToggleHtml}
       </div>
       <h2 class="fp-title">${titleText}</h2>
