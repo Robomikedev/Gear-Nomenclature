@@ -434,7 +434,7 @@
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${mu('&radic;(')}${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>${mu(')')}`,
+      formula: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2`)}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -1050,6 +1050,7 @@
   // 6. DEDICATED 2D HELICAL TRIGONOMETRIC & SCHEMATIC VIEWS
   // ===========================================================================
   function drawFadedLabel(ctx, alpha, sx, sy, text, borderColor, align, fillBg, anchor = null) {
+    if (alpha < 0.65) return;
     ctx.save();
     ctx.globalAlpha = alpha;
     drawLabelPill(ctx, sx, sy, text, borderColor, align, fillBg, anchor);
@@ -2297,7 +2298,7 @@
     }
 
     const sc = getScale2D();
-    const rot1 = !part || part.spin ? (animPhase * Math.PI) / 180 : 0;
+    const rot1 = !part || part.spin ? (animPhase * Math.PI) / 180 : (part.id === 'rootClearance' || part.id === 'workingDepth' ? Math.PI / Z1 : 0);
     const rot2 = Math.PI + Math.PI / Z2 - (rot1 * Z1) / Z2;
 
     const isMeshPart = !part || part.id === 'velocityRatio' || part.id === 'centerDistance' || part.id === 'workingDepth' || part.id === 'rootClearance';

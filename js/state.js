@@ -107,3 +107,5 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', resizeCanvases);
 }
 resizeCanvases();
+
+const msqrt = (inner) => `<span class="msqrt"><span class="msqrt-rad" aria-hidden="true">&radic;</span><span class="msqrt-body">${inner}</span></span>`;

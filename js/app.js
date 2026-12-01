@@ -652,6 +652,20 @@ if (btnModalStd145) {
   btnModalStd145.addEventListener('click', () => setFormulaStd('14_5', false));
 }
 
+function fitFormulaExpr() {
+  const card = formulaPane ? formulaPane.querySelector('.formula-card') : null;
+  const expr = card ? card.querySelector('.math-expr') : null;
+  if (!card || !expr) return;
+  expr.style.fontSize = '';
+  const avail = Math.max(120, card.clientWidth - 28);
+  const actual = expr.scrollWidth;
+  if (actual > avail) {
+    const basePx = parseFloat(window.getComputedStyle(expr).fontSize) || 24;
+    const scaled = Math.max(13, Math.floor((basePx * avail) / actual * 10) / 10);
+    expr.style.fontSize = scaled + 'px';
+  }
+}
+
 function renderFormulaPane(part, triggerPulse = false) {
   const gear = getActiveGear();
   const overview = gear ? gear.overview : { badge: 'OVERVIEW', title: 'Gear Ratio', formula: '', takeaway: '', terms: [] };

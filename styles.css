@@ -286,7 +286,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   gap: 8px;
 }
 
@@ -556,6 +557,31 @@ html, body {
   color: var(--ink);
   line-height: 1.2;
   text-align: center;
+}
+.math-expr .msqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 0.08em;
+  white-space: nowrap;
+}
+.math-expr .msqrt-rad {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 1.12em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: flex-end;
+  padding-right: 0.02em;
+  transform: translateY(0.04em);
+}
+.math-expr .msqrt-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
+  border-top: 1.5px solid var(--ink);
+  padding: 0.10em 0.16em 0 0.10em;
+  margin-top: 0.06em;
 }
 
 .mv { font-style: italic; font-weight: 600; }

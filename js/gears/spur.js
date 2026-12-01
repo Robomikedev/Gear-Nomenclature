@@ -351,7 +351,7 @@
       sym: 'g<sub>&alpha;</sub>', name: 'Length of Path of Contact',
       takeaway: 'The active portion of the line of action where two teeth stay touching from first contact until they separate. It is bounded by the tip circles of both gears.',
       terms: [ { sym: 'g<sub>&alpha;</sub>', def: 'Length of path of contact' }, { sym: 'r<sub>a1</sub>, r<sub>a2</sub>', def: 'Tip circle radii', ref: 'tipCircle' }, { sym: 'r<sub>b1</sub>, r<sub>b2</sub>', def: 'Base circle radii', ref: 'baseCircle' }, { sym: 'a', def: 'Center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('g<sub>&alpha;</sub>')}${mop('=')}${mu('&radic;(')}${mv('r<sub>a1</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b1</sub>')}<sup>2</sup>${mu(')')}${mop('+')}${mu('&radic;(')}${mv('r<sub>a2</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b2</sub>')}<sup>2</sup>${mu(')')}${mop('&minus;')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      formula: `${mv('g<sub>&alpha;</sub>')}${mop('=')}${msqrt(`${mv('r<sub>a1</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b1</sub>')}<sup>2</sup>`)}${mop('+')}${msqrt(`${mv('r<sub>a2</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b2</sub>')}<sup>2</sup>`)}${mop('&minus;')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
       cam: { x: 0, y: -128, z: 1.9 },
     },
     {
@@ -1108,7 +1108,7 @@
           drawDot(ctx2d, pT.x, pT.y, COL.emerald, 4.4);
           drawDot(ctx2d, pP.x, pP.y, COL.blue, 4.4);
           drawLabelPill(ctx2d, pT.x - 10, pT.y - 8, 'rb \u00B7 Base Radius', COL.emerald, 'right', COL.emeraldTint);
-          ctx2d.save(); ctx2d.globalAlpha = 0.45; drawLabelPill(ctx2d, (o.x + pP.x) * 0.5 + 12, (o.y + pP.y) * 0.5, 'r \u00B7 Pitch Radius', COL.blue, 'left', COL.blueTint); ctx2d.restore();
+          
         }
         break;
       }
@@ -1357,7 +1357,7 @@
         drawDot(ctx2d, pP2.x, pP2.y, COL.blue, 4.4);
         drawDot(ctx2d, pF.x, pF.y, COL.emerald, 4.4);
 
-        ctx2d.save(); ctx2d.globalAlpha = 0.45; drawLabelPill(ctx2d, (pP1.x + pP2.x) * 0.5, Math.min(pP1.y, pP2.y) - 22, 'Pc \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint); ctx2d.restore();
+        
         drawLabelPill(ctx2d, pF.x + 14, pF.y + 12, 'pb \u00B7 Base Pitch', COL.emerald, 'left', COL.emeraldTint);
         drawLabelPill(ctx2d, (pB1.x + pB2.x) * 0.5 - 12, (pB1.y + pB2.y) * 0.5 + 22, 'pb \u00B7 Base Arc', COL.emerald, 'right', COL.emeraldTint);
         break;
@@ -1491,7 +1491,7 @@
         drawDot(ctx2d, pR.x, pR.y, COL.orange, 4.4);
         drawLabelPill(ctx2d, pMid.x, pMid.y - 24, 's\u0304 \u00B7 Chordal Thickness', COL.orange, 'center', COL.orangeTint);
         drawLabelPill(ctx2d, pR.x + 18, pMid.y + 38, 'Half-Tooth Angle', COL.blue, 'left', COL.blueTint);
-        ctx2d.save(); ctx2d.globalAlpha = 0.50; drawLabelPill(ctx2d, pR.x + 18, pMid.y + 64, 'r \u00B7 Pitch Radius', COL.blue, 'left', COL.blueTint); ctx2d.restore();
+        
         break;
       }
 
