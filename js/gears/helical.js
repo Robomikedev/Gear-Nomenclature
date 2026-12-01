@@ -1641,25 +1641,12 @@
     ctx2d.lineWidth = 1.35;
     ctx2d.strokeRect(cylCx - cylHalfW, cylCy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
 
-    // Cut Line A: Horizontal Front / Rotation Cut (Blue)
-    const cutLen = cylHalfW + 10;
-    ctx2d.save();
-    ctx2d.globalAlpha = aPd;
-    ctx2d.strokeStyle = COL.blue;
-    ctx2d.lineWidth = isPdn ? 1.8 : 2.8;
-    ctx2d.setLineDash([7, 4]);
-    ctx2d.beginPath();
-    ctx2d.moveTo(cylCx - cutLen, cylCy - 18);
-    ctx2d.lineTo(cylCx + cutLen, cylCy - 18);
-    ctx2d.stroke();
-    ctx2d.setLineDash([]);
-    ctx2d.restore();
+    // Cut Line A (Front Cut, horizontal) & Cut Line B (Normal Cut, tilted by psi)
+    // Both intersect squarely at (cylCx, cylCy) on the k = 0 center tooth ridge
+    const cutX = cylCx;
+    const cutY = cylCy;
 
-    // Exact intersection point on the k = 0 center tooth ridge (passes through cylCx, cylCy along tx, ty)
-    const cutY = cylCy + 14;
-    const cutX = cylCx - 14 * Math.tan(psiRad);
-
-    // Subtle dashed centerline along the k = 0 tooth ridge so 90-deg alignment is unmistakable
+    // Subtle dashed centerline along the k = 0 tooth ridge
     ctx2d.save();
     ctx2d.beginPath();
     ctx2d.rect(cylCx - cylHalfW, cylCy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
@@ -1668,13 +1655,43 @@
     ctx2d.lineWidth = 1.15;
     ctx2d.setLineDash([4, 3]);
     ctx2d.beginPath();
-    ctx2d.moveTo(cylCx - tx * diagSpan, cylCy - ty * diagSpan);
-    ctx2d.lineTo(cylCx + tx * diagSpan, cylCy + ty * diagSpan);
+    ctx2d.moveTo(cutX - tx * diagSpan, cutY - ty * diagSpan);
+    ctx2d.lineTo(cutX + tx * diagSpan, cutY + ty * diagSpan);
     ctx2d.stroke();
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    // Cut Line B: Tilted 90-deg Normal Cut passing squarely through (cutX, cutY) on tooth ridge
+    // Shaded helix angle psi sector directly between Front Cut (0) and Normal Cut (+psiRad)
+    if (helicalPsiDeg > 0.3) {
+      const angR = Math.min(44, cylHalfW * 0.56);
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.moveTo(cutX, cutY);
+      ctx2d.arc(cutX, cutY, angR, 0, psiRad, false);
+      ctx2d.closePath();
+      ctx2d.fillStyle = 'rgba(185, 28, 28, 0.24)';
+      ctx2d.fill();
+      ctx2d.strokeStyle = COL.orange;
+      ctx2d.lineWidth = 1.9;
+      ctx2d.stroke();
+      ctx2d.restore();
+    }
+
+    // Cut Line A: Horizontal Front / Rotation Cut (Blue)
+    const cutLen = cylHalfW + 10;
+    ctx2d.save();
+    ctx2d.globalAlpha = aPd;
+    ctx2d.strokeStyle = COL.blue;
+    ctx2d.lineWidth = isPdn ? 1.8 : 2.8;
+    ctx2d.setLineDash([7, 4]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(cutX - cutLen, cutY);
+    ctx2d.lineTo(cutX + cutLen, cutY);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+    ctx2d.restore();
+
+    // Cut Line B: Tilted 90-deg Normal Cut perpendicular to teeth (Orange)
     const nCutHalf = cylHalfW + 8;
     const nX1 = cutX - nx * nCutHalf;
     const nY1 = cutY - ny * nCutHalf;
@@ -1692,13 +1709,15 @@
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    // 90-deg square locked directly onto the k = 0 tooth centerline intersection
+    // 90-deg square on opposite side of intersection (between -n and -t) so psi arc stays unobstructed
     if (helicalPsiDeg > 1) {
       ctx2d.save();
-      ctx2d.globalAlpha = Math.max(0.55, aPdn);
-      drawRightAngleMark(ctx2d, cutX, cutY, nx, ny, tx, ty, 8, COL.ink);
+      ctx2d.globalAlpha = Math.max(0.60, aPdn);
+      drawRightAngleMark(ctx2d, cutX, cutY, -nx, -ny, -tx, -ty, 9, COL.ink);
       ctx2d.restore();
     }
+
+    drawDot(ctx2d, cutX, cutY, COL.ink, 3.8);
 
     // Subtle divider between Left Gear and Right Cross-Sections
     const divX = viewW * (isNarrow ? 0.44 : 0.48);
@@ -1789,7 +1808,22 @@
       drawFadedLabel(ctx2d, aPdn, rightCx, yRowBot - toothH - 15, pdnLbl, COL.orange, 'center', COL.orangeTint);
       drawLabelPill(ctx2d, cylCx, cylCy + cylHalfH + shH + 14, 'Front Cut', COL.blue, 'center', COL.blueTint);
     }
-    drawLabelPill(ctx2d, cylCx, cylCy - cylHalfH - shH - 14, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.ink, 'center', '#FFFFFF');
+    if (helicalPsiDeg > 0.3) {
+      const angR = Math.min(44, cylHalfW * 0.56);
+      const midA = psiRad * 0.5;
+      const ax = cylCx + angR * Math.cos(midA);
+      const ay = cylCy + angR * Math.sin(midA);
+      drawLabelPill(
+        ctx2d,
+        cylCx + angR + 10,
+        cylCy + Math.max(12, angR * Math.sin(midA)),
+        `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`,
+        COL.orange,
+        'left',
+        COL.orangeTint,
+        { x: ax, y: ay }
+      );
+    }
   }
   function renderHelixLeadTriangle2D(part) {
     // Shared by helixAngle (psi) & lead (L): fades non-focused concept
