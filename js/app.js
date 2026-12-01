@@ -209,7 +209,8 @@ function applyPhaseFromSlider(val) {
   updatePlayButton();
   const parsed = parseFloat(val);
   if (!Number.isNaN(parsed)) {
-    animPhase = ((parsed % 360) + 360) % 360;
+    const baseTurn = Math.floor(animPhase / 360) * 360;
+    animPhase = baseTurn + (((parsed % 360) + 360) % 360);
     updateScrubberUI();
   }
 }
@@ -226,7 +227,7 @@ phaseSlider.addEventListener('change', (e) => applyPhaseFromSlider(e.target.valu
 function stepFrame(deltaDeg) {
   isPlaying = false;
   updatePlayButton();
-  animPhase = (((animPhase + deltaDeg) % 360) + 360) % 360;
+  animPhase += deltaDeg;
   updateScrubberUI();
 }
 
@@ -1054,7 +1055,7 @@ function tick(ts) {
   lastTs = ts;
 
   if (isPlaying) {
-    animPhase = (animPhase + 48 * speedMult * dt) % 360;
+    animPhase += 48 * speedMult * dt;
     updateScrubberUI();
   }
 

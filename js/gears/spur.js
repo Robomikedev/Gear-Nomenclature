@@ -1235,7 +1235,7 @@
       }
 
       case 'numTeeth': {
-        const activeTooth = Math.floor((animPhase / 360) * Z1) % Z1;
+        const activeTooth = ((Math.floor((animPhase / 360) * Z1) % Z1) + Z1) % Z1;
         for (let i = 0; i < Z1; i++) {
           const a = -Math.PI / 2 + (i * Math.PI * 2) / Z1;
           const pt = w2s((RA1 + 14) * Math.cos(a), (RA1 + 14) * Math.sin(a));

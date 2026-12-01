@@ -1930,7 +1930,7 @@
     drawVector(ctx2d, xR, yBot, xR, yTop, COL.emerald, 2.5, false);
     drawVector(ctx2d, xL, yBot, xR, yTop, COL.amber, 3.0, false);
 
-    const slideT = (animPhase % 360) / 360;
+    const slideT = (((animPhase % 360) + 360) % 360) / 360;
     drawDot(ctx2d, xL + (xR - xL) * slideT, yBot + (yTop - yBot) * slideT, COL.orange, 4.8);
     drawDot(ctx2d, xL, yBot, COL.ink, 4.4);
     drawDot(ctx2d, xR, yTop, COL.amber, 4.4);
@@ -2460,7 +2460,7 @@
       }
 
       case 'gearTeeth': {
-        const activeIdx = Math.floor((animPhase / 360) * NG) % NG;
+        const activeIdx = ((Math.floor((animPhase / 360) * NG) % NG) + NG) % NG;
         for (let i = 0; i < NG; i++) {
           const a = -Math.PI / 2 + (i * Math.PI * 2) / NG;
           const pt = w2s((RTG + 12) * Math.cos(a), (RTG + 12) * Math.sin(a));
