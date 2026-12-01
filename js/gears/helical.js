@@ -341,16 +341,17 @@
     },
     {
       id: 'overlapRatio', cat: 'mesh', mode: '2d', spin: false, fixedPhase: 0, color: COL.amber, tint: COL.amberTint,
-      sym: 'm<sub>F</sub>', name: 'Face Contact Ratio',
-      takeaway: 'How many axial pitches fit across the face width of a helical gear, also called the overlap ratio. Keeping mF at least 1.0 ensures a new tooth begins engaging before the previous tooth leaves contact across the face.',
+      sym: 'm<sub>F</sub>', name: 'Overlap Ratio',
+      takeaway: 'How many axial pitches fit across the face width of a helical gear, also called the face contact ratio. Keeping mF at least 1.0 ensures the top end of one tooth advances by at least one full circular pitch before the trailing end leaves contact across the gear face.',
       terms: [
-        { sym: 'm<sub>F</sub>', def: 'Face contact (overlap) ratio' },
+        { sym: 'm<sub>F</sub>', def: 'Overlap (face contact) ratio' },
         { sym: 'F', def: 'Gear face width', ref: 'faceWidth' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
-        { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch (transverse plane)', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('m<sub>F</sub>')}${mop('=')}${frac(mv('F'), mv('P<sub>x</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`, mv('P<sub>c</sub>'))}`,
+      formula: `${mv('m<sub>F</sub>')}${mop('=')}${frac(mv('F'), mv('P<sub>x</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`, mv('P<sub>c</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}`, mu('&pi;'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
@@ -2206,71 +2207,112 @@
   function renderOverlapRatio2D() {
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const tanP = Math.tan(psiRad);
+    const isNarrow = viewW < 460;
     const cx = viewW * 0.5;
     const cy = viewH * 0.52;
 
-    const gearHalfW = Math.min(viewW * 0.34, 165);
-    const faceH = Math.min(viewH * 0.44, 150);
+    // Tie circular pitch ptPx to faceH so overlap ratio mF = (F tan psi) / Pc is viewport-independent
+    const faceH = Math.min(viewH * 0.42, isNarrow ? 112 : 148);
+    const gearHalfW = Math.min(viewW * 0.31, isNarrow ? 112 : 162);
     const yTop = cy - faceH * 0.5;
     const yBot = cy + faceH * 0.5;
-    const ptPx = Math.min(gearHalfW * 0.54, 78);
-    const pxPx = ptPx / Math.max(0.14, tanP);
-    const mF = faceH / pxPx;
+    const ptPx = faceH * 0.44;
+    const shiftX = faceH * tanP;
+    const pxPx = ptPx / Math.max(0.10, tanP);
+    const mF = shiftX / ptPx;
     const ok = mF >= 1.0;
+
+    // Anchor highlighted tooth k = -1 cleanly at x0 on the bottom face edge
+    const x0 = cx - ptPx;
+    const xNext = cx;
+    const xAdv = x0 + shiftX;
 
     ctx2d.save();
     ctx2d.fillStyle = ok ? 'rgba(15, 118, 110, 0.06)' : 'rgba(185, 28, 28, 0.06)';
     ctx2d.fillRect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
 
+    // Clip slanted tooth lines to gear face rectangle
     ctx2d.save();
     ctx2d.beginPath();
     ctx2d.rect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
     ctx2d.clip();
 
-    const shiftX = faceH * tanP;
-    for (let k = -5; k <= 5; k++) {
-      const xBot = cx + k * ptPx;
-      const xTop = xBot + shiftX;
-      const isHighlight = k === 0 || k === -1;
-      ctx2d.strokeStyle = isHighlight ? COL.ink : COL.gray500;
-      ctx2d.lineWidth = isHighlight ? 2.4 : 1.3;
+    // Shade the active tooth-advance right triangle: vertical = F, horizontal = F tan(psi)
+    ctx2d.beginPath();
+    ctx2d.moveTo(x0, yBot);
+    ctx2d.lineTo(x0, yTop);
+    ctx2d.lineTo(xAdv, yTop);
+    ctx2d.closePath();
+    ctx2d.fillStyle = ok ? 'rgba(15, 118, 110, 0.14)' : 'rgba(185, 28, 28, 0.14)';
+    ctx2d.fill();
+
+    for (let k = -6; k <= 6; k++) {
+      const xb = cx + k * ptPx;
+      const xt = xb + shiftX;
+      const isPrimary = k === -1;
+      const isNext = k === 0;
+      ctx2d.strokeStyle = isPrimary ? (ok ? COL.emerald : COL.orange) : isNext ? COL.ink : COL.gray500;
+      ctx2d.lineWidth = isPrimary ? 2.8 : isNext ? 2.2 : 1.25;
       ctx2d.beginPath();
-      ctx2d.moveTo(xBot, yBot);
-      ctx2d.lineTo(xTop, yTop);
+      ctx2d.moveTo(xb, yBot);
+      ctx2d.lineTo(xt, yTop);
       ctx2d.stroke();
     }
     ctx2d.restore();
 
+    // Gear face outline
     ctx2d.strokeStyle = COL.ink;
     ctx2d.lineWidth = 1.6;
     ctx2d.strokeRect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
 
-    const x0 = cx - ptPx * 0.5;
-    const xAdv = x0 + Math.min(gearHalfW * 1.35, shiftX);
+    // Dashed vertical reference line dropped straight from active tooth start x0
     ctx2d.strokeStyle = COL.amber;
     ctx2d.lineWidth = 1.4;
     ctx2d.setLineDash([4, 3]);
     ctx2d.beginPath();
-    ctx2d.moveTo(x0, yBot); ctx2d.lineTo(x0, yTop);
+    ctx2d.moveTo(x0, yBot);
+    ctx2d.lineTo(x0, yTop);
+    ctx2d.stroke();
+
+    // Dashed horizontal guide showing where one axial pitch Px reaches from bottom edge
+    const pxShow = Math.min(faceH * 1.18, pxPx);
+    const yPxTop = yBot - pxShow;
+    const xDimL = cx - gearHalfW - (isNarrow ? 12 : 18);
+    const xDimR = cx + gearHalfW + (isNarrow ? 12 : 18);
+    ctx2d.strokeStyle = COL.violet;
+    ctx2d.lineWidth = 1.1;
+    ctx2d.beginPath();
+    ctx2d.moveTo(cx + gearHalfW, yPxTop);
+    ctx2d.lineTo(xDimR + 5, yPxTop);
+    ctx2d.moveTo(cx + gearHalfW, yBot);
+    ctx2d.lineTo(xDimR + 5, yBot);
     ctx2d.stroke();
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    drawRightAngleMark(ctx2d, x0, yTop, 1, 0, 0, 1, 10, COL.ink);
+    drawRightAngleMark(ctx2d, x0, yTop, 1, 0, 0, 1, 9, COL.ink);
 
-    const xDimL = cx - gearHalfW - 18;
-    const xDimR = cx + gearHalfW + 18;
-    drawVector(ctx2d, xDimL, yTop, xDimL, yBot, COL.blue, 2.3, true);
-    const pxShow = Math.min(faceH * 1.15, pxPx);
-    drawVector(ctx2d, xDimR, yBot, xDimR, yBot - pxShow, COL.violet, 2.3, true);
-    drawVector(ctx2d, x0, yTop - 12, Math.min(cx + gearHalfW, xAdv), yTop - 12, COL.amber, 2.2, true);
+    // Dimension vectors: F (left), Px (right), F tan(psi) advance (top), Pc (bottom)
+    drawVector(ctx2d, xDimL, yTop, xDimL, yBot, COL.blue, 2.2, true);
+    drawVector(ctx2d, xDimR, yBot, xDimR, yPxTop, COL.violet, 2.2, true);
+
+    const xAdvClamp = Math.min(cx + gearHalfW, xAdv);
+    drawVector(ctx2d, x0, yTop - 11, xAdvClamp, yTop - 11, COL.amber, 2.2, true);
+    drawVector(ctx2d, x0, yBot + 12, xNext, yBot + 12, COL.ink, 2.0, true);
+
+    drawDot(ctx2d, x0, yBot, ok ? COL.emerald : COL.orange, 4.0);
+    drawDot(ctx2d, xAdvClamp, yTop, ok ? COL.emerald : COL.orange, 4.0);
+    drawDot(ctx2d, xNext, yBot, COL.ink, 3.6);
 
     const statusCol = ok ? COL.emerald : COL.orange;
     const statusTint = ok ? COL.emeraldTint : COL.orangeTint;
-    drawLabelPill(ctx2d, cx, yTop - 34, `mF = ${mF.toFixed(2)} \u00B7 ${ok ? 'Continuous Overlap' : 'Low Overlap'}`, statusCol, 'center', statusTint);
-    drawLabelPill(ctx2d, xDimL - 8, cy, 'F \u00B7 Face Width', COL.blue, 'right', COL.blueTint);
-    drawLabelPill(ctx2d, xDimR + 8, yBot - pxShow * 0.5, 'Px \u00B7 Axial Pitch', COL.violet, 'left', COL.violetTint);
-    drawLabelPill(ctx2d, cx, yBot + 22, 'Helical Face Advance', COL.amber, 'center', COL.amberTint);
+    const statusText = ok ? 'mF ≥ 1 · Continuous Overlap' : 'mF < 1 · Low Overlap';
+
+    drawLabelPill(ctx2d, cx, yTop - 36, statusText, statusCol, 'center', statusTint);
+    drawLabelPill(ctx2d, (x0 + xAdvClamp) * 0.5, yTop - 16, 'F tan(ψ)', COL.amber, 'center', COL.amberTint);
+    drawLabelPill(ctx2d, xDimL - 8, cy, 'F · Face Width', COL.blue, 'right', COL.blueTint, { x: xDimL, y: cy });
+    drawLabelPill(ctx2d, xDimR + 8, (yBot + yPxTop) * 0.5, 'Px · Axial Pitch', COL.violet, 'left', COL.violetTint, { x: xDimR, y: (yBot + yPxTop) * 0.5 });
+    drawLabelPill(ctx2d, (x0 + xNext) * 0.5, yBot + 30, 'Pc · Circular Pitch', COL.ink, 'center', '#FFFFFF', { x: (x0 + xNext) * 0.5, y: yBot + 12 });
   }
 
   function renderHandOfHelix2D() {
@@ -3370,6 +3412,7 @@
     'addendum',
     'dedendum',
     'virtualTeeth',
+    'overlapRatio',
     'axialForce',
     'normalForce',
   ];

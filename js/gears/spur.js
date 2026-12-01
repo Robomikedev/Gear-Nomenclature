@@ -369,9 +369,16 @@
     {
       id: 'pressureAngle', cat: 'mesh', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: '&alpha;', name: 'Pressure Angle',
-      takeaway: 'The angle between the line of action and the tangent line at the pitch point, showing how steeply the teeth push against each other. Common board exam values are 14.5, 20, and 25 degrees.',
-      terms: [ { sym: '&alpha;', def: 'Standard pressure angle' }, { sym: 'd<sub>b</sub>', def: 'Base circle diameter', ref: 'baseDia' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' } ],
-      formula: `${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('d<sub>b</sub>'), mv('d'))}`,
+      takeaway: 'The angle between the line of action and the pitch-circle tangent at the pitch point, showing how steeply the teeth push against each other. On the force right triangle at the pitch point, its tangent equals radial force Wr over tangential force Wt, its cosine equals Wt over normal force Wn (and base diameter db over pitch diameter d), and its sine equals Wr over Wn.',
+      terms: [
+        { sym: '&alpha;', def: 'Standard pressure angle (14.5, 20, or 25 deg)' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load (hypotenuse)', ref: 'normalForce' },
+        { sym: 'd<sub>b</sub>', def: 'Base circle diameter', ref: 'baseDia' },
+        { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' },
+      ],
+      formula: `${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}${mu(', ')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}${mop('=')}${frac(mv('d<sub>b</sub>'), mv('d'))}${mu(', ')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>n</sub>'))}`,
       cam: { x: 0, y: -128, z: 2.15 },
     },
     {
