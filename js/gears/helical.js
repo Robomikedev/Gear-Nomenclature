@@ -33,15 +33,15 @@
     {
       id: 'pitchDia', cat: 'geom2d', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'd', name: 'Pitch Diameter',
-      takeaway: 'The reference rolling diameter of the helical gear measured in the transverse plane perpendicular to the shaft. It equals the number of teeth divided by the transverse diametral pitch and is always in inches when using diametral pitch.',
+      takeaway: 'The reference rolling diameter of the helical gear measured in the transverse plane perpendicular to the shaft. It equals the number of teeth divided by the diametral pitch and is always in inches when using diametral pitch.',
       terms: [
-        { sym: 'd', def: 'Pitch circle diameter (in inches for Pt and Pn)' },
+        { sym: 'd', def: 'Pitch circle diameter (in inches for Pd and Pdn)' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
-        { sym: 'P<sub>t</sub>', def: 'Transverse diametral pitch', ref: 'transverseDiametralPitch' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse plane)', ref: 'transverseDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>t</sub>'))}${mop('=')}${frac(mv('T'), `${mv('P<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}${mop('=')}${frac(mv('T'), `${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.05 },
     },
     {
@@ -52,9 +52,9 @@
         { sym: 'd<sub>a</sub>', def: 'Outside (tip) diameter' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
         { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${frac(mu('2'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${frac(mu('2'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.02 },
     },
     {
@@ -65,90 +65,95 @@
         { sym: 'd<sub>f</sub>', def: 'Root circle diameter' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
         { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${frac(mu('2.5'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${frac(mu('2.5'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.05 },
     },
     {
       id: 'numTeeth', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T', name: 'Number of Teeth',
-      takeaway: 'The total whole count of helical teeth cut around the circumference of the gear. It equals the transverse diametral pitch multiplied by the pitch diameter.',
+      takeaway: 'The total whole count of helical teeth cut around the circumference of the gear. It equals the diametral pitch multiplied by the pitch diameter.',
       terms: [
         { sym: 'T', def: 'Number of teeth' },
-        { sym: 'P<sub>t</sub>', def: 'Transverse diametral pitch', ref: 'transverseDiametralPitch' },
+        { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse plane)', ref: 'transverseDiametralPitch' },
         { sym: 'd', def: 'Pitch diameter in inches', ref: 'pitchDia' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('T')}${mop('=')}${mv('P<sub>t</sub>')}${mop('&middot;')}${mv('d')}${mop('=')}${mv('P<sub>n</sub>')}${mop('&middot;')}${mv('d')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`,
+      formula: `${mv('T')}${mop('=')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('d')}${mop('=')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mv('d')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`,
       cam: { x: 0, y: 0, z: 1.02 },
     },
     {
       id: 'normalDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 'P<sub>n</sub>', name: 'Normal Diametral Pitch',
-      takeaway: 'The standard cutter diametral pitch measured on the normal plane perpendicular to the helical teeth. Because the normal spacing is narrower than the transverse spacing, Pn is always larger than Pt by 1 divided by cos(psi).',
+      sym: 'P<sub>dn</sub>', name: 'Normal Diametral Pitch',
+      takeaway: 'Tooth density (teeth per inch of diameter) measured on the tilted normal plane perpendicular to the helical teeth. Because normal tooth spacing Pcn is narrower than transverse spacing Pc, more teeth pack per unit span, making Pdn always larger than Pd by 1 divided by cos(psi).',
       terms: [
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch (hypotenuse of pitch triangle)' },
-        { sym: 'P<sub>t</sub>', def: 'Transverse diametral pitch (adjacent leg)', ref: 'transverseDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch (tooth density in normal plane)' },
+        { sym: 'P<sub>d</sub>', def: 'Diametral pitch (tooth density in transverse plane)', ref: 'transverseDiametralPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
-        { sym: 'p<sub>n</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' },
+        { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch (arc length in normal plane)', ref: 'normalCircularPitch' },
       ],
-      formula: `${mv('P<sub>n</sub>')}${mop('=')}${frac(mv('P<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${frac(mu('&pi;'), mv('p<sub>n</sub>'))}`,
+      formula: `${mv('P<sub>dn</sub>')}${mop('=')}${frac(mv('P<sub>d</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${frac(mu('&pi;'), mv('P<sub>cn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
+      preset3d: 'threeQuarter',
     },
     {
       id: 'transverseDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
-      sym: 'P<sub>t</sub>', name: 'Diametral Pitch',
-      takeaway: 'The diametral pitch measured in the transverse plane perpendicular to the gear shaft axis. It directly governs the pitch diameter d = T / Pt and equals Pn multiplied by cos(psi).',
+      sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
+      takeaway: 'Tooth density measured in the transverse plane perpendicular to the gear shaft, equal to total teeth T divided by pitch diameter d. Larger Pd means more teeth packed per inch of diameter and therefore smaller teeth.',
       terms: [
-        { sym: 'P<sub>t</sub>', def: 'Transverse diametral pitch (adjacent leg)' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch (hypotenuse)', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch of pitch diameter in transverse plane)' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
         { sym: 'd', def: 'Pitch diameter in inches', ref: 'pitchDia' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
       ],
-      formula: `${mv('P<sub>t</sub>')}${mop('=')}${mv('P<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('T'), mv('d'))}`,
+      formula: `${mv('P<sub>d</sub>')}${mop('=')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('T'), mv('d'))}${mop('=')}${frac(mu('&pi;'), mv('P<sub>c</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
+      preset3d: 'threeQuarter',
     },
     {
       id: 'normalCircularPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'p<sub>n</sub>', name: 'Normal Circular Pitch',
-      takeaway: 'The shortest perpendicular distance across neighboring slanted teeth measured at 90 degrees to the tooth helix. On the top-down pitch right triangle it is the adjacent leg, equal to transverse circular pitch multiplied by cos(psi).',
+      sym: 'P<sub>cn</sub>', name: 'Normal Circular Pitch',
+      takeaway: 'The shortest arc distance between adjacent teeth measured on the tilted normal plane at 90 degrees to the slanted tooth helix. Because crossing straight across tilted teeth is shorter than following the plane of rotation, Pcn equals circular pitch Pc multiplied by cos(psi).',
       terms: [
-        { sym: 'p<sub>n</sub>', def: 'Normal circular pitch (adjacent 90 deg crosswalk)' },
-        { sym: 'p<sub>t</sub>', def: 'Transverse circular pitch (hypotenuse)', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch (90 deg shortest gap across slanted teeth)' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch along the pitch circle', ref: 'transverseCircularPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('p<sub>n</sub>')}${mop('=')}${mv('p<sub>t</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mu('&pi;'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('P<sub>cn</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mu('&pi;'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
+      preset3d: 'threeQuarter',
     },
     {
       id: 'transverseCircularPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
-      sym: 'p<sub>t</sub>', name: 'Circular Pitch',
-      takeaway: 'The tooth-to-tooth spacing measured along the pitch circle in the transverse plane perpendicular to the gear shaft. It forms the hypotenuse of the normal-pitch right triangle and equals pn divided by cos(psi).',
+      sym: 'P<sub>c</sub>', name: 'Circular Pitch',
+      takeaway: 'The arc length between matching points on adjacent teeth measured along the pitch circle in the transverse plane of rotation. It is simply the full pitch circumference pi d distributed evenly across all T teeth.',
       terms: [
-        { sym: 'p<sub>t</sub>', def: 'Transverse circular pitch' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch (arc distance along pitch circle in transverse plane)' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
-        { sym: 'p<sub>n</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' },
+        { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('p<sub>t</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}${mop('=')}${frac(mv('p<sub>n</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('P<sub>c</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}${mop('=')}${frac(mv('P<sub>cn</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.0 },
+      preset3d: 'threeQuarter',
     },
     {
       id: 'axialPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
-      sym: 'p<sub>x</sub>', name: 'Axial Pitch',
+      sym: 'P<sub>x</sub>', name: 'Axial Pitch',
       takeaway: 'The straight distance measured parallel to the gear shaft axis from a point on one tooth to the matching point on the next tooth. The gear face width must be at least one axial pitch to keep continuous helical overlap.',
       terms: [
-        { sym: 'p<sub>x</sub>', def: 'Axial pitch along shaft axis' },
-        { sym: 'p<sub>t</sub>', def: 'Transverse circular pitch', ref: 'transverseCircularPitch' },
-        { sym: 'p<sub>n</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' },
+        { sym: 'P<sub>x</sub>', def: 'Axial pitch along shaft axis' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('p<sub>x</sub>')}${mop('=')}${frac(mv('p<sub>t</sub>'), `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${frac(mv('p<sub>n</sub>'), `${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('P<sub>x</sub>')}${mop('=')}${frac(mv('P<sub>c</sub>'), `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${frac(mv('P<sub>cn</sub>'), `${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
@@ -160,9 +165,9 @@
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
-        { sym: 'p<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
+        { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
       ],
-      formula: `${mv('L')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${mv('T')}${mop('&middot;')}${mv('p<sub>x</sub>')}`,
+      formula: `${mv('L')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${mv('T')}${mop('&middot;')}${mv('P<sub>x</sub>')}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
 
@@ -177,10 +182,10 @@
         { sym: '&psi;', def: 'Helix angle measured from shaft axis' },
         { sym: '&pi;d', def: 'Pitch circumference (opposite leg)', ref: 'pitchDia' },
         { sym: 'L', def: 'Helical lead (adjacent leg)', ref: 'lead' },
-        { sym: 'p<sub>t</sub>', def: 'Transverse circular pitch', ref: 'transverseCircularPitch' },
-        { sym: 'p<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('p<sub>t</sub>'), mv('p<sub>x</sub>'))}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
@@ -191,7 +196,7 @@
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant (adjacent leg)' },
-        { sym: '&phi;<sub>t</sub>', def: 'Transverse pressure angle', ref: 'transversePressureAngle' },
+        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
       formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`,
@@ -202,7 +207,7 @@
       sym: '&phi;<sub>t</sub>', name: 'Pressure Angle',
       takeaway: 'The standard gear pressure angle measured in the transverse plane on the flat front face perpendicular to the gear shaft. On the 3D rectangular force prism it lies on the front X-Y face between Wt and the transverse resultant, so tan(phi_t) = Wr / Wt = tan(phi_n) / cos(psi).',
       terms: [
-        { sym: '&phi;<sub>t</sub>', def: 'Transverse pressure angle (front face plane)' },
+        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse front face plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force (adjacent leg)', ref: 'tangentialForce' },
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
@@ -218,7 +223,7 @@
       terms: [
         { sym: '&psi;<sub>b</sub>', def: 'Base cylinder helix angle' },
         { sym: '&psi;', def: 'Pitch cylinder helix angle', ref: 'helixAngle' },
-        { sym: '&phi;<sub>t</sub>', def: 'Transverse pressure angle', ref: 'transversePressureAngle' },
+        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
       formula: `${mfn('tan')}${mu('(')}${mv('&psi;<sub>b</sub>')}${mu(')')}${mop('=')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}`,
@@ -231,61 +236,61 @@
     {
       id: 'addendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h<sub>a</sub>', name: 'Addendum',
-      takeaway: 'The radial tooth height projecting outward above the pitch circle to the tip circle. Standard full-depth helical gears use 1 divided by the normal diametral pitch Pn.',
+      takeaway: 'The radial tooth height projecting outward above the pitch circle to the tip circle. Standard full-depth helical gears use 1 divided by the normal diametral pitch Pdn.',
       terms: [
         { sym: 'h<sub>a</sub>', def: 'Addendum height above pitch circle' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('1'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('1'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -130, z: 3.15 },
     },
     {
       id: 'dedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'h<sub>f</sub>', name: 'Dedendum',
-      takeaway: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Standard full-depth helical gears use 1.25 divided by the normal diametral pitch Pn.',
+      takeaway: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Standard full-depth helical gears use 1.25 divided by the normal diametral pitch Pdn.',
       terms: [
         { sym: 'h<sub>f</sub>', def: 'Dedendum depth below pitch circle' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.25'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.25'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -116, z: 3.15 },
     },
     {
       id: 'wholeDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'h', name: 'Whole Depth',
-      takeaway: 'The total radial tooth height measured from root circle to tip circle. It equals the sum of addendum and dedendum, or 2.25 divided by Pn.',
+      takeaway: 'The total radial tooth height measured from root circle to tip circle. It equals the sum of addendum and dedendum, or 2.25 divided by Pdn.',
       terms: [
         { sym: 'h', def: 'Whole depth of tooth' },
         { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
         { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.25'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.25'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -124, z: 3.0 },
     },
     {
       id: 'workingDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>w</sub>', name: 'Working Depth',
-      takeaway: 'The radial engagement depth reached by a mating tooth inside the tooth space during meshing. It equals twice the addendum, or 2 divided by Pn.',
+      takeaway: 'The radial engagement depth reached by a mating tooth inside the tooth space during meshing. It equals twice the addendum, or 2 divided by Pdn.',
       terms: [
         { sym: 'h<sub>w</sub>', def: 'Working depth of engagement' },
         { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('2'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('2'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -128, z: 3.1 },
     },
     {
       id: 'rootClearance', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'c', name: 'Root Clearance',
-      takeaway: 'The radial bottom gap between the tip of a mating tooth and the root floor of the tooth space. It equals dedendum minus addendum, or 0.25 divided by Pn.',
+      takeaway: 'The radial bottom gap between the tip of a mating tooth and the root floor of the tooth space. It equals dedendum minus addendum, or 0.25 divided by Pdn.',
       terms: [
         { sym: 'c', def: 'Root clearance gap' },
         { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' },
         { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.25'), mv('P<sub>n</sub>'))}`,
+      formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.25'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -112, z: 3.8 },
     },
     {
@@ -307,15 +312,15 @@
     {
       id: 'centerDistance', cat: 'mesh', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'C', name: 'Center Distance',
-      takeaway: 'The perpendicular distance between the two parallel gear shaft centerlines. It equals half the sum of both pitch diameters and increases as helix angle increases for fixed Pn and tooth counts.',
+      takeaway: 'The perpendicular distance between the two parallel gear shaft centerlines. It equals half the sum of both pitch diameters and increases as helix angle increases for fixed Pdn and tooth counts.',
       terms: [
         { sym: 'C', def: 'Center distance between parallel shafts' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch diameters of mating gears', ref: 'pitchDia' },
         { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Tooth counts of mating gears', ref: 'numTeeth' },
-        { sym: 'P<sub>n</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
+        { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>n</sub>')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>dn</sub>')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
       cam: { x: 0, y: -116, z: 0.88 },
     },
     {
@@ -338,11 +343,11 @@
       terms: [
         { sym: 'm<sub>F</sub>', def: 'Face contact (overlap) ratio' },
         { sym: 'F', def: 'Gear face width', ref: 'faceWidth' },
-        { sym: 'p<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
-        { sym: 'p<sub>t</sub>', def: 'Transverse circular pitch', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('m<sub>F</sub>')}${mop('=')}${frac(mv('F'), mv('p<sub>x</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`, mv('p<sub>t</sub>'))}`,
+      formula: `${mv('m<sub>F</sub>')}${mop('=')}${frac(mv('F'), mv('P<sub>x</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`, mv('P<sub>c</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
@@ -367,11 +372,11 @@
       takeaway: 'The axial thickness of the helical gear teeth measured parallel to the shaft axis. Designers size F to exceed at least 1.15 axial pitches so multiple teeth share load smoothly across the gear face.',
       terms: [
         { sym: 'F', def: 'Face width parallel to shaft axis' },
-        { sym: 'p<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
-        { sym: 'p<sub>t</sub>', def: 'Transverse circular pitch', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
+        { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('F')}${mop('&ge;')}${mu('1.15')}${mop('&middot;')}${mv('p<sub>x</sub>')}${mop('=')}${frac(`${mu('1.15')}${mop('&middot;')}${mv('p<sub>t</sub>')}`, `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('F')}${mop('&ge;')}${mu('1.15')}${mop('&middot;')}${mv('P<sub>x</sub>')}${mop('=')}${frac(`${mu('1.15')}${mop('&middot;')}${mv('P<sub>c</sub>')}`, `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -392,11 +397,11 @@
     {
       id: 'radialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Separating Force',
-      takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both transverse pressure angle phi_t and normal pressure angle phi_n.',
+      takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both pressure angle phi_t and normal pressure angle phi_n.',
       terms: [
         { sym: 'W<sub>r</sub>', def: 'Radial separating force' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
-        { sym: '&phi;<sub>t</sub>', def: 'Transverse pressure angle', ref: 'transversePressureAngle' },
+        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
         { sym: 'W<sub>n</sub>', def: 'Total normal force', ref: 'normalForce' },
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
@@ -451,6 +456,7 @@
   // ===========================================================================
   let helicalPsiDeg = 25;
   let helicalPhiNDeg = 20;
+  let pitchViewMode = '3d'; // '3d' (3D Plane + Pitch Circle Arc) or '2d' (2D Flat / Density)
 
   const Z1 = 18;
   const Z2 = 14;
@@ -474,11 +480,14 @@
     'normalForce',
   ];
 
-  const PSI_2D_IDS = [
+  const PITCH_3D_IDS = [
     'normalDiametralPitch',
     'transverseDiametralPitch',
     'normalCircularPitch',
     'transverseCircularPitch',
+  ];
+
+  const PSI_2D_IDS = [
     'axialPitch',
     'lead',
     'helixAngle',
@@ -487,6 +496,12 @@
     'overlapRatio',
     'handOfHelix',
   ];
+
+  function isHelicalPart3D(part) {
+    if (!part) return false;
+    if (PITCH_3D_IDS.includes(part.id)) return pitchViewMode === '3d';
+    return part.mode === '3d';
+  }
 
   function getPhiTDeg() {
     const phiN = (helicalPhiNDeg * Math.PI) / 180;
@@ -522,6 +537,48 @@
 
   function renderHelicalContextBar(part, bar, refreshView) {
     if (!part) return false;
+
+    if (PITCH_3D_IDS.includes(part.id)) {
+      bar.classList.remove('is-hidden');
+      const in3D = pitchViewMode === '3d';
+      const isDia = part.id === 'normalDiametralPitch' || part.id === 'transverseDiametralPitch';
+      const minPsi = isDia ? 8 : 0;
+      const curPsi = Math.max(minPsi, helicalPsiDeg);
+      const label2D = isDia ? '2D Density' : '2D Flat';
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          <div class="seg-group" role="group" aria-label="Pitch view mode">
+            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-pitch-mode="3d">3D Plane</button>
+            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-pitch-mode="2d">${label2D}</button>
+          </div>
+          ${in3D ? presetButtonsHtml() : ''}
+          <div class="ctx-slider-panel">
+            <span class="ctx-label">&psi; = <span id="hPitchPsiRead">${curPsi.toFixed(1)}</span>&deg;</span>
+            <input type="range" min="${minPsi}" max="42" step="0.5" value="${curPsi}" class="flat-range" id="hPitchPsiSlider" />
+          </div>
+        </div>
+      `;
+      bar.querySelectorAll('[data-pitch-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const next = b.dataset.pitchMode === '2d' ? '2d' : '3d';
+          if (pitchViewMode === next) return;
+          pitchViewMode = next;
+          if (typeof refreshView === 'function') refreshView(part, next === '3d');
+          else renderHelicalContextBar(part, bar, refreshView);
+        });
+      });
+      if (in3D) bindPresetButtons(bar, part, refreshView);
+      const sPsi = document.getElementById('hPitchPsiSlider');
+      const rPsi = document.getElementById('hPitchPsiRead');
+      const setPsi = (v) => {
+        helicalPsiDeg = Math.max(minPsi, Math.min(42, parseFloat(v)));
+        sPsi.value = String(helicalPsiDeg);
+        rPsi.textContent = helicalPsiDeg.toFixed(1);
+      };
+      sPsi.addEventListener('input', (e) => setPsi(e.target.value));
+      sPsi.addEventListener('change', (e) => setPsi(e.target.value));
+      return true;
+    }
 
     if (PRISM_IDS.includes(part.id)) {
       bar.classList.remove('is-hidden');
@@ -591,7 +648,7 @@
 
     if (PSI_2D_IDS.includes(part.id)) {
       bar.classList.remove('is-hidden');
-      const minPsi = part.id === 'normalCircularPitch' || part.id === 'transverseCircularPitch' ? 0 : part.id === 'axialPitch' ? 10 : 8;
+      const minPsi = part.id === 'axialPitch' ? 10 : 8;
       const curPsi = Math.max(minPsi, helicalPsiDeg);
       bar.innerHTML = `
         <div class="ctx-cluster">
@@ -600,7 +657,7 @@
             <input type="range" min="${minPsi}" max="45" step="0.5" value="${curPsi}" class="flat-range" id="h2dPsiSlider" />
           </div>
           <div class="seg-group">
-            <button type="button" class="seg-btn ${Math.abs(curPsi - (minPsi === 0 ? 0 : 15)) < 0.2 ? 'active' : ''}" data-hpsi="${minPsi === 0 ? 0 : 15}">${minPsi === 0 ? '0&deg;' : '15&deg;'}</button>
+            <button type="button" class="seg-btn ${Math.abs(curPsi - 15) < 0.2 ? 'active' : ''}" data-hpsi="15">15&deg;</button>
             <button type="button" class="seg-btn ${Math.abs(curPsi - 25) < 0.2 ? 'active' : ''}" data-hpsi="25">25&deg;</button>
             <button type="button" class="seg-btn ${Math.abs(curPsi - 40) < 0.2 ? 'active' : ''}" data-hpsi="40">40&deg;</button>
           </div>
@@ -910,9 +967,6 @@
   }
 
   function renderAxialPitch2D() {
-    // Dedicated Axial Pitch (px) Diagram:
-    // Vertical-shaft helical cylinder showing Tooth 1 -> Tooth 2 straight along a shaft-parallel line
-    // Exact right triangle A (90 deg) -> B (pt horizontal) -> C (px vertical along shaft, Tooth 2 = hypotenuse)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
@@ -925,30 +979,27 @@
     const shaftHalfW = Math.max(13, cylHalfW * 0.19);
     const shaftH = Math.min(24, Math.max(12, (viewH * 0.5 - cylHalfH) - 16));
 
-    // Scale px and pt together so Tooth 1 (A) and Tooth 2 (B, C) ALWAYS fit cleanly inside the cylinder
     const maxPx = cylHalfH * 1.38;
-    const maxPt = cylHalfW * 0.96;
+    const maxPc = cylHalfW * 0.96;
     let pxPx = maxPx;
-    let ptPx = pxPx * tanP;
-    if (ptPx > maxPt) {
-      ptPx = maxPt;
-      pxPx = ptPx / tanP;
+    let pcPx = pxPx * tanP;
+    if (pcPx > maxPc) {
+      pcPx = maxPc;
+      pxPx = pcPx / tanP;
     }
 
-    const xA = cx - ptPx * 0.42;
+    const xA = cx - pcPx * 0.42;
     const yTop = cy - pxPx * 0.5;
     const yBot = cy + pxPx * 0.5;
     const A = { x: xA, y: yTop };
-    const B = { x: xA + ptPx, y: yTop };
+    const B = { x: xA + pcPx, y: yTop };
     const C = { x: xA, y: yBot };
 
-    // Unit tangent along slanted teeth t = (sinP, -cosP), normal n = (cosP, sinP)
     const tx = sinP, ty = -cosP;
     const nx = cosP, ny = sinP;
-    const stripeHalf = Math.max(5, Math.min(13, ptPx * cosP * 0.18));
+    const stripeHalf = Math.max(5, Math.min(13, pcPx * cosP * 0.18));
 
     ctx2d.save();
-    // Faded vertical shaft stubs
     ctx2d.fillStyle = 'rgba(242, 242, 242, 0.72)';
     ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.28)';
     ctx2d.lineWidth = 1.15;
@@ -957,7 +1008,6 @@
     ctx2d.fillRect(cx - shaftHalfW, cy + cylHalfH, shaftHalfW * 2, shaftH);
     ctx2d.strokeRect(cx - shaftHalfW, cy + cylHalfH, shaftHalfW * 2, shaftH);
 
-    // Shaded helical cylinder body
     const grad = ctx2d.createLinearGradient(cx - cylHalfW, 0, cx + cylHalfW, 0);
     grad.addColorStop(0, '#E4E4E8');
     grad.addColorStop(0.30, '#FFFFFF');
@@ -966,7 +1016,6 @@
     ctx2d.fillStyle = grad;
     ctx2d.fillRect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
 
-    // Clipped slanted teeth where k = 0 passes through A and k = 1 passes through BOTH B and C
     ctx2d.save();
     ctx2d.beginPath();
     ctx2d.rect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
@@ -974,7 +1023,7 @@
 
     const span = (cylHalfH * 2) / Math.max(0.4, cosP) + 60;
     for (let k = -4; k <= 5; k++) {
-      const xm = xA + k * ptPx;
+      const xm = xA + k * pcPx;
       const pUp = { x: xm + tx * span, y: yTop + ty * span };
       const pDn = { x: xm - tx * span, y: yTop - ty * span };
       const isPair = k === 0 || k === 1;
@@ -1002,7 +1051,6 @@
     }
     ctx2d.restore();
 
-    // Cylinder border + faint shaft axis centerline
     ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.45)';
     ctx2d.lineWidth = 1.35;
     ctx2d.strokeRect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
@@ -1016,7 +1064,6 @@
     ctx2d.stroke();
     ctx2d.setLineDash([]);
 
-    // Shaded right triangle A-B-C directly between Tooth 1 (A) and Tooth 2 (B -> C)
     ctx2d.beginPath();
     ctx2d.moveTo(A.x, A.y);
     ctx2d.lineTo(B.x, B.y);
@@ -1025,7 +1072,6 @@
     ctx2d.fillStyle = 'rgba(67, 56, 202, 0.16)';
     ctx2d.fill();
 
-    // Helix angle psi arc at bottom vertex C (between upward vertical px and Tooth 2 crest B-C)
     const arcR = Math.min(40, pxPx * 0.42);
     ctx2d.beginPath();
     ctx2d.moveTo(C.x, C.y);
@@ -1037,7 +1083,6 @@
     ctx2d.lineWidth = 1.8;
     ctx2d.stroke();
 
-    // Highlight Tooth 2 hypotenuse segment B -> C
     ctx2d.strokeStyle = COL.ink;
     ctx2d.lineWidth = 1.75;
     ctx2d.beginPath();
@@ -1046,31 +1091,27 @@
     ctx2d.stroke();
     ctx2d.restore();
 
-    // Right-angle square at A (horizontal pt vs vertical axial px)
-    drawRightAngleMark(ctx2d, A.x, A.y, 1, 0, 0, 1, Math.min(10, ptPx * 0.35), COL.ink);
+    drawRightAngleMark(ctx2d, A.x, A.y, 1, 0, 0, 1, Math.min(10, pcPx * 0.35), COL.ink);
 
-    // Secondary faded circular pitch pt (A <-> B)
     ctx2d.save();
     ctx2d.globalAlpha = 0.42;
     drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, 2.0, true);
     ctx2d.restore();
 
-    // Primary focused axial pitch px (A <-> C straight along shaft direction from Tooth 1 to Tooth 2)
     drawVector(ctx2d, A.x, A.y, C.x, C.y, COL.violet, 3.2, true);
 
     drawDot(ctx2d, A.x, A.y, COL.violet, 4.8);
     drawDot(ctx2d, C.x, C.y, COL.violet, 4.8);
     drawDot(ctx2d, B.x, B.y, COL.blue, 3.8);
 
-    // Uniform short labels anchored directly beside their arrows (focused first!)
-    drawLabelPill(ctx2d, xA - 12, cy, 'px \u00B7 Axial Pitch', COL.violet, 'right', COL.violetTint, { x: xA, y: cy });
-    drawLabelPill(ctx2d, C.x + Math.max(16, ptPx * 0.45), C.y - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, C);
-    drawFadedLabel(ctx2d, 0.48, (A.x + B.x) * 0.5, A.y - 16, 'pt \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, { x: (A.x + B.x) * 0.5, y: A.y });
+    drawLabelPill(ctx2d, xA - 12, cy, 'Px \u00B7 Axial Pitch', COL.violet, 'right', COL.violetTint, { x: xA, y: cy });
+    drawLabelPill(ctx2d, C.x + Math.max(16, pcPx * 0.45), C.y - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, C);
+    drawFadedLabel(ctx2d, 0.48, (A.x + B.x) * 0.5, A.y - 16, 'Pc \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, { x: (A.x + B.x) * 0.5, y: A.y });
     drawFadedLabel(ctx2d, 0.55, cx, cy - cylHalfH - shaftH - 12, 'Shaft Axis', COL.gray600, 'center', '#FFFFFF');
   }
 
   function renderPitchCylinderTriangle2D(part) {
-    // Shared by normalCircularPitch (pn) & transverseCircularPitch (pt): fades the non-focused pitch
+    // 2D Flat unwrapped view of Circular Pitch (Pc) & Normal Circular Pitch (Pcn)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
@@ -1082,15 +1123,15 @@
     const shaftHalfW = Math.max(14, cylHalfW * 0.20);
     const shaftH = Math.min(24, Math.max(12, (viewH * 0.5 - cylHalfH) - 16));
 
-    const ptPx = Math.min(cylHalfW * 0.62, 108);
-    const stripeHalf = ptPx * 0.16;
+    const pcPx = Math.min(cylHalfW * 0.62, 108);
+    const stripeHalf = pcPx * 0.16;
     const tx = sinP, ty = -cosP;
     const nx = cosP, ny = sinP;
 
-    const isPt = part.id === 'transverseCircularPitch';
-    const isPn = part.id === 'normalCircularPitch';
-    const aPt = isPt ? 1.0 : 0.36;
-    const aPn = isPn ? 1.0 : 0.36;
+    const isPc = part.id === 'transverseCircularPitch';
+    const isPcn = part.id === 'normalCircularPitch';
+    const aPc = isPc ? 1.0 : 0.36;
+    const aPcn = isPcn ? 1.0 : 0.36;
 
     ctx2d.save();
     ctx2d.fillStyle = COL.gray100;
@@ -1116,7 +1157,7 @@
 
     const diagHalf = cylHalfH / Math.max(0.45, cosP) + 40;
     for (let k = -3; k <= 3; k++) {
-      const xm = cx + (k - 0.5) * ptPx;
+      const xm = cx + (k - 0.5) * pcPx;
       const pTop = { x: xm + tx * diagHalf, y: cy + ty * diagHalf };
       const pBot = { x: xm - tx * diagHalf, y: cy - ty * diagHalf };
       const isMain = k === 0 || k === 1;
@@ -1157,10 +1198,10 @@
     ctx2d.stroke();
     ctx2d.setLineDash([]);
 
-    const A = { x: cx - ptPx * 0.5, y: cy - 12 };
-    const B = { x: cx + ptPx * 0.5, y: cy - 12 };
-    const pnLen = ptPx * cosP;
-    const Foot = { x: A.x + nx * pnLen, y: A.y + ny * pnLen };
+    const A = { x: cx - pcPx * 0.5, y: cy - 12 };
+    const B = { x: cx + pcPx * 0.5, y: cy - 12 };
+    const pcnLen = pcPx * cosP;
+    const Foot = { x: A.x + nx * pcnLen, y: A.y + ny * pcnLen };
 
     if (helicalPsiDeg > 0.3) {
       ctx2d.beginPath();
@@ -1168,10 +1209,10 @@
       ctx2d.lineTo(B.x, B.y);
       ctx2d.lineTo(Foot.x, Foot.y);
       ctx2d.closePath();
-      ctx2d.fillStyle = isPt ? 'rgba(29, 78, 216, 0.14)' : 'rgba(15, 118, 110, 0.18)';
+      ctx2d.fillStyle = isPc ? 'rgba(29, 78, 216, 0.14)' : 'rgba(15, 118, 110, 0.18)';
       ctx2d.fill();
 
-      const arcR = Math.min(34, pnLen * 0.44);
+      const arcR = Math.min(34, pcnLen * 0.44);
       ctx2d.beginPath();
       ctx2d.moveTo(A.x, A.y);
       ctx2d.arc(A.x, A.y, arcR, 0, psiRad, false);
@@ -1197,29 +1238,28 @@
       drawRightAngleMark(ctx2d, Foot.x, Foot.y, -nx, -ny, tx, ty, 10, COL.ink);
     }
 
-    ctx2d.save(); ctx2d.globalAlpha = aPt;
-    drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, isPt ? 3.2 : 2.1, true);
+    ctx2d.save(); ctx2d.globalAlpha = aPc;
+    drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, isPc ? 3.2 : 2.1, true);
     ctx2d.restore();
 
-    ctx2d.save(); ctx2d.globalAlpha = aPn;
-    drawVector(ctx2d, A.x, A.y, Foot.x, Foot.y, COL.emerald, isPn ? 3.2 : 2.1, true);
+    ctx2d.save(); ctx2d.globalAlpha = aPcn;
+    drawVector(ctx2d, A.x, A.y, Foot.x, Foot.y, COL.emerald, isPcn ? 3.2 : 2.1, true);
     ctx2d.restore();
 
     drawDot(ctx2d, A.x, A.y, COL.ink, 4.2);
-    drawDot(ctx2d, B.x, B.y, COL.blue, isPt ? 4.6 : 3.4);
-    drawDot(ctx2d, Foot.x, Foot.y, COL.emerald, isPn ? 4.8 : 3.4);
+    drawDot(ctx2d, B.x, B.y, COL.blue, isPc ? 4.6 : 3.4);
+    drawDot(ctx2d, Foot.x, Foot.y, COL.emerald, isPcn ? 4.8 : 3.4);
 
-    // Focused label drawn first directly beside its arrow; secondary label faded
-    const ptMid = { x: (A.x + B.x) * 0.5, y: A.y };
-    const pnMid = { x: (A.x + Foot.x) * 0.5, y: (A.y + Foot.y) * 0.5 };
-    const pnText = helicalPsiDeg < 0.3 ? 'pn \u00B7 Normal Pitch (= pt)' : 'pn \u00B7 Normal Pitch';
+    const pcMid = { x: (A.x + B.x) * 0.5, y: A.y };
+    const pcnMid = { x: (A.x + Foot.x) * 0.5, y: (A.y + Foot.y) * 0.5 };
+    const pcnText = helicalPsiDeg < 0.3 ? 'Pcn \u00B7 Normal Pitch (= Pc)' : 'Pcn \u00B7 Normal Pitch';
 
-    if (isPt) {
-      drawLabelPill(ctx2d, ptMid.x, ptMid.y - 18, 'pt \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, ptMid);
-      drawFadedLabel(ctx2d, aPn, pnMid.x, pnMid.y + 22, pnText, COL.emerald, 'center', COL.emeraldTint, pnMid);
+    if (isPc) {
+      drawLabelPill(ctx2d, pcMid.x, pcMid.y - 18, 'Pc \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, pcMid);
+      drawFadedLabel(ctx2d, aPcn, pcnMid.x, pcnMid.y + 22, pcnText, COL.emerald, 'center', COL.emeraldTint, pcnMid);
     } else {
-      drawLabelPill(ctx2d, pnMid.x, pnMid.y + 22, pnText, COL.emerald, 'center', COL.emeraldTint, pnMid);
-      drawFadedLabel(ctx2d, aPt, ptMid.x, ptMid.y - 18, 'pt \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, ptMid);
+      drawLabelPill(ctx2d, pcnMid.x, pcnMid.y + 22, pcnText, COL.emerald, 'center', COL.emeraldTint, pcnMid);
+      drawFadedLabel(ctx2d, aPc, pcMid.x, pcMid.y - 18, 'Pc \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, pcMid);
     }
     if (helicalPsiDeg >= 0.3) {
       drawLabelPill(ctx2d, A.x - 12, A.y + 18, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint, A);
@@ -1362,85 +1402,117 @@
   }
 
   function renderDiametralPitchTriangle2D(part) {
-    // Shared by normalDiametralPitch (Pn) & transverseDiametralPitch (Pt): fades the other
+    // 2D Tooth-Density Comparison (Top) + Ratio Right Triangle (Bottom)
+    // Physically explains Diametral Pitch = teeth packed per inch of diameter (higher = more & smaller teeth)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
     const cx = viewW * 0.5;
-    const hyp = Math.min(viewW * 0.50, viewH * 0.56, 225);
-    const adj = hyp * cosP;
-    const opp = hyp * sinP;
+    const isPdn = part.id === 'normalDiametralPitch';
+    const aPdn = isPdn ? 1.0 : 0.36;
+    const aPd  = isPdn ? 0.36 : 1.0;
+    const isNarrow = viewW < 460;
+
+    // --- TOP HALF: Equal-Length Reference Span Tooth-Packing Comparison ---
+    const spanW = Math.min(viewW * 0.72, 310);
+    const xS0 = cx - spanW * 0.5;
+    const xS1 = cx + spanW * 0.5;
+    const toothH = isNarrow ? 15 : 22;
+    const yRow1 = isNarrow ? 34 : 58;
+    const yRow2 = yRow1 + toothH + (isNarrow ? 28 : 42);
+
+    const drawRackStrip = (yBase, pitchPx, accent, tint, alpha) => {
+      ctx2d.save();
+      ctx2d.globalAlpha = alpha;
+
+      // Clip rack teeth cleanly inside reference span
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.rect(xS0, yBase - toothH - 2, spanW, toothH + 8);
+      ctx2d.clip();
+
+      ctx2d.beginPath();
+      ctx2d.moveTo(xS0, yBase + 4);
+      const count = Math.ceil(spanW / pitchPx) + 1;
+      for (let i = 0; i < count; i++) {
+        const bx = xS0 + i * pitchPx;
+        ctx2d.lineTo(bx + pitchPx * 0.14, yBase);
+        ctx2d.lineTo(bx + pitchPx * 0.28, yBase - toothH);
+        ctx2d.lineTo(bx + pitchPx * 0.62, yBase - toothH);
+        ctx2d.lineTo(bx + pitchPx * 0.76, yBase);
+        ctx2d.lineTo(bx + pitchPx, yBase);
+      }
+      ctx2d.lineTo(xS1, yBase + 4);
+      ctx2d.closePath();
+      ctx2d.fillStyle = tint;
+      ctx2d.fill();
+      ctx2d.strokeStyle = accent;
+      ctx2d.lineWidth = 1.6;
+      ctx2d.stroke();
+      ctx2d.restore();
+
+      // Fixed reference span bracket walls
+      ctx2d.strokeStyle = COL.gray600;
+      ctx2d.lineWidth = 1.1;
+      ctx2d.beginPath();
+      ctx2d.moveTo(xS0, yBase - toothH - 4); ctx2d.lineTo(xS0, yBase + 5);
+      ctx2d.moveTo(xS1, yBase - toothH - 4); ctx2d.lineTo(xS1, yBase + 5);
+      ctx2d.stroke();
+
+      // Pitch spacing ticks across first tooth
+      ctx2d.strokeStyle = accent;
+      ctx2d.lineWidth = 1.3;
+      ctx2d.beginPath();
+      ctx2d.moveTo(xS0 + pitchPx * 0.45, yBase - toothH * 0.5);
+      ctx2d.lineTo(xS0 + pitchPx * 1.45, yBase - toothH * 0.5);
+      ctx2d.stroke();
+      ctx2d.restore();
+    };
+
+    const basePitch = spanW / 4.0;          // 4.0 teeth in reference span (Transverse Pd)
+    const normPitch = basePitch * cosP;     // 4.0 / cos(psi) teeth in same span (Normal Pdn)
+    const pdCount = 4.0;
+    const pdnCount = pdCount / cosP;
+
+    drawRackStrip(yRow1, basePitch, COL.blue,   COL.blueTint,   aPd);
+    drawRackStrip(yRow2, normPitch, COL.orange, COL.orangeTint, aPdn);
+
+    // Labels for both density strips
+    if (isPdn) {
+      drawLabelPill(ctx2d, cx, yRow2 - toothH - 12, `Pdn \u00B7 Normal Cut (${pdnCount.toFixed(1)} Teeth / Span)`, COL.orange, 'center', COL.orangeTint);
+      drawFadedLabel(ctx2d, aPd, cx, yRow1 - toothH - 12, `Pd \u00B7 Rotation Cut (${pdCount.toFixed(1)} Teeth / Span)`, COL.blue, 'center', COL.blueTint);
+    } else {
+      drawLabelPill(ctx2d, cx, yRow1 - toothH - 12, `Pd \u00B7 Rotation Cut (${pdCount.toFixed(1)} Teeth / Span)`, COL.blue, 'center', COL.blueTint);
+      drawFadedLabel(ctx2d, aPdn, cx, yRow2 - toothH - 12, `Pdn \u00B7 Normal Cut (${pdnCount.toFixed(1)} Teeth / Span)`, COL.orange, 'center', COL.orangeTint);
+    }
+
+    // --- BOTTOM HALF: Right Triangle relating Density Ratio Pd & Pdn ---
+    const triTopBound = yRow2 + (isNarrow ? 18 : 34);
+    const triBotBound = viewH - (isNarrow ? 28 : 42);
+    const availH = Math.max(46, triBotBound - triTopBound);
+    const maxAdj = Math.min(viewW * 0.50, 210);
+    let adj = Math.min(maxAdj, availH / Math.max(0.16, Math.tan(psiRad)));
+    let opp = adj * Math.tan(psiRad);
+    if (opp > availH) {
+      opp = availH;
+      adj = opp / Math.max(0.16, Math.tan(psiRad));
+    }
 
     const xL = cx - adj * 0.5;
     const xR = xL + adj;
-    const yBot = Math.min(viewH - 54, viewH * 0.55 + opp * 0.45);
+    const yBot = triBotBound;
     const yTop = yBot - opp;
-    const midX = (xL + xR) * 0.5;
-    const midY = (yBot + yTop) * 0.5;
-    const isPn = part.id === 'normalDiametralPitch';
-    const aPn = isPn ? 1.0 : 0.36;
-    const aPt = isPn ? 0.36 : 1.0;
-
-    const cylHalfW = Math.min(viewW * 0.40, adj * 0.72 + 44);
-    const cylHalfH = Math.min(viewH * 0.34, Math.max(opp * 0.72 + 34, 78));
-    const shHalfW = Math.max(12, cylHalfW * 0.18);
 
     ctx2d.save();
-    const grad = ctx2d.createLinearGradient(midX - cylHalfW, 0, midX + cylHalfW, 0);
-    grad.addColorStop(0, 'rgba(218, 218, 224, 0.34)');
-    grad.addColorStop(0.32, 'rgba(255, 255, 255, 0.62)');
-    grad.addColorStop(1, 'rgba(210, 210, 216, 0.34)');
-    ctx2d.fillStyle = grad;
-    ctx2d.fillRect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
-
-    ctx2d.fillStyle = 'rgba(236, 236, 240, 0.55)';
-    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.20)';
-    ctx2d.lineWidth = 1.0;
-    ctx2d.fillRect(midX - shHalfW, midY - cylHalfH - 14, shHalfW * 2, 14);
-    ctx2d.strokeRect(midX - shHalfW, midY - cylHalfH - 14, shHalfW * 2, 14);
-    ctx2d.fillRect(midX - shHalfW, midY + cylHalfH, shHalfW * 2, 14);
-    ctx2d.strokeRect(midX - shHalfW, midY + cylHalfH, shHalfW * 2, 14);
-
-    ctx2d.save();
-    ctx2d.beginPath();
-    ctx2d.rect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
-    ctx2d.clip();
-    const tx = sinP, ty = cosP;
-    const nx = cosP, ny = -sinP;
-    const step = 44;
-    const halfBand = 9;
-    const span = cylHalfH / Math.max(0.4, cosP) + 60;
-    for (let k = -4; k <= 4; k++) {
-      const xm = midX + k * step;
-      const p1 = { x: xm - tx * span, y: midY - ty * span };
-      const p2 = { x: xm + tx * span, y: midY + ty * span };
-      ctx2d.beginPath();
-      ctx2d.moveTo(p1.x - nx * halfBand, p1.y - ny * halfBand);
-      ctx2d.lineTo(p2.x - nx * halfBand, p2.y - ny * halfBand);
-      ctx2d.lineTo(p2.x + nx * halfBand, p2.y + ny * halfBand);
-      ctx2d.lineTo(p1.x + nx * halfBand, p1.y + ny * halfBand);
-      ctx2d.closePath();
-      ctx2d.fillStyle = 'rgba(20, 20, 20, 0.05)';
-      ctx2d.fill();
-      ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.16)';
-      ctx2d.lineWidth = 1.0;
-      ctx2d.stroke();
-    }
-    ctx2d.restore();
-
-    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.24)';
-    ctx2d.lineWidth = 1.1;
-    ctx2d.strokeRect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
-
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.lineTo(xR, yBot);
     ctx2d.lineTo(xR, yTop);
     ctx2d.closePath();
-    ctx2d.fillStyle = isPn ? 'rgba(252, 244, 244, 0.84)' : 'rgba(243, 246, 252, 0.84)';
+    ctx2d.fillStyle = isPdn ? COL.orangeTint : COL.blueTint;
     ctx2d.fill();
 
-    const arcR = Math.min(48, adj * 0.36);
+    const arcR = Math.min(40, adj * 0.34);
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.arc(xL, yBot, arcR, 0, -psiRad, true);
@@ -1448,45 +1520,41 @@
     ctx2d.fillStyle = 'rgba(185, 28, 28, 0.20)';
     ctx2d.fill();
     ctx2d.strokeStyle = COL.orange;
-    ctx2d.lineWidth = 1.8;
+    ctx2d.lineWidth = 1.7;
     ctx2d.stroke();
 
     ctx2d.strokeStyle = COL.gray500;
-    ctx2d.lineWidth = 1.4;
-    ctx2d.setLineDash([5, 4]);
-    ctx2d.beginPath();
-    ctx2d.moveTo(xR, yBot);
-    ctx2d.lineTo(xR, yTop);
-    ctx2d.stroke();
+    ctx2d.lineWidth = 1.3;
+    ctx2d.setLineDash([4, 3]);
+    ctx2d.beginPath(); ctx2d.moveTo(xR, yBot); ctx2d.lineTo(xR, yTop); ctx2d.stroke();
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(13, opp * 0.35), COL.ink);
+    drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(11, opp * 0.35), COL.ink);
 
-    ctx2d.save(); ctx2d.globalAlpha = aPt;
-    drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, isPn ? 2.1 : 3.2, true);
+    ctx2d.save(); ctx2d.globalAlpha = aPd;
+    drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, isPdn ? 2.0 : 3.0, true);
     ctx2d.restore();
 
-    ctx2d.save(); ctx2d.globalAlpha = aPn;
-    drawVector(ctx2d, xL, yBot, xR, yTop, COL.orange, isPn ? 3.2 : 2.1, true);
+    ctx2d.save(); ctx2d.globalAlpha = aPdn;
+    drawVector(ctx2d, xL, yBot, xR, yTop, COL.orange, isPdn ? 3.0 : 2.0, true);
     ctx2d.restore();
 
-    drawDot(ctx2d, xL, yBot, COL.ink, 4.2);
-    drawDot(ctx2d, xR, yBot, COL.blue, isPn ? 3.4 : 4.6);
-    drawDot(ctx2d, xR, yTop, COL.orange, isPn ? 4.6 : 3.4);
+    drawDot(ctx2d, xL, yBot, COL.ink, 4.0);
+    drawDot(ctx2d, xR, yBot, COL.blue, isPdn ? 3.4 : 4.4);
+    drawDot(ctx2d, xR, yTop, COL.orange, isPdn ? 4.4 : 3.4);
 
-    const ptMid = { x: (xL + xR) * 0.5, y: yBot };
-    const pnMid = { x: (xL + xR) * 0.5, y: (yBot + yTop) * 0.5 };
-    if (isPn) {
-      drawLabelPill(ctx2d, pnMid.x - 8, pnMid.y - 20, 'Pn \u00B7 Normal Diametral Pitch', COL.orange, 'center', COL.orangeTint, pnMid);
-      drawFadedLabel(ctx2d, aPt, ptMid.x, ptMid.y + 20, 'Pt \u00B7 Diametral Pitch', COL.blue, 'center', COL.blueTint, ptMid);
+    const pdMid  = { x: (xL + xR) * 0.5, y: yBot };
+    const pdnMid = { x: (xL + xR) * 0.5, y: (yBot + yTop) * 0.5 };
+    if (isPdn) {
+      drawLabelPill(ctx2d, pdnMid.x - 8, pdnMid.y - 16, 'Pdn \u00B7 Normal Density', COL.orange, 'center', COL.orangeTint, pdnMid);
+      drawFadedLabel(ctx2d, aPd, pdMid.x, pdMid.y + 16, 'Pd \u00B7 Rotation Density', COL.blue, 'center', COL.blueTint, pdMid);
     } else {
-      drawLabelPill(ctx2d, ptMid.x, ptMid.y + 20, 'Pt \u00B7 Diametral Pitch', COL.blue, 'center', COL.blueTint, ptMid);
-      drawFadedLabel(ctx2d, aPn, pnMid.x - 8, pnMid.y - 20, 'Pn \u00B7 Normal Diametral Pitch', COL.orange, 'center', COL.orangeTint, pnMid);
+      drawLabelPill(ctx2d, pdMid.x, pdMid.y + 16, 'Pd \u00B7 Rotation Density', COL.blue, 'center', COL.blueTint, pdMid);
+      drawFadedLabel(ctx2d, aPdn, pdnMid.x - 8, pdnMid.y - 16, 'Pdn \u00B7 Normal Density', COL.orange, 'center', COL.orangeTint, pdnMid);
     }
-    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(psiRad * 0.5)), `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(13, arcR * Math.sin(psiRad * 0.5)), `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
   }
-
   function renderHelixLeadTriangle2D(part) {
     // Shared by helixAngle (psi) & lead (L): fades non-focused concept
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
@@ -1876,7 +1944,7 @@
     const statusTint = ok ? COL.emeraldTint : COL.orangeTint;
     drawLabelPill(ctx2d, cx, yTop - 34, `mF = ${mF.toFixed(2)} \u00B7 ${ok ? 'Continuous Overlap' : 'Low Overlap'}`, statusCol, 'center', statusTint);
     drawLabelPill(ctx2d, xDimL - 8, cy, 'F \u00B7 Face Width', COL.blue, 'right', COL.blueTint);
-    drawLabelPill(ctx2d, xDimR + 8, yBot - pxShow * 0.5, 'px \u00B7 Axial Pitch', COL.violet, 'left', COL.violetTint);
+    drawLabelPill(ctx2d, xDimR + 8, yBot - pxShow * 0.5, 'Px \u00B7 Axial Pitch', COL.violet, 'left', COL.violetTint);
     drawLabelPill(ctx2d, cx, yBot + 22, 'Helical Face Advance', COL.amber, 'center', COL.amberTint);
   }
 
@@ -2481,6 +2549,7 @@
 
   function renderHelical3D(part) {
     resetLabelLayout();
+    const isPitch3D = PITCH_3D_IDS.includes(part.id);
     const isPrism = PRISM_IDS.includes(part.id);
     const isHerringbone = part.id === 'herringboneGear';
     const yC = isPrism ? Y_PRISM_GEAR : Y_GEAR_3D;
@@ -2528,6 +2597,7 @@
 
     ctx3d.save();
     if (isPrism) ctx3d.globalAlpha = 0.20;
+    else if (isPitch3D) ctx3d.globalAlpha = 0.42;
     for (let i = 0; i < visible.length; i++) {
       const f = visible[i];
       const pts = f.proj;
@@ -2566,6 +2636,220 @@
     ctx3d.stroke();
     ctx3d.restore();
 
+    // -------------------------------------------------------------------------
+    // 0. 3D PITCH PLANES & PITCH CIRCLE ARC (Pc, Pcn, Pd, Pdn)
+    //    Shows the actual Transverse Plane (rotation slice), full Pitch Circle,
+    //    curved Pitch Circle Arc (Pc), and tilted 90-deg Normal Plane (Pcn)
+    // -------------------------------------------------------------------------
+    if (isPitch3D) {
+      const psiRad = (helicalPsiDeg * Math.PI) / 180;
+      const cosP = Math.cos(psiRad);
+      const sinP = Math.sin(psiRad);
+      const tanP = Math.tan(psiRad);
+      const pitchAng = (2 * Math.PI) / Z_3D;
+      const rArc = RP_3D + 0.8;
+
+      const isNormalFocus = part.id === 'normalCircularPitch' || part.id === 'normalDiametralPitch';
+      const isDiaMode = part.id === 'normalDiametralPitch' || part.id === 'transverseDiametralPitch';
+      const aTrans = isNormalFocus ? 0.34 : 1.0;
+      const aNorm  = isNormalFocus ? 1.0 : 0.34;
+
+      const cylPt = (a, z, rad = rArc) => ({
+        x: rad * Math.cos(a),
+        y: rad * Math.sin(a) + yC,
+        z,
+      });
+
+      // 1. Translucent Transverse Plane (z = 0, perpendicular to gear shaft)
+      const drawPlaneQuad = (pts3d, fillCol, strokeCol, alpha) => {
+        const sPts = pts3d.map(projectOrtho);
+        ctx3d.save();
+        ctx3d.globalAlpha = alpha;
+        ctx3d.beginPath();
+        ctx3d.moveTo(sPts[0].x, sPts[0].y);
+        for (let k = 1; k < sPts.length; k++) ctx3d.lineTo(sPts[k].x, sPts[k].y);
+        ctx3d.closePath();
+        ctx3d.fillStyle = fillCol;
+        ctx3d.fill();
+        ctx3d.strokeStyle = strokeCol;
+        ctx3d.lineWidth = 1.25;
+        ctx3d.stroke();
+        ctx3d.restore();
+      };
+
+      const tPlane = [
+        { x: -24, y: yC + 46, z: 0 },
+        { x:  52, y: yC + 46, z: 0 },
+        { x:  52, y: yC + 88, z: 0 },
+        { x: -24, y: yC + 88, z: 0 },
+      ];
+      drawPlaneQuad(tPlane, 'rgba(29, 78, 216, 0.12)', COL.blue, aTrans);
+
+      // 2. Translucent Tilted Normal Plane (cut 90 deg perpendicular to Tooth 0 helix at A)
+      const nSpan = (s, yVal) => ({ x: s * cosP, y: yC + yVal, z: s * sinP });
+      const nPlane = [
+        nSpan(-16, 46),
+        nSpan(44, 46),
+        nSpan(44, 88),
+        nSpan(-16, 88),
+      ];
+      const normCol = isDiaMode ? COL.orange : COL.emerald;
+      const normFill = isDiaMode ? 'rgba(185, 28, 28, 0.13)' : 'rgba(15, 118, 110, 0.14)';
+      drawPlaneQuad(nPlane, normFill, normCol, aNorm);
+
+      // 3. Full Pitch Circle on Transverse Plane (z = 0)
+      ctx3d.save();
+      ctx3d.globalAlpha = isDiaMode && !isNormalFocus ? 0.95 : Math.max(0.42, aTrans * 0.85);
+      ctx3d.strokeStyle = COL.blue;
+      ctx3d.lineWidth = isDiaMode && !isNormalFocus ? 2.1 : 1.45;
+      ctx3d.setLineDash([6, 4]);
+      ctx3d.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const p = projectOrtho(cylPt(a, 0, RP_3D));
+        if (i === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
+      }
+      ctx3d.stroke();
+      ctx3d.setLineDash([]);
+      ctx3d.restore();
+
+      // 4. Trace Tooth 0 & Adjacent Tooth -1 helical ridges across the pitch cylinder
+      [Math.PI / 2, Math.PI / 2 - pitchAng].forEach((aBase) => {
+        ctx3d.save();
+        ctx3d.strokeStyle = COL.ink;
+        ctx3d.globalAlpha = 0.72;
+        ctx3d.lineWidth = 1.65;
+        ctx3d.setLineDash([4, 3]);
+        ctx3d.beginPath();
+        for (let s = 0; s <= 16; s++) {
+          const z = -F_HALF_3D + (s / 16) * (F_HALF_3D * 2);
+          const a = aBase + (z / RP_3D) * tanP;
+          const p = projectOrtho(cylPt(a, z, rArc));
+          if (s === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
+        }
+        ctx3d.stroke();
+        ctx3d.setLineDash([]);
+        ctx3d.restore();
+      });
+
+      // Exact points on Tooth 0 (A) and Tooth -1 (B on transverse plane, Foot on normal plane)
+      const A = cylPt(Math.PI / 2, 0);
+      const B = cylPt(Math.PI / 2 - pitchAng, 0);
+      const pcArcLen = RP_3D * pitchAng;
+      const pcnArcLen = pcArcLen * cosP;
+      const zFoot = pcnArcLen * sinP;
+      const aFoot = Math.PI / 2 - pitchAng * cosP * cosP;
+      const Foot = cylPt(aFoot, zFoot);
+
+      // 5. Curved Pitch Circle Arc (Pc) from A to B along z = 0
+      ctx3d.save();
+      ctx3d.globalAlpha = aTrans;
+      ctx3d.strokeStyle = COL.blue;
+      ctx3d.lineWidth = isNormalFocus ? 2.1 : 3.4;
+      ctx3d.beginPath();
+      let sPrevB = null, sLastB = null, sFirstA = null, sNextA = null;
+      for (let i = 0; i <= 12; i++) {
+        const a = Math.PI / 2 - (i / 12) * pitchAng;
+        const sp = projectOrtho(cylPt(a, 0));
+        if (i === 0) { ctx3d.moveTo(sp.x, sp.y); sFirstA = sp; }
+        else ctx3d.lineTo(sp.x, sp.y);
+        if (i === 1) sNextA = sp;
+        if (i === 11) sPrevB = sp;
+        if (i === 12) sLastB = sp;
+      }
+      ctx3d.stroke();
+      if (sPrevB && sLastB && Math.hypot(sLastB.x - sPrevB.x, sLastB.y - sPrevB.y) > 1) {
+        drawArrowHead(ctx3d, sLastB.x, sLastB.y, Math.atan2(sLastB.y - sPrevB.y, sLastB.x - sPrevB.x), COL.blue, 8.5);
+      }
+      if (sFirstA && sNextA && Math.hypot(sNextA.x - sFirstA.x, sNextA.y - sFirstA.y) > 1) {
+        drawArrowHead(ctx3d, sFirstA.x, sFirstA.y, Math.atan2(sFirstA.y - sNextA.y, sFirstA.x - sNextA.x), COL.blue, 8.5);
+      }
+      ctx3d.restore();
+
+      // 6. Curved 90-deg Normal Geodesic Arc (Pcn) from A to Foot across the slanted teeth
+      ctx3d.save();
+      ctx3d.globalAlpha = aNorm;
+      ctx3d.strokeStyle = normCol;
+      ctx3d.lineWidth = isNormalFocus ? 3.4 : 2.1;
+      ctx3d.beginPath();
+      let sPrevF = null, sLastF = null, sFirstN = null, sNextN = null;
+      for (let i = 0; i <= 12; i++) {
+        const sVal = (i / 12) * pcnArcLen;
+        const a = Math.PI / 2 - (sVal * cosP) / RP_3D;
+        const z = sVal * sinP;
+        const sp = projectOrtho(cylPt(a, z));
+        if (i === 0) { ctx3d.moveTo(sp.x, sp.y); sFirstN = sp; }
+        else ctx3d.lineTo(sp.x, sp.y);
+        if (i === 1) sNextN = sp;
+        if (i === 11) sPrevF = sp;
+        if (i === 12) sLastF = sp;
+      }
+      ctx3d.stroke();
+      if (sPrevF && sLastF && Math.hypot(sLastF.x - sPrevF.x, sLastF.y - sPrevF.y) > 1) {
+        drawArrowHead(ctx3d, sLastF.x, sLastF.y, Math.atan2(sLastF.y - sPrevF.y, sLastF.x - sPrevF.x), normCol, 8.5);
+      }
+      if (sFirstN && sNextN && Math.hypot(sNextN.x - sFirstN.x, sNextN.y - sFirstN.y) > 1) {
+        drawArrowHead(ctx3d, sFirstN.x, sFirstN.y, Math.atan2(sFirstN.y - sNextN.y, sFirstN.x - sNextN.x), normCol, 8.5);
+      }
+      ctx3d.restore();
+
+      // Exact 3D right-angle corner at Foot proving Pcn hits Tooth -1 at 90 degrees
+      if (helicalPsiDeg > 1) {
+        const vBackN = { x: -Math.sin(aFoot) * cosP, y: Math.cos(aFoot) * cosP, z: -sinP };
+        const vToB   = { x:  Math.sin(aFoot) * sinP, y: -Math.cos(aFoot) * sinP, z: -cosP };
+        ctx3d.save(); ctx3d.globalAlpha = Math.max(0.45, aNorm);
+        draw3DRightAngle(Foot, vBackN, vToB, 5.5, COL.ink);
+        ctx3d.restore();
+
+        // Helix angle sector psi at A between Pc (+X) and Pcn (cosP, 0, sinP)
+        draw3DAngleSector(A, { x: 1, y: 0, z: 0 }, { x: cosP, y: 0, z: sinP }, 14, COL.orange, 'rgba(185, 28, 28, 0.24)');
+      }
+
+      // 7. On Diametral Pitch views (Pd / Pdn), also highlight Pitch Diameter d & teeth around circle
+      if (isDiaMode) {
+        const d1 = { x: -RP_3D, y: yC, z: 0 };
+        const d2 = { x:  RP_3D, y: yC, z: 0 };
+        ctx3d.save(); ctx3d.globalAlpha = aTrans;
+        draw3DArrow(d1, d2, COL.blue, isNormalFocus ? 1.8 : 2.5, true);
+        draw3DArrow(d2, d1, COL.blue, isNormalFocus ? 1.8 : 2.5, true);
+        for (let i = 0; i < Z_3D; i++) {
+          const sp = projectOrtho(cylPt(Math.PI / 2 + i * pitchAng, 0, RP_3D));
+          drawDot(ctx3d, sp.x, sp.y, COL.blue, isNormalFocus ? 2.2 : 3.2);
+        }
+        ctx3d.restore();
+      }
+
+      const sA = projectOrtho(A);
+      const sB = projectOrtho(B);
+      const sF = projectOrtho(Foot);
+      const sPcMid  = projectOrtho(cylPt(Math.PI / 2 - pitchAng * 0.5, 0));
+      const sPcnMid = projectOrtho(cylPt(Math.PI / 2 - (pcnArcLen * 0.5 * cosP) / RP_3D, pcnArcLen * 0.5 * sinP));
+      const sDiaMid = projectOrtho({ x: 0, y: yC, z: 0 });
+      const sTPlane = projectOrtho({ x: 46, y: yC + 86, z: 0 });
+      const sNPlane = projectOrtho(nSpan(40, 86));
+
+      drawDot(ctx3d, sA.x, sA.y, COL.ink, 4.4);
+      drawDot(ctx3d, sB.x, sB.y, COL.blue, isNormalFocus ? 3.4 : 4.6);
+      drawDot(ctx3d, sF.x, sF.y, normCol, isNormalFocus ? 4.8 : 3.4);
+
+      const normTint = isDiaMode ? COL.orangeTint : COL.emeraldTint;
+      const pills = [];
+      if (isDiaMode) {
+        pills.push({ a: aNorm,  x: sPcnMid.x + 12, y: sPcnMid.y + 18, t: 'Pdn \u00B7 Normal Density', c: COL.orange, al: 'left',   bg: COL.orangeTint, an: sPcnMid });
+        pills.push({ a: aTrans, x: sDiaMid.x,      y: sDiaMid.y + 20, t: 'd \u00B7 Pitch Diameter',   c: COL.blue,   al: 'center', bg: COL.blueTint,   an: sDiaMid });
+        pills.push({ a: aTrans, x: sPcMid.x,       y: sPcMid.y - 22,  t: 'Pc \u00B7 Pitch Circle Arc',c: COL.blue,   al: 'center', bg: COL.blueTint,   an: sPcMid });
+        pills.push({ a: aNorm * 0.85,  x: sNPlane.x + 10, y: sNPlane.y - 8, t: 'Normal Plane (90\u00B0)', c: COL.orange, al: 'left',  bg: COL.orangeTint, an: sNPlane });
+        pills.push({ a: aTrans * 0.85, x: sTPlane.x - 10, y: sTPlane.y - 8, t: 'Rotation Plane',          c: COL.blue,   al: 'right', bg: COL.blueTint,   an: sTPlane });
+      } else {
+        pills.push({ a: aNorm,  x: sPcnMid.x + 12, y: sPcnMid.y + 18, t: 'Pcn \u00B7 Normal Pitch',   c: normCol,  al: 'left',   bg: normTint,     an: sPcnMid });
+        pills.push({ a: aTrans, x: sPcMid.x,       y: sPcMid.y - 22,  t: 'Pc \u00B7 Pitch Circle Arc',c: COL.blue, al: 'center', bg: COL.blueTint, an: sPcMid });
+        pills.push({ a: aNorm * 0.85,  x: sNPlane.x + 10, y: sNPlane.y - 8, t: 'Normal Plane (90\u00B0)', c: normCol,  al: 'left',  bg: normTint,     an: sNPlane });
+        pills.push({ a: aTrans * 0.85, x: sTPlane.x - 10, y: sTPlane.y - 8, t: 'Rotation Plane',          c: COL.blue, al: 'right', bg: COL.blueTint, an: sTPlane });
+      }
+      pills.sort((p, q) => q.a - p.a);
+      pills.forEach((l) => drawFadedLabel(ctx3d, l.a, l.x, l.y, l.t, l.c, l.al, l.bg, l.an));
+      return;
+    }
     if (part.id === 'faceWidth') {
       const yRim = yC + RA_3D;
       const pB = projectOrtho({ x: 0, y: yRim, z: -F_HALF_3D });
@@ -2771,6 +3055,7 @@
     render2D: renderHelical2D,
     render3D: renderHelical3D,
     renderContextBar: renderHelicalContextBar,
+    isPart3D: isHelicalPart3D,
     _stats3d: HELICAL_3D_STATS,
   });
 })();
