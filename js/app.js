@@ -145,6 +145,8 @@ function buildGearSwitcher() {
     btn.addEventListener('click', () => {
       if (activeGearId === g.id) return;
       activeGearId = g.id;
+      sidebarScope = 'core';
+      modalScope = 'core';
       searchInput.value = '';
       buildGearSwitcher();
       buildSidebar();
@@ -553,6 +555,11 @@ function renderContextBar(part) {
   if (!part) {
     contextBar.classList.add('is-hidden');
     return;
+  }
+
+  const activeGear = getActiveGear();
+  if (activeGear && typeof activeGear.renderContextBar === 'function') {
+    if (activeGear.renderContextBar(part, contextBar)) return;
   }
 
   if (part.id === 'backlash') {
