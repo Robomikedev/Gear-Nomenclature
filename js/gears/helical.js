@@ -177,16 +177,19 @@
     {
       id: 'helixAngle', cat: 'angles', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&psi;', name: 'Helix Angle',
-      takeaway: 'The slant angle measured between the gear shaft axis and the helical tooth tangent on the pitch cylinder. On the unwrapped right triangle its tangent equals pitch circumference pi d divided by lead L.',
+      takeaway: 'The slant angle measured between the gear shaft axis and the helical tooth tangent on the pitch cylinder. Its tangent equals pitch circumference pi d divided by lead L, circular pitch Pc divided by axial pitch Px, or axial thrust load Wa divided by tangential load Wt.',
       terms: [
         { sym: '&psi;', def: 'Helix angle measured from shaft axis' },
         { sym: '&pi;d', def: 'Pitch circumference (opposite leg)', ref: 'pitchDia' },
         { sym: 'L', def: 'Helical lead (adjacent leg)', ref: 'lead' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust load along shaft', ref: 'axialForce' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>t</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
+      preset3d: 'threeQuarter',
     },
     {
       id: 'normalPressureAngle', cat: 'angles', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
@@ -459,6 +462,7 @@
   let circPitchView = '3d';     // '3d' (3D Plane + Arc) or '2d' (2D Flat) for Pc & Pcn
   let diaPitchView = 'sameDia'; // 'sameDia' | 'cut' | '3d' for Pd
   let normDiaPitchView = 'cut'; // 'cut' | '3d' for Pdn
+  let helixAngleView = '2d';    // '2d' (Lead Triangle) | '3d' (3D Loads) for psi
 
   const Z1 = 18;
   const Z2 = 14;
@@ -501,6 +505,7 @@
     if (CIRC_PITCH_IDS.includes(part.id)) return circPitchView === '3d';
     if (part.id === 'transverseDiametralPitch') return diaPitchView === '3d';
     if (part.id === 'normalDiametralPitch') return normDiaPitchView === '3d';
+    if (part.id === 'helixAngle') return helixAngleView === '3d';
     return part.mode === '3d';
   }
 
@@ -733,6 +738,55 @@
       };
       sPsi.addEventListener('input', (e) => setPsi(e.target.value));
       sPsi.addEventListener('change', (e) => setPsi(e.target.value));
+      return true;
+    }
+
+    if (part.id === 'helixAngle') {
+      bar.classList.remove('is-hidden');
+      const in3D = helixAngleView === '3d';
+      const curPsi = Math.max(8, Math.min(45, helicalPsiDeg));
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          <div class="seg-group" role="group" aria-label="Helix angle view">
+            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-ha-mode="2d">Lead Triangle</button>
+            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-ha-mode="3d">3D Loads</button>
+          </div>
+          ${in3D ? presetButtonsHtml() : ''}
+          <div class="ctx-slider-panel">
+            <span class="ctx-label">&psi; = <span id="hHaPsiRead">${curPsi.toFixed(1)}</span>&deg;</span>
+            <input type="range" min="8" max="45" step="0.5" value="${curPsi}" class="flat-range" id="hHaPsiSlider" />
+          </div>
+          ${!in3D ? `
+            <div class="seg-group">
+              <button type="button" class="seg-btn ${Math.abs(curPsi - 15) < 0.2 ? 'active' : ''}" data-ha-snap="15">15&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(curPsi - 25) < 0.2 ? 'active' : ''}" data-ha-snap="25">25&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(curPsi - 40) < 0.2 ? 'active' : ''}" data-ha-snap="40">40&deg;</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      bar.querySelectorAll('[data-ha-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const next = b.dataset.haMode === '3d' ? '3d' : '2d';
+          if (helixAngleView === next) return;
+          helixAngleView = next;
+          if (typeof refreshView === 'function') refreshView(part, next === '3d');
+          else renderHelicalContextBar(part, bar, refreshView);
+        });
+      });
+      if (in3D) bindPresetButtons(bar, part, refreshView);
+      const slider = document.getElementById('hHaPsiSlider');
+      const readout = document.getElementById('hHaPsiRead');
+      const snaps = bar.querySelectorAll('[data-ha-snap]');
+      const setPsi = (v) => {
+        helicalPsiDeg = Math.max(8, Math.min(45, parseFloat(v)));
+        slider.value = String(helicalPsiDeg);
+        readout.textContent = helicalPsiDeg.toFixed(1);
+        snaps.forEach((btn) => btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.haSnap) - helicalPsiDeg) < 0.2));
+      };
+      slider.addEventListener('input', (e) => setPsi(e.target.value));
+      slider.addEventListener('change', (e) => setPsi(e.target.value));
+      snaps.forEach((btn) => btn.addEventListener('click', () => setPsi(btn.dataset.haSnap)));
       return true;
     }
 
@@ -2825,7 +2879,7 @@
   function renderHelical3D(part) {
     resetLabelLayout();
     const isPitch3D = PITCH_3D_IDS.includes(part.id);
-    const isPrism = PRISM_IDS.includes(part.id);
+    const isPrism = PRISM_IDS.includes(part.id) || part.id === 'helixAngle';
     const isHerringbone = part.id === 'herringboneGear';
     const yC = isPrism ? Y_PRISM_GEAR : Y_GEAR_3D;
     const solid = getCachedHelicalSolid(helicalPsiDeg, isHerringbone, yC);
@@ -3208,6 +3262,7 @@
       tangentialForce:         { Wt: 1.00, Wa: 0.28, Wr: 0.28, Wp: 0.42, Wtr: 0.24, Wn: 0.45, psi: 0.34, phit: 0.24, phin: 0.34 },
       radialForce:             { Wt: 0.46, Wa: 0.24, Wr: 1.00, Wp: 0.28, Wtr: 0.46, Wn: 0.46, psi: 0.24, phit: 0.62, phin: 0.46 },
       axialForce:              { Wt: 0.58, Wa: 1.00, Wr: 0.24, Wp: 0.78, Wtr: 0.22, Wn: 0.28, psi: 1.00, phit: 0.24, phin: 0.24 },
+      helixAngle:              { Wt: 1.00, Wa: 1.00, Wr: 0.24, Wp: 0.78, Wtr: 0.22, Wn: 0.24, psi: 1.00, phit: 0.24, phin: 0.24 },
       normalForce:             { Wt: 0.68, Wa: 0.68, Wr: 0.68, Wp: 0.42, Wtr: 0.24, Wn: 1.00, psi: 0.42, phit: 0.30, phin: 0.55 },
     };
     const F = PRISM_FOCUS[part.id] || PRISM_FOCUS.normalForce;
