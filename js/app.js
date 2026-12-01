@@ -31,6 +31,108 @@ function getActiveGear() {
   return window.GEAR_REGISTRY.get(activeGearId);
 }
 
+const APP_STATE_STORAGE_KEY = 'gear_nomenclature_state_v1';
+const MAX_NAV_HISTORY = 50;
+
+function saveAppState() {
+  const payload = {
+    gearId: activeGearId,
+    partId: selectedId,
+    formulaStd,
+    sidebarScope,
+  };
+  try {
+    window.localStorage.setItem(APP_STATE_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {}
+
+  const nextHash = selectedId
+    ? `#${encodeURIComponent(activeGearId)}/${encodeURIComponent(selectedId)}`
+    : `#${encodeURIComponent(activeGearId)}`;
+  if (window.location.hash !== nextHash) {
+    try {
+      window.history.replaceState(null, '', nextHash);
+    } catch (_) {
+      try {
+        window.location.replace(nextHash);
+      } catch (__) {}
+    }
+  }
+}
+
+function loadSavedAppState() {
+  let gearId = null;
+  let partId = null;
+  let savedStd = null;
+  let savedScope = null;
+
+  try {
+    const raw = window.localStorage.getItem(APP_STATE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        if (typeof parsed.gearId === 'string') gearId = parsed.gearId;
+        if (typeof parsed.partId === 'string') partId = parsed.partId;
+        if (parsed.formulaStd === '14_5' || parsed.formulaStd === '20_25') savedStd = parsed.formulaStd;
+        if (parsed.sidebarScope === 'all' || parsed.sidebarScope === 'core') savedScope = parsed.sidebarScope;
+      }
+    }
+  } catch (_) {}
+
+  const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+  if (rawHash) {
+    const segs = rawHash.split('/').map((s) => {
+      try { return decodeURIComponent(s); } catch (_) { return s; }
+    });
+    const hashGear = window.GEAR_REGISTRY.list().find((g) => g.id === segs[0]);
+    if (hashGear) {
+      gearId = hashGear.id;
+      partId = segs[1] && hashGear.parts.some((p) => p.id === segs[1]) ? segs[1] : null;
+    }
+  }
+
+  const allGears = window.GEAR_REGISTRY.list();
+  const validGear = gearId ? allGears.find((g) => g.id === gearId) : null;
+  if (!validGear) {
+    return { gearId: activeGearId, partId: null, formulaStd: savedStd, sidebarScope: savedScope };
+  }
+  const validPart = partId && validGear.parts.some((p) => p.id === partId) ? partId : null;
+  return { gearId: validGear.id, partId: validPart, formulaStd: savedStd, sidebarScope: savedScope };
+}
+
+function pushNavHistory(gearId, partId) {
+  const prev = navHistory.length ? navHistory[navHistory.length - 1] : null;
+  if (prev && prev.gearId === gearId && prev.partId === partId) return;
+  navHistory.push({ gearId, partId: partId || null });
+  if (navHistory.length > MAX_NAV_HISTORY) navHistory.shift();
+}
+
+function getHistoryLabel(entry) {
+  if (!entry) return 'Previous';
+  const g = window.GEAR_REGISTRY.list().find((item) => item.id === entry.gearId);
+  if (!g) return 'Previous';
+  if (!entry.partId) {
+    return entry.gearId !== activeGearId ? `${g.name} Overview` : 'Overview';
+  }
+  const p = g.parts.find((item) => item.id === entry.partId);
+  if (!p) return 'Previous';
+  return entry.gearId !== activeGearId ? `${g.name} \u00B7 ${p.name}` : p.name;
+}
+
+function goBackHistory() {
+  if (!navHistory.length) return;
+  const prev = navHistory.pop();
+  const targetGear = window.GEAR_REGISTRY.list().find((g) => g.id === prev.gearId);
+  if (targetGear && targetGear.id !== activeGearId) {
+    activeGearId = targetGear.id;
+    sidebarScope = 'core';
+    modalScope = 'core';
+    searchInput.value = '';
+    buildGearSwitcher();
+    buildSidebar();
+  }
+  selectPart(prev.partId || null, { recordHistory: false });
+}
+
 function updatePlayButton() {
   btnPlayPause.innerHTML = isPlaying ? '&#10074;&#10074; Pause' : '&#9654; Play';
   btnPlayPause.classList.toggle('is-active', !isPlaying);
@@ -134,6 +236,18 @@ window.addEventListener('keydown', (e) => {
   if (active === searchInput) return;
   if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return;
 
+  if (
+    ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') ||
+    (e.altKey && !e.ctrlKey && !e.metaKey && e.key === 'ArrowLeft')
+  ) {
+    if (active && active.tagName === 'INPUT' && active.type !== 'range') return;
+    if (navHistory.length > 0) {
+      e.preventDefault();
+      goBackHistory();
+    }
+    return;
+  }
+
   if (e.code === 'Space' || e.key === ' ') {
     if (active && active.tagName === 'INPUT' && active.type !== 'range') return;
     e.preventDefault();
@@ -168,13 +282,14 @@ function buildGearSwitcher() {
     btn.textContent = g.name;
     btn.addEventListener('click', () => {
       if (activeGearId === g.id) return;
+      pushNavHistory(activeGearId, selectedId);
       activeGearId = g.id;
       sidebarScope = 'core';
       modalScope = 'core';
       searchInput.value = '';
       buildGearSwitcher();
       buildSidebar();
-      selectPart(null);
+      selectPart(null, { recordHistory: false });
     });
     gearTypeGroup.appendChild(btn);
   });
@@ -213,6 +328,7 @@ function setFormulaStd(nextStd, triggerPulse = false) {
     activeAlphaDeg = formulaStd === '14_5' ? 14.5 : 20;
   }
   updateScopeButtons();
+  saveAppState();
   renderFormulaPane(part, triggerPulse);
   if (formulaModal && !formulaModal.classList.contains('is-hidden')) {
     renderFormulaModal();
@@ -339,6 +455,7 @@ if (btnScopeCore) {
     sidebarScope = 'core';
     searchInput.value = '';
     buildSidebar();
+    saveAppState();
   });
 }
 
@@ -347,6 +464,7 @@ if (btnScopeAll) {
     if (sidebarScope === 'all') return;
     sidebarScope = 'all';
     buildSidebar();
+    saveAppState();
   });
 }
 
@@ -526,7 +644,17 @@ function renderFormulaPane(part, triggerPulse = false) {
       </div>`
     : '';
 
+  const prevEntry = navHistory.length ? navHistory[navHistory.length - 1] : null;
+  const backBtnHtml = prevEntry
+    ? `<button type="button" class="fp-back-btn" id="btnFormulaBack" title="Go back to previous page (Ctrl+Z)">
+        <span class="fp-back-arrow" aria-hidden="true">&larr;</span>
+        <span class="fp-back-text">Back to ${getHistoryLabel(prevEntry)}</span>
+        <kbd class="fp-kbd">Ctrl+Z</kbd>
+      </button>`
+    : '';
+
   formulaPane.innerHTML = `
+    ${backBtnHtml}
     <div class="fp-header">
       <div class="fp-header-top">
         <span class="fp-tag" style="background:${accent}">FORMULA</span>
@@ -540,6 +668,11 @@ function renderFormulaPane(part, triggerPulse = false) {
     <p class="fp-desc">${descText}</p>
     ${termsHtml}
   `;
+
+  const backBtn = document.getElementById('btnFormulaBack');
+  if (backBtn) {
+    backBtn.addEventListener('click', goBackHistory);
+  }
 
   formulaPane.querySelectorAll('[data-fp-std]').forEach((btn) => {
     btn.addEventListener('click', () => setFormulaStd(btn.dataset.fpStd, true));
@@ -729,14 +862,21 @@ function renderContextBar(part) {
   contextBar.classList.add('is-hidden');
 }
 
-function selectPart(id) {
+function selectPart(id, opts = {}) {
+  const { recordHistory = true, skipScroll = false, instantCam = false } = opts;
   const gear = getActiveGear();
-  selectedId = id;
-  const part = id && gear ? gear.parts.find((p) => p.id === id) : null;
+  const nextId = id || null;
+
+  if (recordHistory && nextId !== selectedId) {
+    pushNavHistory(activeGearId, selectedId);
+  }
+
+  selectedId = nextId;
+  const part = selectedId && gear ? gear.parts.find((p) => p.id === selectedId) : null;
   const is3D = isPart3D(gear, part);
   const isStackedLayout = window.innerWidth <= 1080;
 
-  if (id && !sidebarBtns.has(id)) {
+  if (selectedId && !sidebarBtns.has(selectedId)) {
     sidebarScope = 'all';
     searchInput.value = '';
     buildSidebar();
@@ -748,9 +888,9 @@ function selectPart(id) {
   canvas3d.classList.toggle('is-hidden', !is3D);
 
   sidebarBtns.forEach((btn, key) => {
-    const active = key === id;
+    const active = key === selectedId;
     btn.classList.toggle('active', active);
-    if (active && !isStackedLayout) {
+    if (active && !isStackedLayout && !skipScroll) {
       btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });
@@ -771,10 +911,19 @@ function selectPart(id) {
     targetPitch3D = PRESETS_3D[preset].pitch;
   }
 
-  renderFormulaPane(part, true);
-  renderContextBar(part);
+  if (instantCam) {
+    cam.x = targetCam.x;
+    cam.y = targetCam.y;
+    cam.z = targetCam.z;
+    yaw3D = targetYaw3D;
+    pitch3D = targetPitch3D;
+  }
 
-  if (isStackedLayout) {
+  renderFormulaPane(part, !instantCam);
+  renderContextBar(part);
+  saveAppState();
+
+  if (isStackedLayout && !skipScroll) {
     if (document.activeElement === searchInput) searchInput.blur();
     const rect = canvasStage.getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > window.innerHeight) {
@@ -782,7 +931,6 @@ function selectPart(id) {
     }
   }
 }
-
 // 3D Drag-to-Orbit Pointer Handlers (Touch & WebView Safe)
 let orbitPointerId = null;
 
@@ -875,9 +1023,15 @@ const appVersionEl = document.getElementById('appVersion');
 if (appVersionEl && window.APP_VERSION) {
   appVersionEl.textContent = window.APP_VERSION;
 }
+
+const restored = loadSavedAppState();
+if (restored.gearId) activeGearId = restored.gearId;
+if (restored.formulaStd) formulaStd = restored.formulaStd;
+if (restored.sidebarScope) sidebarScope = restored.sidebarScope;
+
 buildGearSwitcher();
 buildSidebar();
-renderFormulaPane(null, false);
+selectPart(restored.partId, { recordHistory: false, skipScroll: true, instantCam: true });
 updatePlayButton();
 updateScrubberUI();
 requestAnimationFrame(tick);

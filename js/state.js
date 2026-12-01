@@ -75,6 +75,7 @@ let isOrbiting3D = false;
 let orbitStart = { x: 0, y: 0, yaw: 0, pitch: 0 };
 
 const sidebarBtns = new Map();
+const navHistory = [];
 
 // =============================================================================
 // HIGH-DPI RESPONSIVE CANVAS SIZING
