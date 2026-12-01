@@ -3,6 +3,30 @@
 // =============================================================================
 // 1. PLAYBACK, SCRUBBER, KEYBOARD & GEAR SWITCHER CONTROLS
 // =============================================================================
+function isPart3D(gear, part) {
+  if (!part) return false;
+  if (gear && typeof gear.isPart3D === 'function') return Boolean(gear.isPart3D(part));
+  return part.mode === '3d';
+}
+
+function syncPartViewport(part, resetPreset = false) {
+  const gear = getActiveGear();
+  const is3D = isPart3D(gear, part);
+  canvas2d.classList.toggle('is-hidden', is3D);
+  canvas3d.classList.toggle('is-hidden', !is3D);
+  if (is3D && resetPreset && part) {
+    const preset = part.preset3d || 'threeQuarter';
+    activePreset3D = preset;
+    targetYaw3D = PRESETS_3D[preset].yaw;
+    targetPitch3D = PRESETS_3D[preset].pitch;
+  } else if (!is3D && part && part.cam) {
+    targetCam.x = part.cam.x;
+    targetCam.y = part.cam.y;
+    targetCam.z = part.cam.z;
+  }
+  renderContextBar(part);
+}
+
 function getActiveGear() {
   return window.GEAR_REGISTRY.get(activeGearId);
 }
@@ -559,7 +583,7 @@ function renderContextBar(part) {
 
   const activeGear = getActiveGear();
   if (activeGear && typeof activeGear.renderContextBar === 'function') {
-    if (activeGear.renderContextBar(part, contextBar)) return;
+    if (activeGear.renderContextBar(part, contextBar, syncPartViewport)) return;
   }
 
   if (part.id === 'backlash') {
@@ -709,7 +733,7 @@ function selectPart(id) {
   const gear = getActiveGear();
   selectedId = id;
   const part = id && gear ? gear.parts.find((p) => p.id === id) : null;
-  const is3D = Boolean(part && part.mode === '3d');
+  const is3D = isPart3D(gear, part);
   const isStackedLayout = window.innerWidth <= 1080;
 
   if (id && !sidebarBtns.has(id)) {
@@ -736,7 +760,7 @@ function selectPart(id) {
     targetCam.x = defCam.x;
     targetCam.y = defCam.y;
     targetCam.z = defCam.z;
-  } else if (part.mode === '2d' && part.cam) {
+  } else if (!is3D && part.cam) {
     targetCam.x = part.cam.x;
     targetCam.y = part.cam.y;
     targetCam.z = part.cam.z;
@@ -826,7 +850,7 @@ function tick(ts) {
   const part = selectedId && gear ? gear.parts.find((p) => p.id === selectedId) : null;
 
   if (gear) {
-    if (part && part.mode === '3d') {
+    if (isPart3D(gear, part)) {
       ctx3d.save();
       ctx3d.scale(dpr, dpr);
       ctx3d.fillStyle = '#FFFFFF';
