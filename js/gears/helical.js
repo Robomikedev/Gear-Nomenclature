@@ -2209,50 +2209,62 @@
     const tanP = Math.tan(psiRad);
     const isNarrow = viewW < 460;
     const cx = viewW * 0.5;
-    const cy = viewH * 0.52;
+    const cy = viewH * 0.56;
 
-    // Tie circular pitch ptPx to faceH so overlap ratio mF = (F tan psi) / Pc is viewport-independent
-    const faceH = Math.min(viewH * 0.42, isNarrow ? 112 : 148);
-    const gearHalfW = Math.min(viewW * 0.31, isNarrow ? 112 : 162);
+    // Viewport-independent tooth proportions: mF = F / Px = (F tan psi) / Pc
+    const faceH = Math.min(viewH * 0.36, isNarrow ? 98 : 142);
+    const gearHalfW = Math.min(viewW * (isNarrow ? 0.25 : 0.29), isNarrow ? 88 : 154);
     const yTop = cy - faceH * 0.5;
     const yBot = cy + faceH * 0.5;
     const ptPx = faceH * 0.44;
     const shiftX = faceH * tanP;
-    const pxPx = ptPx / Math.max(0.10, tanP);
+    const pxPx = ptPx / Math.max(0.08, tanP);
     const mF = shiftX / ptPx;
     const ok = mF >= 1.0;
 
-    // Anchor highlighted tooth k = -1 cleanly at x0 on the bottom face edge
-    const x0 = cx - ptPx;
-    const xNext = cx;
+    // Tooth 1 starts at A(x0, yBot) -> D(x0 + shiftX, yTop)
+    // Tooth 2 starts at B(xNext, yBot) = (x0 + ptPx, yBot)
+    // Vertical axial line at x = xNext intersects Tooth 1 at C(xNext, yBot - pxPx)
+    const x0 = cx - ptPx * 0.95;
+    const xNext = x0 + ptPx;
     const xAdv = x0 + shiftX;
+    const yC = yBot - pxPx;
+    const maxExtAbove = isNarrow ? 18 : 26;
+    const yCVis = Math.max(yTop - maxExtAbove, yC);
+    const pxClipped = yC < yTop - maxExtAbove;
+
+    const xDimL = cx - gearHalfW - (isNarrow ? 12 : 18);
+    const xDimR = cx + gearHalfW + (isNarrow ? 12 : 18);
+    const toothCol = ok ? COL.emerald : COL.orange;
 
     ctx2d.save();
-    ctx2d.fillStyle = ok ? 'rgba(15, 118, 110, 0.06)' : 'rgba(185, 28, 28, 0.06)';
+    // Gear face body
+    ctx2d.fillStyle = ok ? 'rgba(15, 118, 110, 0.05)' : 'rgba(185, 28, 28, 0.05)';
     ctx2d.fillRect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
 
-    // Clip slanted tooth lines to gear face rectangle
+    // Clip slanted teeth and shaded triangle cleanly inside gear face
     ctx2d.save();
     ctx2d.beginPath();
     ctx2d.rect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
     ctx2d.clip();
 
-    // Shade the active tooth-advance right triangle: vertical = F, horizontal = F tan(psi)
+    // Shade Tooth 1 advance triangle: vertical = F, horizontal = F tan(psi)
     ctx2d.beginPath();
     ctx2d.moveTo(x0, yBot);
     ctx2d.lineTo(x0, yTop);
     ctx2d.lineTo(xAdv, yTop);
     ctx2d.closePath();
-    ctx2d.fillStyle = ok ? 'rgba(15, 118, 110, 0.14)' : 'rgba(185, 28, 28, 0.14)';
+    ctx2d.fillStyle = ok ? 'rgba(15, 118, 110, 0.13)' : 'rgba(185, 28, 28, 0.13)';
     ctx2d.fill();
 
+    // Draw slanted parallel helical teeth
     for (let k = -6; k <= 6; k++) {
-      const xb = cx + k * ptPx;
+      const xb = x0 + k * ptPx;
       const xt = xb + shiftX;
-      const isPrimary = k === -1;
-      const isNext = k === 0;
-      ctx2d.strokeStyle = isPrimary ? (ok ? COL.emerald : COL.orange) : isNext ? COL.ink : COL.gray500;
-      ctx2d.lineWidth = isPrimary ? 2.8 : isNext ? 2.2 : 1.25;
+      const isTooth1 = k === 0;
+      const isTooth2 = k === 1;
+      ctx2d.strokeStyle = isTooth1 ? toothCol : isTooth2 ? COL.ink : COL.gray500;
+      ctx2d.lineWidth = isTooth1 ? 2.7 : isTooth2 ? 2.2 : 1.2;
       ctx2d.beginPath();
       ctx2d.moveTo(xb, yBot);
       ctx2d.lineTo(xt, yTop);
@@ -2260,59 +2272,89 @@
     }
     ctx2d.restore();
 
+    // If mF < 1 (Px > F), extend Tooth 1 dashed past yTop so viewer sees why Px exceeds F
+    if (!ok) {
+      const extRise = yTop - yCVis;
+      const xExtEnd = xAdv + extRise * tanP;
+      ctx2d.strokeStyle = toothCol;
+      ctx2d.lineWidth = 1.6;
+      ctx2d.setLineDash([4, 3]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(xAdv, yTop);
+      ctx2d.lineTo(xExtEnd, yCVis);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+    }
+
     // Gear face outline
     ctx2d.strokeStyle = COL.ink;
     ctx2d.lineWidth = 1.6;
     ctx2d.strokeRect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
 
-    // Dashed vertical reference line dropped straight from active tooth start x0
+    // Dashed vertical reference line for F tan(psi) at x0
     ctx2d.strokeStyle = COL.amber;
-    ctx2d.lineWidth = 1.4;
+    ctx2d.lineWidth = 1.35;
     ctx2d.setLineDash([4, 3]);
     ctx2d.beginPath();
     ctx2d.moveTo(x0, yBot);
     ctx2d.lineTo(x0, yTop);
     ctx2d.stroke();
 
-    // Dashed horizontal guide showing where one axial pitch Px reaches from bottom edge
-    const pxShow = Math.min(faceH * 1.18, pxPx);
-    const yPxTop = yBot - pxShow;
-    const xDimL = cx - gearHalfW - (isNarrow ? 12 : 18);
-    const xDimR = cx + gearHalfW + (isNarrow ? 12 : 18);
+    // Horizontal dashed projection lines from Point C (Tooth 1) & Point B (Tooth 2) to right Px bracket
     ctx2d.strokeStyle = COL.violet;
-    ctx2d.lineWidth = 1.1;
+    ctx2d.lineWidth = 1.15;
     ctx2d.beginPath();
-    ctx2d.moveTo(cx + gearHalfW, yPxTop);
-    ctx2d.lineTo(xDimR + 5, yPxTop);
-    ctx2d.moveTo(cx + gearHalfW, yBot);
+    ctx2d.moveTo(xNext, yCVis);
+    ctx2d.lineTo(xDimR + 5, yCVis);
+    ctx2d.moveTo(xNext, yBot);
     ctx2d.lineTo(xDimR + 5, yBot);
     ctx2d.stroke();
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    drawRightAngleMark(ctx2d, x0, yTop, 1, 0, 0, 1, 9, COL.ink);
+    // Right-angle marks: top-left (F vs F tan psi) & bottom-right on Tooth 2 (Pc vs Px)
+    drawRightAngleMark(ctx2d, x0, yTop, 1, 0, 0, 1, 8, COL.ink);
+    drawRightAngleMark(ctx2d, xNext, yBot, -1, 0, 0, -1, 8, COL.violet);
 
-    // Dimension vectors: F (left), Px (right), F tan(psi) advance (top), Pc (bottom)
+    // Point-to-point Axial Pitch vector directly between Tooth 2 (B) and Tooth 1 (C) along shaft axis
+    drawVector(ctx2d, xNext, yBot, xNext, yCVis, COL.violet, 2.2, !pxClipped, !ok);
+
+    // Exterior dimension brackets (all strictly outside the gear face)
     drawVector(ctx2d, xDimL, yTop, xDimL, yBot, COL.blue, 2.2, true);
-    drawVector(ctx2d, xDimR, yBot, xDimR, yPxTop, COL.violet, 2.2, true);
+    drawVector(ctx2d, xDimR, yBot, xDimR, yCVis, COL.violet, 2.2, !pxClipped);
 
     const xAdvClamp = Math.min(cx + gearHalfW, xAdv);
-    drawVector(ctx2d, x0, yTop - 11, xAdvClamp, yTop - 11, COL.amber, 2.2, true);
-    drawVector(ctx2d, x0, yBot + 12, xNext, yBot + 12, COL.ink, 2.0, true);
+    const yAdvArrow = yTop - (isNarrow ? 11 : 13);
+    const yPcArrow = yBot + (isNarrow ? 11 : 14);
+    drawVector(ctx2d, x0, yAdvArrow, xAdvClamp, yAdvArrow, COL.amber, 2.2, true);
+    drawVector(ctx2d, x0, yPcArrow, xNext, yPcArrow, COL.ink, 2.0, true);
 
-    drawDot(ctx2d, x0, yBot, ok ? COL.emerald : COL.orange, 4.0);
-    drawDot(ctx2d, xAdvClamp, yTop, ok ? COL.emerald : COL.orange, 4.0);
-    drawDot(ctx2d, xNext, yBot, COL.ink, 3.6);
+    // Anchor dots highlighting the exact tooth-to-tooth points
+    drawDot(ctx2d, x0, yBot, toothCol, 4.0);
+    drawDot(ctx2d, xAdvClamp, yTop, toothCol, 4.0);
+    drawDot(ctx2d, xNext, yBot, COL.violet, 4.2);
+    if (!pxClipped) {
+      drawDot(ctx2d, xNext, yCVis, COL.violet, 4.2);
+    }
 
+    // Unobstructed exterior labels (generous vertical spacing so no pill ever enters the gear face)
     const statusCol = ok ? COL.emerald : COL.orange;
     const statusTint = ok ? COL.emeraldTint : COL.orangeTint;
-    const statusText = ok ? 'mF ≥ 1 · Continuous Overlap' : 'mF < 1 · Low Overlap';
+    const statusText = ok ? 'mF \u2265 1 \u00B7 Continuous Overlap' : 'mF < 1 \u00B7 Low Overlap';
 
-    drawLabelPill(ctx2d, cx, yTop - 36, statusText, statusCol, 'center', statusTint);
-    drawLabelPill(ctx2d, (x0 + xAdvClamp) * 0.5, yTop - 16, 'F tan(ψ)', COL.amber, 'center', COL.amberTint);
-    drawLabelPill(ctx2d, xDimL - 8, cy, 'F · Face Width', COL.blue, 'right', COL.blueTint, { x: xDimL, y: cy });
-    drawLabelPill(ctx2d, xDimR + 8, (yBot + yPxTop) * 0.5, 'Px · Axial Pitch', COL.violet, 'left', COL.violetTint, { x: xDimR, y: (yBot + yPxTop) * 0.5 });
-    drawLabelPill(ctx2d, (x0 + xNext) * 0.5, yBot + 30, 'Pc · Circular Pitch', COL.ink, 'center', '#FFFFFF', { x: (x0 + xNext) * 0.5, y: yBot + 12 });
+    const yStatus = Math.max(isNarrow ? 15 : 20, yTop - (isNarrow ? 64 : 80));
+    const yAdvPill = Math.min(yTop - (isNarrow ? 26 : 33), yCVis - (isNarrow ? 14 : 18));
+    const xAdvMid = !ok ? x0 + (xAdvClamp - x0) * 0.35 : (x0 + xAdvClamp) * 0.5;
+    const yPcPill = Math.min(viewH - (isNarrow ? 15 : 18), yBot + (isNarrow ? 30 : 36));
+    const pxLbl = isNarrow ? (pxClipped ? 'Px > F' : 'Px') : (pxClipped ? 'Px > F \u00B7 Axial Pitch' : 'Px \u00B7 Axial Pitch');
+    const fLbl = isNarrow ? 'F' : 'F \u00B7 Face Width';
+    const pcLbl = isNarrow ? 'Pc' : 'Pc \u00B7 Circular Pitch';
+
+    drawLabelPill(ctx2d, cx, yStatus, statusText, statusCol, 'center', statusTint);
+    drawLabelPill(ctx2d, xAdvMid, yAdvPill, 'F tan(\u03C8)', COL.amber, 'center', COL.amberTint, { x: (x0 + xAdvClamp) * 0.5, y: yAdvArrow });
+    drawLabelPill(ctx2d, xDimL - 8, cy, fLbl, COL.blue, 'right', COL.blueTint, { x: xDimL, y: cy });
+    drawLabelPill(ctx2d, xDimR + 8, (yBot + yCVis) * 0.5, pxLbl, COL.violet, 'left', COL.violetTint, { x: xDimR, y: (yBot + yCVis) * 0.5 });
+    drawLabelPill(ctx2d, (x0 + xNext) * 0.5, yPcPill, pcLbl, COL.ink, 'center', '#FFFFFF', { x: (x0 + xNext) * 0.5, y: yPcArrow });
   }
 
   function renderHandOfHelix2D() {

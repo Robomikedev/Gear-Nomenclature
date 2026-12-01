@@ -149,7 +149,6 @@ function goBackWhere() {
     activeGearId = targetGear.id;
     sidebarScope = 'core';
     modalScope = 'core';
-    searchInput.value = '';
     buildGearSwitcher();
     buildSidebar();
   }
@@ -172,7 +171,6 @@ function goBackHistory() {
     activeGearId = targetGear.id;
     sidebarScope = 'core';
     modalScope = 'core';
-    searchInput.value = '';
     buildGearSwitcher();
     buildSidebar();
   }
@@ -342,7 +340,6 @@ function buildGearSwitcher() {
       activeGearId = g.id;
       sidebarScope = 'core';
       modalScope = 'core';
-      searchInput.value = '';
       buildGearSwitcher();
       buildSidebar();
       selectPart(null, { recordHistory: false });
