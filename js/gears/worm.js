@@ -780,7 +780,7 @@
     if (align === 'left') rx = sx;
     if (align === 'right') rx = sx - w;
     let ry = sy - h / 2;
-    const topPad = window.innerWidth > 720 && contextBar && !contextBar.classList.contains('is-hidden') ? 44 : 8;
+    const topPad = 8;
     rx = Math.max(8, Math.min(viewW - w - 8, rx));
     ry = Math.max(topPad, Math.min(viewH - h - 8, ry));
 
@@ -1199,7 +1199,7 @@
       drawDot(ctx2d, oW.x, oW.y, COL.ink, 4.6);
       drawDot(ctx2d, pArc.x, pArc.y, COL.violet, 4.8);
       drawDot(ctx2d, pPitchW.x, pPitchW.y, COL.blue, 3.8);
-      drawLabelPill(ctx2d, pArc.x + 14, pArc.y + 8, 'Rt = Dw/2 - a (Throat Radius)', COL.violet, 'left', COL.violetTint);
+      drawLabelPill(ctx2d, pArc.x + 14, pArc.y + 8, 'Rt \u00B7 Throat Radius', COL.violet, 'left', COL.violetTint);
       drawLabelPill(ctx2d, oW.x + 14, oW.y - 18, 'Ow \u00B7 Worm Shaft Center', COL.ink, 'left', COL.gray100);
       drawLabelPill(ctx2d, pRootW.x - 16, pRootW.y + 20, 'Worm Pitch Circle (Dw)', COL.blue, 'right', COL.blueTint);
     }
@@ -1209,7 +1209,7 @@
     const lamRad = (wormLeadDeg * Math.PI) / 180;
     const psiDeg = 90 - wormLeadDeg;
     const cx = viewW * 0.5;
-    const topSafe = window.innerWidth > 720 ? 64 : 26;
+    const topSafe = 18;
     const padX = Math.min(viewW * 0.14, 72);
     const maxBase = Math.min(viewW - padX * 2, 320);
     const maxH = Math.min(viewH - topSafe - 86, 200);
@@ -1289,7 +1289,7 @@
   function renderHelixAngle2D() {
     const lamRad = (wormLeadDeg * Math.PI) / 180;
     const psiDeg = 90 - wormLeadDeg;
-    const topSafe = window.innerWidth > 720 ? 64 : 26;
+    const topSafe = 18;
     const padX = Math.min(viewW * 0.14, 72);
     const maxBase = Math.min(viewW - padX * 2, 310);
     const maxH = Math.min(viewH - topSafe - 96, 195);
@@ -1370,7 +1370,7 @@
     const lamRad = (wormLeadDeg * Math.PI) / 180;
     const cosL = Math.cos(lamRad);
     const sinL = Math.sin(lamRad);
-    const topSafe = window.innerWidth > 720 ? 64 : 24;
+    const topSafe = 18;
     const cx = viewW * 0.5;
     const cy = topSafe + (viewH - topSafe) * 0.50;
 
@@ -1529,7 +1529,7 @@
     const phiNRad = Math.atan(Math.tan(phiXRad) * Math.cos(lamRad));
     const phiNDeg = (phiNRad * 180) / Math.PI;
 
-    const topSafe = window.innerWidth > 720 ? 64 : 20;
+    const topSafe = 18;
     const availH = Math.max(180, viewH - topSafe - 16);
     const upperH = availH * 0.58;
     const lowerY0 = topSafe + upperH + 10;
@@ -1678,7 +1678,7 @@
     // Exact Velocity Right Triangle at Mesh Contact Point:
     // Adjacent = Vw (Worm Pitch Velocity), Opposite = Vg (Gear Pitch Velocity), Hypotenuse = Vs = Vw / cos(lambda)
     const lamRad = (wormLeadDeg * Math.PI) / 180;
-    const topSafe = window.innerWidth > 720 ? 64 : 26;
+    const topSafe = 18;
     const padX = Math.min(viewW * 0.14, 72);
     const maxBase = Math.min(viewW - padX * 2, 310);
     const maxH = Math.min(viewH - topSafe - 88, 195);
@@ -1748,7 +1748,7 @@
 
     if (part.id === 'selfLocking') {
       const cx = viewW * 0.5;
-      const topSafe = window.innerWidth > 720 ? 66 : 26;
+      const topSafe = 18;
       const baseW = Math.min(viewW * 0.66, 310);
       const x0 = cx - baseW * 0.5 - 10;
       const x1 = x0 + baseW;
@@ -1827,7 +1827,7 @@
     // Efficiency curve vs Lead Angle (0..45 deg)
     const padL = 56;
     const padR = 26;
-    const padT = window.innerWidth > 720 ? 70 : 34;
+    const padT = 26;
     const padB = 52;
     const gW = Math.max(140, viewW - padL - padR);
     const gH = Math.max(120, viewH - padT - padB);
@@ -3290,7 +3290,7 @@
         drawVector(ctx3d, dTop.x, dTop.y, dBot.x, dBot.y, COL.orange, 2.5, true);
         drawDot(ctx3d, pTop.x, pTop.y, COL.orange, 4.6);
         drawDot(ctx3d, pBot.x, pBot.y, COL.orange, 4.6);
-        drawLabelPill(ctx3d, dTop.x - 10, (dTop.y + dBot.y) * 0.5, 'Dt \u00B7 Throat Diameter (Center Dip)', COL.orange, 'right', COL.orangeTint);
+        drawLabelPill(ctx3d, dTop.x - 10, (dTop.y + dBot.y) * 0.5, 'Dt \u00B7 Throat Dia.', COL.orange, 'right', COL.orangeTint);
         return;
       }
 
@@ -3313,7 +3313,7 @@
         drawVector(ctx3d, dTop.x, dTop.y, dBot.x, dBot.y, COL.amber, 2.5, true);
         drawDot(ctx3d, pTop.x, pTop.y, COL.amber, 4.6);
         drawDot(ctx3d, pBot.x, pBot.y, COL.amber, 4.6);
-        drawLabelPill(ctx3d, dTop.x - 10, (dTop.y + dBot.y) * 0.5, 'Dog \u00B7 Gear Outside Dia. (Flared Rim)', COL.amber, 'right', COL.amberTint);
+        drawLabelPill(ctx3d, dTop.x - 10, (dTop.y + dBot.y) * 0.5, 'Dog \u00B7 Outside Dia.', COL.amber, 'right', COL.amberTint);
         return;
       }
 
@@ -3340,7 +3340,7 @@
       drawDot(ctx3d, sOw.x, sOw.y, COL.ink, 4.6);
       drawDot(ctx3d, sArc.x, sArc.y, COL.violet, 4.8);
       drawLabelPill(ctx3d, sOw.x + 14, sOw.y - 16, 'Ow \u00B7 Worm Shaft Axis', COL.blue, 'left', COL.blueTint);
-      drawLabelPill(ctx3d, sArc.x - 14, sArc.y + 10, 'Rt = Dw/2 - a (Throat Radius)', COL.violet, 'right', COL.violetTint);
+      drawLabelPill(ctx3d, sArc.x - 14, sArc.y + 10, 'Rt \u00B7 Throat Radius', COL.violet, 'right', COL.violetTint);
       return;
     }
 

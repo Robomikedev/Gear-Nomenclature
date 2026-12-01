@@ -684,7 +684,7 @@
     if (align === 'right') rx = sx - w;
     let ry = sy - h / 2;
     rx = Math.max(8, Math.min(viewW - w - 8, rx));
-    const topPad = window.innerWidth > 720 && contextBar && !contextBar.classList.contains('is-hidden') ? 44 : 8;
+    const topPad = 8;
     ry = Math.max(topPad, Math.min(viewH - h - 8, ry));
 
     ctx.fillStyle = fillBg;

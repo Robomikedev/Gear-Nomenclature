@@ -9,6 +9,13 @@ function isPart3D(gear, part) {
   return part.mode === '3d';
 }
 
+function syncPlaybackBar(gear, part) {
+  if (!playbackBar) return;
+  const is3D = isPart3D(gear, part);
+  const showPlayback = !is3D && (!part || part.spin !== false);
+  playbackBar.classList.toggle('is-hidden', !showPlayback);
+}
+
 function syncPartViewport(part, resetPreset = false) {
   const gear = getActiveGear();
   const is3D = isPart3D(gear, part);
@@ -25,6 +32,7 @@ function syncPartViewport(part, resetPreset = false) {
     targetCam.z = part.cam.z;
   }
   renderContextBar(part);
+  syncPlaybackBar(gear, part);
 }
 
 function getActiveGear() {
@@ -172,7 +180,9 @@ function goBackHistory() {
 }
 
 function updatePlayButton() {
-  btnPlayPause.innerHTML = isPlaying ? '&#10074;&#10074; Pause' : '&#9654; Play';
+  btnPlayPause.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
+  btnPlayPause.title = isPlaying ? 'Pause motion (Space)' : 'Play motion (Space)';
+  btnPlayPause.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
   btnPlayPause.classList.toggle('is-active', !isPlaying);
 }
 
@@ -302,10 +312,16 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+function syncLabelsButton() {
+  if (!btnToggleNames) return;
+  btnToggleNames.innerHTML = '<span class="lbl-dot" aria-hidden="true"></span>Labels';
+  btnToggleNames.classList.toggle('is-active', showLabels);
+  btnToggleNames.title = showLabels ? 'Hide diagram callout labels' : 'Show diagram callout labels';
+}
+syncLabelsButton();
 btnToggleNames.addEventListener('click', () => {
   showLabels = !showLabels;
-  btnToggleNames.textContent = showLabels ? 'Hide Names' : 'Show Names';
-  btnToggleNames.classList.toggle('is-active', !showLabels);
+  syncLabelsButton();
 });
 
 btnOverview.addEventListener('click', () => selectPart(null));
@@ -695,7 +711,7 @@ function renderFormulaPane(part, triggerPulse = false) {
     ${backBtnHtml}
     <div class="fp-header">
       <div class="fp-header-top">
-        <span class="fp-tag" style="background:${accent}">FORMULA</span>
+        <span class="fp-tag" style="--tag-accent:${accent}"><span class="fp-tag-dot"></span>FORMULA</span>
         ${stdToggleHtml}
       </div>
       <h2 class="fp-title">${titleText}</h2>
@@ -965,6 +981,7 @@ function selectPart(id, opts = {}) {
 
   renderFormulaPane(part, !instantCam);
   renderContextBar(part);
+  syncPlaybackBar(gear, part);
   saveAppState();
 
   if (isStackedLayout && !skipScroll) {
@@ -1060,6 +1077,29 @@ function tick(ts) {
   }
 
   requestAnimationFrame(tick);
+}
+
+// Mobile single-pill speed cycler synced with desktop speedGroup
+function syncSpeedCycleLabel() {
+  if (!btnSpeedCycle || !speedGroup) return;
+  const active = speedGroup.querySelector('.seg-btn.active');
+  if (active) btnSpeedCycle.textContent = active.textContent.trim();
+}
+if (speedGroup) {
+  speedGroup.addEventListener('click', () => setTimeout(syncSpeedCycleLabel, 0));
+}
+if (btnSpeedCycle && speedGroup) {
+  btnSpeedCycle.addEventListener('click', () => {
+    const btns = Array.from(speedGroup.querySelectorAll('.seg-btn'));
+    if (!btns.length) return;
+    const idx = btns.findIndex((b) => b.classList.contains('active'));
+    const next = btns[(idx + 1) % btns.length];
+    if (next) {
+      next.click();
+      syncSpeedCycleLabel();
+    }
+  });
+  syncSpeedCycleLabel();
 }
 
 // Initialize Application

@@ -20,39 +20,43 @@
 <body>
   <div class="app-shell">
     <!-- Top Control Strip -->
-    <header class="control-bar">
-      <div class="ctrl-group">
+        <header class="control-bar">
+      <div class="header-brand">
         <h1 class="brand-title">Gear Nomenclature <span id="appVersion" class="version-badge"></span></h1>
-        <div class="seg-group" id="gearTypeGroup" role="group" aria-label="Gear Type"></div>
-        <button id="btnPlayPause" class="flat-btn" type="button" title="Play / Pause animation (Space)">&#10074;&#10074; Pause</button>
-        <div class="seg-group" id="speedGroup" role="group" aria-label="Animation Speed">
-          <button class="seg-btn" data-speed="0.1" type="button">0.1x</button>
-          <button class="seg-btn" data-speed="0.25" type="button">0.25x</button>
-          <button class="seg-btn active" data-speed="0.5" type="button">0.5x</button>
-          <button class="seg-btn" data-speed="1" type="button">1x</button>
-        </div>
-        <div class="scrubber-wrap">
-          <button id="btnStepBack" class="step-btn" type="button" aria-label="Previous frame" title="Previous frame (-1°, hold to scrub, ← key)">&#9664;</button>
-          <input id="phaseSlider" class="flat-range" type="range" min="0" max="360" step="0.5" value="0" aria-label="Animation phase angle" />
-          <button id="btnStepFwd" class="step-btn" type="button" aria-label="Next frame" title="Next frame (+1°, hold to scrub, → key)">&#9654;</button>
-          <span id="angleReadout" class="angle-readout">&theta; = 000.0&deg;</span>
-        </div>
       </div>
 
-      <div class="ctrl-group">
+      <div class="seg-group gear-switcher" id="gearTypeGroup" role="group" aria-label="Gear type"></div>
+
+      <div class="header-actions">
         <button id="btnFormulaTable" class="flat-btn" type="button" title="Open summary formula table">Formulas</button>
-        <button id="btnToggleNames" class="flat-btn" type="button" title="Toggle diagram callout labels">Hide Names</button>
+        <button id="btnToggleNames" class="flat-btn is-active" type="button" title="Toggle diagram callout labels"><span class="lbl-dot" aria-hidden="true"></span>Labels</button>
       </div>
     </header>
 
     <!-- Main 3-Pane Side-by-Side Workspace: Diagram | Formula | Sidebar -->
     <div class="workspace-grid">
       <!-- Pane 1: Interactive 2D & 3D Diagram Stage -->
-      <main class="canvas-stage" id="canvasStage">
+            <main class="canvas-stage" id="canvasStage">
         <div class="context-bar is-hidden" id="contextBar"></div>
         <div class="canvas-viewport" id="canvasViewport">
           <canvas id="canvas2d" class="stage-canvas" aria-label="2D Interactive Gear Viewport"></canvas>
           <canvas id="canvas3d" class="stage-canvas is-hidden" aria-label="3D Solid Orthographic Gear Viewport"></canvas>
+        </div>
+        <div class="playback-bar" id="playbackBar" aria-label="Motion playback controls">
+          <button id="btnPlayPause" class="flat-btn pb-play-btn" type="button" title="Play or pause motion (Space)" aria-label="Pause">&#10074;&#10074;</button>
+          <div class="seg-group pb-speed-group" id="speedGroup" role="group" aria-label="Animation speed">
+            <button class="seg-btn" type="button" data-speed="0.1">0.1x</button>
+            <button class="seg-btn" type="button" data-speed="0.25">0.25x</button>
+            <button class="seg-btn active" type="button" data-speed="0.5">0.5x</button>
+            <button class="seg-btn" type="button" data-speed="1">1x</button>
+          </div>
+          <button id="btnSpeedCycle" class="flat-btn pb-speed-cycle" type="button" title="Cycle playback speed">0.5x</button>
+          <div class="scrubber-wrap">
+            <button id="btnStepBack" class="step-btn" type="button" title="Step backward 1 deg (Left Arrow)" aria-label="Step backward">&#9664;</button>
+            <input id="phaseSlider" class="flat-range" type="range" min="0" max="360" step="0.1" value="0" aria-label="Rotation angle" />
+            <button id="btnStepFwd" class="step-btn" type="button" title="Step forward 1 deg (Right Arrow)" aria-label="Step forward">&#9654;</button>
+            <span id="angleReadout" class="angle-readout">&theta; = 000.0&deg;</span>
+          </div>
         </div>
       </main>
 
