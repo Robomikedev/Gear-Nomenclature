@@ -1205,22 +1205,149 @@
     }
   }
 
+  function drawFadedUnrollWormCylinder(ctx, cx, yTop, yBot, rCyl, accent, opts = {}) {
+    const h = Math.max(24, yBot - yTop);
+    const ry = Math.max(5, Math.min(13, rCyl * 0.30));
+    const stub = opts.stub || 14;
+    const rShaft = Math.max(5, rCyl * 0.36);
+
+    ctx.save();
+    // Faded top & bottom shaft stubs
+    ctx.fillStyle = 'rgba(242, 242, 242, 0.72)';
+    ctx.strokeStyle = 'rgba(20, 20, 20, 0.24)';
+    ctx.lineWidth = 1.05;
+    ctx.fillRect(cx - rShaft, yTop - stub, rShaft * 2, stub);
+    ctx.strokeRect(cx - rShaft, yTop - stub, rShaft * 2, stub);
+    ctx.fillRect(cx - rShaft, yBot, rShaft * 2, stub);
+    ctx.strokeRect(cx - rShaft, yBot, rShaft * 2, stub);
+
+    // Faded cylindrical pitch body
+    const grad = ctx.createLinearGradient(cx - rCyl, 0, cx + rCyl, 0);
+    grad.addColorStop(0, 'rgba(218, 218, 224, 0.42)');
+    grad.addColorStop(0.32, 'rgba(255, 255, 255, 0.72)');
+    grad.addColorStop(0.75, 'rgba(242, 242, 246, 0.52)');
+    grad.addColorStop(1, 'rgba(210, 210, 216, 0.42)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(cx - rCyl, yTop);
+    ctx.ellipse(cx, yTop, rCyl, ry, 0, Math.PI, Math.PI * 2, false);
+    ctx.lineTo(cx + rCyl, yBot);
+    ctx.ellipse(cx, yBot, rCyl, ry, 0, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cylinder silhouette & ellipses
+    ctx.strokeStyle = 'rgba(20, 20, 20, 0.26)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(cx - rCyl, yTop); ctx.lineTo(cx - rCyl, yBot);
+    ctx.moveTo(cx + rCyl, yTop); ctx.lineTo(cx + rCyl, yBot);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(cx, yTop, rCyl, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(cx, yBot, rCyl, ry, 0, 0, Math.PI, false);
+    ctx.stroke();
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.ellipse(cx, yBot, rCyl, ry, 0, Math.PI, Math.PI * 2, false);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Vertical worm shaft centerline
+    ctx.strokeStyle = 'rgba(20, 20, 20, 0.24)';
+    ctx.lineWidth = 0.95;
+    ctx.setLineDash([6, 3, 2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx, yTop - stub - 6);
+    ctx.lineTo(cx, yBot + stub + 6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 1-turn 3D helical thread wrapping from yBot up to yTop (lead = L)
+    const steps = 36;
+    const helixPt = (t) => {
+      const th = -Math.PI / 2 + t * Math.PI * 2; // starts front-center, wraps right -> back -> left -> front
+      const x = cx + rCyl * Math.sin(th);
+      const y = yBot - t * h + ry * Math.cos(th);
+      return { x, y, front: Math.cos(th) >= 0 };
+    };
+    for (let i = 0; i < steps; i++) {
+      const p0 = helixPt(i / steps);
+      const p1 = helixPt((i + 1) / steps);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = p0.front ? 0.58 : 0.22;
+      ctx.lineWidth = p0.front ? 2.1 : 1.25;
+      if (!p0.front) ctx.setLineDash([3, 3]); else ctx.setLineDash([]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1.0;
+
+    // Projection lines connecting cylinder 1-turn height (L) to the unwrapped triangle
+    if (opts.projectToX !== undefined) {
+      ctx.strokeStyle = 'rgba(20, 20, 20, 0.24)';
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx + rCyl, yTop); ctx.lineTo(opts.projectToX, yTop);
+      ctx.moveTo(cx + rCyl, yBot); ctx.lineTo(opts.projectToX, yBot);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Curved unroll indicator arrow peeling circumference off the bottom rim
+    if (opts.unrollToX !== undefined && opts.unrollToX > cx + rCyl + 6) {
+      const midX = (cx + rCyl + opts.unrollToX) * 0.5;
+      const arcY = yBot + ry + 9;
+      ctx.strokeStyle = 'rgba(29, 78, 216, 0.45)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(cx + rCyl * 0.4, yBot + ry * 0.85);
+      ctx.quadraticCurveTo(midX, arcY + 6, opts.unrollToX - 2, yBot + 3);
+      ctx.stroke();
+      drawArrowHead(ctx, opts.unrollToX - 2, yBot + 3, -0.32, 'rgba(29, 78, 216, 0.62)', 6.5);
+    }
+
+    ctx.restore();
+  }
+
   function renderLeadAngleTriangle2D() {
     const lamRad = (wormLeadDeg * Math.PI) / 180;
     const psiDeg = 90 - wormLeadDeg;
-    const cx = viewW * 0.5;
     const topSafe = 18;
-    const padX = Math.min(viewW * 0.14, 72);
-    const maxBase = Math.min(viewW - padX * 2, 320);
-    const maxH = Math.min(viewH - topSafe - 86, 200);
+    const isNarrow = viewW < 460;
+    const rCyl = isNarrow ? 21 : 34;
+    const gap = isNarrow ? 20 : 38;
+    const rightMargin = isNarrow ? 76 : 112;
+    const leftMargin = isNarrow ? 16 : 36;
 
-    const baseW = Math.min(maxBase, maxH / Math.max(0.08, Math.tan(lamRad)));
-    const triH = Math.max(28, baseW * Math.tan(lamRad));
+    const maxBase = Math.max(115, Math.min(viewW - (rCyl * 2 + gap + leftMargin + rightMargin), 280));
+    const maxH = Math.min(viewH - topSafe - 86, 195);
 
-    const xL = cx - baseW * 0.5 - 12;
+    const baseW = Math.min(maxBase, maxH / Math.max(0.10, Math.tan(lamRad)));
+    const triH = Math.max(30, baseW * Math.tan(lamRad));
+
+    const totalW = rCyl * 2 + gap + baseW;
+    const startX = Math.max(leftMargin, (viewW - totalW - rightMargin * 0.35) * 0.5);
+    const cylCx = startX + rCyl;
+    const xL = startX + rCyl * 2 + gap;
     const xR = xL + baseW;
-    const yBot = Math.min(viewH - 58, topSafe + (viewH - topSafe - 58) * 0.5 + triH * 0.5);
+    const yBot = Math.min(viewH - 58, topSafe + (viewH - topSafe - 58) * 0.52 + triH * 0.5);
     const yTop = yBot - triH;
+
+    // Faded 3D Worm Pitch Cylinder on the left unrolling into the right triangle
+    drawFadedUnrollWormCylinder(ctx2d, cylCx, yTop, yBot, rCyl, COL.orange, {
+      projectToX: xR,
+      unrollToX: xL,
+      stub: isNarrow ? 12 : 16,
+    });
 
     ctx2d.save();
     ctx2d.beginPath();
@@ -1231,12 +1358,10 @@
     ctx2d.fillStyle = COL.orangeTint;
     ctx2d.fill();
 
-    // Right-angle square at (xR, yBot)
-    const sq = Math.min(16, triH * 0.36, baseW * 0.12);
+    const sq = Math.min(15, triH * 0.36, baseW * 0.12);
     drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, sq, COL.ink);
 
-    // Lead angle sector at bottom-left
-    const arcR = Math.min(60, baseW * 0.34);
+    const arcR = Math.min(56, baseW * 0.34);
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.arc(xL, yBot, arcR, 0, -lamRad, true);
@@ -1247,8 +1372,7 @@
     ctx2d.lineWidth = 2.0;
     ctx2d.stroke();
 
-    // Complementary worm helix angle at top-right
-    const topArcR = Math.min(32, triH * 0.42);
+    const topArcR = Math.min(30, triH * 0.42);
     ctx2d.beginPath();
     ctx2d.moveTo(xR, yTop);
     ctx2d.arc(xR, yTop, topArcR, Math.PI / 2, Math.PI - lamRad, false);
@@ -1259,7 +1383,6 @@
     ctx2d.lineWidth = 1.4;
     ctx2d.stroke();
 
-    // Triangle legs
     ctx2d.lineWidth = 2.6;
     ctx2d.strokeStyle = COL.blue;
     ctx2d.beginPath(); ctx2d.moveTo(xL, yBot); ctx2d.lineTo(xR, yBot); ctx2d.stroke();
@@ -1269,20 +1392,20 @@
     ctx2d.beginPath(); ctx2d.moveTo(xL, yBot); ctx2d.lineTo(xR, yTop); ctx2d.stroke();
     ctx2d.restore();
 
-    // External dimension arrows for Adjacent & Opposite
     drawVector(ctx2d, xL, yBot + 14, xR, yBot + 14, COL.blue, 1.8, true);
     drawVector(ctx2d, xR + 14, yBot, xR + 14, yTop, COL.emerald, 1.8, true);
 
-    drawDot(ctx2d, xL, yBot, COL.orange, 4.6);
-    drawDot(ctx2d, xR, yBot, COL.ink, 4.2);
-    drawDot(ctx2d, xR, yTop, COL.emerald, 4.6);
+    drawDot(ctx2d, xL, yBot, COL.orange, 4.4);
+    drawDot(ctx2d, xR, yBot, COL.ink, 4.0);
+    drawDot(ctx2d, xR, yTop, COL.emerald, 4.4);
 
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 34, 'Adjacent = \u03C0Dw (Pitch Circumference)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, xR + 24, (yBot + yTop) * 0.5, 'Opposite = L', COL.emerald, 'left', COL.emeraldTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 10, (yBot + yTop) * 0.5 - 22, 'Thread Helix (Hypotenuse)', COL.orange, 'right', COL.orangeTint);
-    drawLabelPill(ctx2d, xL + arcR + 10, yBot - Math.max(16, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+    drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 26 : 32), 'Worm Pitch Cyl. (Dw)', COL.gray600, 'center', '#FFFFFF');
+    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 34, isNarrow ? 'Adj = \u03C0Dw (Unrolled)' : 'Adjacent = \u03C0Dw (Unrolled Circumference)', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, isNarrow ? 'Opp = L' : 'Opposite = L', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 8, (yBot + yTop) * 0.5 - 22, 'Unwrapped Thread', COL.orange, 'right', COL.orangeTint);
+    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
     if (triH > 52) {
-      drawLabelPill(ctx2d, xR - 14, yTop - 16, `\u03C8w = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
+      drawLabelPill(ctx2d, xR - 12, yTop - 16, `\u03C8w = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
     }
   }
 
@@ -1290,19 +1413,44 @@
     const lamRad = (wormLeadDeg * Math.PI) / 180;
     const psiDeg = 90 - wormLeadDeg;
     const topSafe = 18;
-    const padX = Math.min(viewW * 0.14, 72);
-    const maxBase = Math.min(viewW - padX * 2, 310);
-    const maxH = Math.min(viewH - topSafe - 96, 195);
+    const isNarrow = viewW < 460;
+    const rCyl = isNarrow ? 21 : 34;
+    const gap = isNarrow ? 20 : 38;
+    const rightMargin = isNarrow ? 82 : 122;
+    const leftMargin = isNarrow ? 16 : 36;
+
+    const maxBase = Math.max(110, Math.min(viewW - (rCyl * 2 + gap + leftMargin + rightMargin), 270));
+    const maxH = Math.min(viewH - topSafe - 96, 190);
 
     const baseW = Math.min(maxBase, maxH / Math.max(0.12, Math.tan(lamRad)));
     const triH = Math.max(38, baseW * Math.tan(lamRad));
 
-    const xL = viewW * 0.5 - baseW * 0.5 - 14;
+    const totalW = rCyl * 2 + gap + baseW;
+    const startX = Math.max(leftMargin, (viewW - totalW - rightMargin * 0.35) * 0.5);
+    const cylCx = startX + rCyl;
+    const xL = startX + rCyl * 2 + gap;
     const xR = xL + baseW;
-    const yBot = Math.min(viewH - 64, topSafe + (viewH - topSafe - 64) * 0.55 + triH * 0.5);
+    const yBot = Math.min(viewH - 66, topSafe + (viewH - topSafe - 66) * 0.54 + triH * 0.5);
     const yTop = yBot - triH;
 
+    // Faded 3D Worm Pitch Cylinder (vertical axis) + subtle faded Gear Tooth Rim below base
+    drawFadedUnrollWormCylinder(ctx2d, cylCx, yTop, yBot, rCyl, COL.violet, {
+      projectToX: xR,
+      unrollToX: xL,
+      stub: isNarrow ? 12 : 16,
+    });
+
     ctx2d.save();
+    // Subtle faded horizontal worm-gear rim silhouette along the bottom gear axis
+    const gearY = yBot + 2;
+    ctx2d.fillStyle = 'rgba(15, 118, 110, 0.06)';
+    ctx2d.strokeStyle = 'rgba(15, 118, 110, 0.25)';
+    ctx2d.lineWidth = 1.0;
+    ctx2d.setLineDash([4, 3]);
+    ctx2d.fillRect(xL - 8, gearY, baseW + 16, 20);
+    ctx2d.strokeRect(xL - 8, gearY, baseW + 16, 20);
+    ctx2d.setLineDash([]);
+
     // Unwrapped right triangle
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
@@ -1312,12 +1460,10 @@
     ctx2d.fillStyle = COL.violetTint;
     ctx2d.fill();
 
-    // Right-angle square proving psi_w + lambda = 90 deg
-    const sq = Math.min(16, triH * 0.34, baseW * 0.12);
+    const sq = Math.min(15, triH * 0.34, baseW * 0.12);
     drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, sq, COL.ink);
 
-    // Highlight Worm Helix Angle (psi_w) at top-right between Worm Shaft Axis & Helix
-    const psiR = Math.min(54, triH * 0.62, baseW * 0.34);
+    const psiR = Math.min(50, triH * 0.60, baseW * 0.34);
     ctx2d.beginPath();
     ctx2d.moveTo(xR, yTop);
     ctx2d.arc(xR, yTop, psiR, Math.PI / 2, Math.PI - lamRad, false);
@@ -1328,8 +1474,7 @@
     ctx2d.lineWidth = 2.2;
     ctx2d.stroke();
 
-    // Highlight Gear Helix Angle (psi_g = lambda) at bottom-left between Gear Shaft Axis & Helix
-    const lamR = Math.min(52, baseW * 0.32);
+    const lamR = Math.min(48, baseW * 0.32);
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.arc(xL, yBot, lamR, 0, -lamRad, true);
@@ -1340,7 +1485,6 @@
     ctx2d.lineWidth = 2.0;
     ctx2d.stroke();
 
-    // Triangle legs
     ctx2d.lineWidth = 2.6;
     ctx2d.strokeStyle = COL.blue;
     ctx2d.beginPath(); ctx2d.moveTo(xL, yBot); ctx2d.lineTo(xR, yBot); ctx2d.stroke();
@@ -1350,21 +1494,19 @@
     ctx2d.beginPath(); ctx2d.moveTo(xL, yBot); ctx2d.lineTo(xR, yTop); ctx2d.stroke();
     ctx2d.restore();
 
-    // Reference perpendicular shaft-axis arrows
-    drawVector(ctx2d, xR + 18, yBot, xR + 18, yTop - 16, COL.violet, 2.0, false, true);
-    drawVector(ctx2d, xL, yBot + 16, xR + 16, yBot + 16, COL.emerald, 2.0, false, true);
+    drawVector(ctx2d, xR + 16, yBot, xR + 16, yTop - 14, COL.violet, 2.0, false, true);
+    drawVector(ctx2d, xL, yBot + 16, xR + 14, yBot + 16, COL.emerald, 2.0, false, true);
 
-    drawDot(ctx2d, xL, yBot, COL.emerald, 4.6);
-    drawDot(ctx2d, xR, yBot, COL.ink, 4.2);
-    drawDot(ctx2d, xR, yTop, COL.violet, 4.6);
+    drawDot(ctx2d, xL, yBot, COL.emerald, 4.4);
+    drawDot(ctx2d, xR, yBot, COL.ink, 4.0);
+    drawDot(ctx2d, xR, yTop, COL.violet, 4.4);
 
-    drawLabelPill(ctx2d, xR - 14, yTop - 18, `\u03C8w = 90\u00B0 - \u03BB = ${psiDeg.toFixed(1)}\u00B0 (Worm Helix)`, COL.violet, 'right', COL.violetTint);
-    drawLabelPill(ctx2d, xL + lamR + 8, yBot - Math.max(16, lamR * Math.sin(lamRad * 0.5)), `\u03C8g = \u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'left', COL.emeraldTint);
-    drawLabelPill(ctx2d, xR + 26, (yBot + yTop) * 0.5, 'Worm Axis (Adj = L)', COL.violet, 'left', COL.violetTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 36, 'Gear Axis (Opp = \u03C0Dw)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 12, (yBot + yTop) * 0.5 - 24, 'Thread Helix Line', COL.ink, 'right', COL.gray100);
+    drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 26 : 32), 'Worm Cyl.', COL.gray600, 'center', '#FFFFFF');
+    drawLabelPill(ctx2d, xR - 12, yTop - 18, `\u03C8w = 90\u00B0 - \u03BB = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
+    drawLabelPill(ctx2d, xL + lamR + 6, yBot - Math.max(15, lamR * Math.sin(lamRad * 0.5)), `\u03C8g = \u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, isNarrow ? 'Worm (L)' : 'Worm Axis (Adj = L)', COL.violet, 'left', COL.violetTint);
+    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 38, isNarrow ? 'Gear Axis (\u03C0Dw)' : 'Gear Axis (Opp = \u03C0Dw)', COL.blue, 'center', COL.blueTint);
   }
-
   function renderNormalPitch2D() {
     // Straight-On Worm Screw Cylinder View showing Px (sideways along shaft) vs Pcn (shortest 90 deg crosswalk across slanted threads)
     const lamRad = (wormLeadDeg * Math.PI) / 180;
@@ -1675,36 +1817,103 @@
   }
 
   function renderRubbingVelocity2D() {
-    // Exact Velocity Right Triangle at Mesh Contact Point:
-    // Adjacent = Vw (Worm Pitch Velocity), Opposite = Vg (Gear Pitch Velocity), Hypotenuse = Vs = Vw / cos(lambda)
+    // Top-Down Mesh Contact View:
+    // Faded vertical Worm Screw (moving right at Vw) + Faded Mating Gear Wheel Rim (moving up at Vg)
+    // Thread ridge aligns directly with hypotenuse Vs = Vw / cos(lambda)
     const lamRad = (wormLeadDeg * Math.PI) / 180;
+    const cosL = Math.cos(lamRad);
+    const sinL = Math.sin(lamRad);
     const topSafe = 18;
-    const padX = Math.min(viewW * 0.14, 72);
-    const maxBase = Math.min(viewW - padX * 2, 310);
-    const maxH = Math.min(viewH - topSafe - 88, 195);
+    const padX = Math.min(viewW * 0.16, 78);
+    const maxBase = Math.min(viewW - padX * 2, 285);
+    const maxH = Math.min(viewH - topSafe - 96, 185);
 
-    const vwLen = Math.min(maxBase, maxH / Math.max(0.12, Math.tan(lamRad)));
-    const vgLen = Math.max(32, vwLen * Math.tan(lamRad));
+    const vwLen = Math.min(maxBase, maxH / Math.max(0.14, Math.tan(lamRad)));
+    const vgLen = Math.max(36, vwLen * Math.tan(lamRad));
 
-    const xL = viewW * 0.5 - vwLen * 0.5 - 12;
+    const xL = viewW * 0.5 - vwLen * 0.5 - 10;
     const xR = xL + vwLen;
-    const yBot = Math.min(viewH - 56, topSafe + (viewH - topSafe - 56) * 0.55 + vgLen * 0.5);
+    const yBot = Math.min(viewH - 58, topSafe + (viewH - topSafe - 58) * 0.56 + vgLen * 0.5);
     const yTop = yBot - vgLen;
 
+    const midX = (xL + xR) * 0.5;
+    const midY = (yBot + yTop) * 0.5;
+    const cylHalfW = vwLen * 0.56;
+    const cylHalfH = Math.max(vgLen * 0.68, 72);
+
     ctx2d.save();
+    // 1. Faded Top-Down Worm Cylinder (vertical shaft axis -> surface rotates right along Vw)
+    const grad = ctx2d.createLinearGradient(midX - cylHalfW, 0, midX + cylHalfW, 0);
+    grad.addColorStop(0, 'rgba(218, 218, 224, 0.34)');
+    grad.addColorStop(0.35, 'rgba(255, 255, 255, 0.55)');
+    grad.addColorStop(1, 'rgba(212, 212, 218, 0.34)');
+    ctx2d.fillStyle = grad;
+    ctx2d.fillRect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+
+    // Faded vertical worm shaft stubs
+    const shW = Math.max(12, cylHalfW * 0.22);
+    ctx2d.fillStyle = 'rgba(235, 235, 240, 0.55)';
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.22)';
+    ctx2d.lineWidth = 1.0;
+    ctx2d.fillRect(midX - shW, midY - cylHalfH - 16, shW * 2, 16);
+    ctx2d.strokeRect(midX - shW, midY - cylHalfH - 16, shW * 2, 16);
+    ctx2d.fillRect(midX - shW, midY + cylHalfH, shW * 2, 16);
+    ctx2d.strokeRect(midX - shW, midY + cylHalfH, shW * 2, 16);
+
+    // Clipped slanted worm threads running strictly parallel to Vs (angle -lamRad)
+    ctx2d.save();
+    ctx2d.beginPath();
+    ctx2d.rect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+    ctx2d.clip();
+    const tx = cosL, ty = -sinL;
+    const nx = sinL, ny = cosL;
+    const pitchBand = Math.max(38, vgLen * 0.72);
+    const bandHalf = 9;
+    const span = cylHalfW / Math.max(0.4, cosL) + 40;
+    for (let k = -2; k <= 2; k++) {
+      const cyLine = midY + k * pitchBand;
+      const p1 = { x: midX - tx * span, y: cyLine - ty * span };
+      const p2 = { x: midX + tx * span, y: cyLine + ty * span };
+      ctx2d.beginPath();
+      ctx2d.moveTo(p1.x - nx * bandHalf, p1.y - ny * bandHalf);
+      ctx2d.lineTo(p2.x - nx * bandHalf, p2.y - ny * bandHalf);
+      ctx2d.lineTo(p2.x + nx * bandHalf, p2.y + ny * bandHalf);
+      ctx2d.lineTo(p1.x + nx * bandHalf, p1.y + ny * bandHalf);
+      ctx2d.closePath();
+      ctx2d.fillStyle = k === 0 ? 'rgba(154, 52, 18, 0.08)' : 'rgba(20, 20, 20, 0.04)';
+      ctx2d.fill();
+      ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.16)';
+      ctx2d.lineWidth = 1.0;
+      ctx2d.stroke();
+    }
+    ctx2d.restore();
+
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.24)';
+    ctx2d.lineWidth = 1.1;
+    ctx2d.strokeRect(midX - cylHalfW, midY - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+
+    // 2. Faded Mating Worm Gear Wheel Rim (vertical strip at right moving straight up along Vg)
+    const rimW = 24;
+    ctx2d.fillStyle = 'rgba(15, 118, 110, 0.07)';
+    ctx2d.strokeStyle = 'rgba(15, 118, 110, 0.26)';
+    ctx2d.lineWidth = 1.05;
+    ctx2d.setLineDash([4, 3]);
+    ctx2d.fillRect(xR - rimW * 0.5, midY - cylHalfH - 8, rimW, (cylHalfH + 8) * 2);
+    ctx2d.strokeRect(xR - rimW * 0.5, midY - cylHalfH - 8, rimW, (cylHalfH + 8) * 2);
+    ctx2d.setLineDash([]);
+
+    // 3. Velocity Right Triangle right on top of the mesh contact point
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.lineTo(xR, yBot);
     ctx2d.lineTo(xR, yTop);
     ctx2d.closePath();
-    ctx2d.fillStyle = COL.amberTint;
+    ctx2d.fillStyle = 'rgba(251, 246, 242, 0.80)';
     ctx2d.fill();
 
-    // Right-angle square between Vw and Vg
-    drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(16, vgLen * 0.35), COL.ink);
+    drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(15, vgLen * 0.35), COL.ink);
 
-    // Lead angle sector between Vw and Vs
-    const arcR = Math.min(54, vwLen * 0.34);
+    const arcR = Math.min(50, vwLen * 0.34);
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
     ctx2d.arc(xL, yBot, arcR, 0, -lamRad, true);
@@ -1716,26 +1925,21 @@
     ctx2d.stroke();
     ctx2d.restore();
 
-    // Vectors: Vw (Adjacent), Vg (Opposite), Vs (Hypotenuse)
     drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, 2.5, false);
     drawVector(ctx2d, xR, yBot, xR, yTop, COL.emerald, 2.5, false);
     drawVector(ctx2d, xL, yBot, xR, yTop, COL.amber, 3.0, false);
 
-    // Animated sliding pulse bead gliding along Vs hypotenuse
     const slideT = (animPhase % 360) / 360;
-    const beadX = xL + (xR - xL) * slideT;
-    const beadY = yBot + (yTop - yBot) * slideT;
-    drawDot(ctx2d, beadX, beadY, COL.orange, 4.8);
+    drawDot(ctx2d, xL + (xR - xL) * slideT, yBot + (yTop - yBot) * slideT, COL.orange, 4.8);
+    drawDot(ctx2d, xL, yBot, COL.ink, 4.4);
+    drawDot(ctx2d, xR, yTop, COL.amber, 4.4);
 
-    drawDot(ctx2d, xL, yBot, COL.ink, 4.6);
-    drawDot(ctx2d, xR, yTop, COL.amber, 4.6);
-
-    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 24, 'Adjacent = Vw (Worm Pitch Velocity)', COL.blue, 'center', COL.blueTint);
-    drawLabelPill(ctx2d, xR + 12, (yBot + yTop) * 0.5, 'Opp = Vg (Gear Velocity)', COL.emerald, 'left', COL.emeraldTint);
-    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 12, (yBot + yTop) * 0.5 - 24, 'Hyp = Vs = Vw / cos(\u03BB)', COL.amber, 'right', COL.amberTint);
-    drawLabelPill(ctx2d, xL + arcR + 10, yBot - Math.max(16, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
+    drawLabelPill(ctx2d, 12, 16, 'Top-Down Contact View (Worm Thread & Gear Rim)', COL.gray600, 'left', '#FFFFFF');
+    drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 24, 'Adj = Vw (Worm Tangential)', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, xR + 12, (yBot + yTop) * 0.5, 'Opp = Vg (Gear)', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, (xL + xR) * 0.5 - 10, (yBot + yTop) * 0.5 - 24, 'Hyp = Vs (Along Thread)', COL.amber, 'right', COL.amberTint);
+    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
   }
-
   function renderSelfLockOrEff2D(part) {
     const phiN = (20 * Math.PI) / 180;
     const cosPhiN = Math.cos(phiN);
@@ -1747,14 +1951,27 @@
     const effPct = Math.max(0, Math.min(100, effVal * 100));
 
     if (part.id === 'selfLocking') {
-      const cx = viewW * 0.5;
       const topSafe = 18;
-      const baseW = Math.min(viewW * 0.66, 310);
-      const x0 = cx - baseW * 0.5 - 10;
+      const isNarrow = viewW < 460;
+      const rCyl = isNarrow ? 18 : 28;
+      const gap = isNarrow ? 16 : 28;
+      const rightM = isNarrow ? 70 : 100;
+      const baseW = Math.max(120, Math.min(viewW - (rCyl * 2 + gap + rightM + 24), 265));
+      const rampH = Math.max(22, Math.min(viewH - topSafe - 112, baseW * Math.tan(lamRad)));
+      const totalW = rCyl * 2 + gap + baseW;
+      const startX = Math.max(14, (viewW - totalW - rightM * 0.35) * 0.5);
+      const cylCx = startX + rCyl;
+      const x0 = startX + rCyl * 2 + gap;
       const x1 = x0 + baseW;
-      const rampH = Math.min(viewH - topSafe - 110, baseW * Math.tan(lamRad));
       const y0 = Math.min(viewH - 58, topSafe + (viewH - topSafe - 58) * 0.62 + rampH * 0.45);
       const yTop = y0 - rampH;
+      const cx = (x0 + x1) * 0.5;
+
+      drawFadedUnrollWormCylinder(ctx2d, cylCx, yTop, y0, rCyl, isLocked ? COL.orange : COL.emerald, {
+        projectToX: x1,
+        unrollToX: x0,
+        stub: isNarrow ? 10 : 14,
+      });
 
       ctx2d.save();
       ctx2d.beginPath();

@@ -1265,6 +1265,13 @@
       case 'basePitch': {
         const a1 = -Math.PI / 2 - G.halfToothB;
         const a2 = a1 + (2 * Math.PI) / Z1;
+        const invA = Math.tan(G.alpha) - G.alpha;
+        const aP1 = a1 + invA;
+        const aP2 = a2 + invA;
+        const aT1 = a1 + Math.tan(G.alpha);
+        const aT2 = a2 + Math.tan(G.alpha);
+
+        // Highlight Base Pitch arc along Base Circle & both consecutive involute flanks
         ctx2d.save();
         ctx2d.beginPath();
         ctx2d.arc(w2s(0, 0).x, w2s(0, 0).y, G.rb * sc, a1, a2, false);
@@ -1281,47 +1288,78 @@
           ctx2d.lineWidth = 2.6;
           ctx2d.stroke();
         });
-        ctx2d.restore();
-        const p1 = w2s(G.rb * Math.cos(a1), G.rb * Math.sin(a1));
-        const p2 = w2s(G.rb * Math.cos(a2), G.rb * Math.sin(a2));
-        drawDot(ctx2d, p1.x, p1.y, COL.emerald, 4.6);
-        drawDot(ctx2d, p2.x, p2.y, COL.emerald, 4.6);
 
-        // Right Triangle showing pb = Pc * cos(alpha) along the line of action
-        const hypPx = Math.min(viewW * 0.24, 118);
-        const cosA = Math.cos(G.alpha), sinA = Math.sin(G.alpha);
-        const triA = { x: Math.max(24, p1.x - 10), y: Math.max(54, w2s(0, -RA1).y - 44) };
-        const triB = { x: triA.x + hypPx, y: triA.y };
-        const triF = { x: triA.x + hypPx * cosA * cosA, y: triA.y - hypPx * cosA * sinA };
+        // Faded tangent Line of Action rays originating from Base Circle (T1 -> P1 and T2 -> P2)
+        const pP1 = w2s(RP1 * Math.cos(aP1), RP1 * Math.sin(aP1));
+        const pP2 = w2s(RP1 * Math.cos(aP2), RP1 * Math.sin(aP2));
+        const pT1 = w2s(G.rb * Math.cos(aT1), G.rb * Math.sin(aT1));
+        const pT2 = w2s(G.rb * Math.cos(aT2), G.rb * Math.sin(aT2));
 
-        ctx2d.save();
+        ctx2d.strokeStyle = 'rgba(15, 118, 110, 0.38)';
+        ctx2d.lineWidth = 1.4;
+        ctx2d.setLineDash([5, 3]);
         ctx2d.beginPath();
-        ctx2d.moveTo(triA.x, triA.y); ctx2d.lineTo(triB.x, triB.y); ctx2d.lineTo(triF.x, triF.y);
+        ctx2d.moveTo(pT1.x, pT1.y); ctx2d.lineTo(pP1.x, pP1.y);
+        ctx2d.moveTo(pT2.x, pT2.y); ctx2d.lineTo(pP2.x, pP2.y);
+        ctx2d.stroke();
+        ctx2d.setLineDash([]);
+
+        // Exact Right Triangle anchored directly at Pitch Points P1 -> P2 (Hyp = Pc) -> Foot F (Adj = pb)
+        const loaDx = pT1.x - pP1.x;
+        const loaDy = pT1.y - pP1.y;
+        const loaLen = Math.hypot(loaDx, loaDy) || 1;
+        const uLx = loaDx / loaLen;
+        const uLy = loaDy / loaLen;
+        const pcDx = pP2.x - pP1.x;
+        const pcDy = pP2.y - pP1.y;
+        const projLen = pcDx * uLx + pcDy * uLy;
+        const pF = { x: pP1.x + uLx * projLen, y: pP1.y + uLy * projLen };
+
+        ctx2d.beginPath();
+        ctx2d.moveTo(pP1.x, pP1.y);
+        ctx2d.lineTo(pP2.x, pP2.y);
+        ctx2d.lineTo(pF.x, pF.y);
         ctx2d.closePath();
-        ctx2d.fillStyle = 'rgba(15, 118, 110, 0.14)';
+        ctx2d.fillStyle = 'rgba(15, 118, 110, 0.18)';
         ctx2d.fill();
+
+        const angPc = Math.atan2(pcDy, pcDx);
+        const angLoa = Math.atan2(uLy, uLx);
         ctx2d.beginPath();
-        ctx2d.moveTo(triA.x, triA.y);
-        ctx2d.arc(triA.x, triA.y, 32, 0, -G.alpha, true);
+        ctx2d.moveTo(pP1.x, pP1.y);
+        ctx2d.arc(pP1.x, pP1.y, Math.min(34, Math.abs(projLen) * 0.48), angPc, angLoa, false);
         ctx2d.closePath();
-        ctx2d.fillStyle = 'rgba(185, 28, 28, 0.20)';
+        ctx2d.fillStyle = 'rgba(185, 28, 28, 0.24)';
         ctx2d.fill();
         ctx2d.strokeStyle = COL.orange;
-        ctx2d.lineWidth = 1.6;
+        ctx2d.lineWidth = 1.7;
         ctx2d.stroke();
-        ctx2d.strokeStyle = COL.gray500;
-        ctx2d.lineWidth = 1.3;
+
+        ctx2d.strokeStyle = COL.gray600;
+        ctx2d.lineWidth = 1.35;
         ctx2d.setLineDash([4, 3]);
-        ctx2d.beginPath(); ctx2d.moveTo(triF.x, triF.y); ctx2d.lineTo(triB.x, triB.y); ctx2d.stroke();
+        ctx2d.beginPath(); ctx2d.moveTo(pF.x, pF.y); ctx2d.lineTo(pP2.x, pP2.y); ctx2d.stroke();
+        ctx2d.setLineDash([]);
         ctx2d.restore();
 
-        drawRightAngleMark(ctx2d, triF.x, triF.y, -cosA, sinA, sinA, cosA, 10, COL.ink);
-        drawVector(ctx2d, triA.x, triA.y, triB.x, triB.y, COL.blue, 2.0, true);
-        drawVector(ctx2d, triA.x, triA.y, triF.x, triF.y, COL.emerald, 2.5, true);
+        const nFx = (pP2.x - pF.x) / (Math.hypot(pP2.x - pF.x, pP2.y - pF.y) || 1);
+        const nFy = (pP2.y - pF.y) / (Math.hypot(pP2.x - pF.x, pP2.y - pF.y) || 1);
+        drawRightAngleMark(ctx2d, pF.x, pF.y, -uLx, -uLy, nFx, nFy, 9, COL.ink);
 
-        drawLabelPill(ctx2d, (triA.x + triB.x) * 0.5, triA.y + 18, 'Hyp = Pc (Circular Pitch)', COL.blue, 'center', COL.blueTint);
-        drawLabelPill(ctx2d, (triA.x + triF.x) * 0.5, triF.y - 16, 'Adj = pb = Pc cos(\u03B1)', COL.emerald, 'center', COL.emeraldTint);
-        drawLabelPill(ctx2d, (p1.x + p2.x) / 2 + 14, (p1.y + p2.y) / 2 + 18, 'pb \u00B7 Base Pitch Arc', COL.emerald, 'center', COL.emeraldTint);
+        drawVector(ctx2d, pP1.x, pP1.y, pP2.x, pP2.y, COL.blue, 2.2, true);
+        drawVector(ctx2d, pP1.x, pP1.y, pF.x, pF.y, COL.emerald, 2.7, true);
+
+        const pB1 = w2s(G.rb * Math.cos(a1), G.rb * Math.sin(a1));
+        const pB2 = w2s(G.rb * Math.cos(a2), G.rb * Math.sin(a2));
+        drawDot(ctx2d, pB1.x, pB1.y, COL.emerald, 4.4);
+        drawDot(ctx2d, pB2.x, pB2.y, COL.emerald, 4.4);
+        drawDot(ctx2d, pP1.x, pP1.y, COL.ink, 4.4);
+        drawDot(ctx2d, pP2.x, pP2.y, COL.blue, 4.4);
+        drawDot(ctx2d, pF.x, pF.y, COL.emerald, 4.4);
+
+        drawLabelPill(ctx2d, (pP1.x + pP2.x) * 0.5, Math.min(pP1.y, pP2.y) - 26, 'Hyp = Pc (Pitch Circle)', COL.blue, 'center', COL.blueTint);
+        drawLabelPill(ctx2d, pF.x + 14, pF.y + 12, 'Adj = pb = Pc cos(\u03B1)', COL.emerald, 'left', COL.emeraldTint);
+        drawLabelPill(ctx2d, (pB1.x + pB2.x) * 0.5 - 12, (pB1.y + pB2.y) * 0.5 + 22, 'pb \u00B7 Base Pitch Arc', COL.emerald, 'right', COL.emeraldTint);
         break;
       }
 
@@ -1374,7 +1412,6 @@
         ctx2d.fillRect(pL.x - 36, jawTopY - 13, (pR.x - pL.x) + 72, 13);
         ctx2d.strokeRect(pL.x - 36, jawTopY - 13, (pR.x - pL.x) + 72, 13);
 
-        // Half-tooth right triangle rays toward gear center (sin(90 deg / T) = (sBar/2) / (d/2))
         ctx2d.fillStyle = 'rgba(29, 78, 216, 0.10)';
         ctx2d.beginPath();
         ctx2d.moveTo(pMid.x, pMid.y); ctx2d.lineTo(pR.x, pR.y); ctx2d.lineTo(pRightRayEnd.x, pRightRayEnd.y); ctx2d.lineTo(pCenterRayEnd.x, pCenterRayEnd.y);
@@ -1388,14 +1425,72 @@
         ctx2d.moveTo(pMid.x, pTip.y - 6); ctx2d.lineTo(pCenterRayEnd.x, pCenterRayEnd.y);
         ctx2d.moveTo(pR.x, pR.y); ctx2d.lineTo(pRightRayEnd.x, pRightRayEnd.y);
         ctx2d.stroke();
+        ctx2d.setLineDash([]);
+
+        // Faded Whole-Gear Origin Inset (bottom-left) showing full O -> M -> R triangle from gear center
+        const boxSize = viewW < 460 ? 96 : 122;
+        const bx = 12;
+        const by = viewH - boxSize - 12;
+        const icx = bx + boxSize * 0.5;
+        const icy = by + boxSize * 0.56;
+        const ir = boxSize * 0.34;
+        const halfAng = Math.max(0.24, Math.PI / Z1 * 1.45); // Slight exaggeration in mini-map for crystal readability
+        const iMx = icx;
+        const iMy = icy - ir * Math.cos(halfAng);
+        const iRx = icx + ir * Math.sin(halfAng);
+        const iRy = iMy;
+
+        ctx2d.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx2d.strokeStyle = COL.gray300;
+        ctx2d.lineWidth = 1.1;
+        ctx2d.fillRect(bx, by, boxSize, boxSize);
+        ctx2d.strokeRect(bx, by, boxSize, boxSize);
+
+        // Faded pitch circle & root circle in inset
+        ctx2d.beginPath();
+        ctx2d.arc(icx, icy, ir, 0, Math.PI * 2);
+        ctx2d.fillStyle = 'rgba(242, 242, 244, 0.7)';
+        ctx2d.fill();
+        ctx2d.strokeStyle = 'rgba(29, 78, 216, 0.45)';
+        ctx2d.lineWidth = 1.1;
+        ctx2d.setLineDash([3, 2]);
+        ctx2d.stroke();
+        ctx2d.setLineDash([]);
+
+        // Highlighted Right Triangle O -> M -> R inside whole gear
+        ctx2d.beginPath();
+        ctx2d.moveTo(icx, icy); ctx2d.lineTo(iMx, iMy); ctx2d.lineTo(iRx, iRy);
+        ctx2d.closePath();
+        ctx2d.fillStyle = 'rgba(185, 28, 28, 0.16)';
+        ctx2d.fill();
+
+        ctx2d.strokeStyle = COL.blue;
+        ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath(); ctx2d.moveTo(icx, icy); ctx2d.lineTo(iRx, iRy); ctx2d.stroke();
+        ctx2d.strokeStyle = COL.ink;
+        ctx2d.lineWidth = 1.2;
+        ctx2d.beginPath(); ctx2d.moveTo(icx, icy); ctx2d.lineTo(iMx, iMy); ctx2d.stroke();
+        ctx2d.strokeStyle = COL.orange;
+        ctx2d.lineWidth = 2.0;
+        ctx2d.beginPath(); ctx2d.moveTo(iMx, iMy); ctx2d.lineTo(iRx, iRy); ctx2d.stroke();
+
+        ctx2d.fillStyle = COL.gray600;
+        ctx2d.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.textBaseline = 'top';
+        ctx2d.fillText('Origin (Center O)', icx, by + 4);
         ctx2d.restore();
+
+        drawRightAngleMark(ctx2d, iMx, iMy, 1, 0, 0, 1, 6, COL.ink);
+        drawDot(ctx2d, icx, icy, COL.ink, 3.0);
+        drawDot(ctx2d, iRx, iRy, COL.orange, 3.0);
 
         drawRightAngleMark(ctx2d, pMid.x, pMid.y, 1, 0, 0, 1, 10, COL.ink);
         drawVector(ctx2d, pL.x, pL.y, pR.x, pR.y, COL.orange, 2.5, true);
         drawDot(ctx2d, pL.x, pL.y, COL.orange, 4.4);
         drawDot(ctx2d, pR.x, pR.y, COL.orange, 4.4);
         drawLabelPill(ctx2d, pMid.x, pMid.y - 24, 's\u0304 \u00B7 Chordal Thickness', COL.orange, 'center', COL.orangeTint);
-        drawLabelPill(ctx2d, pR.x + 18, pMid.y + 38, 'Half-Tooth Angle = 90\u00B0 / T', COL.blue, 'left', COL.blueTint);
+        drawLabelPill(ctx2d, pR.x + 18, pMid.y + 38, 'Angle at O = 90\u00B0 / T', COL.blue, 'left', COL.blueTint);
         drawLabelPill(ctx2d, pR.x + 18, pMid.y + 64, 'Hyp = d / 2  |  Opp = s\u0304 / 2', COL.ink, 'left', COL.gray100);
         break;
       }
