@@ -2691,22 +2691,30 @@
     return attachManifoldAdjacency(faces);
   }
 
-  function buildWormSolid3D(yWormCenter) {
+  function buildWormSolid3D(yWormCenter, cfg = {}) {
     const faces = [];
-    const segs = 28;
-    const turns = 6; // Even turn count places grooves at x = 0, +-20, +-40 and crests at +-10, +-30, +-50
-    const totalSteps = turns * segs;
-    const rWShaft = 11.0;
-    const rWRoot = RW_3D - B_3D;         // 20.6 (clears gear throat Rt = 21.8 by 1.2)
-    const rWTip = RW_3D + A_3D - 0.6;    // 29.6 (clears gear root 31.4 by 1.8)
-    const hThread = rWTip - rWRoot;      // 9.0
+    const segs = cfg.segs || 28;
+    const turns = cfg.turns || 6;
+    const px = cfg.px || PX_3D;
+    const rw = cfg.rw || RW_3D;
+    const aAdd = cfg.a !== undefined ? cfg.a : A_3D;
+    const bDed = cfg.b !== undefined ? cfg.b : B_3D;
+    const rWShaft = cfg.rShaft || 11.0;
+    const tipClr = cfg.tipClr !== undefined ? cfg.tipClr : 0.6;
+    const tagPrefix = cfg.tagPrefix || 'worm';
 
-    const xStart = -((turns + 1) * PX_3D) * 0.5; // -70
-    const xEnd = ((turns + 1) * PX_3D) * 0.5;    // +70
-    const xLeftCap = xStart - 4;                 // -74
-    const xRightCap = xEnd + 4;                  // +74
-    const xLeftShaft = xLeftCap - 20;            // -94
-    const xRightShaft = xRightCap + 20;          // +94
+    const totalSteps = turns * segs;
+    const rWRoot = rw - bDed;
+    const rWTip = rw + aAdd - tipClr;
+    const hThread = rWTip - rWRoot;
+
+    const xStart = -((turns + 1) * px) * 0.5;
+    const xEnd = ((turns + 1) * px) * 0.5;
+    const xLeftCap = xStart - 4;
+    const xRightCap = xEnd + 4;
+    const shaftLen = cfg.shaftLen || 20;
+    const xLeftShaft = xLeftCap - shaftLen;
+    const xRightShaft = xRightCap + shaftLen;
 
     const angAt = (idx) => (((idx % segs) + segs) % segs) * ((Math.PI * 2) / segs);
     const wPt = (x, r, idx) => {
@@ -2723,7 +2731,6 @@
       return { x: 0, y: Math.cos(thM), z: Math.sin(thM) };
     };
 
-    // Subdivided trapezoidal thread profile (t = 0.5 crest -> x = +-10, +-30, +-50 at bottom; grooves at 0, +-20, +-40)
     const prof = [
       { t: 0.000, h: 0.0, c: false },
       { t: 0.240, h: 0.0, c: true },
@@ -2735,15 +2742,16 @@
       { t: 1.000, h: 0.0, c: false },
     ];
 
+    const fadeStart = Math.round(segs * 0.28);
+    const fadeSpan = Math.round(segs * 0.55);
     const fadeAt = (step) => {
-      if (step <= 8 || step >= totalSteps - 8) return 0;
-      if (step < 24) return 0.5 - 0.5 * Math.cos((Math.PI * (step - 8)) / 16);
-      if (step > totalSteps - 24) return 0.5 - 0.5 * Math.cos((Math.PI * (totalSteps - 8 - step)) / 16);
+      if (step <= fadeStart || step >= totalSteps - fadeStart) return 0;
+      if (step < fadeStart + fadeSpan) return 0.5 - 0.5 * Math.cos((Math.PI * (step - fadeStart)) / fadeSpan);
+      if (step > totalSteps - fadeStart - fadeSpan) return 0.5 - 0.5 * Math.cos((Math.PI * (totalSteps - fadeStart - step)) / fadeSpan);
       return 1;
     };
 
-    // 1. Unified single-manifold helical surface
-    const cPitch = PX_3D / (Math.PI * 2);
+    const cPitch = px / (Math.PI * 2);
     for (let s = 0; s < totalSteps; s++) {
       const f0 = fadeAt(s);
       const f1 = fadeAt(s + 1);
@@ -2751,8 +2759,8 @@
       const th0 = angAt(s);
       const thM = th0 + Math.PI / segs;
       const cosM = Math.cos(thM), sinM = Math.sin(thM);
-      const xBase0 = xStart + (s / segs) * PX_3D;
-      const xBase1 = xStart + ((s + 1) / segs) * PX_3D;
+      const xBase0 = xStart + (s / segs) * px;
+      const xBase1 = xStart + ((s + 1) / segs) * px;
 
       for (let j = 0; j < prof.length - 1; j++) {
         const a = prof[j], b = prof[j + 1];
@@ -2761,13 +2769,13 @@
         const rB1 = rWRoot + b.h * hThread * f1;
         const rA1 = rWRoot + a.h * hThread * f1;
 
-        const q0 = wPt(xBase0 + a.t * PX_3D, rA0, s);
-        const q1 = wPt(xBase0 + b.t * PX_3D, rB0, s);
-        const q2 = wPt(xBase1 + b.t * PX_3D, rB1, s + 1);
-        const q3 = wPt(xBase1 + a.t * PX_3D, rA1, s + 1);
+        const q0 = wPt(xBase0 + a.t * px, rA0, s);
+        const q1 = wPt(xBase0 + b.t * px, rB0, s);
+        const q2 = wPt(xBase1 + b.t * px, rB1, s + 1);
+        const q3 = wPt(xBase1 + a.t * px, rA1, s + 1);
 
         const rMid = (rA0 + rB0 + rB1 + rA1) * 0.25;
-        const du = (b.t - a.t) * PX_3D;
+        const du = (b.t - a.t) * px;
         const dr = ((b.h - a.h) * hThread) * (f0 + f1) * 0.5;
         const tTh = { x: cPitch, y: -rMid * sinM, z: rMid * cosM };
         const tPr = { x: du, y: dr * cosM, z: dr * sinM };
@@ -2779,12 +2787,11 @@
           [q0, q1, q2, q3],
           [false, hasCrest && b.c, false, hasCrest && a.c],
           out,
-          isTip ? 'wormTip' : hasCrest ? 'wormFlank' : 'wormCore'
+          isTip ? `${tagPrefix}Tip` : hasCrest ? `${tagPrefix}Flank` : `${tagPrefix}Core`
         );
       }
     }
 
-    // 2. Left & right exact T-junction-free helical closure wedges
     for (let s = 0; s < segs; s++) {
       const u0 = s / segs, u1 = (s + 1) / segs;
       const v0 = 1 - u0, v1 = 1 - u1;
@@ -2795,31 +2802,30 @@
         pushSolidPoly(
           faces,
           [
-            wPt(xStart + tA * u0 * PX_3D, rWRoot, s),
-            wPt(xStart + tB * u0 * PX_3D, rWRoot, s),
-            wPt(xStart + tB * u1 * PX_3D, rWRoot, s + 1),
-            wPt(xStart + tA * u1 * PX_3D, rWRoot, s + 1),
+            wPt(xStart + tA * u0 * px, rWRoot, s),
+            wPt(xStart + tB * u0 * px, rWRoot, s),
+            wPt(xStart + tB * u1 * px, rWRoot, s + 1),
+            wPt(xStart + tA * u1 * px, rWRoot, s + 1),
           ],
           [false, false, false, false],
           out,
-          'wormCore'
+          `${tagPrefix}Core`
         );
         pushSolidPoly(
           faces,
           [
-            wPt(xEnd - (1 - tA) * v0 * PX_3D, rWRoot, s),
-            wPt(xEnd - (1 - tB) * v0 * PX_3D, rWRoot, s),
-            wPt(xEnd - (1 - tB) * v1 * PX_3D, rWRoot, s + 1),
-            wPt(xEnd - (1 - tA) * v1 * PX_3D, rWRoot, s + 1),
+            wPt(xEnd - (1 - tA) * v0 * px, rWRoot, s),
+            wPt(xEnd - (1 - tB) * v0 * px, rWRoot, s),
+            wPt(xEnd - (1 - tB) * v1 * px, rWRoot, s + 1),
+            wPt(xEnd - (1 - tA) * v1 * px, rWRoot, s + 1),
           ],
           [false, false, false, false],
           out,
-          'wormCore'
+          `${tagPrefix}Core`
         );
       }
     }
 
-    // 3. Root end collars, annular end caps, shaft stubs & solid shaft end discs
     for (let s = 0; s < segs; s++) {
       const out = radOut(s, s + 1);
       pushSolidPoly(
@@ -2827,28 +2833,28 @@
         [wPt(xLeftCap, rWRoot, s), wPt(xStart, rWRoot, s), wPt(xStart, rWRoot, s + 1), wPt(xLeftCap, rWRoot, s + 1)],
         [false, false, false, true],
         out,
-        'wormCore'
+        `${tagPrefix}Core`
       );
       pushSolidPoly(
         faces,
         [wPt(xEnd, rWRoot, s), wPt(xRightCap, rWRoot, s), wPt(xRightCap, rWRoot, s + 1), wPt(xEnd, rWRoot, s + 1)],
         [false, true, false, false],
         out,
-        'wormCore'
+        `${tagPrefix}Core`
       );
       pushSolidPoly(
         faces,
         [wPt(xLeftCap, rWShaft, s), wPt(xLeftCap, rWRoot, s), wPt(xLeftCap, rWRoot, s + 1), wPt(xLeftCap, rWShaft, s + 1)],
         [false, true, false, true],
         { x: -1, y: 0, z: 0 },
-        'wormCap'
+        `${tagPrefix}Cap`
       );
       pushSolidPoly(
         faces,
         [wPt(xRightCap, rWShaft, s), wPt(xRightCap, rWRoot, s), wPt(xRightCap, rWRoot, s + 1), wPt(xRightCap, rWShaft, s + 1)],
         [false, true, false, true],
         { x: 1, y: 0, z: 0 },
-        'wormCap'
+        `${tagPrefix}Cap`
       );
       const xLM = (xLeftShaft + xLeftCap) * 0.5;
       const xRM = (xRightCap + xRightShaft) * 0.5;
@@ -2857,28 +2863,28 @@
         [wPt(xLeftShaft, rWShaft, s), wPt(xLM, rWShaft, s), wPt(xLM, rWShaft, s + 1), wPt(xLeftShaft, rWShaft, s + 1)],
         [false, false, false, true],
         out,
-        'wormShaft'
+        `${tagPrefix}Shaft`
       );
       pushSolidPoly(
         faces,
         [wPt(xLM, rWShaft, s), wPt(xLeftCap, rWShaft, s), wPt(xLeftCap, rWShaft, s + 1), wPt(xLM, rWShaft, s + 1)],
         [false, true, false, false],
         out,
-        'wormShaft'
+        `${tagPrefix}Shaft`
       );
       pushSolidPoly(
         faces,
         [wPt(xRightCap, rWShaft, s), wPt(xRM, rWShaft, s), wPt(xRM, rWShaft, s + 1), wPt(xRightCap, rWShaft, s + 1)],
         [false, false, false, true],
         out,
-        'wormShaft'
+        `${tagPrefix}Shaft`
       );
       pushSolidPoly(
         faces,
         [wPt(xRM, rWShaft, s), wPt(xRightShaft, rWShaft, s), wPt(xRightShaft, rWShaft, s + 1), wPt(xRM, rWShaft, s + 1)],
         [false, true, false, false],
         out,
-        'wormShaft'
+        `${tagPrefix}Shaft`
       );
     }
 
@@ -2888,68 +2894,106 @@
       rightDiscV.push(wPt(xRightShaft, rWShaft, s));
       discC.push(true);
     }
-    pushSolidPoly(faces, leftDiscV, discC, { x: -1, y: 0, z: 0 }, 'wormCap');
-    pushSolidPoly(faces, rightDiscV, discC, { x: 1, y: 0, z: 0 }, 'wormCap');
+    pushSolidPoly(faces, leftDiscV, discC, { x: -1, y: 0, z: 0 }, `${tagPrefix}Cap`);
+    pushSolidPoly(faces, rightDiscV, discC, { x: 1, y: 0, z: 0 }, `${tagPrefix}Cap`);
 
     return attachManifoldAdjacency(faces);
   }
 
   const Y_GEAR_ONLY = -74;
   const Y_GEAR_ASM  = -94;
-  const Y_WORM_ASM  = Y_GEAR_ASM + RG_3D + RW_3D; // +14.76 (exact pitch tangency at y = -11.24)
+  const Y_WORM_ASM  = Y_GEAR_ASM + RG_3D + RW_3D;
 
-  // Half-Sectioned (Sliced) 3D Full Worm Wheel for Throat Diameter, Gear Outside Diameter & Throat Radius
+  // Half-Sectioned (Sliced) 3D Full Worm Wheel WITH Sculpted Teeth + Faded Mating Worm Threads
+  const NG_SLICE = 20;
   const R_SLICE_G = 66;
-  const A_SLICE = 5.5;
-  const R_SLICE_W = 24;
-  const R_SLICE_T = R_SLICE_W - A_SLICE; // 18.5 exact circular concave throat radius
-  const F_SLICE_HALF = 14.5;             // Fg = 29 (<= 0.67 * Dw, strictly < R_SLICE_T)
-  const Y_SLICE_CENTER = -10;
+  const PX_SLICE = (2 * Math.PI * R_SLICE_G) / NG_SLICE; // 20.7345
+  const A_SLICE = 4.6;
+  const B_SLICE = 5.4;
+  const R_SLICE_W = 24.0;
+  const R_SLICE_T = R_SLICE_W - A_SLICE;     // 19.4 exact circular concave throat radius
+  const R_SLICE_ROOT_ARC = R_SLICE_W + B_SLICE; // 29.4 concentric root arc
+  const F_SLICE_HALF = 13.5;                 // Fg = 27 (~0.56 * Dw, strictly < R_SLICE_T)
+  const Y_SLICE_CENTER = -14;
+  const Y_SLICE_WORM = Y_SLICE_CENTER + R_SLICE_G + R_SLICE_W; // +76
 
   function buildSlicedWormWheel3D(yCenter) {
     const faces = [];
-    const phiCount = 24; // Covers -PI/2 (bottom cut) through 0 (right) to +PI/2 (top cut)
-    const zCount = 10;
-    const rRings = 3;
+    const pitchAng = (2 * Math.PI) / NG_SLICE;
+    const halfTeeth = NG_SLICE / 2; // 10 full pitches from -PI/2 (tooth crest) to +PI/2 (tooth crest)
     const rBore = 17;
-    const rThroatBase = R_SLICE_G + A_SLICE; // 71.5 at center dip z = 0
+    const rTipBase = R_SLICE_G + A_SLICE;   // 70.6
+    const rRootBase = R_SLICE_G - B_SLICE;  // 60.6
+    const tanPhi = Math.tan((20 * Math.PI) / 180);
+    const halfToothP = pitchAng * 0.19;
+    const halfTip = Math.max(0.015, halfToothP - (A_SLICE * tanPhi) / R_SLICE_G);
+    const halfRoot = halfToothP + (B_SLICE * tanPhi) / R_SLICE_G;
 
+    const clean = [];
+    clean.push({ a: -Math.PI / 2, layer: 2, isCrease: true });
+    for (let m = 0; m < halfTeeth; m++) {
+      const c0 = -Math.PI / 2 + m * pitchAng;
+      const c1 = c0 + pitchAng;
+      clean.push({ a: c0 + halfTip,  layer: 2, isCrease: true });
+      clean.push({ a: c0 + halfRoot, layer: 0, isCrease: true });
+      clean.push({ a: c1 - halfRoot, layer: 0, isCrease: true });
+      clean.push({ a: c1 - halfTip,  layer: 2, isCrease: true });
+    }
+    clean.push({ a: Math.PI / 2, layer: 2, isCrease: true });
+
+    const N = clean.length;
+    const zCount = 8;
+    const rRings = 3;
     const zAt = (s) => -F_SLICE_HALF + (s / zCount) * (F_SLICE_HALF * 2);
-    const phiAt = (p) => -Math.PI / 2 + (p / phiCount) * Math.PI;
-    const rimR = (z) => rThroatBase + (R_SLICE_T - Math.sqrt(Math.max(1, R_SLICE_T * R_SLICE_T - z * z)));
 
-    const pt = (p, s, k) => {
-      const phi = phiAt(p);
-      const z = zAt(s);
-      const r = rBore + (k / rRings) * (rimR(z) - rBore);
-      return { x: r * Math.cos(phi), y: r * Math.sin(phi) + yCenter, z };
+    const outerR = (pObj, z) => {
+      const rArc = pObj.layer === 2 ? R_SLICE_T : R_SLICE_ROOT_ARC;
+      const baseR = pObj.layer === 2 ? rTipBase : rRootBase;
+      return baseR + (rArc - Math.sqrt(Math.max(1, rArc * rArc - z * z)));
+    };
+    const outerA = (pObj, z) => {
+      const rArc = pObj.layer === 2 ? R_SLICE_T : R_SLICE_ROOT_ARC;
+      return pObj.a + Math.asin(Math.max(-0.92, Math.min(0.92, z / rArc))) / NG_SLICE;
     };
 
-    // 1. Outer concave throated rim (k = rRings)
-    for (let p = 0; p < phiCount; p++) {
-      const phiM = (phiAt(p) + phiAt(p + 1)) * 0.5;
-      const outN = { x: Math.cos(phiM), y: Math.sin(phiM), z: 0 };
-      const isToothLine = p % 2 === 1;
+    const pt = (pIdx, s, k) => {
+      const pObj = clean[pIdx];
+      const z = zAt(s);
+      const f = k / rRings;
+      const r = rBore + f * (outerR(pObj, z) - rBore);
+      const a = pObj.a + f * (outerA(pObj, z) - pObj.a);
+      return { x: r * Math.cos(a), y: r * Math.sin(a) + yCenter, z };
+    };
+
+    // 1. Outer concave throated toothed rim (k = rRings)
+    for (let p = 0; p < N - 1; p++) {
+      const pA = clean[p], pB = clean[p + 1];
+      const isCrest = pA.layer === 2 && pB.layer === 2;
       for (let s = 0; s < zCount; s++) {
+        const q0 = pt(p, s, rRings);
+        const q1 = pt(p + 1, s, rRings);
+        const q2 = pt(p + 1, s + 1, rRings);
+        const q3 = pt(p, s + 1, rRings);
+        const out = { x: q1.y - q0.y, y: -(q1.x - q0.x), z: 0 };
         pushSolidPoly(
           faces,
-          [pt(p, s, rRings), pt(p + 1, s, rRings), pt(p + 1, s + 1, rRings), pt(p, s + 1, rRings)],
-          [s === 0, p === phiCount - 1 || isToothLine, s === zCount - 1, p === 0],
-          outN,
-          'sliceThroat'
+          [q0, q1, q2, q3],
+          [s === 0, pB.isCrease, s === zCount - 1, pA.isCrease],
+          out,
+          isCrest ? 'sliceThroat' : 'sliceTooth'
         );
       }
     }
 
     // 2. Inner bore wall (k = 0)
-    for (let p = 0; p < phiCount; p++) {
-      const phiM = (phiAt(p) + phiAt(p + 1)) * 0.5;
+    for (let p = 0; p < N - 1; p++) {
+      const phiM = (clean[p].a + clean[p + 1].a) * 0.5;
       const outN = { x: -Math.cos(phiM), y: -Math.sin(phiM), z: 0 };
       for (let s = 0; s < zCount; s++) {
         pushSolidPoly(
           faces,
           [pt(p, s, 0), pt(p + 1, s, 0), pt(p + 1, s + 1, 0), pt(p, s + 1, 0)],
-          [s === 0, p === phiCount - 1, s === zCount - 1, p === 0],
+          [s === 0, p === N - 2, s === zCount - 1, p === 0],
           outN,
           'sliceBore'
         );
@@ -2961,21 +3005,21 @@
       { s: zCount, out: { x: 0, y: 0, z: 1 } },
       { s: 0,      out: { x: 0, y: 0, z: -1 } },
     ].forEach(({ s, out }) => {
-      for (let p = 0; p < phiCount; p++) {
+      for (let p = 0; p < N - 1; p++) {
         for (let k = 0; k < rRings; k++) {
           pushSolidPoly(
             faces,
             [pt(p, s, k), pt(p + 1, s, k), pt(p + 1, s, k + 1), pt(p, s, k + 1)],
-            [k === 0, p === phiCount - 1, k === rRings - 1, p === 0],
+            [k === 0, p === N - 2, k === rRings - 1, p === 0],
             out,
-            'sliceSide'
+            k === rRings - 1 ? 'sliceToothSide' : 'sliceSide'
           );
         }
       }
     });
 
-    // 4. Top & Bottom vertical section cut faces at x = 0 (p = phiCount and p = 0)
-    [phiCount, 0].forEach((pIdx) => {
+    // 4. Top & Bottom vertical section cut faces along x ~ 0 (p = N - 1 and p = 0)
+    [N - 1, 0].forEach((pIdx) => {
       for (let s = 0; s < zCount; s++) {
         for (let k = 0; k < rRings; k++) {
           pushSolidPoly(
@@ -2993,6 +3037,10 @@
   }
 
   const SLICE_WHEEL_SOLID = buildSlicedWormWheel3D(Y_SLICE_CENTER);
+  const SLICE_WORM_SOLID  = buildWormSolid3D(Y_SLICE_WORM, {
+    segs: 24, turns: 4, px: PX_SLICE, rw: R_SLICE_W, a: A_SLICE, b: B_SLICE,
+    rShaft: 9.5, tipClr: 0.9, shaftLen: 16, tagPrefix: 'sliceWorm',
+  });
   const GEAR_ONLY_SOLID = buildWormGearSector3D(Y_GEAR_ONLY);
   const ASM_GEAR_SOLID  = buildWormGearSector3D(Y_GEAR_ASM);
   const ASM_WORM_SOLID  = buildWormSolid3D(Y_WORM_ASM);
@@ -3076,7 +3124,11 @@
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
     const isNpaPrism = part.id === 'normalPressureAngle';
-    const solids = isSlicedThroat ? [SLICE_WHEEL_SOLID] : isGearOnly ? [GEAR_ONLY_SOLID] : [ASM_GEAR_SOLID, ASM_WORM_SOLID];
+    const solids = isSlicedThroat
+      ? [SLICE_WHEEL_SOLID, SLICE_WORM_SOLID]
+      : isGearOnly
+      ? [GEAR_ONLY_SOLID]
+      : [ASM_GEAR_SOLID, ASM_WORM_SOLID];
     const keyLight = vNorm({ x: -0.35, y: 0.72, z: 0.62 });
     const visible = [];
 
@@ -3100,36 +3152,61 @@
         const avgZ = zSum / proj.length;
 
         const ndl = Math.max(0, vDot(nRots[i], keyLight));
-        const isWorm = f.tag.startsWith('worm');
+        const isSliceWorm = f.tag.startsWith('sliceWorm');
+        const isWorm = f.tag.startsWith('worm') || isSliceWorm;
         const baseLow = isWorm ? 204 : 218;
         const baseHigh = isWorm ? 245 : 253;
         const gray = Math.round(baseLow + (baseHigh - baseLow) * (0.35 + 0.65 * ndl));
 
         let fill = `rgb(${gray}, ${gray}, ${gray})`;
-        if (isSlicedThroat && f.tag === 'sliceCut') fill = '#ECECF1';
-        else if (isSlicedThroat && f.tag === 'sliceThroat') {
-          fill = part.id === 'throatDia' ? '#FCF1F1' : part.id === 'gearOutsideDia' ? '#FBF3EC' : '#F0EFFB';
-        } else if (part.id === 'envelopingThroat' && f.tag === 'gearThroat') fill = '#E6E6FA';
-        else if (part.id === 'gearFaceWidth' && (f.tag === 'gearThroat' || f.tag === 'gearFlank')) fill = '#E4ECFA';
+        let faceAlpha = 1.0;
+        let edgeColor = COL.inkSoft;
+        let edgeWidth = 1.05;
 
-        const edges = new Array(proj.length);
-        for (let e = 0; e < proj.length; e++) {
-          const opp = f.adj[e];
-          edges[e] = f.creases[e] || (opp >= 0 && !isFront[opp]);
+        if (isSliceWorm) {
+          faceAlpha = 0.24;
+          edgeColor = 'rgba(38, 38, 38, 0.55)';
+          edgeWidth = 0.85;
+        } else if (isSlicedThroat) {
+          if (f.tag === 'sliceCut') {
+            fill = '#ECECF1';
+          } else if (f.tag === 'sliceThroat') {
+            fill = part.id === 'throatDia' ? '#FCF1F1' : part.id === 'gearOutsideDia' ? '#FBF3EC' : '#F0EFFB';
+            edgeColor = 'rgba(38, 38, 38, 0.42)';
+            edgeWidth = 0.85;
+          } else if (f.tag === 'sliceTooth' || f.tag === 'sliceToothSide') {
+            const softGray = Math.round(230 + (252 - 230) * (0.35 + 0.65 * ndl));
+            fill = `rgb(${softGray}, ${softGray}, ${softGray})`;
+            edgeColor = 'rgba(38, 38, 38, 0.34)';
+            edgeWidth = 0.8;
+          }
+        } else if (part.id === 'envelopingThroat' && f.tag === 'gearThroat') {
+          fill = '#E6E6FA';
+        } else if (part.id === 'gearFaceWidth' && (f.tag === 'gearThroat' || f.tag === 'gearFlank')) {
+          fill = '#E4ECFA';
         }
 
-        visible.push({ proj, avgZ, fill, edges, tag: f.tag });
+        const edges = new Array(proj.length);
+        const isSil = new Array(proj.length);
+        for (let e = 0; e < proj.length; e++) {
+          const opp = f.adj[e];
+          const sil = opp >= 0 && !isFront[opp];
+          isSil[e] = sil;
+          edges[e] = f.creases[e] || sil;
+        }
+
+        visible.push({ proj, avgZ, fill, faceAlpha, edgeColor, edgeWidth, edges, isSil, tag: f.tag });
       }
     }
 
     visible.sort((a, b) => a.avgZ - b.avgZ);
 
-    // Draw solid polygons (faded when showing 3D normal pressure angle prism)
-    ctx3d.save();
-    if (isNpaPrism) ctx3d.globalAlpha = 0.22;
     for (let i = 0; i < visible.length; i++) {
       const f = visible[i];
       const pts = f.proj;
+      ctx3d.save();
+      ctx3d.globalAlpha = isNpaPrism ? 0.22 : f.faceAlpha;
+
       ctx3d.beginPath();
       ctx3d.moveTo(pts[0].x, pts[0].y);
       for (let k = 1; k < pts.length; k++) ctx3d.lineTo(pts[k].x, pts[k].y);
@@ -3138,36 +3215,37 @@
       ctx3d.fillStyle = f.fill;
       ctx3d.fill();
       ctx3d.strokeStyle = f.fill;
-      ctx3d.lineWidth = 0.6;
+      ctx3d.lineWidth = 0.55;
       ctx3d.stroke();
 
-      ctx3d.strokeStyle = COL.inkSoft;
-      ctx3d.lineWidth = 1.05;
       for (let e = 0; e < pts.length; e++) {
         if (!f.edges[e]) continue;
         const pA = pts[e], pB = pts[(e + 1) % pts.length];
+        ctx3d.strokeStyle = f.isSil[e] && !f.tag.startsWith('sliceWorm') ? COL.inkSoft : f.edgeColor;
+        ctx3d.lineWidth = f.isSil[e] && !f.tag.startsWith('sliceWorm') ? 1.05 : f.edgeWidth;
         ctx3d.beginPath();
         ctx3d.moveTo(pA.x, pA.y);
         ctx3d.lineTo(pB.x, pB.y);
         ctx3d.stroke();
       }
+      ctx3d.restore();
     }
-    ctx3d.restore();
 
     // -------------------------------------------------------------------------
     // A. SLICED 3D THROAT VIEWS (throatDia, gearOutsideDia, throatRadius)
     // -------------------------------------------------------------------------
     if (isSlicedThroat) {
-      const rThroatBase = R_SLICE_G + A_SLICE; // 71.5
+      const rThroatBase = R_SLICE_G + A_SLICE; // 70.6
       const rimLift = R_SLICE_T - Math.sqrt(Math.max(1, R_SLICE_T * R_SLICE_T - F_SLICE_HALF * F_SLICE_HALF));
-      const rOuterRim = rThroatBase + rimLift; // 78.51
-      const yWormAxis = Y_SLICE_CENTER + R_SLICE_G + R_SLICE_W; // +80
+      const rOuterRim = rThroatBase + rimLift;
+      const yWormAxis = Y_SLICE_WORM;
+      const dAngEdge = Math.asin(Math.max(-0.92, Math.min(0.92, F_SLICE_HALF / R_SLICE_T))) / NG_SLICE;
 
       // Gear shaft axis (Z) & Worm shaft axis (X)
       const gAx1 = projectOrtho({ x: 0, y: Y_SLICE_CENTER, z: -38 });
       const gAx2 = projectOrtho({ x: 0, y: Y_SLICE_CENTER, z: 38 });
-      const wAx1 = projectOrtho({ x: -56, y: yWormAxis, z: 0 });
-      const wAx2 = projectOrtho({ x: 56,  y: yWormAxis, z: 0 });
+      const wAx1 = projectOrtho({ x: -78, y: yWormAxis, z: 0 });
+      const wAx2 = projectOrtho({ x: 78,  y: yWormAxis, z: 0 });
 
       ctx3d.save();
       ctx3d.strokeStyle = COL.gray500;
@@ -3178,30 +3256,17 @@
       ctx3d.moveTo(wAx1.x, wAx1.y); ctx3d.lineTo(wAx2.x, wAx2.y);
       ctx3d.stroke();
 
-      // Nested dashed 3D worm pitch cylinder rings at x = -34, 0, +34
-      ctx3d.strokeStyle = COL.blue;
-      ctx3d.lineWidth = 1.15;
-      ctx3d.setLineDash([4, 3]);
-      [-34, 0, 34].forEach((xw) => {
-        ctx3d.beginPath();
-        for (let s = 0; s <= 24; s++) {
-          const th = (s / 24) * Math.PI * 2;
-          const p = projectOrtho({ x: xw, y: yWormAxis + R_SLICE_W * Math.cos(th), z: R_SLICE_W * Math.sin(th) });
-          if (s === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
-        }
-        ctx3d.stroke();
-      });
-
-      // Highlight top & bottom concave saddle cut arcs on the x = 0 section plane
+      // Highlight top & bottom concave saddle cut arcs right on the tooth crest cutaway
       ctx3d.setLineDash([]);
       ctx3d.strokeStyle = part.color;
       ctx3d.lineWidth = 2.6;
-      [1, -1].forEach((sgn) => {
+      [Math.PI / 2, -Math.PI / 2].forEach((aBase) => {
         ctx3d.beginPath();
         for (let s = 0; s <= 18; s++) {
           const z = -F_SLICE_HALF + (s / 18) * (F_SLICE_HALF * 2);
           const r = rThroatBase + (R_SLICE_T - Math.sqrt(Math.max(1, R_SLICE_T * R_SLICE_T - z * z)));
-          const p = projectOrtho({ x: 0, y: Y_SLICE_CENTER + sgn * r, z });
+          const a = aBase + Math.asin(Math.max(-0.92, Math.min(0.92, z / R_SLICE_T))) / NG_SLICE;
+          const p = projectOrtho({ x: r * Math.cos(a), y: r * Math.sin(a) + Y_SLICE_CENTER, z });
           if (s === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
         }
         ctx3d.stroke();
@@ -3215,7 +3280,7 @@
         const dBot = projectOrtho({ x: -34, y: Y_SLICE_CENTER - rThroatBase, z: 0 });
         ctx3d.save();
         ctx3d.strokeStyle = COL.orange;
-        ctx3d.lineWidth = 1.2;
+        ctx3d.lineWidth = 1.25;
         ctx3d.setLineDash([4, 3]);
         ctx3d.beginPath();
         ctx3d.moveTo(pTop.x, pTop.y); ctx3d.lineTo(dTop.x, dTop.y);
@@ -3230,13 +3295,15 @@
       }
 
       if (part.id === 'gearOutsideDia') {
-        const pTop = projectOrtho({ x: 0, y: Y_SLICE_CENTER + rOuterRim, z: F_SLICE_HALF });
-        const pBot = projectOrtho({ x: 0, y: Y_SLICE_CENTER - rOuterRim, z: F_SLICE_HALF });
+        const aTop = Math.PI / 2 + dAngEdge;
+        const aBot = -Math.PI / 2 + dAngEdge;
+        const pTop = projectOrtho({ x: rOuterRim * Math.cos(aTop), y: rOuterRim * Math.sin(aTop) + Y_SLICE_CENTER, z: F_SLICE_HALF });
+        const pBot = projectOrtho({ x: rOuterRim * Math.cos(aBot), y: rOuterRim * Math.sin(aBot) + Y_SLICE_CENTER, z: F_SLICE_HALF });
         const dTop = projectOrtho({ x: -34, y: Y_SLICE_CENTER + rOuterRim, z: F_SLICE_HALF });
         const dBot = projectOrtho({ x: -34, y: Y_SLICE_CENTER - rOuterRim, z: F_SLICE_HALF });
         ctx3d.save();
         ctx3d.strokeStyle = COL.amber;
-        ctx3d.lineWidth = 1.2;
+        ctx3d.lineWidth = 1.25;
         ctx3d.setLineDash([4, 3]);
         ctx3d.beginPath();
         ctx3d.moveTo(pTop.x, pTop.y); ctx3d.lineTo(dTop.x, dTop.y);
@@ -3253,8 +3320,8 @@
       // throatRadius on Sliced 3D Wheel
       ctx3d.save();
       ctx3d.strokeStyle = COL.violet;
-      ctx3d.globalAlpha = 0.45;
-      ctx3d.lineWidth = 1.2;
+      ctx3d.globalAlpha = 0.5;
+      ctx3d.lineWidth = 1.25;
       ctx3d.setLineDash([4, 4]);
       ctx3d.beginPath();
       for (let s = 0; s <= 24; s++) {
@@ -3292,7 +3359,6 @@
       const Lz = Lp * Math.sin(lamRad);
       const Lr = Lp * Math.tan(phiNRad);
 
-      // 8 corners of the 3D force rectangular prism
       const Px  = { x: O.x + Lx, y: O.y,      z: O.z };
       const Pz  = { x: O.x,      y: O.y,      z: O.z + Lz };
       const Pxz = { x: O.x + Lx, y: O.y,      z: O.z + Lz };
@@ -3304,7 +3370,6 @@
       const sO = projectOrtho(O), sPx = projectOrtho(Px), sPz = projectOrtho(Pz), sPxz = projectOrtho(Pxz);
       const sPr = projectOrtho(Pr), sPxr = projectOrtho(Pxr), sPzr = projectOrtho(Pzr), sPn = projectOrtho(Pn);
 
-      // 1. Tinted right-triangle slices on the prism
       const fillTri = (a, b, c, color) => {
         ctx3d.save();
         ctx3d.beginPath();
@@ -3314,11 +3379,10 @@
         ctx3d.fill();
         ctx3d.restore();
       };
-      fillTri(sO, sPx, sPxz, 'rgba(15, 118, 110, 0.13)');  // Top Pitch Plane (lambda)
-      fillTri(sO, sPx, sPxr, 'rgba(29, 78, 216, 0.12)');   // Front Axial Plane (phi_x)
-      fillTri(sO, sPxz, sPn, 'rgba(185, 28, 28, 0.16)');   // Diagonal Normal Plane (phi_n)
+      fillTri(sO, sPx, sPxz, 'rgba(15, 118, 110, 0.13)');
+      fillTri(sO, sPx, sPxr, 'rgba(29, 78, 216, 0.12)');
+      fillTri(sO, sPxz, sPn, 'rgba(185, 28, 28, 0.16)');
 
-      // 2. Rectangular prism wireframe box edges (dashed construction lines)
       const boxEdges = [
         [sO, sPx], [sO, sPz], [sPx, sPxz], [sPz, sPxz],
         [sPr, sPxr], [sPr, sPzr], [sPxr, sPn], [sPzr, sPn],
@@ -3335,27 +3399,23 @@
       });
       ctx3d.restore();
 
-      // 3. True 3D right-angle corner squares on the 3 triangles
       const sqSize = Math.min(10, Lr * 0.35, Lz * 0.45);
       draw3DRightAngle(Px,  { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, sqSize, COL.emerald);
       draw3DRightAngle(Px,  { x: -1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, sqSize, COL.blue);
       draw3DRightAngle(Pxz, { x: -Lx, y: 0, z: -Lz }, { x: 0, y: -1, z: 0 }, sqSize, COL.orange);
 
-      // 4. Projected 3D angle sectors for lambda, phi_x, and phi_n
       const lamMid = draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: 0, z: Lz }, 40, COL.emerald, 'rgba(15, 118, 110, 0.24)');
       const phxMid = draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: -Lr, z: 0 }, 46, COL.blue, 'rgba(29, 78, 216, 0.20)');
       const phnMid = draw3DAngleSector(O, { x: Lx, y: 0, z: Lz }, { x: Lx, y: -Lr, z: Lz }, 54, COL.orange, 'rgba(185, 28, 28, 0.28)');
 
-      // 5. Bold 3D arrows forming the prism & diagonals
-      draw3DArrow(O, Px,  COL.blue,    2.4);        // Wx (Axial-Plane Adj)
-      draw3DArrow(O, Pz,  COL.gray600, 1.9);        // Wz (Gear Axial)
-      draw3DArrow(O, Pr,  COL.orange,  2.4);        // Wr (Radial Opp)
-      draw3DArrow(O, Pxz, COL.emerald, 2.7);        // Wp (Normal-Plane Adj)
-      draw3DArrow(O, Pxr, COL.blue,    2.0, true);  // Axial-plane resultant
-      draw3DArrow(O, Pn,  COL.orange,  3.3);        // Wn (3D Normal Force Hyp)
+      draw3DArrow(O, Px,  COL.blue,    2.4);
+      draw3DArrow(O, Pz,  COL.gray600, 1.9);
+      draw3DArrow(O, Pr,  COL.orange,  2.4);
+      draw3DArrow(O, Pxz, COL.emerald, 2.7);
+      draw3DArrow(O, Pxr, COL.blue,    2.0, true);
+      draw3DArrow(O, Pn,  COL.orange,  3.3);
       drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
 
-      // 6. Clean labels around the prism
       drawLabelPill(ctx3d, sPx.x + 10,  sPx.y - 12,  'Wx (Axial Adj)', COL.blue, 'left', COL.blueTint);
       drawLabelPill(ctx3d, sPxz.x + 10, sPxz.y - 6,  'Wp (Normal Plane Adj)', COL.emerald, 'left', COL.emeraldTint);
       drawLabelPill(ctx3d, sPr.x - 10,  sPr.y + 12,  'Wr (Radial Opp)', COL.orange, 'right', COL.orangeTint);
@@ -3536,12 +3596,14 @@
 
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
   }
+
   const WORM_3D_STATS = {
     sliceWheel: { faces: SLICE_WHEEL_SOLID.faces.length, openEdges: SLICE_WHEEL_SOLID.openEdges, nonManifoldEdges: SLICE_WHEEL_SOLID.nonManifoldEdges },
-    gearOnly: { faces: GEAR_ONLY_SOLID.faces.length, openEdges: GEAR_ONLY_SOLID.openEdges, nonManifoldEdges: GEAR_ONLY_SOLID.nonManifoldEdges },
-    asmGear:  { faces: ASM_GEAR_SOLID.faces.length,  openEdges: ASM_GEAR_SOLID.openEdges,  nonManifoldEdges: ASM_GEAR_SOLID.nonManifoldEdges },
-    asmWorm:  { faces: ASM_WORM_SOLID.faces.length,  openEdges: ASM_WORM_SOLID.openEdges,  nonManifoldEdges: ASM_WORM_SOLID.nonManifoldEdges },
-    solids:   { gear: ASM_GEAR_SOLID, worm: ASM_WORM_SOLID },
+    sliceWorm:  { faces: SLICE_WORM_SOLID.faces.length,  openEdges: SLICE_WORM_SOLID.openEdges,  nonManifoldEdges: SLICE_WORM_SOLID.nonManifoldEdges },
+    gearOnly:   { faces: GEAR_ONLY_SOLID.faces.length,   openEdges: GEAR_ONLY_SOLID.openEdges,   nonManifoldEdges: GEAR_ONLY_SOLID.nonManifoldEdges },
+    asmGear:    { faces: ASM_GEAR_SOLID.faces.length,    openEdges: ASM_GEAR_SOLID.openEdges,    nonManifoldEdges: ASM_GEAR_SOLID.nonManifoldEdges },
+    asmWorm:    { faces: ASM_WORM_SOLID.faces.length,    openEdges: ASM_WORM_SOLID.openEdges,    nonManifoldEdges: ASM_WORM_SOLID.nonManifoldEdges },
+    solids:     { gear: ASM_GEAR_SOLID, worm: ASM_WORM_SOLID, sliceWheel: SLICE_WHEEL_SOLID, sliceWorm: SLICE_WORM_SOLID },
   };
   const WORM_CORE_IDS = [
     'velocityRatio',
