@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spur Gear Nomenclature — Soft Neo-Brutalist Interactive Diagram</title>
+  <style>
+    /* =====================================================================
+       SOFT NEO-BRUTALIST DESIGN TOKENS (PURE WHITE BACKGROUND)
+       ===================================================================== */
+    :root {
+      --bg: #FFFFFF;
+      --ink: #1A1A1A;
+      --muted: #5A5F66;
+      --border: 2.5px solid #1A1A1A;
+      --border-thin: 2px solid #1A1A1A;
+      --radius: 12px;
+      --radius-sm: 9px;
+      --shadow: 4px 4px 0px #1A1A1A;
+      --shadow-sm: 3px 3px 0px #1A1A1A;
+
+      /* Pastel-Vivid Accent Palette */
+      --coral: #FF7A59;
+      --cyan: #5CE1E6;
+      --yellow: #FFE66D;
+      --mint: #7AE582;
+      --lavender: #C5A3FF;
+      --peach: #FFB870;
+      --pink: #FF8FAB;
+
+      --font-sans: 'Space Grotesk', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       SPLIT-SCREEN APP SHELL
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+    }
+
+    /* LEFT PANE (~64%): Interactive Diagram + Floating Bar + Formula Card */
+    .left-pane {
+      position: relative;
+      flex: 0 0 64%;
+      width: 64%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: var(--border);
+      overflow: hidden;
+    }
+
+    /* Top Floating Bar inside Left Pane */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px 8px 18px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: var(--border-thin);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      padding: 7px 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .spec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--mint);
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      border: var(--border-thin);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      padding: 7px 13px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .nb-btn:hover {
+      background: #FFF9DB;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .nb-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .nb-btn.active-btn {
+      background: var(--yellow);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      background: #F3F4F6;
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-weight: 700;
+    }
+
+    /* Canvas Container */
+    .canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 240px;
+      background: var(--bg);
+    }
+
+    #gearCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+    }
+
+    /* Bottom Dynamic Formula & Inspector Card */
+    .inspector-wrap {
+      position: relative;
+      z-index: 10;
+      padding: 0 18px 16px 18px;
+      background: var(--bg);
+    }
+
+    .inspector-card {
+      background: var(--bg);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px 18px;
+      align-items: center;
+      min-height: 118px;
+    }
+
+    .inspector-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .part-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1.8px solid var(--ink);
+      background: var(--yellow);
+    }
+
+    .part-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #2D3138;
+    }
+
+    .inspector-right {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #FAFAFA;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .formula-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .formula-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .formula-math {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .formula-alt {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #3F454D;
+    }
+
+    .computed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1.8px solid var(--ink);
+      background: var(--yellow);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    /* RIGHT PANE (~36%): Scrollable Catalog Panel */
+    .right-pane {
+      flex: 0 0 36%;
+      width: 36%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    .catalog-header {
+      padding: 16px 20px 12px 20px;
+      border-bottom: var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .catalog-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+    }
+
+    .catalog-count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--cyan);
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      padding: 3px 8px;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .catalog-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 14px 18px 26px 18px;
+      background: var(--bg);
+    }
+
+    /* Subtle custom scrollbar */
+    .catalog-scroll::-webkit-scrollbar {
+      width: 9px;
+    }
+    .catalog-scroll::-webkit-scrollbar-track {
+      background: #FFFFFF;
+      border-left: 2px solid var(--ink);
+    }
+    .catalog-scroll::-webkit-scrollbar-thumb {
+      background: #1A1A1A;
+      border-radius: 99px;
+      border: 2px solid #FFFFFF;
+    }
+
+    .cat-section {
+      margin-bottom: 18px;
+    }
+
+    .cat-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin-bottom: 9px;
+      padding-left: 2px;
+    }
+
+    .cat-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1.8px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .item-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .part-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      color: var(--ink);
+      border: var(--border-thin);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .part-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+      background: #FAFAFA;
+    }
+
+    .part-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .part-btn.selected {
+      background: var(--active-bg, var(--yellow));
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .part-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .part-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.8px solid var(--ink);
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .part-name-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .part-sym {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1.6px solid var(--ink);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINT (MOBILE / TABLET)
+       ===================================================================== */
+    @media (max-width: 960px) {
+      html, body {
+        overflow: auto;
+      }
+      .app-shell {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+      }
+      .left-pane {
+        flex: none;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: var(--border);
+      }
+      .canvas-wrap {
+        height: 52vh;
+        min-height: 340px;
+      }
+      .inspector-card {
+        grid-template-columns: 1fr;
+      }
+      .right-pane {
+        flex: none;
+        width: 100%;
+        height: auto;
+      }
+      .catalog-scroll {
+        overflow-y: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT PANE: Interactive Canvas + Controls + Formula Card -->
+    <section class="left-pane">
+      <div class="top-bar">
+        <div class="spec-pill" aria-label="Gear Specifications">
+          <span class="spec-dot"></span>
+          <span>z = 14 teeth &middot; m = 10 mm &middot; &phi; = 20&deg; &middot; d = 140 mm</span>
+        </div>
+        <div class="control-group">
+          <button id="btnRotate" class="nb-btn active-btn" type="button" title="Toggle Rotation (Space)">
+            <span id="rotateLabel">Pause</span>
+            <span class="kbd-hint">Space</span>
+          </button>
+          <button id="btnReset" class="nb-btn" type="button" title="Show All / Reset (Esc)">
+            <span>Show All</span>
+            <span class="kbd-hint">Esc</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="gearCanvas" aria-label="Interactive Involute Spur Gear Nomenclature Diagram"></canvas>
+      </div>
+
+      <div class="inspector-wrap">
+        <div class="inspector-card" id="inspectorCard">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Complete 27-Item Nomenclature Catalog -->
+    <aside class="right-pane">
+      <div class="catalog-header">
+        <h1 class="catalog-title">Spur Gear Nomenclature</h1>
+        <span class="catalog-count">27 PARTS</span>
+      </div>
+      <div class="catalog-scroll" id="catalogScroll" role="list">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. EXACT INVOLUTE SPUR GEAR PARAMETERS (z = 14, m = 10 mm, phi = 20°)
+      // =====================================================================
+      const GEAR = {
+        z: 14,
+        m: 10,                         // Module (mm)
+        phiDeg: 20,                    // Pressure angle (deg)
+        phi: (20 * Math.PI) / 180,     // Pressure angle (rad)
+      };
+      GEAR.d = GEAR.m * GEAR.z;                      // Pitch diameter = 140 mm
+      GEAR.rp = GEAR.d / 2;                          // Pitch radius = 70
+      GEAR.a = 1.0 * GEAR.m;                         // Addendum = 10
+      GEAR.b = 1.25 * GEAR.m;                        // Dedendum = 12.5
+      GEAR.c = GEAR.b - GEAR.a;                      // Clearance = 2.5
+      GEAR.ht = GEAR.a + GEAR.b;                     // Whole depth = 22.5
+      GEAR.hk = 2 * GEAR.a;                          // Working depth = 20
+      GEAR.ra = GEAR.rp + GEAR.a;                    // Addendum / Major radius = 80
+      GEAR.rf = GEAR.rp - GEAR.b;                    // Dedendum / Root radius = 57.5
+      GEAR.rb = GEAR.rp * Math.cos(GEAR.phi);        // Base radius = 65.7785
+      GEAR.rc = GEAR.rp - GEAR.a;                    // Clearance radius = 60
+      GEAR.da = 2 * GEAR.ra;                         // 160 mm
+      GEAR.df = 2 * GEAR.rf;                         // 115 mm
+      GEAR.db = 2 * GEAR.rb;                         // 131.56 mm
+      GEAR.dc = 2 * GEAR.rc;                         // 120 mm
+      GEAR.p = Math.PI * GEAR.m;                     // Circular pitch = 31.42 mm
+      GEAR.t = GEAR.p / 2;                           // Tooth thickness = 15.71 mm
+      GEAR.e = GEAR.p / 2;                           // Space width = 15.71 mm
+      GEAR.pb = GEAR.p * Math.cos(GEAR.phi);         // Base pitch = 29.52 mm
+      GEAR.Pd = 25.4 / GEAR.m;                       // Diametral pitch = 2.54 teeth/in
+      GEAR.filletR = 0.3 * GEAR.m;                   // Fillet radius = 3.0 mm
+      GEAR.rHub = 32;                                // Hub outer radius
+      GEAR.rBore = 18;                               // Shaft bore radius
+      GEAR.keyW = 10;                                // Keyway width
+      GEAR.keyH = 5;                                 // Keyway depth
+      GEAR.invPhi = Math.tan(GEAR.phi) - GEAR.phi;   // Involute function inv(20°)
+      GEAR.pitchAngle = (2 * Math.PI) / GEAR.z;      // Angular pitch = 25.714°
+      GEAR.halfToothPitch = Math.PI / (2 * GEAR.z);  // Half tooth angle at pitch circle
+      GEAR.halfToothBase = GEAR.halfToothPitch + GEAR.invPhi;
+
+      // Soft Neo-Brutalist Color Palette
+      const COL = {
+        ink: '#1A1A1A',
+        coral: '#FF7A59',
+        cyan: '#5CE1E6',
+        yellow: '#FFE66D',
+        mint: '#7AE582',
+        lavender: '#C5A3FF',
+        peach: '#FFB870',
+        pink: '#FF8FAB',
+        white: '#FFFFFF',
+        gearFill: '#F4F6F8',
+        hubFill: '#E6EBF0',
+      };
+
+      // =====================================================================
+      // 2. COMPLETE 27-ITEM SPUR GEAR NOMENCLATURE CATALOG
+      // =====================================================================
+      const CATEGORIES = [
+        { id: 'circles', title: '1. Circles & Diameters', color: COL.cyan },
+        { id: 'heights', title: '2. Radial Heights & Depths', color: COL.coral },
+        { id: 'spacing', title: '3. Pitch, Arc & Spacing', color: COL.yellow },
+        { id: 'anatomy', title: '4. Tooth Surface & Anatomy', color: COL.mint },
+        { id: 'kinematics', title: '5. Sizing & Kinematic Parameters', color: COL.lavender },
+      ];
+
+      const PARTS = [
+        // --- GROUP 1: CIRCLES & DIAMETERS ---
+        {
+          id: 'pitch_circle', num: 1, cat: 'circles', color: COL.cyan,
+          name: 'Pitch Circle & Pitch Diameter', sym: 'd',
+          formulaHtml: 'd = m &middot; z',
+          altHtml: 'd = z / P<sub>d</sub>',
+          computed: 'd = 10 &times; 14 = 140.0 mm',
+          desc: 'The imaginary friction-cylinder circle where two mating gears roll without slipping. Almost every gear calculation is referenced to this circle.',
+          zoom: 1.0, focus: 'full', align: 'tooth', mating: false,
+        },
+        {
+          id: 'addendum_circle', num: 2, cat: 'circles', color: COL.coral,
+          name: 'Addendum Circle (Major Dia.)', sym: 'dₐ',
+          formulaHtml: 'd<sub>a</sub> = d + 2a = m(z + 2)',
+          altHtml: 'r<sub>a</sub> = r<sub>p</sub> + a',
+          computed: 'dₐ = 140 + 2(10) = 160.0 mm',
+          desc: 'Also called the Outside or Major Diameter. It bounds the outermost tips (top lands) of all gear teeth.',
+          zoom: 1.0, focus: 'full', align: 'tooth', mating: false,
+        },
+        {
+          id: 'dedendum_circle', num: 3, cat: 'circles', color: COL.lavender,
+          name: 'Dedendum Circle (Root Dia.)', sym: 'd_f',
+          formulaHtml: 'd<sub>f</sub> = d &minus; 2b = m(z &minus; 2.5)',
+          altHtml: 'r<sub>f</sub> = r<sub>p</sub> &minus; b',
+          computed: 'd_f = 140 &minus; 2(12.5) = 115.0 mm',
+          desc: 'Also called the Root or Minor Diameter. It passes through the bottom of every tooth space (bottom lands).',
+          zoom: 1.0, focus: 'full', align: 'tooth', mating: false,
+        },
+        {
+          id: 'base_circle', num: 4, cat: 'circles', color: COL.mint,
+          name: 'Base Circle & Base Diameter', sym: 'd_b',
+          formulaHtml: 'd<sub>b</sub> = d &middot; cos(&phi;)',
+          altHtml: 'r<sub>b</sub> = r<sub>p</sub> &middot; cos(20&deg;)',
+          computed: 'd_b = 140 &times; cos(20&deg;) = 131.56 mm',
+          desc: 'The fundamental circle from which the involute tooth profile is generated—imagine unwinding a taut string from this circle to trace the tooth curve.',
+          zoom: 1.08, focus: 'full', align: 'tooth', mating: false,
+        },
+        {
+          id: 'clearance_circle', num: 5, cat: 'circles', color: COL.peach,
+          name: 'Clearance Circle', sym: 'd_c',
+          formulaHtml: 'd<sub>c</sub> = d &minus; 2a = d<sub>f</sub> + 2c',
+          altHtml: 'r<sub>c</sub> = r<sub>p</sub> &minus; a',
+          computed: 'd_c = 140 &minus; 20 = 120.0 mm',
+          desc: 'The circle tangent to the tip (addendum circle) of the mating gear tooth, leaving radial clearance above the root circle.',
+          zoom: 1.45, focus: 'top', align: 'space', mating: true,
+        },
+
+        // --- GROUP 2: RADIAL HEIGHTS & DEPTHS ---
+        {
+          id: 'addendum', num: 6, cat: 'heights', color: COL.coral,
+          name: 'Addendum', sym: 'a',
+          formulaHtml: 'a = 1.0 &middot; m',
+          altHtml: 'a = 1 / P<sub>d</sub> (Imperial)',
+          computed: 'a = 1.0 &times; 10 = 10.0 mm',
+          desc: 'The radial distance from the pitch circle outward to the top land (addendum circle) of a tooth.',
+          zoom: 2.25, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'dedendum', num: 7, cat: 'heights', color: COL.lavender,
+          name: 'Dedendum', sym: 'b',
+          formulaHtml: 'b = 1.25 &middot; m',
+          altHtml: 'b = 1.25 / P<sub>d</sub> (Standard)',
+          computed: 'b = 1.25 &times; 10 = 12.5 mm',
+          desc: 'The radial distance from the pitch circle inward to the root circle (bottom land). It is deeper than the addendum to provide clearance.',
+          zoom: 2.25, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'whole_depth', num: 8, cat: 'heights', color: COL.pink,
+          name: 'Whole Depth', sym: 'h_t',
+          formulaHtml: 'h<sub>t</sub> = a + b = 2.25 &middot; m',
+          altHtml: 'h<sub>t</sub> = (d<sub>a</sub> &minus; d<sub>f</sub>) / 2',
+          computed: 'h_t = 10 + 12.5 = 22.5 mm',
+          desc: 'The total radial height of a gear tooth measured from the addendum circle all the way down to the root circle.',
+          zoom: 2.25, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'working_depth', num: 9, cat: 'heights', color: COL.cyan,
+          name: 'Working Depth', sym: 'h_k',
+          formulaHtml: 'h<sub>k</sub> = 2a = 2.0 &middot; m',
+          altHtml: 'h<sub>k</sub> = h<sub>t</sub> &minus; c',
+          computed: 'h_k = 2 &times; 10 = 20.0 mm',
+          desc: 'The radial depth of engagement between two meshing gears—from the tip of this tooth down to the clearance circle where the mating tip reaches.',
+          zoom: 2.25, focus: 'top', align: 'space', mating: true,
+        },
+        {
+          id: 'clearance', num: 10, cat: 'heights', color: COL.yellow,
+          name: 'Clearance', sym: 'c',
+          formulaHtml: 'c = b &minus; a = 0.25 &middot; m',
+          altHtml: 'c = h<sub>t</sub> &minus; h<sub>k</sub>',
+          computed: 'c = 12.5 &minus; 10.0 = 2.5 mm',
+          desc: 'The radial gap between the tip of the mating tooth and the bottom land of this gear. Prevents binding and allows lubricant flow.',
+          zoom: 2.55, focus: 'top', align: 'space', mating: true,
+        },
+
+        // --- GROUP 3: PITCH, ARC & SPACING ---
+        {
+          id: 'circular_pitch', num: 11, cat: 'spacing', color: COL.yellow,
+          name: 'Circular Pitch', sym: 'p',
+          formulaHtml: 'p = (&pi; &middot; d) / z = &pi; &middot; m',
+          altHtml: 'p = t + e',
+          computed: 'p = &pi; &times; 10 = 31.42 mm',
+          desc: 'The arc distance measured along the pitch circle from a point on one tooth to the corresponding point on the adjacent tooth.',
+          zoom: 2.05, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'tooth_thickness', num: 12, cat: 'spacing', color: COL.coral,
+          name: 'Tooth Thickness', sym: 't',
+          formulaHtml: 't = p / 2 = (&pi; &middot; m) / 2',
+          altHtml: 't &approx; 1.5708 &middot; m',
+          computed: 't = 31.42 / 2 = 15.71 mm',
+          desc: 'The arc width of a single tooth measured strictly along the pitch circle from one flank to the opposite flank.',
+          zoom: 2.35, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'space_width', num: 13, cat: 'spacing', color: COL.cyan,
+          name: 'Space Width', sym: 'e',
+          formulaHtml: 'e = p &minus; t &approx; (&pi; &middot; m) / 2',
+          altHtml: 'e = t + B (with backlash)',
+          computed: 'e &approx; 15.71 mm',
+          desc: 'The arc width of the open valley between two adjacent teeth, measured strictly along the pitch circle.',
+          zoom: 2.35, focus: 'top', align: 'space', mating: false,
+        },
+        {
+          id: 'backlash', num: 14, cat: 'spacing', color: COL.pink,
+          name: 'Backlash', sym: 'B',
+          formulaHtml: 'B = e<sub>gear</sub> &minus; t<sub>pinion</sub>',
+          altHtml: 'Play along pitch circle',
+          computed: 'B &approx; 0.2 &ndash; 0.4 mm (exaggerated)',
+          desc: 'The slight circumferential clearance between mating tooth flanks along the pitch circle. Prevents jamming from thermal expansion and allows lubrication.',
+          zoom: 2.6, focus: 'top', align: 'space', mating: true,
+        },
+        {
+          id: 'base_pitch', num: 15, cat: 'spacing', color: COL.mint,
+          name: 'Base Pitch', sym: 'p_b',
+          formulaHtml: 'p<sub>b</sub> = p &middot; cos(&phi;) = &pi;m cos(&phi;)',
+          altHtml: 'p<sub>b</sub> = (&pi; &middot; d<sub>b</sub>) / z',
+          computed: 'p_b = 31.42 &times; cos(20&deg;) = 29.52 mm',
+          desc: 'The distance between adjacent corresponding involute flanks measured along the base circle (or along the normal line of action).',
+          zoom: 2.05, focus: 'top', align: 'tooth', mating: false,
+        },
+
+        // --- GROUP 4: TOOTH SURFACE & STRUCTURAL ANATOMY ---
+        {
+          id: 'top_land', num: 16, cat: 'anatomy', color: COL.coral,
+          name: 'Top Land', sym: 'rₐ',
+          formulaHtml: 'Crest surface at r = d<sub>a</sub> / 2',
+          altHtml: 'Outer tip of tooth',
+          computed: 'Located at r = 80.0 mm',
+          desc: 'The flat (cylindrical) outer crest surface at the very top of each gear tooth, lying on the addendum circle.',
+          zoom: 2.35, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'bottom_land', num: 17, cat: 'anatomy', color: COL.lavender,
+          name: 'Bottom Land', sym: 'r_f',
+          formulaHtml: 'Valley floor at r = d<sub>f</sub> / 2',
+          altHtml: 'Root surface between teeth',
+          computed: 'Located at r = 57.5 mm',
+          desc: 'The concave valley floor at the bottom of the space between two adjacent teeth, lying on the dedendum (root) circle.',
+          zoom: 2.35, focus: 'top', align: 'space', mating: false,
+        },
+        {
+          id: 'face_of_tooth', num: 18, cat: 'anatomy', color: COL.mint,
+          name: 'Face of Tooth', sym: 'Face',
+          formulaHtml: 'Flank region r &isin; [d/2, d<sub>a</sub>/2]',
+          altHtml: 'Above pitch circle',
+          computed: 'r = 70.0 mm to 80.0 mm',
+          desc: 'The upper portion of the working tooth profile lying strictly between the pitch circle and the addendum circle.',
+          zoom: 2.45, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'flank_of_tooth', num: 19, cat: 'anatomy', color: COL.peach,
+          name: 'Flank of Tooth', sym: 'Flank',
+          formulaHtml: 'Flank region r &isin; [d<sub>f</sub>/2, d/2]',
+          altHtml: 'Below pitch circle',
+          computed: 'r = 57.5 mm to 70.0 mm',
+          desc: 'The lower portion of the tooth side lying strictly between the pitch circle and the dedendum (root) circle.',
+          zoom: 2.45, focus: 'top', align: 'tooth', mating: false,
+        },
+        {
+          id: 'pitch_point', num: 20, cat: 'anatomy', color: COL.yellow,
+          name: 'Pitch Point', sym: 'P',
+          formulaHtml: 'Tangent point of mating pitch circles',
+          altHtml: 'Pure rolling contact point',
+          computed: 'Located at r = 70.0 mm',
+          desc: 'The exact point where the pitch circles of two mating gears are tangent and where the line of action crosses the line of centers.',
+          zoom: 2.35, focus: 'top', align: 'space', mating: true,
+        },
+        {
+          id: 'fillet_radius', num: 21, cat: 'anatomy', color: COL.pink,
+          name: 'Fillet Radius', sym: 'r_f',
+          formulaHtml: 'r<sub>fillet</sub> &approx; 0.3 &middot; m',
+          altHtml: 'Stress-relief root curve',
+          computed: 'r_fillet &approx; 3.0 mm',
+          desc: 'The smoothly curved concave transition connecting the tooth flank to the bottom land. Crucial for reducing bending stress concentration.',
+          zoom: 2.65, focus: 'top', align: 'space', mating: false,
+        },
+        {
+          id: 'face_width', num: 22, cat: 'anatomy', color: COL.cyan,
+          name: 'Face Width', sym: 'F',
+          formulaHtml: 'F = 8m to 12m (rule of thumb)',
+          altHtml: 'Axial thickness of gear teeth',
+          computed: 'Typical F = 80 &ndash; 120 mm',
+          desc: 'The axial length of the gear teeth measured parallel to the shaft axis. Wider face widths distribute load over more contact area.',
+          zoom: 0.92, focus: 'full', align: 'tooth', mating: false,
+        },
+        {
+          id: 'bore_hub_keyway', num: 23, cat: 'anatomy', color: COL.peach,
+          name: 'Bore, Hub & Keyway', sym: 'Shaft',
+          formulaHtml: 'Shaft fit &amp; positive torque lock',
+          altHtml: 'Central mounting geometry',
+          computed: 'Bore &Oslash;36 mm &middot; Hub &Oslash;64 mm',
+          desc: 'The central bore mounts onto the drive shaft, the reinforced hub adds structural rigidity, and the keyway locks the gear to transmit torque without slipping.',
+          zoom: 1.55, focus: 'center', align: 'tooth', mating: false,
+        },
+
+        // --- GROUP 5: SIZING & KINEMATIC PARAMETERS ---
+        {
+          id: 'module', num: 24, cat: 'kinematics', color: COL.lavender,
+          name: 'Module (Metric Scale)', sym: 'm',
+          formulaHtml: 'm = d / z = p / &pi; (mm)',
+          altHtml: 'Standard Addendum a = 1.0 &middot; m',
+          computed: 'm = 140 / 14 = 10.0 mm/tooth',
+          desc: 'Module IS a formula-driven sizing ratio (mm of pitch diameter per tooth) that governs tooth scale—and physically equals the standard addendum height (a = 1m)! Mating gears must share the exact same module.',
+          zoom: 1.08, focus: 'full', align: 'tooth', mating: false,
+        },
+        {
+          id: 'diametral_pitch', num: 25, cat: 'kinematics', color: COL.cyan,
+          name: 'Diametral Pitch', sym: 'P_d',
+          formulaHtml: 'P<sub>d</sub> = z / d = &pi; / p = 25.4 / m',
+          altHtml: 'Teeth per inch of pitch dia.',
+          computed: 'P_d = 25.4 / 10 = 2.54 teeth/in',
+          desc: 'The Imperial counterpart to Module: it counts how many teeth fit per inch of pitch diameter. Larger P_d means smaller, finer teeth.',
+          zoom: 1.05, focus: 'full', align: 'tooth', mating: false,
+        },
+        {
+          id: 'pressure_angle', num: 26, cat: 'kinematics', color: COL.coral,
+          name: 'Pressure Angle', sym: '&phi;',
+          formulaHtml: 'cos(&phi;) = d<sub>b</sub> / d',
+          altHtml: 'Standard: 20&deg; or 14.5&deg;',
+          computed: '&phi; = arccos(131.56 / 140) = 20.0&deg;',
+          desc: 'The angle between the common tangent to the pitch circles and the Line of Action (force transmission path tangent to the base circle through Pitch Point P).',
+          zoom: 1.75, focus: 'top', align: 'space', mating: true,
+        },
+        {
+          id: 'num_teeth', num: 27, cat: 'kinematics', color: COL.mint,
+          name: 'Number of Teeth', sym: 'z',
+          formulaHtml: 'z = d / m = d &middot; P<sub>d</sub>',
+          altHtml: 'Gear Ratio i = z<sub>2</sub> / z<sub>1</sub>',
+          computed: 'z = 140 / 10 = 14 teeth',
+          desc: 'The total integer count of teeth around the gear circumference. Directly sets the velocity ratio when paired with a mating gear.',
+          zoom: 0.96, focus: 'full', align: 'tooth', mating: false,
+        },
+      ];
+
+      // =====================================================================
+      // 3. STATE & DOM REFERENCES
+      // =====================================================================
+      const canvas = document.getElementById('gearCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const catalogScroll = document.getElementById('catalogScroll');
+      const inspectorCard = document.getElementById('inspectorCard');
+      const btnRotate = document.getElementById('btnRotate');
+      const rotateLabel = document.getElementById('rotateLabel');
+      const btnReset = document.getElementById('btnReset');
+
+      const state = {
+        selectedId: null,     // null = Overview Mode
+        isRotating: true,
+        angle: 0,             // Current gear rotation angle (rad)
+        targetAngle: 0,       // Target inspection angle when isolated
+        ghostFactor: 0,       // 0 = full overview, 1 = faded ghost isolation
+        matingAlpha: 0,       // 0..1 fade for ghost mating tooth
+        zoom: 1.0,
+        targetZoom: 1.0,
+        panY: 0,              // Vertical pan in gear-mm units
+        targetPanY: 0,
+        time: 0,
+        lastTs: 0,
+      };
+
+      const partButtons = new Map();
+
+      // =====================================================================
+      // 4. BUILD RIGHT-HAND CATALOG UI
+      // =====================================================================
+      function buildCatalog() {
+        catalogScroll.innerHTML = '';
+        CATEGORIES.forEach((cat) => {
+          const sec = document.createElement('div');
+          sec.className = 'cat-section';
+
+          const heading = document.createElement('div');
+          heading.className = 'cat-heading';
+          heading.innerHTML = `<span class="cat-swatch" style="background:${cat.color}"></span><span>${cat.title}</span>`;
+          sec.appendChild(heading);
+
+          const grid = document.createElement('div');
+          grid.className = 'item-grid';
+
+          PARTS.filter((p) => p.cat === cat.id).forEach((part) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'part-btn';
+            btn.style.setProperty('--active-bg', part.color);
+            btn.setAttribute('data-id', part.id);
+            btn.innerHTML = `
+              <span class="part-btn-left">
+                <span class="part-num">${part.num}</span>
+                <span class="part-name-text">${part.name}</span>
+              </span>
+              <span class="part-sym">${part.sym}</span>
+            `;
+            btn.addEventListener('click', () => {
+              if (state.selectedId === part.id) {
+                selectPart(null);
+              } else {
+                selectPart(part.id);
+              }
+            });
+            partButtons.set(part.id, btn);
+            grid.appendChild(btn);
+          });
+
+          sec.appendChild(grid);
+          catalogScroll.appendChild(sec);
+        });
+      }
+
+      // =====================================================================
+      // 5. SELECTION & INSPECTOR CARD UPDATES
+      // =====================================================================
+      function selectPart(id) {
+        state.selectedId = id;
+
+        // Update active button styling
+        partButtons.forEach((btn, key) => {
+          if (key === id) {
+            btn.classList.add('selected');
+            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else {
+            btn.classList.remove('selected');
+          }
+        });
+
+        if (!id) {
+          // Return to Overview Mode
+          state.targetZoom = 1.0;
+          state.targetPanY = 0;
+          state.isRotating = true;
+          updateRotateButton();
+          renderInspector(null);
+          return;
+        }
+
+        const part = PARTS.find((p) => p.id === id);
+        if (!part) return;
+
+        // Pause rotation and smoothly align top tooth or valley to 12 o'clock
+        state.isRotating = false;
+        updateRotateButton();
+
+        // Normalize current angle to nearest equivalent of targetAngle
+        const desired = part.align === 'space' ? GEAR.pitchAngle / 2 : 0;
+        const twoPi = Math.PI * 2;
+        const curMod = ((state.angle % twoPi) + twoPi) % twoPi;
+        let diff = desired - curMod;
+        if (diff > Math.PI) diff -= twoPi;
+        if (diff < -Math.PI) diff += twoPi;
+        state.targetAngle = state.angle + diff;
+
+        state.targetZoom = part.zoom;
+        if (part.focus === 'top') {
+          // Pan down so the 12 o'clock tooth zone (y = -rp) sits near canvas center
+          state.targetPanY = GEAR.rp * 0.88;
+        } else {
+          state.targetPanY = 0;
+        }
+
+        renderInspector(part);
+      }
+
+      function updateRotateButton() {
+        rotateLabel.textContent = state.isRotating ? 'Pause' : 'Rotate';
+        btnRotate.classList.toggle('active-btn', state.isRotating);
+      }
+
+      function renderInspector(part) {
+        if (!part) {
+          inspectorCard.innerHTML = `
+            <div class="inspector-left">
+              <div class="inspector-header">
+                <span class="part-title">Interactive Spur Gear Overview</span>
+                <span class="cat-badge" style="background:${COL.mint}">ALL 27 PARTS</span>
+              </div>
+              <p class="part-desc">
+                Click any nomenclature item on the right panel to <strong>fade out all other parts</strong>, smoothly zoom into that feature, and inspect its live animation and engineering formula.
+              </p>
+            </div>
+            <div class="inspector-right">
+              <div class="formula-row">
+                <span class="formula-label">Keyboard Shortcuts</span>
+              </div>
+              <div class="formula-alt"><strong>&uarr; / &darr;</strong> Step through all 27 parts</div>
+              <div class="formula-alt"><strong>Space</strong> Pause / Resume rotation &middot; <strong>Esc</strong> Show All</div>
+            </div>
+          `;
+          return;
+        }
+
+        const cat = CATEGORIES.find((c) => c.id === part.cat);
+        inspectorCard.innerHTML = `
+          <div class="inspector-left">
+            <div class="inspector-header">
+              <span class="part-title">${part.num}. ${part.name}</span>
+              <span class="cat-badge" style="background:${part.color}">${cat ? cat.title.slice(3) : ''}</span>
+            </div>
+            <p class="part-desc">${part.desc}</p>
+          </div>
+          <div class="inspector-right">
+            <div class="formula-row">
+              <span class="formula-label">Formula</span>
+              <span class="formula-math">${part.formulaHtml}</span>
+            </div>
+            <div class="formula-alt">${part.altHtml}</div>
+            <div class="computed-pill" style="background:${part.color}">
+              <span>This Gear:</span>
+              <span>${part.computed}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Controls & Keyboard Navigation
+      btnRotate.addEventListener('click', () => {
+        state.isRotating = !state.isRotating;
+        updateRotateButton();
+      });
+
+      btnReset.addEventListener('click', () => {
+        selectPart(null);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.isRotating = !state.isRotating;
+          updateRotateButton();
+        } else if (e.code === 'Escape') {
+          selectPart(null);
+        } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+          e.preventDefault();
+          const idx = PARTS.findIndex((p) => p.id === state.selectedId);
+          let nextIdx = 0;
+          if (e.code === 'ArrowDown') {
+            nextIdx = idx === -1 ? 0 : (idx + 1) % PARTS.length;
+          } else {
+            nextIdx = idx === -1 ? PARTS.length - 1 : (idx - 1 + PARTS.length) % PARTS.length;
+          }
+          selectPart(PARTS[nextIdx].id);
+        }
+      });
+
+      // =====================================================================
+      // 6. MATHEMATICALLY EXACT INVOLUTE GEAR GEOMETRY ENGINE
+      // =====================================================================
+      // Compute involute point at parameter t >= 0 for base radius rb
+      function involutePolar(t) {
+        const r = GEAR.rb * Math.sqrt(1 + t * t);
+        const theta = t - Math.atan(t); // angle swept from base circle start
+        return { r, theta };
+      }
+
+      // Precompute single tooth profile points (centered around angle = 0)
+      const T_MAX = Math.sqrt((GEAR.ra / GEAR.rb) * (GEAR.ra / GEAR.rb) - 1);
+      const T_PITCH = Math.tan(GEAR.phi); // at pitch circle, t = tan(phi)
+
+      // Build complete closed path for a z=14 involute spur gear
+      function traceGearPath(ctx2d, z, toothScale = 1.0) {
+        const pitchA = (2 * Math.PI) / z;
+        const steps = 14;
+        ctx2d.beginPath();
+
+        for (let i = 0; i < z; i++) {
+          const centerA = -Math.PI / 2 + i * pitchA;
+          // Left flank (going outward from root to tip)
+          const aBaseL = centerA - GEAR.halfToothBase * toothScale;
+          const aRootL = aBaseL - 0.032; // slight fillet flare at root
+
+          const xRootL = GEAR.rf * Math.cos(aRootL);
+          const yRootL = GEAR.rf * Math.sin(aRootL);
+
+          if (i === 0) {
+            ctx2d.moveTo(xRootL, yRootL);
+          } else {
+            // Root arc (bottom land) from previous tooth's right root to this tooth's left root
+            const prevCenter = -Math.PI / 2 + (i - 1) * pitchA;
+            const prevRootR = prevCenter + GEAR.halfToothBase * toothScale + 0.032;
+            ctx2d.arc(0, 0, GEAR.rf, prevRootR, aRootL, false);
+          }
+
+          // Smooth fillet from root circle to base circle on left flank
+          const xBaseL = GEAR.rb * Math.cos(aBaseL);
+          const yBaseL = GEAR.rb * Math.sin(aBaseL);
+          const ctrlR = (GEAR.rf + GEAR.rb) * 0.49;
+          ctx2d.quadraticCurveTo(
+            ctrlR * Math.cos(aBaseL),
+            ctrlR * Math.sin(aBaseL),
+            xBaseL,
+            yBaseL
+          );
+
+          // Left involute flank (base circle -> addendum circle)
+          for (let s = 1; s <= steps; s++) {
+            const t = (s / steps) * T_MAX;
+            const p = involutePolar(t);
+            const a = aBaseL + p.theta;
+            ctx2d.lineTo(p.r * Math.cos(a), p.r * Math.sin(a));
+          }
+
+          // Top land arc
+          const aTipL = aBaseL + (T_MAX - Math.atan(T_MAX));
+          const aBaseR = centerA + GEAR.halfToothBase * toothScale;
+          const aTipR = aBaseR - (T_MAX - Math.atan(T_MAX));
+          ctx2d.arc(0, 0, GEAR.ra, aTipL, aTipR, false);
+
+          // Right involute flank (addendum circle -> base circle)
+          for (let s = steps - 1; s >= 0; s--) {
+            const t = (s / steps) * T_MAX;
+            const p = involutePolar(t);
+            const a = aBaseR - p.theta;
+            ctx2d.lineTo(p.r * Math.cos(a), p.r * Math.sin(a));
+          }
+
+          // Smooth fillet from base circle to root circle on right flank
+          const aRootR = aBaseR + 0.032;
+          ctx2d.quadraticCurveTo(
+            ctrlR * Math.cos(aBaseR),
+            ctrlR * Math.sin(aBaseR),
+            GEAR.rf * Math.cos(aRootR),
+            GEAR.rf * Math.sin(aRootR)
+          );
+        }
+
+        // Close final bottom land arc back to tooth 0
+        const lastCenter = -Math.PI / 2 + (z - 1) * pitchA;
+        const lastRootR = lastCenter + GEAR.halfToothBase * toothScale + 0.032;
+        const firstRootL = -Math.PI / 2 - GEAR.halfToothBase * toothScale - 0.032 + Math.PI * 2;
+        ctx2d.arc(0, 0, GEAR.rf, lastRootR, firstRootL, false);
+        ctx2d.closePath();
+      }
+
+      // Draw central bore with 12 o'clock keyway
+      function traceBoreKeyway(ctx2d) {
+        const r = GEAR.rBore;
+        const halfW = GEAR.keyW / 2;
+        const alpha = Math.asin(halfW / r);
+        const startA = -Math.PI / 2 + alpha;
+        const endA = Math.PI * 1.5 - alpha;
+
+        ctx2d.beginPath();
+        ctx2d.arc(0, 0, r, startA, endA, false);
+        ctx2d.lineTo(-halfW, -r - GEAR.keyH);
+        ctx2d.lineTo(halfW, -r - GEAR.keyH);
+        ctx2d.closePath();
+      }
+
+      // =====================================================================
+      // 7. CANVAS HELPERS (SOFT NEO-BRUTALIST LABELS, ARROWS, BRACKETS)
+      // =====================================================================
+      function resizeCanvas() {
+        const dpr = Math.max(window.devicePixelRatio || 1, 1);
+        const rect = canvasWrap.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Draw a crisp Soft Neo-Brutalist pill tag in screen coordinates
+      function drawTag(x, y, text, bg = COL.yellow, align = 'center') {
+        ctx.save();
+        ctx.font = '800 12px "JetBrains Mono", ui-monospace, monospace';
+        const padX = 10;
+        const h = 26;
+        const w = ctx.measureText(text).width + padX * 2;
+        let rx = x - w / 2;
+        if (align === 'left') rx = x;
+        if (align === 'right') rx = x - w;
+        const ry = y - h / 2;
+
+        // Hard-yet-soft offset shadow
+        ctx.fillStyle = COL.ink;
+        roundRectPath(ctx, rx + 3, ry + 3, w, h, 7);
+        ctx.fill();
+
+        // Main pill
+        ctx.fillStyle = bg;
+        roundRectPath(ctx, rx, ry, w, h, 7);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = COL.ink;
+        ctx.stroke();
+
+        ctx.fillStyle = COL.ink;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, rx + w / 2, ry + h / 2 + 0.5);
+        ctx.restore();
+      }
+
+      function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function drawArrowHead(x, y, angle, size = 8, color = COL.ink) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-size, -size * 0.52);
+        ctx.lineTo(-size * 0.72, 0);
+        ctx.lineTo(-size, size * 0.52);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDimArrow(x1, y1, x2, y2, color = COL.ink, lw = 2.4) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+        drawArrowHead(x2, y2, ang, 9, color);
+        drawArrowHead(x1, y1, ang + Math.PI, 9, color);
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 8. BASE GEAR & GHOST MATING TOOTH RENDERING
+      // =====================================================================
+      function drawBaseGear(alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.rotate(state.angle);
+
+        // Gear body fill + crisp outline
+        traceGearPath(ctx, GEAR.z);
+        ctx.fillStyle = COL.gearFill;
+        ctx.fill();
+        ctx.lineWidth = 2.0 / state.zoom;
+        ctx.strokeStyle = COL.ink;
+        ctx.stroke();
+
+        // Hub ring
+        ctx.beginPath();
+        ctx.arc(0, 0, GEAR.rHub, 0, Math.PI * 2);
+        ctx.fillStyle = COL.hubFill;
+        ctx.fill();
+        ctx.lineWidth = 1.8 / state.zoom;
+        ctx.strokeStyle = COL.ink;
+        ctx.stroke();
+
+        // Bore & Keyway (white cutout)
+        traceBoreKeyway(ctx);
+        ctx.fillStyle = COL.white;
+        ctx.fill();
+        ctx.lineWidth = 1.8 / state.zoom;
+        ctx.strokeStyle = COL.ink;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Ghost Mating Gear at 12 o'clock (centered at (0, -2 * rp))
+      function drawGhostMatingGear(alpha, backlashOffset = 0) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(0, -2 * GEAR.rp);
+        // Rotate so a mating tooth points straight DOWN (+PI/2) into our 12 o'clock valley
+        ctx.rotate(Math.PI + backlashOffset);
+
+        // Draw only a clipped arc of the mating gear near the mesh zone for visual clarity
+        traceGearPath(ctx, GEAR.z, 0.96);
+        ctx.fillStyle = 'rgba(92, 225, 230, 0.16)';
+        ctx.fill();
+        ctx.setLineDash([4 / state.zoom, 3 / state.zoom]);
+        ctx.lineWidth = 1.8 / state.zoom;
+        ctx.strokeStyle = COL.ink;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Mating pitch circle arc
+        ctx.beginPath();
+        ctx.arc(0, 0, GEAR.rp, Math.PI * 0.32, Math.PI * 0.68);
+        ctx.setLineDash([5 / state.zoom, 4 / state.zoom]);
+        ctx.lineWidth = 1.4 / state.zoom;
+        ctx.strokeStyle = '#64748B';
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 9. OVERVIEW MODE REFERENCE CIRCLES & CLEAN CALLOUTS
+      // =====================================================================
+      function drawOverviewOverlays(alpha, toScreen) {
+        if (alpha <= 0.02) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Reference circles in gear space
+        const circles = [
+          { r: GEAR.ra, color: COL.coral, dash: [6, 5], label: 'Addendum Circle (dₐ)', ang: -0.58 },
+          { r: GEAR.rp, color: COL.cyan, dash: [9, 5], label: 'Pitch Circle (d)', ang: -0.18 },
+          { r: GEAR.rb, color: COL.mint, dash: [4, 4], label: 'Base Circle (d_b)', ang: 0.25 },
+          { r: GEAR.rf, color: COL.lavender, dash: [6, 5], label: 'Root Circle (d_f)', ang: 0.65 },
+        ];
+
+        circles.forEach((c) => {
+          ctx.beginPath();
+          ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+          ctx.setLineDash(c.dash);
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = c.color;
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Screen-space leader lines & non-overlapping pills on right/left
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        circles.forEach((c) => {
+          const p1 = toScreen(Math.cos(c.ang) * c.r, Math.sin(c.ang) * c.r);
+          const p2 = toScreen(Math.cos(c.ang) * (GEAR.ra + 22), Math.sin(c.ang) * (GEAR.ra + 22));
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.lineTo(p2.x + 16, p2.y);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = COL.ink;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p1.x, p1.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = c.color;
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = COL.ink;
+          ctx.stroke();
+
+          drawTag(p2.x + 18, p2.y, c.label, c.color, 'left');
+        });
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 10. DEDICATED ISOLATION ANIMATIONS FOR ALL 27 PARTS
+      // =====================================================================
+      function drawIsolatedFeature(part, toScreen, scale) {
+        const t = state.time;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 5);
+        const lw = (px) => px / state.zoom;
+
+        ctx.save();
+        ctx.rotate(state.angle);
+
+        switch (part.id) {
+          // -----------------------------------------------------------------
+          // 1. PITCH CIRCLE & PITCH DIAMETER
+          // -----------------------------------------------------------------
+          case 'pitch_circle': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, 0, Math.PI * 2);
+            ctx.setLineDash([10 / state.zoom, 6 / state.zoom]);
+            ctx.lineDashOffset = -t * 28;
+            ctx.lineWidth = lw(4.5);
+            ctx.strokeStyle = COL.cyan;
+            ctx.stroke();
+            ctx.lineWidth = lw(1.8);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Rotating diameter callout arrow
+            const ang = -Math.PI / 6 + Math.sin(t * 0.9) * 0.25;
+            const x1 = Math.cos(ang) * GEAR.rp;
+            const y1 = Math.sin(ang) * GEAR.rp;
+            drawDimArrow(-x1, -y1, x1, y1, COL.ink, lw(2.8));
+            ctx.restore();
+            const mid = toScreen(0, -14);
+            drawTag(mid.x, mid.y, 'd = 140.0 mm', COL.cyan);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 2. ADDENDUM CIRCLE (MAJOR DIAMETER)
+          // -----------------------------------------------------------------
+          case 'addendum_circle': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.ra, 0, Math.PI * 2);
+            ctx.lineWidth = lw(4.5 + pulse * 1.5);
+            ctx.strokeStyle = COL.coral;
+            ctx.stroke();
+            ctx.lineWidth = lw(1.6);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            const ang = -Math.PI / 5;
+            const x1 = Math.cos(ang) * GEAR.ra;
+            const y1 = Math.sin(ang) * GEAR.ra;
+            drawDimArrow(-x1, -y1, x1, y1, COL.ink, lw(2.8));
+            ctx.restore();
+            const mid = toScreen(0, -14);
+            drawTag(mid.x, mid.y, 'dₐ = 160.0 mm (Major)', COL.coral);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 3. DEDENDUM CIRCLE (ROOT DIAMETER)
+          // -----------------------------------------------------------------
+          case 'dedendum_circle': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rf, 0, Math.PI * 2);
+            ctx.lineWidth = lw(4.5 + pulse * 1.5);
+            ctx.strokeStyle = COL.lavender;
+            ctx.stroke();
+            ctx.lineWidth = lw(1.6);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            const ang = Math.PI / 5;
+            const x1 = Math.cos(ang) * GEAR.rf;
+            const y1 = Math.sin(ang) * GEAR.rf;
+            drawDimArrow(-x1, -y1, x1, y1, COL.ink, lw(2.8));
+            ctx.restore();
+            const mid = toScreen(0, 14);
+            drawTag(mid.x, mid.y, 'd_f = 115.0 mm (Root)', COL.lavender);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 4. BASE CIRCLE & ANIMATED INVOLUTE UNWRAPPING TANGENT
+          // -----------------------------------------------------------------
+          case 'base_circle': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rb, 0, Math.PI * 2);
+            ctx.lineWidth = lw(4);
+            ctx.strokeStyle = COL.mint;
+            ctx.stroke();
+            ctx.lineWidth = lw(1.5);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            // Animate unwrapping string generating the right flank of tooth #1
+            const unwrapProg = (t * 0.55) % 1;
+            const tCur = unwrapProg * T_MAX;
+            const aBaseR = -Math.PI / 2 + GEAR.halfToothBase;
+
+            // Traced involute curve so far
+            ctx.beginPath();
+            for (let s = 0; s <= 24; s++) {
+              const tt = (s / 24) * tCur;
+              const p = involutePolar(tt);
+              const a = aBaseR - p.theta;
+              if (s === 0) ctx.moveTo(p.r * Math.cos(a), p.r * Math.sin(a));
+              else ctx.lineTo(p.r * Math.cos(a), p.r * Math.sin(a));
+            }
+            ctx.lineWidth = lw(4.5);
+            ctx.strokeStyle = COL.coral;
+            ctx.stroke();
+
+            // Tangent point on base circle & current tip of unwrapping string
+            const aTan = aBaseR - tCur;
+            const tx = GEAR.rb * Math.cos(aTan);
+            const ty = GEAR.rb * Math.sin(aTan);
+            const pEnd = involutePolar(tCur);
+            const ex = pEnd.r * Math.cos(aBaseR - pEnd.theta);
+            const ey = pEnd.r * Math.sin(aBaseR - pEnd.theta);
+
+            // Taut string line
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(ex, ey);
+            ctx.lineWidth = lw(2.6);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            // Dots
+            ctx.beginPath();
+            ctx.arc(ex, ey, lw(4.5), 0, Math.PI * 2);
+            ctx.fillStyle = COL.coral;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(0, -GEAR.rb + 22);
+            drawTag(lbl.x, lbl.y, 'd_b = 131.56 mm (Involute Origin)', COL.mint);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 5. CLEARANCE CIRCLE
+          // -----------------------------------------------------------------
+          case 'clearance_circle': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rc, 0, Math.PI * 2);
+            ctx.setLineDash([8 / state.zoom, 5 / state.zoom]);
+            ctx.lineDashOffset = -t * 22;
+            ctx.lineWidth = lw(4);
+            ctx.strokeStyle = COL.peach;
+            ctx.stroke();
+            ctx.lineWidth = lw(1.5);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.restore();
+            const lbl = toScreen(GEAR.rc * 0.72, -GEAR.rc * 0.72);
+            drawTag(lbl.x + 12, lbl.y - 10, 'Clearance Circle d_c = 120 mm', COL.peach, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 6. ADDENDUM (a)
+          // -----------------------------------------------------------------
+          case 'addendum': {
+            // Shaded radial band around 12 o'clock tooth
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.ra, -Math.PI / 2 - 0.32, -Math.PI / 2 + 0.32, false);
+            ctx.arc(0, 0, GEAR.rp, -Math.PI / 2 + 0.32, -Math.PI / 2 - 0.32, true);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 122, 89, 0.32)';
+            ctx.fill();
+
+            // Pitch & Addendum reference arcs
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, -Math.PI / 2 - 0.4, -Math.PI / 2 + 0.4);
+            ctx.setLineDash([5 / state.zoom, 4 / state.zoom]);
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.ra, -Math.PI / 2 - 0.4, -Math.PI / 2 + 0.4);
+            ctx.lineWidth = lw(2.6);
+            ctx.strokeStyle = COL.coral;
+            ctx.stroke();
+
+            // Radial bracket arrow
+            const bx = 20;
+            drawDimArrow(bx, -GEAR.rp, bx, -GEAR.ra, COL.ink, lw(2.6));
+            ctx.restore();
+
+            const lbl = toScreen(bx + 8, -(GEAR.rp + GEAR.ra) / 2);
+            drawTag(lbl.x, lbl.y, 'Addendum a = 10.0 mm', COL.coral, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 7. DEDENDUM (b)
+          // -----------------------------------------------------------------
+          case 'dedendum': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, -Math.PI / 2 - 0.32, -Math.PI / 2 + 0.32, false);
+            ctx.arc(0, 0, GEAR.rf, -Math.PI / 2 + 0.32, -Math.PI / 2 - 0.32, true);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(197, 163, 255, 0.38)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, -Math.PI / 2 - 0.4, -Math.PI / 2 + 0.4);
+            ctx.setLineDash([5 / state.zoom, 4 / state.zoom]);
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rf, -Math.PI / 2 - 0.4, -Math.PI / 2 + 0.4);
+            ctx.lineWidth = lw(2.6);
+            ctx.strokeStyle = COL.lavender;
+            ctx.stroke();
+
+            const bx = 22;
+            drawDimArrow(bx, -GEAR.rf, bx, -GEAR.rp, COL.ink, lw(2.6));
+            ctx.restore();
+
+            const lbl = toScreen(bx + 8, -(GEAR.rf + GEAR.rp) / 2);
+            drawTag(lbl.x, lbl.y, 'Dedendum b = 12.5 mm', COL.lavender, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 8. WHOLE DEPTH (h_t)
+          // -----------------------------------------------------------------
+          case 'whole_depth': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.ra, -Math.PI / 2 - 0.3, -Math.PI / 2 + 0.3, false);
+            ctx.arc(0, 0, GEAR.rf, -Math.PI / 2 + 0.3, -Math.PI / 2 - 0.3, true);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 143, 171, 0.28)';
+            ctx.fill();
+
+            const bx = 24;
+            drawDimArrow(bx, -GEAR.rf, bx, -GEAR.ra, COL.ink, lw(2.8));
+            ctx.restore();
+
+            const lbl = toScreen(bx + 10, -(GEAR.rf + GEAR.ra) / 2);
+            drawTag(lbl.x, lbl.y, 'Whole Depth h_t = 22.5 mm', COL.pink, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 9. WORKING DEPTH (h_k)
+          // -----------------------------------------------------------------
+          case 'working_depth': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.ra, -Math.PI / 2 - 0.32, -Math.PI / 2 + 0.32, false);
+            ctx.arc(0, 0, GEAR.rc, -Math.PI / 2 + 0.32, -Math.PI / 2 - 0.32, true);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(92, 225, 230, 0.32)';
+            ctx.fill();
+
+            const bx = 26;
+            drawDimArrow(bx, -GEAR.rc, bx, -GEAR.ra, COL.ink, lw(2.8));
+            ctx.restore();
+
+            const lbl = toScreen(bx + 10, -(GEAR.rc + GEAR.ra) / 2);
+            drawTag(lbl.x, lbl.y, 'Working Depth h_k = 20.0 mm', COL.cyan, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 10. CLEARANCE (c)
+          // -----------------------------------------------------------------
+          case 'clearance': {
+            // Glowing yellow band between clearance circle (rc = 60) and root circle (rf = 57.5)
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rc, -Math.PI / 2 - 0.25, -Math.PI / 2 + 0.25, false);
+            ctx.arc(0, 0, GEAR.rf, -Math.PI / 2 + 0.25, -Math.PI / 2 - 0.25, true);
+            ctx.closePath();
+            ctx.fillStyle = `rgba(255, 230, 109, ${0.55 + pulse * 0.35})`;
+            ctx.fill();
+            ctx.lineWidth = lw(1.8);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            // Caliper arrows pointing at the 2.5mm gap
+            const bx = 18;
+            ctx.beginPath();
+            ctx.moveTo(bx, -GEAR.rc - 8);
+            ctx.lineTo(bx, -GEAR.rc);
+            ctx.moveTo(bx, -GEAR.rf + 8);
+            ctx.lineTo(bx, -GEAR.rf);
+            ctx.lineWidth = lw(2.2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+            drawArrowHead(bx, -GEAR.rc, Math.PI / 2, lw(6), COL.ink);
+            drawArrowHead(bx, -GEAR.rf, -Math.PI / 2, lw(6), COL.ink);
+
+            ctx.restore();
+            const lbl = toScreen(bx + 10, -(GEAR.rc + GEAR.rf) / 2);
+            drawTag(lbl.x, lbl.y, 'Clearance c = 2.5 mm', COL.yellow, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 11. CIRCULAR PITCH (p)
+          // -----------------------------------------------------------------
+          case 'circular_pitch': {
+            const a1 = -Math.PI / 2 - GEAR.halfToothPitch;
+            const a2 = a1 + GEAR.pitchAngle;
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, a1, a2, false);
+            ctx.setLineDash([7 / state.zoom, 4 / state.zoom]);
+            ctx.lineDashOffset = -t * 24;
+            ctx.lineWidth = lw(5.5);
+            ctx.strokeStyle = COL.yellow;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Endpoint dots
+            [a1, a2].forEach((a) => {
+              ctx.beginPath();
+              ctx.arc(GEAR.rp * Math.cos(a), GEAR.rp * Math.sin(a), lw(4.5), 0, Math.PI * 2);
+              ctx.fillStyle = COL.yellow;
+              ctx.fill();
+              ctx.lineWidth = lw(2);
+              ctx.strokeStyle = COL.ink;
+              ctx.stroke();
+            });
+
+            ctx.restore();
+            const midA = (a1 + a2) / 2;
+            const lbl = toScreen(Math.cos(midA) * (GEAR.rp + 22), Math.sin(midA) * (GEAR.rp + 22));
+            drawTag(lbl.x, lbl.y, 'Circular Pitch p = 31.42 mm', COL.yellow);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 12. TOOTH THICKNESS (t)
+          // -----------------------------------------------------------------
+          case 'tooth_thickness': {
+            const a1 = -Math.PI / 2 - GEAR.halfToothPitch;
+            const a2 = -Math.PI / 2 + GEAR.halfToothPitch;
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, a1, a2, false);
+            ctx.lineWidth = lw(6.5);
+            ctx.strokeStyle = COL.coral;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(0, -GEAR.rp - 24);
+            drawTag(lbl.x, lbl.y, 'Tooth Thickness t = 15.71 mm', COL.coral);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 13. SPACE WIDTH (e)
+          // -----------------------------------------------------------------
+          case 'space_width': {
+            const a1 = -Math.PI / 2 - GEAR.halfToothPitch;
+            const a2 = -Math.PI / 2 + GEAR.halfToothPitch;
+            // When aligned to space, the valley spans [-halfToothPitch, +halfToothPitch] around 12 o'clock
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, a1 - GEAR.pitchAngle / 2 + GEAR.pitchAngle / 2, a2, false);
+            ctx.lineWidth = lw(6.5);
+            ctx.strokeStyle = COL.cyan;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(0, -GEAR.rp - 24);
+            drawTag(lbl.x, lbl.y, 'Space Width e = 15.71 mm', COL.cyan);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 14. BACKLASH (B)
+          // -----------------------------------------------------------------
+          case 'backlash': {
+            // Highlight gap along pitch circle on right flank of valley
+            const gx = GEAR.rp * Math.sin(GEAR.halfToothPitch);
+            const gy = -GEAR.rp * Math.cos(GEAR.halfToothPitch);
+            ctx.beginPath();
+            ctx.arc(gx - 1.5, gy, lw(6 + pulse * 2), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 143, 171, 0.65)';
+            ctx.fill();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(gx + 14, gy - 14);
+            drawTag(lbl.x, lbl.y, 'Backlash B (Circumferential Play)', COL.pink, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 15. BASE PITCH (p_b)
+          // -----------------------------------------------------------------
+          case 'base_pitch': {
+            const a1 = -Math.PI / 2 - GEAR.halfToothBase;
+            const a2 = a1 + GEAR.pitchAngle;
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rb, a1, a2, false);
+            ctx.lineWidth = lw(5.5);
+            ctx.strokeStyle = COL.mint;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const midA = (a1 + a2) / 2;
+            const lbl = toScreen(Math.cos(midA) * (GEAR.rb - 14), Math.sin(midA) * (GEAR.rb - 14));
+            drawTag(lbl.x, lbl.y, 'Base Pitch p_b = 29.52 mm', COL.mint);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 16. TOP LAND
+          // -----------------------------------------------------------------
+          case 'top_land': {
+            const aTipHalf = GEAR.halfToothBase - (T_MAX - Math.atan(T_MAX));
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.ra, -Math.PI / 2 - aTipHalf, -Math.PI / 2 + aTipHalf, false);
+            ctx.lineWidth = lw(6.5 + pulse * 2);
+            ctx.strokeStyle = COL.coral;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(0, -GEAR.ra - 16);
+            drawTag(lbl.x, lbl.y, 'Top Land (Outer Crest)', COL.coral);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 17. BOTTOM LAND
+          // -----------------------------------------------------------------
+          case 'bottom_land': {
+            // Valley floor at 12 o'clock (when aligned to space)
+            const aHalf = GEAR.pitchAngle / 2 - GEAR.halfToothBase - 0.032;
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rf, -Math.PI / 2 - aHalf, -Math.PI / 2 + aHalf, false);
+            ctx.lineWidth = lw(6.5 + pulse * 2);
+            ctx.strokeStyle = COL.lavender;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(0, -GEAR.rf + 18);
+            drawTag(lbl.x, lbl.y, 'Bottom Land (Root Valley)', COL.lavender);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 18. FACE OF TOOTH (Above Pitch Circle)
+          // -----------------------------------------------------------------
+          case 'face_of_tooth': {
+            const aBaseR = -Math.PI / 2 + GEAR.halfToothBase;
+            ctx.beginPath();
+            for (let s = 0; s <= 16; s++) {
+              const tt = T_PITCH + (s / 16) * (T_MAX - T_PITCH);
+              const p = involutePolar(tt);
+              const a = aBaseR - p.theta;
+              if (s === 0) ctx.moveTo(p.r * Math.cos(a), p.r * Math.sin(a));
+              else ctx.lineTo(p.r * Math.cos(a), p.r * Math.sin(a));
+            }
+            ctx.lineWidth = lw(7 + pulse * 1.5);
+            ctx.strokeStyle = COL.mint;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(18, -(GEAR.rp + GEAR.ra) / 2);
+            drawTag(lbl.x, lbl.y, 'Face of Tooth (Above Pitch Circle)', COL.mint, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 19. FLANK OF TOOTH (Below Pitch Circle)
+          // -----------------------------------------------------------------
+          case 'flank_of_tooth': {
+            const aBaseR = -Math.PI / 2 + GEAR.halfToothBase;
+            const aRootR = aBaseR + 0.032;
+            ctx.beginPath();
+            ctx.moveTo(GEAR.rf * Math.cos(aRootR), GEAR.rf * Math.sin(aRootR));
+            ctx.lineTo(GEAR.rb * Math.cos(aBaseR), GEAR.rb * Math.sin(aBaseR));
+            for (let s = 1; s <= 12; s++) {
+              const tt = (s / 12) * T_PITCH;
+              const p = involutePolar(tt);
+              const a = aBaseR - p.theta;
+              ctx.lineTo(p.r * Math.cos(a), p.r * Math.sin(a));
+            }
+            ctx.lineWidth = lw(7 + pulse * 1.5);
+            ctx.strokeStyle = COL.peach;
+            ctx.stroke();
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(18, -(GEAR.rf + GEAR.rp) / 2);
+            drawTag(lbl.x, lbl.y, 'Flank of Tooth (Below Pitch Circle)', COL.peach, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 20. PITCH POINT (P)
+          // -----------------------------------------------------------------
+          case 'pitch_point': {
+            const px = 0;
+            const py = -GEAR.rp;
+            // Pulsing crosshair bullseye
+            ctx.beginPath();
+            ctx.arc(px, py, lw(9 + pulse * 4), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 230, 109, 0.5)';
+            ctx.fill();
+            ctx.lineWidth = lw(2.2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(px, py, lw(3.5), 0, Math.PI * 2);
+            ctx.fillStyle = COL.coral;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(16, -GEAR.rp - 12);
+            drawTag(lbl.x, lbl.y, 'Pitch Point (P)', COL.yellow, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 21. FILLET RADIUS (r_f)
+          // -----------------------------------------------------------------
+          case 'fillet_radius': {
+            // Concave root fillet at right side of 12 o'clock valley
+            const aRoot = -Math.PI / 2 + (GEAR.pitchAngle / 2 - GEAR.halfToothBase - 0.032);
+            const fx = (GEAR.rf + 2.5) * Math.cos(aRoot);
+            const fy = (GEAR.rf + 2.5) * Math.sin(aRoot);
+
+            ctx.beginPath();
+            ctx.arc(fx, fy, lw(7 + pulse * 2), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 143, 171, 0.6)';
+            ctx.fill();
+            ctx.lineWidth = lw(2.2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(fx + 14, fy + 10);
+            drawTag(lbl.x, lbl.y, 'Fillet Radius r_f ≈ 3.0 mm', COL.pink, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 22. FACE WIDTH (F) — 2.5D SIDE-PROFILE INSET CARD ON CANVAS
+          // -----------------------------------------------------------------
+          case 'face_width': {
+            ctx.restore();
+            // Draw a Soft Neo-Brutalist 2.5D side-view inset on the right side of the canvas
+            const dpr = Math.max(window.devicePixelRatio || 1, 1);
+            const vw = canvas.width / dpr;
+            const vh = canvas.height / dpr;
+            const cardW = 196;
+            const cardH = 198;
+            const cx = Math.min(vw - cardW - 20, vw * 0.68);
+            const cy = Math.max(20, vh * 0.5 - cardH / 2);
+
+            ctx.save();
+            // Offset shadow
+            ctx.fillStyle = COL.ink;
+            roundRectPath(ctx, cx + 4, cy + 4, cardW, cardH, 12);
+            ctx.fill();
+            // Card bg
+            ctx.fillStyle = COL.white;
+            roundRectPath(ctx, cx, cy, cardW, cardH, 12);
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            // Title
+            ctx.fillStyle = COL.ink;
+            ctx.font = '800 11.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('SIDE VIEW (AXIAL)', cx + cardW / 2, cy + 22);
+
+            // Side-profile gear silhouette
+            const gx = cx + 52;
+            const gy = cy + 44;
+            const gw = 92; // Face width
+            const gh = 104;
+
+            // Highlighted Face Width block
+            ctx.fillStyle = COL.cyan;
+            ctx.fillRect(gx, gy, gw, gh);
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = COL.ink;
+            ctx.strokeRect(gx, gy, gw, gh);
+
+            // Horizontal tooth crest lines across side profile
+            [14, 32, 52, 72, 90].forEach((dy) => {
+              ctx.beginPath();
+              ctx.moveTo(gx, gy + dy);
+              ctx.lineTo(gx + gw, gy + dy);
+              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = COL.ink;
+              ctx.stroke();
+            });
+
+            // Shaft sticking out both sides
+            ctx.fillStyle = COL.hubFill;
+            ctx.fillRect(gx - 26, gy + gh / 2 - 12, 26, 24);
+            ctx.fillRect(gx + gw, gy + gh / 2 - 12, 26, 24);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(gx - 26, gy + gh / 2 - 12, 26, 24);
+            ctx.strokeRect(gx + gw, gy + gh / 2 - 12, 26, 24);
+
+            // Animated Face Width dimension arrow below
+            const ay = gy + gh + 22;
+            drawDimArrow(gx, ay, gx + gw, ay, COL.ink, 2.4);
+            ctx.font = '800 12px "JetBrains Mono", monospace';
+            ctx.fillStyle = COL.ink;
+            ctx.fillText('Face Width (F)', cx + cardW / 2, ay + 18);
+            ctx.restore();
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 23. BORE, HUB & KEYWAY
+          // -----------------------------------------------------------------
+          case 'bore_hub_keyway': {
+            // Highlight Hub
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rHub, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 184, 112, 0.55)';
+            ctx.fill();
+            ctx.lineWidth = lw(3.5);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            // Highlight Bore + Keyway
+            traceBoreKeyway(ctx);
+            ctx.fillStyle = COL.white;
+            ctx.fill();
+            ctx.lineWidth = lw(3.5);
+            ctx.strokeStyle = COL.coral;
+            ctx.stroke();
+
+            ctx.restore();
+            const pHub = toScreen(GEAR.rHub + 8, 8);
+            const pKey = toScreen(0, -GEAR.rBore - GEAR.keyH - 12);
+            drawTag(pHub.x, pHub.y, 'Hub Ø64 mm', COL.peach, 'left');
+            drawTag(pKey.x, pKey.y, 'Keyway + Bore Ø36 mm', COL.coral);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 24. MODULE (m = d / z AND a = 1m)
+          // -----------------------------------------------------------------
+          case 'module': {
+            // 1. Show 1/14th slice of Pitch Diameter along horizontal axis
+            const sliceW = GEAR.d / GEAR.z; // 10 mm
+            ctx.beginPath();
+            ctx.moveTo(-GEAR.rp, 0);
+            ctx.lineTo(GEAR.rp, 0);
+            ctx.lineWidth = lw(2.2);
+            ctx.strokeStyle = '#94A3B8';
+            ctx.stroke();
+
+            // Draw 14 equal ticks across pitch diameter, highlight 1st segment = 1m
+            for (let i = 0; i <= GEAR.z; i++) {
+              const tx = -GEAR.rp + i * sliceW;
+              ctx.beginPath();
+              ctx.moveTo(tx, -4);
+              ctx.lineTo(tx, 4);
+              ctx.lineWidth = lw(1.8);
+              ctx.strokeStyle = COL.ink;
+              ctx.stroke();
+            }
+
+            // Highlight one 10mm segment (m = d / z)
+            ctx.fillStyle = COL.lavender;
+            ctx.fillRect(-GEAR.rp, -5, sliceW, 10);
+            ctx.lineWidth = lw(2);
+            ctx.strokeStyle = COL.ink;
+            ctx.strokeRect(-GEAR.rp, -5, sliceW, 10);
+
+            // 2. Also highlight Addendum at 12 o'clock (a = 1.0 * m = 10mm)
+            ctx.fillStyle = COL.lavender;
+            ctx.fillRect(-4, -GEAR.ra, 8, GEAR.a);
+            ctx.strokeRect(-4, -GEAR.ra, 8, GEAR.a);
+
+            ctx.restore();
+            const p1 = toScreen(-GEAR.rp + 5, 18);
+            const p2 = toScreen(14, -(GEAR.rp + GEAR.ra) / 2);
+            drawTag(p1.x, p1.y, '1/14 of d = 10 mm (m = d/z)', COL.lavender, 'left');
+            drawTag(p2.x, p2.y, 'Same 10 mm = Addendum (a = 1m)', COL.yellow, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 25. DIAMETRAL PITCH (P_d)
+          // -----------------------------------------------------------------
+          case 'diametral_pitch': {
+            ctx.beginPath();
+            ctx.arc(0, 0, GEAR.rp, 0, Math.PI * 2);
+            ctx.lineWidth = lw(4);
+            ctx.strokeStyle = COL.cyan;
+            ctx.stroke();
+
+            // Highlight teeth dots around pitch circle
+            for (let i = 0; i < GEAR.z; i++) {
+              const a = -Math.PI / 2 + i * GEAR.pitchAngle;
+              ctx.beginPath();
+              ctx.arc(GEAR.rp * Math.cos(a), GEAR.rp * Math.sin(a), lw(4), 0, Math.PI * 2);
+              ctx.fillStyle = COL.yellow;
+              ctx.fill();
+              ctx.lineWidth = lw(1.8);
+              ctx.strokeStyle = COL.ink;
+              ctx.stroke();
+            }
+
+            ctx.restore();
+            const mid = toScreen(0, 0);
+            drawTag(mid.x, mid.y, 'P_d = z / d = 2.54 teeth/inch', COL.cyan);
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 26. PRESSURE ANGLE (phi = 20°)
+          // -----------------------------------------------------------------
+          case 'pressure_angle': {
+            const px = 0;
+            const py = -GEAR.rp;
+
+            // Common tangent to pitch circles (horizontal through P)
+            ctx.beginPath();
+            ctx.moveTo(-55, py);
+            ctx.lineTo(55, py);
+            ctx.setLineDash([5 / state.zoom, 4 / state.zoom]);
+            ctx.lineWidth = lw(2.2);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Line of Action at 20° passing through P (tangent to base circle)
+            const len = 58;
+            const dx = Math.cos(GEAR.phi) * len;
+            const dy = Math.sin(GEAR.phi) * len;
+            ctx.beginPath();
+            ctx.moveTo(px - dx, py - dy);
+            ctx.lineTo(px + dx, py + dy);
+            ctx.lineWidth = lw(3.5);
+            ctx.strokeStyle = COL.coral;
+            ctx.stroke();
+            drawArrowHead(px + dx, py + dy, GEAR.phi, lw(8), COL.coral);
+
+            // Glowing 20° wedge
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.arc(px, py, 34, 0, GEAR.phi, false);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 230, 109, 0.7)';
+            ctx.fill();
+            ctx.lineWidth = lw(1.8);
+            ctx.strokeStyle = COL.ink;
+            ctx.stroke();
+
+            // Pitch Point dot
+            ctx.beginPath();
+            ctx.arc(px, py, lw(4), 0, Math.PI * 2);
+            ctx.fillStyle = COL.yellow;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+            const lbl = toScreen(38, py + 12);
+            drawTag(lbl.x, lbl.y, 'φ = 20° (Line of Action)', COL.coral, 'left');
+            return;
+          }
+
+          // -----------------------------------------------------------------
+          // 27. NUMBER OF TEETH (z = 14)
+          // -----------------------------------------------------------------
+          case 'num_teeth': {
+            const activeIdx = Math.floor(t * 4) % GEAR.z;
+            ctx.restore();
+            for (let i = 0; i < GEAR.z; i++) {
+              const a = state.angle - Math.PI / 2 + i * GEAR.pitchAngle;
+              const p = toScreen(Math.cos(a) * (GEAR.ra + 11), Math.sin(a) * (GEAR.ra + 11));
+              const isAct = i === activeIdx;
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, isAct ? 13 : 10.5, 0, Math.PI * 2);
+              ctx.fillStyle = isAct ? COL.mint : COL.white;
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = COL.ink;
+              ctx.stroke();
+
+              ctx.fillStyle = COL.ink;
+              ctx.font = '800 10.5px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(i + 1), p.x, p.y + 0.5);
+              ctx.restore();
+            }
+            return;
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 11. MAIN ANIMATION & RENDER LOOP
+      // =====================================================================
+      function lerp(a, b, f) {
+        return a + (b - a) * f;
+      }
+
+      function update(dt) {
+        state.time += dt;
+        const smooth = Math.min(1, dt * 8);
+
+        // Rotation or smooth snap to inspection orientation
+        if (state.isRotating) {
+          state.angle += 0.24 * dt;
+        } else if (state.selectedId) {
+          state.angle = lerp(state.angle, state.targetAngle, smooth);
+        }
+
+        const isIsolated = state.selectedId !== null;
+        const activePart = isIsolated ? PARTS.find((p) => p.id === state.selectedId) : null;
+
+        state.ghostFactor = lerp(state.ghostFactor, isIsolated ? 1 : 0, smooth);
+        state.matingAlpha = lerp(state.matingAlpha, activePart && activePart.mating ? 1 : 0, smooth);
+        state.zoom = lerp(state.zoom, state.targetZoom, smooth);
+        state.panY = lerp(state.panY, state.targetPanY, smooth);
+      }
+
+      function render() {
+        const dpr = Math.max(window.devicePixelRatio || 1, 1);
+        const vw = canvas.width / dpr;
+        const vh = canvas.height / dpr;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Pure solid white (#FFFFFF) canvas background
+        ctx.fillStyle = COL.white;
+        ctx.fillRect(0, 0, vw, vh);
+
+        // Compute base mm-to-pixel scale so the gear fits comfortably with label room
+        const baseScale = Math.min(vw, vh) / 235;
+        const scale = baseScale * state.zoom;
+        const cx = vw * (state.selectedId ? 0.46 : 0.43);
+        const cy = vh * 0.5 + state.panY * scale;
+
+        // Helper to convert gear-space (mm) to screen-space (px)
+        const toScreen = (gx, gy) => ({
+          x: cx + gx * scale,
+          y: cy + gy * scale,
+        });
+
+        // 1. Draw Base Spur Gear (fades to ~14% ghost opacity when isolated)
+        const gearAlpha = lerp(1.0, 0.14, state.ghostFactor);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        // Slight backlash micro-oscillation when viewing backlash
+        const bOsc = state.selectedId === 'backlash' ? Math.sin(state.time * 5) * 0.018 : 0;
+        drawGhostMatingGear(state.matingAlpha, bOsc);
+        drawBaseGear(gearAlpha);
+
+        // 2. Overview Mode Reference Circles
+        if (state.ghostFactor < 0.95) {
+          ctx.restore();
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(scale, scale);
+          // Overview circles drawn in gear space, labels in screen space
+          drawOverviewOverlays(1 - state.ghostFactor, toScreen);
+          ctx.restore();
+        } else {
+          ctx.restore();
+        }
+
+        // 3. Isolated Part Highlight & Dedicated Animation
+        if (state.selectedId) {
+          const part = PARTS.find((p) => p.id === state.selectedId);
+          if (part) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+            drawIsolatedFeature(part, toScreen, scale);
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function loop(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min((ts - state.lastTs) / 1000, 0.05);
+        state.lastTs = ts;
+
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize application on window load
+      window.onload = function () {
+        buildCatalog();
+        renderInspector(null);
+        resizeCanvas();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
