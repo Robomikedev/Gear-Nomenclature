@@ -33,11 +33,15 @@ const formulaModalBody = document.getElementById('formulaModalBody');
 const btnModalCore = document.getElementById('btnModalCore');
 const btnModalAll = document.getElementById('btnModalAll');
 const btnCloseModal = document.getElementById('btnCloseModal');
+const modalStdGroup = document.getElementById('modalStdGroup');
+const btnModalStd20 = document.getElementById('btnModalStd20');
+const btnModalStd145 = document.getElementById('btnModalStd145');
 
 let activeGearId = 'spur';
 let selectedId = null;
 let sidebarScope = 'core';
 let modalScope = 'core';
+let formulaStd = '20_25';
 let isPlaying = true;
 let speedMult = 0.5;
 let animPhase = 0;        // 0..360 degrees

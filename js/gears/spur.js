@@ -98,6 +98,7 @@
       takeaway: 'The full diameter measured across the bottoms of opposite tooth spaces. It equals the pitch diameter minus two dedendums.',
       terms: [ { sym: 'd<sub>f</sub>', def: 'Root circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.5')}`, mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.314')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
 
@@ -116,8 +117,10 @@
       id: 'dedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'h<sub>f</sub>', name: 'Dedendum',
       takeaway: 'The depth of a tooth space cut inward below the pitch circle down to the root circle. For standard full-depth gears, this depth equals 1.25 divided by the diametral pitch.',
+      takeaway145: 'The depth of a tooth space cut inward below the pitch circle down to the root circle. For 14.5 degree full-depth gears, this depth equals 1.157 divided by the diametral pitch.',
       terms: [ { sym: 'h<sub>f</sub>', def: 'Dedendum (depth below pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.157'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -118, z: 3.15 },
     },
     {
@@ -126,6 +129,7 @@
       takeaway: 'The total height of a tooth measured from the root circle all the way to the tip circle. It is simply the addendum plus the dedendum.',
       terms: [ { sym: 'h', def: 'Whole depth (total tooth height)' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.157'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -126, z: 2.9 },
     },
     {
@@ -142,6 +146,7 @@
       takeaway: 'The small empty gap left between the tip of one tooth and the bottom floor of the mating gear slot. This gap stops the teeth from hitting bottom and leaves space for oil.',
       terms: [ { sym: 'c', def: 'Root clearance (bottom gap)' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.157'), mv('P<sub>d</sub>'))}`,
       cam: { x: 8, y: -112, z: 4.2 },
     },
 
@@ -270,6 +275,7 @@
       takeaway: 'The smooth rounded corner where the bottom of a tooth meets the root circle. Rounding this corner avoids sharp stress points so the tooth does not crack under load.',
       terms: [ { sym: 'r<sub>f</sub>', def: 'Root fillet radius' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: `${mv('r<sub>f</sub>')}${mop('&approx;')}${frac(mu('0.38'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('r<sub>f</sub>')}${mop('&approx;')}${frac(mu('0.209'), mv('P<sub>d</sub>'))}`,
       cam: { x: 17, y: -112, z: 4.6 },
     },
     {
@@ -2340,7 +2346,7 @@
     categories: SPUR_CATEGORIES,
     parts: SPUR_PARTS,
     coreIds: SPUR_CORE_IDS,
-    tableSubtitle: '20&deg; / 25&deg; Full-Depth',
+    tableSubtitles: { '20_25': '20&deg; / 25&deg; Full-Depth', '14_5': '14.5&deg; Full-Depth' },
     overview: SPUR_OVERVIEW,
     render2D: renderSpur2D,
     render3D: renderSpur3D,

@@ -163,10 +163,41 @@ function getCoreParts(gear) {
   return gear.coreIds.map((id) => byId.get(id)).filter(Boolean);
 }
 
+function gearHas145(gear) {
+  return Boolean(gear && gear.parts.some((p) => Boolean(p.formula145)));
+}
+
+function getPartFormula(part) {
+  if (!part) return '';
+  if (formulaStd === '14_5' && part.formula145) return part.formula145;
+  return part.formula;
+}
+
+function getPartTakeaway(part) {
+  if (!part) return '';
+  if (formulaStd === '14_5' && part.takeaway145) return part.takeaway145;
+  return part.takeaway;
+}
+
+function setFormulaStd(nextStd, triggerPulse = false) {
+  formulaStd = nextStd === '14_5' ? '14_5' : '20_25';
+  const gear = getActiveGear();
+  const part = selectedId && gear ? gear.parts.find((p) => p.id === selectedId) : null;
+  if (!part || part.id !== 'pressureAngle') {
+    activeAlphaDeg = formulaStd === '14_5' ? 14.5 : 20;
+  }
+  updateScopeButtons();
+  renderFormulaPane(part, triggerPulse);
+  if (formulaModal && !formulaModal.classList.contains('is-hidden')) {
+    renderFormulaModal();
+  }
+}
+
 function updateScopeButtons() {
   const gear = getActiveGear();
   const coreCount = getCoreParts(gear).length;
   const totalCount = gear ? gear.parts.length : 0;
+  const has145 = gearHas145(gear);
 
   if (sidebarFilterBar) {
     sidebarFilterBar.classList.toggle('is-hidden', coreCount === 0);
@@ -183,6 +214,13 @@ function updateScopeButtons() {
     btnModalCore.classList.toggle('active', modalScope === 'core');
     btnModalAll.classList.toggle('active', modalScope === 'all');
     btnModalCore.classList.toggle('is-hidden', coreCount === 0);
+  }
+  if (modalStdGroup) {
+    modalStdGroup.classList.toggle('is-hidden', !has145);
+  }
+  if (btnModalStd20 && btnModalStd145) {
+    btnModalStd20.classList.toggle('active', formulaStd === '20_25');
+    btnModalStd145.classList.toggle('active', formulaStd === '14_5');
   }
 }
 
@@ -302,21 +340,30 @@ function renderFormulaModal() {
     formulaModalTitle.textContent = `${gear.name} Formulas`;
   }
 
-  const colHeader = modalScope === 'core' && gear.tableSubtitle
-    ? `Formula <span class="ft-sub">(${gear.tableSubtitle})</span>`
+  const subText =
+    gear.tableSubtitles && gear.tableSubtitles[formulaStd]
+      ? gear.tableSubtitles[formulaStd]
+      : gear.tableSubtitle || '';
+  const colHeader = subText
+    ? `Formula <span class="ft-sub">(${subText})</span>`
     : 'Formula';
 
-  const makeRow = (part) => `
-    <tr class="ft-row ${part.id === selectedId ? 'is-current' : ''}" data-part-id="${part.id}" tabindex="0" role="button" title="Inspect ${part.name}">
-      <td class="ft-name-cell">
-        <span class="ft-name">${part.name}</span>
-        <span class="ft-sym">${part.sym}</span>
-      </td>
-      <td class="ft-formula-cell">
-        <span class="math-expr">${part.formula}</span>
-      </td>
-    </tr>
-  `;
+  const makeRow = (part) => {
+    const isDiff145 = formulaStd === '14_5' && Boolean(part.formula145);
+    const badge = isDiff145 ? '<span class="ft-diff-badge">14.5&deg;</span>' : '';
+    return `
+      <tr class="ft-row ${part.id === selectedId ? 'is-current' : ''} ${isDiff145 ? 'is-diff' : ''}" data-part-id="${part.id}" tabindex="0" role="button" title="Inspect ${part.name}">
+        <td class="ft-name-cell">
+          <span class="ft-name">${part.name}</span>
+          <span class="ft-sym">${part.sym}</span>
+          ${badge}
+        </td>
+        <td class="ft-formula-cell">
+          <span class="math-expr">${getPartFormula(part)}</span>
+        </td>
+      </tr>
+    `;
+  };
 
   let bodyRows = '';
   if (modalScope === 'core') {
@@ -399,6 +446,13 @@ if (btnModalAll) {
     renderFormulaModal();
   });
 }
+if (btnModalStd20) {
+  btnModalStd20.addEventListener('click', () => setFormulaStd('20_25', false));
+}
+if (btnModalStd145) {
+  btnModalStd145.addEventListener('click', () => setFormulaStd('14_5', false));
+}
+
 function renderFormulaPane(part, triggerPulse = false) {
   const gear = getActiveGear();
   const overview = gear ? gear.overview : { badge: 'OVERVIEW', title: 'Gear Ratio', formula: '', takeaway: '', terms: [] };
@@ -406,10 +460,18 @@ function renderFormulaPane(part, triggerPulse = false) {
   const accent = catObj ? catObj.color : COL.blue;
 
   const titleText = part ? part.name : overview.title;
-  const formulaHtml = part ? part.formula : overview.formula;
-  const descText = part ? part.takeaway : overview.takeaway;
+  const formulaHtml = part ? getPartFormula(part) : overview.formula;
+  const descText = part ? getPartTakeaway(part) : overview.takeaway;
   const terms = part ? (part.terms || []) : (overview.terms || []);
   const currentId = part ? part.id : null;
+  const hasStdVariant = Boolean(part && part.formula145);
+
+  const stdToggleHtml = hasStdVariant
+    ? `<div class="seg-group fp-std-toggle" role="group" aria-label="Pressure angle standard">
+        <button type="button" class="seg-btn ${formulaStd === '20_25' ? 'active' : ''}" data-fp-std="20_25">20&deg;/25&deg;</button>
+        <button type="button" class="seg-btn ${formulaStd === '14_5' ? 'active' : ''}" data-fp-std="14_5">14.5&deg;</button>
+      </div>`
+    : '';
 
   const termsHtml = terms.length
     ? `<div class="fp-terms">
@@ -440,7 +502,10 @@ function renderFormulaPane(part, triggerPulse = false) {
 
   formulaPane.innerHTML = `
     <div class="fp-header">
-      <span class="fp-tag" style="background:${accent}">FORMULA</span>
+      <div class="fp-header-top">
+        <span class="fp-tag" style="background:${accent}">FORMULA</span>
+        ${stdToggleHtml}
+      </div>
       <h2 class="fp-title">${titleText}</h2>
     </div>
     <div class="formula-card" id="formulaCard" style="--accent:${accent}">
@@ -449,6 +514,10 @@ function renderFormulaPane(part, triggerPulse = false) {
     <p class="fp-desc">${descText}</p>
     ${termsHtml}
   `;
+
+  formulaPane.querySelectorAll('[data-fp-std]').forEach((btn) => {
+    btn.addEventListener('click', () => setFormulaStd(btn.dataset.fpStd, true));
+  });
 
   formulaPane.querySelectorAll('.term-row.is-link').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -642,7 +711,7 @@ function selectPart(id) {
     buildSidebar();
   }
 
-  if (!part || part.id !== 'pressureAngle') activeAlphaDeg = 20;
+  if (!part || part.id !== 'pressureAngle') activeAlphaDeg = formulaStd === '14_5' ? 14.5 : 20;
 
   canvas2d.classList.toggle('is-hidden', is3D);
   canvas3d.classList.toggle('is-hidden', !is3D);

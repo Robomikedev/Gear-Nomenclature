@@ -1360,3 +1360,46 @@ html, body {
     font-size: 1.05rem;
   }
 }
+
+/* =========================================================================
+   PRESSURE ANGLE STANDARD TOGGLE (20/25 DEG vs 14.5 DEG)
+   ========================================================================= */
+.fp-header-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fp-std-toggle .seg-btn {
+  padding: 3px 7px;
+  font-size: 10.5px;
+}
+
+.ft-row.is-diff {
+  background: var(--amber-tint);
+}
+
+.ft-row.is-diff:hover,
+.ft-row.is-diff:focus-visible {
+  background: #F4EAE1;
+}
+
+.ft-row.is-current.is-diff {
+  background: var(--blue-tint);
+}
+
+.ft-diff-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid var(--amber);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  vertical-align: middle;
+}
