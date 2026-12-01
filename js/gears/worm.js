@@ -280,7 +280,7 @@
       cam: { x: 0, y: -126, z: 3.1 },
     },
     {
-      id: 'wormWorkingDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
+      id: 'wormWorkingDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, fixedShiftPitch: 0.5, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>k</sub>', name: 'Working Depth',
       takeaway: 'How deeply the worm threads extend into the mating worm gear tooth spaces during engagement. It equals twice the addendum.',
       terms: [
@@ -293,7 +293,7 @@
       cam: { x: 0, y: -128, z: 3.2 },
     },
     {
-      id: 'wormClearance', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
+      id: 'wormClearance', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, fixedShiftPitch: 0.5, color: COL.orange, tint: COL.orangeTint,
       sym: 'c', name: 'Root Clearance',
       takeaway: 'The small radial gap left between the tip of the worm thread and the bottom of the worm gear tooth space. It prevents bottoming out and keeps room for lubricating oil.',
       terms: [
@@ -706,46 +706,90 @@
   // ===========================================================================
   // 5. 2D WORM GEAR DRAWING PRIMITIVES
   // ===========================================================================
+  function wormWheelInvolutePt(rb, t, baseAngle, sign) {
+    const r = rb * Math.sqrt(1 + t * t);
+    const theta = baseAngle + sign * (t - Math.atan(t));
+    return { x: r * Math.cos(theta), y: r * Math.sin(theta) };
+  }
+
   function traceWormWheel(ctx, cx, cy, rot) {
     const pitchAng = (2 * Math.PI) / NG;
-    const halfPitch = pitchAng * 0.25;
-    const flankSlope = 0.022;
-    const rootHalf = halfPitch + flankSlope;
-    const tipHalf = Math.max(0.015, halfPitch - flankSlope);
+    const alpha = (20 * Math.PI) / 180;
+    const rb = RG * Math.cos(alpha);
+    const invAlpha = Math.tan(alpha) - alpha;
+    const halfToothP = (Math.PI / (2 * NG)) * 0.96;
+    const halfToothB = halfToothP + invAlpha;
+    const tMax = Math.sqrt(Math.max(0.01, (RTG / rb) * (RTG / rb) - 1));
+    const tipSpan = tMax - Math.atan(tMax);
+    const filletAng = 0.014;
+    const rFilTop = Math.min(rb, RRG + 3.2);
+    const steps = 7;
 
     ctx.beginPath();
     for (let i = 0; i < NG; i++) {
       const cA = -Math.PI / 2 + rot + i * pitchAng;
-      const aR1 = cA - rootHalf;
-      const aT1 = cA - tipHalf;
-      const aT2 = cA + tipHalf;
-      const aR2 = cA + rootHalf;
+      const aBaseL = cA - halfToothB;
+      const aRootL = aBaseL - filletAng;
+      const prevARootR = cA - pitchAng + halfToothB + filletAng;
 
       if (i === 0) {
-        ctx.moveTo(cx + RRG * Math.cos(aR1), cy + RRG * Math.sin(aR1));
+        ctx.moveTo(cx + RRG * Math.cos(aRootL), cy + RRG * Math.sin(aRootL));
       } else {
-        ctx.arc(cx, cy, RRG, cA - pitchAng + rootHalf, aR1, false);
+        ctx.arc(cx, cy, RRG, prevARootR, aRootL, false);
       }
-      ctx.lineTo(cx + RTG * Math.cos(aT1), cy + RTG * Math.sin(aT1));
-      ctx.arc(cx, cy, RTG, aT1, aT2, false);
-      ctx.lineTo(cx + RRG * Math.cos(aR2), cy + RRG * Math.sin(aR2));
+
+      ctx.quadraticCurveTo(
+        cx + RRG * Math.cos(aBaseL),
+        cy + RRG * Math.sin(aBaseL),
+        cx + rFilTop * Math.cos(aBaseL),
+        cy + rFilTop * Math.sin(aBaseL)
+      );
+
+      for (let s = 0; s <= steps; s++) {
+        const t = (s / steps) * tMax;
+        const pt = wormWheelInvolutePt(rb, t, aBaseL, 1);
+        ctx.lineTo(cx + pt.x, cy + pt.y);
+      }
+
+      const aBaseR = cA + halfToothB;
+      ctx.arc(cx, cy, RTG, aBaseL + tipSpan, aBaseR - tipSpan, false);
+
+      for (let s = steps; s >= 0; s--) {
+        const t = (s / steps) * tMax;
+        const pt = wormWheelInvolutePt(rb, t, aBaseR, -1);
+        ctx.lineTo(cx + pt.x, cy + pt.y);
+      }
+
+      ctx.lineTo(cx + rFilTop * Math.cos(aBaseR), cy + rFilTop * Math.sin(aBaseR));
+      const aRootR = aBaseR + filletAng;
+      ctx.quadraticCurveTo(
+        cx + RRG * Math.cos(aBaseR),
+        cy + RRG * Math.sin(aBaseR),
+        cx + RRG * Math.cos(aRootR),
+        cy + RRG * Math.sin(aRootR)
+      );
     }
-    const lastR2 = -Math.PI / 2 + rot + (NG - 1) * pitchAng + rootHalf;
-    const firstR1 = -Math.PI / 2 + rot + NG * pitchAng - rootHalf;
-    ctx.arc(cx, cy, RRG, lastR2, firstR1, false);
+
+    const lastARootR = -Math.PI / 2 + rot + (NG - 1) * pitchAng + halfToothB + filletAng;
+    const firstARootL = -Math.PI / 2 + rot + NG * pitchAng - halfToothB - filletAng;
+    ctx.arc(cx, cy, RRG, lastARootR, firstARootL, false);
     ctx.closePath();
   }
 
   function drawWorm2DProfile(ctx, cy, shiftPx, sc, alphaFill = 1.0, leadDegOverride = null) {
     const tanPhi = Math.tan((20 * Math.PI) / 180);
-    const halfToothP = PX * 0.25;
+    const halfToothP = PX * 0.25 * 0.96;
     const halfTip = Math.max(2, halfToothP - A_W * tanPhi);
     const halfRoot = halfToothP + B_W * tanPhi;
 
-    const topShift = ((wormStarts % 2) === 1 ? PX * 0.5 : 0);
+    const topOffset =
+      leadDegOverride !== null
+        ? ROW * 2 * Math.tan((leadDegOverride * Math.PI) / 180)
+        : wormStarts * PX * 0.5;
     const baseWrap = ((shiftPx % PX) + PX) % PX;
-    const firstIdx = Math.floor((-FW_HALF - PX * 2) / PX);
-    const lastIdx = Math.ceil((FW_HALF + PX * 2) / PX);
+    const extraIdx = Math.ceil(Math.abs(topOffset) / PX) + 3;
+    const firstIdx = Math.floor((-FW_HALF - PX * 2) / PX) - extraIdx;
+    const lastIdx = Math.ceil((FW_HALF + PX * 2) / PX) + extraIdx;
 
     ctx.save();
     ctx.globalAlpha = alphaFill;
@@ -760,32 +804,31 @@
     ctx.fillRect(FW_HALF, cy - shaftR, 42, shaftR * 2);
     ctx.strokeRect(FW_HALF, cy - shaftR, 42, shaftR * 2);
 
-    // Clipped threaded worm body
+    // Clipped threaded worm body (bottom threads offset +0.5*PX to mesh cleanly into gear spaces)
     ctx.save();
     ctx.beginPath();
     ctx.rect(-FW_HALF, cy - ROW - 4, FW_HALF * 2, (ROW + 4) * 2);
     ctx.clip();
 
-    // Build continuous worm outer silhouette (top teeth left->right, bottom teeth right->left)
     ctx.beginPath();
-    ctx.moveTo(-FW_HALF - PX, cy - RRW);
+    ctx.moveTo(-FW_HALF - PX * (extraIdx + 2), cy - RRW);
     for (let i = firstIdx; i <= lastIdx; i++) {
-      const xc = i * PX + baseWrap + topShift;
-      ctx.lineTo(xc - halfRoot, cy - RRW);
-      ctx.lineTo(xc - halfTip, cy - ROW);
-      ctx.lineTo(xc + halfTip, cy - ROW);
-      ctx.lineTo(xc + halfRoot, cy - RRW);
+      const xt = (i + 0.5) * PX + baseWrap + topOffset;
+      ctx.lineTo(xt - halfRoot, cy - RRW);
+      ctx.lineTo(xt - halfTip, cy - ROW);
+      ctx.lineTo(xt + halfTip, cy - ROW);
+      ctx.lineTo(xt + halfRoot, cy - RRW);
     }
-    ctx.lineTo(FW_HALF + PX, cy - RRW);
-    ctx.lineTo(FW_HALF + PX, cy + RRW);
+    ctx.lineTo(FW_HALF + PX * (extraIdx + 2), cy - RRW);
+    ctx.lineTo(FW_HALF + PX * (extraIdx + 2), cy + RRW);
     for (let i = lastIdx; i >= firstIdx; i--) {
-      const xc = i * PX + baseWrap;
-      ctx.lineTo(xc + halfRoot, cy + RRW);
-      ctx.lineTo(xc + halfTip, cy + ROW);
-      ctx.lineTo(xc - halfTip, cy + ROW);
-      ctx.lineTo(xc - halfRoot, cy + RRW);
+      const xb = (i + 0.5) * PX + baseWrap;
+      ctx.lineTo(xb + halfRoot, cy + RRW);
+      ctx.lineTo(xb + halfTip, cy + ROW);
+      ctx.lineTo(xb - halfTip, cy + ROW);
+      ctx.lineTo(xb - halfRoot, cy + RRW);
     }
-    ctx.lineTo(-FW_HALF - PX, cy + RRW);
+    ctx.lineTo(-FW_HALF - PX * (extraIdx + 2), cy + RRW);
     ctx.closePath();
 
     ctx.fillStyle = '#FAFAFB';
@@ -794,14 +837,12 @@
     ctx.lineWidth = 1.25 / sc;
     ctx.stroke();
 
-    // Diagonal helical crest & flank lines across worm cylinder face
-    const lamRad = ((leadDegOverride !== null ? leadDegOverride : Math.min(32, 6 + (wormStarts - 1) * 6)) * Math.PI) / 180;
-    const skewX = (ROW * 2) * Math.tan(lamRad);
+    // Helical crest lines connecting each bottom tooth crest cleanly to its matching top tooth crest
     ctx.strokeStyle = COL.gray500;
     ctx.lineWidth = 0.85 / sc;
-    for (let i = firstIdx - 1; i <= lastIdx + 1; i++) {
-      const xb = i * PX + baseWrap;
-      const xt = xb + skewX;
+    for (let i = firstIdx; i <= lastIdx; i++) {
+      const xb = (i + 0.5) * PX + baseWrap;
+      const xt = xb + topOffset;
       ctx.beginPath();
       ctx.moveTo(xb - halfTip, cy + ROW);
       ctx.lineTo(xt - halfTip, cy - ROW);
@@ -1140,8 +1181,10 @@
       return;
     }
 
-    const phaseTurns = !part || part.spin ? animPhase / 360 : 0;
-    const shiftPx = phaseTurns * wormStarts * PX;
+    const shiftPx =
+      !part || part.spin
+        ? (animPhase / 360) * wormStarts * PX
+        : (part.fixedShiftPitch || 0) * PX;
     const rotGear = (shiftPx / RG);
 
     const isWormFocus = part && part.cat === 'wormGeom';
@@ -1277,8 +1320,8 @@
       }
 
       case 'axialPitch': {
-        const x1 = -PX * 0.5;
-        const x2 = PX * 0.5;
+        const x1 = wormStarts % 2 === 1 ? 0 : -PX * 0.5;
+        const x2 = x1 + PX;
         const p1 = w2s(x1, -CD - ROW - 16);
         const p2 = w2s(x2, -CD - ROW - 16);
         const q1 = w2s(x1, -CD - ROW);
@@ -1488,22 +1531,23 @@
       }
 
       case 'normalPressureAngle': {
-        const tanPhi = Math.tan((20 * Math.PI) / 180);
-        const pBase = w2s(PX * 0.25, -CD + RW);
-        const len = 52 * sc;
+        const phi = (20 * Math.PI) / 180;
+        const tanPhi = Math.tan(phi);
+        const pBase = w2s(PX * 0.25 * 0.96, -CD + RW);
+        const len = 46 * sc;
         const pVert = { x: pBase.x, y: pBase.y + len };
-        const pFlank = { x: pBase.x - len * tanPhi, y: pBase.y + len };
+        const pFlank = { x: pBase.x + len * tanPhi, y: pBase.y + len };
         ctx2d.save();
         ctx2d.strokeStyle = COL.gray500;
         ctx2d.lineWidth = 1.2;
         ctx2d.setLineDash([4, 3]);
         ctx2d.beginPath();
-        ctx2d.moveTo(pBase.x, pBase.y - 14); ctx2d.lineTo(pVert.x, pVert.y);
+        ctx2d.moveTo(pBase.x, pBase.y - 18); ctx2d.lineTo(pVert.x, pVert.y);
         ctx2d.stroke();
         ctx2d.setLineDash([]);
         ctx2d.beginPath();
         ctx2d.moveTo(pBase.x, pBase.y);
-        ctx2d.arc(pBase.x, pBase.y, 34 * sc, Math.PI / 2, Math.PI / 2 + (20 * Math.PI) / 180, false);
+        ctx2d.arc(pBase.x, pBase.y, 34 * sc, Math.PI / 2 - phi, Math.PI / 2, false);
         ctx2d.closePath();
         ctx2d.fillStyle = 'rgba(185, 28, 28, 0.18)';
         ctx2d.fill();
@@ -1513,7 +1557,7 @@
         ctx2d.restore();
         drawVector(ctx2d, pBase.x, pBase.y, pFlank.x, pFlank.y, COL.orange, 2.4);
         drawDot(ctx2d, pBase.x, pBase.y, COL.ink, 4.0);
-        drawLabelPill(ctx2d, pFlank.x - 10, pFlank.y + 10, '\u03C6n \u00B7 Normal Pressure Angle', COL.orange, 'right', COL.orangeTint);
+        drawLabelPill(ctx2d, pFlank.x + 10, pFlank.y + 8, '\u03C6n \u00B7 Normal Pressure Angle', COL.orange, 'left', COL.orangeTint);
         break;
       }
 
