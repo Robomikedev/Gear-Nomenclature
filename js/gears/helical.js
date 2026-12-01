@@ -1556,13 +1556,13 @@
 
     drawCompareGear(
       xL, 10, COL.blue, COL.blueTint,
-      isNarrow ? 'Pd = 5 (10 Teeth)' : 'Pd = 5 \u00B7 10 Teeth',
-      isNarrow ? 'Same d \u00B7 Coarse' : 'Same d \u00B7 Larger Teeth'
+      isNarrow ? 'Pd = 5 (10T / 2")' : 'Pd = 5 (T = 10, d = 2")',
+      isNarrow ? 'd = 2" (Coarse)' : 'd = 2" (Larger Teeth)'
     );
     drawCompareGear(
       xR, 20, COL.emerald, COL.emeraldTint,
-      isNarrow ? 'Pd = 10 (20 Teeth)' : 'Pd = 10 \u00B7 20 Teeth',
-      isNarrow ? 'Same d \u00B7 Fine' : 'Same d \u00B7 Smaller Teeth'
+      isNarrow ? 'Pd = 10 (20T / 2")' : 'Pd = 10 (T = 20, d = 2")',
+      isNarrow ? 'd = 2" (Fine)' : 'd = 2" (Smaller Teeth)'
     );
   }
 
@@ -1654,12 +1654,31 @@
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    // Cut Line B: Tilted 90-deg Normal Cut perpendicular to teeth (Orange)
+    // Exact intersection point on the k = 0 center tooth ridge (passes through cylCx, cylCy along tx, ty)
+    const cutY = cylCy + 14;
+    const cutX = cylCx - 14 * Math.tan(psiRad);
+
+    // Subtle dashed centerline along the k = 0 tooth ridge so 90-deg alignment is unmistakable
+    ctx2d.save();
+    ctx2d.beginPath();
+    ctx2d.rect(cylCx - cylHalfW, cylCy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
+    ctx2d.clip();
+    ctx2d.strokeStyle = 'rgba(20, 20, 20, 0.42)';
+    ctx2d.lineWidth = 1.15;
+    ctx2d.setLineDash([4, 3]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(cylCx - tx * diagSpan, cylCy - ty * diagSpan);
+    ctx2d.lineTo(cylCx + tx * diagSpan, cylCy + ty * diagSpan);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+    ctx2d.restore();
+
+    // Cut Line B: Tilted 90-deg Normal Cut passing squarely through (cutX, cutY) on tooth ridge
     const nCutHalf = cylHalfW + 8;
-    const nX1 = cylCx - nx * nCutHalf;
-    const nY1 = cylCy + 14 - ny * nCutHalf;
-    const nX2 = cylCx + nx * nCutHalf;
-    const nY2 = cylCy + 14 + ny * nCutHalf;
+    const nX1 = cutX - nx * nCutHalf;
+    const nY1 = cutY - ny * nCutHalf;
+    const nX2 = cutX + nx * nCutHalf;
+    const nY2 = cutY + ny * nCutHalf;
     ctx2d.save();
     ctx2d.globalAlpha = aPdn;
     ctx2d.strokeStyle = COL.orange;
@@ -1672,11 +1691,11 @@
     ctx2d.setLineDash([]);
     ctx2d.restore();
 
-    // 90-deg square where Normal Cut crosses center tooth ridge
+    // 90-deg square locked directly onto the k = 0 tooth centerline intersection
     if (helicalPsiDeg > 1) {
       ctx2d.save();
-      ctx2d.globalAlpha = Math.max(0.45, aPdn);
-      drawRightAngleMark(ctx2d, cylCx, cylCy + 14, nx, ny, tx, ty, 8, COL.ink);
+      ctx2d.globalAlpha = Math.max(0.55, aPdn);
+      drawRightAngleMark(ctx2d, cutX, cutY, nx, ny, tx, ty, 8, COL.ink);
       ctx2d.restore();
     }
 
