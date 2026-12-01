@@ -71,13 +71,9 @@
     },
     {
       id: 'numStarts', cat: 'wormGeom', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
-      sym: 'N<sub>w</sub>', name: 'Number of Worm Threads',
-      takeaway: 'The count of separate helical threads spiraling around the worm, also called the number of starts. More starts move the mating gear faster per worm revolution and raise efficiency.',
-      terms: [
-        { sym: 'N<sub>w</sub>', def: 'Number of worm threads (starts)' },
-        { sym: 'L', def: 'Lead of the worm', ref: 'lead' },
-        { sym: 'P<sub>x</sub>', def: 'Axial pitch of the worm', ref: 'axialPitch' },
-      ],
+      sym: 'N<sub>w</sub>', name: 'Number of Threads (Starts)',
+      takeaway: 'The count of separate helical threads spiraling around the worm. Number of starts and number of threads mean the exact same thing, and more threads advance the worm gear faster per worm revolution.',
+      terms: [ { sym: 'N<sub>w</sub>', def: 'Number of worm threads (starts)' }, { sym: 'L', def: 'Lead of the worm', ref: 'lead' }, { sym: 'P<sub>x</sub>', def: 'Axial pitch of the worm', ref: 'axialPitch' } ],
       formula: `${mv('N<sub>w</sub>')}${mop('=')}${frac(mv('L'), mv('P<sub>x</sub>'))}`,
       cam: { x: 0, y: -146, z: 1.35 },
     },
@@ -111,12 +107,8 @@
     {
       id: 'leadAngle', cat: 'wormGeom', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&lambda;', name: 'Lead Angle',
-      takeaway: 'The slant angle between the worm thread helix and a plane perpendicular to the worm shaft. A small lead angle favors self-locking while a larger lead angle improves efficiency.',
-      terms: [
-        { sym: '&lambda;', def: 'Worm lead angle' },
-        { sym: 'L', def: 'Lead of the worm', ref: 'lead' },
-        { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
-      ],
+      takeaway: 'The slant angle of the worm thread found by unwrapping one full turn of the pitch cylinder into a right triangle. Its tangent equals the vertical lead divided by the horizontal pitch circumference.',
+      terms: [ { sym: '&lambda;', def: 'Worm lead angle' }, { sym: 'L', def: 'Lead (opposite side of unwrapped right triangle)', ref: 'lead' }, { sym: '&pi;D<sub>w</sub>', def: 'Worm pitch circumference (adjacent base)', ref: 'wormPitchDia' } ],
       formula: `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}`,
       cam: { x: 0, y: -135, z: 1.25 },
     },
@@ -361,13 +353,8 @@
     {
       id: 'velocityRatio', cat: 'mesh', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
       sym: 'VR', name: 'Velocity Ratio',
-      takeaway: 'How many full turns the worm must make to turn the worm gear one full revolution. Unlike spur gears, it depends on the tooth count divided by the number of worm starts rather than the diameter ratio.',
-      terms: [
-        { sym: 'VR', def: 'Velocity (speed) ratio' },
-        { sym: '&omega;<sub>w</sub>, &omega;<sub>g</sub>', def: 'Angular speeds of worm and gear' },
-        { sym: 'N<sub>g</sub>', def: 'Number of gear teeth', ref: 'gearTeeth' },
-        { sym: 'N<sub>w</sub>', def: 'Number of worm starts', ref: 'numStarts' },
-      ],
+      takeaway: 'How many full turns the worm must make to turn the worm gear one full revolution. It equals the number of gear teeth divided by the number of worm threads (starts).',
+      terms: [ { sym: 'VR', def: 'Velocity (speed) ratio' }, { sym: '&omega;<sub>w</sub>, &omega;<sub>g</sub>', def: 'Angular speeds of worm and gear' }, { sym: 'N<sub>g</sub>', def: 'Number of gear teeth', ref: 'gearTeeth' }, { sym: 'N<sub>w</sub>', def: 'Number of worm threads (starts)', ref: 'numStarts' } ],
       formula: `${mv('VR')}${mop('=')}${frac(mv('&omega;<sub>w</sub>'), mv('&omega;<sub>g</sub>'))}${mop('=')}${frac(mv('N<sub>g</sub>'), mv('N<sub>w</sub>'))}`,
       cam: { x: 0, y: -62, z: 0.90 },
     },
@@ -453,40 +440,26 @@
     // -------------------------------------------------------------------------
     {
       id: 'wormTangentialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: 'W<sub>tw</sub>', name: 'Worm Tangential Force',
-      takeaway: 'The turning force acting tangent to the worm pitch cylinder created by the input shaft torque. Because the shafts sit at 90 degrees, this exact force pushes sideways as the axial thrust load on the worm gear.',
-      terms: [
-        { sym: 'W<sub>tw</sub>', def: 'Tangential force on the worm' },
-        { sym: 'W<sub>ag</sub>', def: 'Axial thrust force on the worm gear' },
-        { sym: '&tau;<sub>w</sub>', def: 'Input torque on the worm shaft' },
-        { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
-      ],
-      formula: `${mv('W<sub>tw</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>w</sub>')}`, mv('D<sub>w</sub>'))}${mop('=')}${mv('W<sub>ag</sub>')}`,
+      sym: 'W<sub>tw</sub>', name: 'Worm Tangential = Gear Axial',
+      takeaway: 'The turning force acting tangent to the worm pitch cylinder. Because the shafts sit at 90 degrees, this force is equal in magnitude and opposite in direction to the axial thrust load on the worm gear.',
+      terms: [ { sym: 'W<sub>tw</sub>', def: 'Tangential force on the worm' }, { sym: 'W<sub>ag</sub>', def: 'Axial thrust force on the worm gear (equal to W<sub>tw</sub>)' }, { sym: '&tau;<sub>w</sub>', def: 'Input torque on the worm shaft' }, { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' } ],
+      formula: `${mv('W<sub>tw</sub>')}${mop('=')}${mv('W<sub>ag</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>w</sub>')}`, mv('D<sub>w</sub>'))}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'gearTangentialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'W<sub>tg</sub>', name: 'Gear Tangential Force',
-      takeaway: 'The useful output turning force acting tangent to the worm gear pitch circle that drives the output shaft. By action and reaction, this exact force pushes lengthwise as the axial thrust load on the worm shaft.',
-      terms: [
-        { sym: 'W<sub>tg</sub>', def: 'Tangential force on the worm gear' },
-        { sym: 'W<sub>aw</sub>', def: 'Axial thrust force on the worm' },
-        { sym: '&tau;<sub>g</sub>', def: 'Output torque on the worm gear shaft' },
-        { sym: 'D<sub>g</sub>', def: 'Gear pitch diameter', ref: 'gearPitchDia' },
-      ],
-      formula: `${mv('W<sub>tg</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>g</sub>')}`, mv('D<sub>g</sub>'))}${mop('=')}${mv('W<sub>aw</sub>')}`,
+      sym: 'W<sub>tg</sub>', name: 'Gear Tangential = Worm Axial',
+      takeaway: 'The useful turning force acting tangent to the worm gear pitch circle. Because the shafts sit at 90 degrees, this force is equal in magnitude and opposite in direction to the axial thrust load on the worm shaft.',
+      terms: [ { sym: 'W<sub>tg</sub>', def: 'Tangential force on the worm gear' }, { sym: 'W<sub>aw</sub>', def: 'Axial thrust force on the worm (equal to W<sub>tg</sub>)' }, { sym: '&tau;<sub>g</sub>', def: 'Output torque on the worm gear shaft' }, { sym: 'D<sub>g</sub>', def: 'Gear pitch diameter', ref: 'gearPitchDia' } ],
+      formula: `${mv('W<sub>tg</sub>')}${mop('=')}${mv('W<sub>aw</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>g</sub>')}`, mv('D<sub>g</sub>'))}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'wormRadialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Separating Force',
-      takeaway: 'The separating force pushing straight outward along the line of centers trying to force the worm shaft and gear shaft apart. It acts equally in opposite directions on both shafts.',
-      terms: [
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force' },
-        { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
-      ],
-      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,
+      takeaway: 'The separating force pushing straight outward along the center line trying to push both shafts apart. It has the exact same magnitude on both the worm and the worm gear.',
+      terms: [ { sym: 'W<sub>r</sub>', def: 'Radial separating force (equal on worm and gear)' }, { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank' }, { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' } ],
+      formula: `${mv('W<sub>rw</sub>')}${mop('=')}${mv('W<sub>rg</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
   ];
@@ -522,7 +495,7 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
-            <span class="ctx-label">Starts (N<sub>w</sub>)</span>
+            <span class="ctx-label">Threads / Starts (N<sub>w</sub>)</span>
           </div>
           <div class="seg-group" role="group" aria-label="Number of worm starts">
             <button type="button" class="seg-btn ${wormStarts === 1 ? 'active' : ''}" data-starts="1">1</button>
@@ -531,7 +504,7 @@
             <button type="button" class="seg-btn ${wormStarts === 4 ? 'active' : ''}" data-starts="4">4</button>
           </div>
         </div>
-        <span class="hint-chip">Higher starts advance the gear faster per worm turn</span>
+        <span class="hint-chip">Starts = number of threads (more threads advance gear faster)</span>
       `;
       bar.querySelectorAll('[data-starts]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1167,13 +1140,112 @@
   }
 
   // ===========================================================================
-  // 7. MAIN 2D WORM GEAR RENDERER
+  function renderLeadAngleTriangle2D() {
+    const lamRad = (wormLeadDeg * Math.PI) / 180;
+    const psiDeg = 90 - wormLeadDeg;
+    const cx = viewW * 0.5;
+    const padX = Math.min(viewW * 0.14, 72);
+    const maxBase = Math.min(viewW - padX * 2, 340);
+    const maxH = Math.min(viewH * 0.48, 220);
+
+    // Scale base so triangle fits comfortably even at 35 deg
+    const baseW = Math.min(maxBase, maxH / Math.max(0.08, Math.tan(lamRad)));
+    const triH = Math.max(24, baseW * Math.tan(lamRad));
+
+    const xL = cx - baseW * 0.5;
+    const xR = cx + baseW * 0.5;
+    const yBot = Math.min(viewH - 64, viewH * 0.52 + triH * 0.5);
+    const yTop = yBot - triH;
+
+    ctx2d.save();
+
+    // Right triangle fill & crisp outline
+    ctx2d.beginPath();
+    ctx2d.moveTo(xL, yBot);
+    ctx2d.lineTo(xR, yBot);
+    ctx2d.lineTo(xR, yTop);
+    ctx2d.closePath();
+    ctx2d.fillStyle = COL.orangeTint;
+    ctx2d.fill();
+    ctx2d.strokeStyle = COL.ink;
+    ctx2d.lineWidth = 1.6;
+    ctx2d.stroke();
+
+    // 90 degree right-angle corner square at (xR, yBot)
+    const sq = Math.min(16, triH * 0.36, baseW * 0.12);
+    ctx2d.strokeStyle = COL.ink;
+    ctx2d.lineWidth = 1.3;
+    ctx2d.strokeRect(xR - sq, yBot - sq, sq, sq);
+
+    // Shaded lead angle sector at bottom-left vertex
+    const arcR = Math.min(64, baseW * 0.34);
+    ctx2d.beginPath();
+    ctx2d.moveTo(xL, yBot);
+    ctx2d.arc(xL, yBot, arcR, 0, -lamRad, true);
+    ctx2d.closePath();
+    ctx2d.fillStyle = 'rgba(185, 28, 28, 0.22)';
+    ctx2d.fill();
+    ctx2d.strokeStyle = COL.orange;
+    ctx2d.lineWidth = 2.0;
+    ctx2d.stroke();
+
+    // Subtle complementary worm helix angle sector at top-right vertex
+    const topArcR = Math.min(34, triH * 0.42);
+    ctx2d.beginPath();
+    ctx2d.moveTo(xR, yTop);
+    ctx2d.arc(xR, yTop, topArcR, Math.PI / 2, Math.PI - lamRad, false);
+    ctx2d.closePath();
+    ctx2d.fillStyle = 'rgba(67, 56, 202, 0.12)';
+    ctx2d.fill();
+    ctx2d.strokeStyle = COL.violet;
+    ctx2d.lineWidth = 1.4;
+    ctx2d.stroke();
+
+    // Color-coded triangle legs
+    ctx2d.lineWidth = 2.8;
+    ctx2d.strokeStyle = COL.blue;
+    ctx2d.beginPath();
+    ctx2d.moveTo(xL, yBot); ctx2d.lineTo(xR, yBot);
+    ctx2d.stroke();
+
+    ctx2d.strokeStyle = COL.emerald;
+    ctx2d.beginPath();
+    ctx2d.moveTo(xR, yBot); ctx2d.lineTo(xR, yTop);
+    ctx2d.stroke();
+
+    ctx2d.strokeStyle = COL.orange;
+    ctx2d.beginPath();
+    ctx2d.moveTo(xL, yBot); ctx2d.lineTo(xR, yTop);
+    ctx2d.stroke();
+    ctx2d.restore();
+
+    // Dimension arrows & vertices
+    drawDot(ctx2d, xL, yBot, COL.orange, 4.6);
+    drawDot(ctx2d, xR, yBot, COL.ink, 4.2);
+    drawDot(ctx2d, xR, yTop, COL.emerald, 4.6);
+
+    const hypMidX = (xL + xR) * 0.5;
+    const hypMidY = (yBot + yTop) * 0.5;
+    drawLabelPill(ctx2d, cx, yBot + 24, 'Adjacent = \u03C0Dw (Pitch Circumference)', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, xR + 12, (yBot + yTop) * 0.5, 'Opposite = L (Lead)', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, hypMidX - 16, hypMidY - 22, 'Unwrapped Thread Helix', COL.orange, 'right', COL.orangeTint);
+    drawLabelPill(ctx2d, xL + arcR + 10, yBot - Math.max(16, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+    if (triH > 54) {
+      drawLabelPill(ctx2d, xR - 14, yTop - 18, `\u03C8w = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
+    }
+  }
+
+  // ===========================================================================  // 7. MAIN 2D WORM GEAR RENDERER
   // ===========================================================================
   function renderWorm2D(part) {
     const sc = getScale2D();
 
     if (part && (part.id === 'throatDia' || part.id === 'gearOutsideDia' || part.id === 'throatRadius')) {
       renderThroatSection2D(part, sc);
+      return;
+    }
+    if (part && part.id === 'leadAngle') {
+      renderLeadAngleTriangle2D();
       return;
     }
     if (part && (part.id === 'selfLocking' || part.id === 'efficiency')) {
@@ -1313,7 +1385,7 @@
           drawDot(ctx2d, dm.x, dm.y, COL.orange, 4.4);
         }
         const lbl = part.id === 'numStarts'
-          ? `Nw = ${wormStarts} ${wormStarts === 1 ? 'Start' : 'Starts'} (L = Nw \u00B7 Px)`
+          ? `Nw = ${wormStarts} ${wormStarts === 1 ? 'Thread (Start)' : 'Threads (Starts)'}`
           : `L = ${wormStarts} \u00B7 Px (Lead)`;
         drawLabelPill(ctx2d, (p1.x + p2.x) / 2, p1.y - 16, lbl, col, 'center', part.tint);
         break;
@@ -1601,6 +1673,7 @@
 
   // ===========================================================================
   // 8. TRUE ORTHOGRAPHIC SOLID 3D WORM GEAR ENGINE
+  //    Watertight 2-manifold solids + exact non-overlapping mesh + silhouette ink
   // ===========================================================================
   const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
   const vCross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
@@ -1618,57 +1691,149 @@
   }
 
   function getOrthoScale() {
-    return Math.min(viewW, viewH) / 305;
+    return Math.min(viewW, viewH) / 292;
   }
 
   function projectOrtho(p) {
     const r = rotateOrtho(p, yaw3D, pitch3D);
     const sc = getOrthoScale();
-    return { x: viewW / 2 + r.x * sc, y: viewH / 2 - r.y * sc + 10, z: r.z };
+    return { x: viewW / 2 + r.x * sc, y: viewH / 2 - r.y * sc + 8, z: r.z };
   }
 
-  // 3D Layout Constants (Contact Pitch Point at y = -16, Worm Axis at y = +16, Gear Axis at y = -108)
-  const RG_3D = 92;
-  const Y_GEAR_3D = -108;
-  const RW_3D = 32;
-  const Y_WORM_3D = 16;
-  const FG_HALF_3D = 32;
-  const WORM_LEN_HALF = 76;
+  // Exact matched 3D worm & single-enveloping worm gear parameters
+  // turns = 6 -> worm grooves sit at x = 0, +-20, +-40, +-60; crests sit at x = +-10, +-30, +-50
+  // Gear teeth idx = -2..2 sit cleanly inside the worm grooves at x = 0, +-20, +-40
+  const NG_3D = 26;
+  const PX_3D = 20;
+  const RG_3D = (NG_3D * PX_3D) / (2 * Math.PI); // 82.7606 (exact circular pitch = PX_3D)
+  const RW_3D = 26.0;                            // Worm pitch radius (Dw = 52)
+  const A_3D = 4.2;                              // Addendum
+  const B_3D = 5.4;                              // Dedendum
+  const RT_3D = RW_3D - A_3D;                    // 21.8 exact circular throat radius at tooth tips
+  const FG_HALF_3D = 15.5;                       // Fg = 31 (~0.60 * Dw <= 0.67 * Dw)
 
-  function buildWorm3DScene() {
-    const quads = [];
-    const addQuad = (p0, p1, p2, p3, expectedOut, creases, tag = '') => {
-      let verts = [p0, p1, p2, p3];
-      let flags = [creases[0], creases[1], creases[2], creases[3]];
-      let n = vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0]));
-      if (vDot(n, expectedOut) < 0) {
-        verts = [p0, p3, p2, p1];
-        flags = [creases[3], creases[2], creases[1], creases[0]];
-        n = vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0]));
+  function vDistSq(a, b) {
+    const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
+  }
+
+  function newellNormal(verts) {
+    let nx = 0, ny = 0, nz = 0;
+    const n = verts.length;
+    for (let i = 0; i < n; i++) {
+      const a = verts[i];
+      const b = verts[(i + 1) % n];
+      nx += (a.y - b.y) * (a.z + b.z);
+      ny += (a.z - b.z) * (a.x + b.x);
+      nz += (a.x - b.x) * (a.y + b.y);
+    }
+    return { x: nx, y: ny, z: nz };
+  }
+
+  function pushSolidPoly(list, rawVerts, rawCreases, expectedOut, tag = '') {
+    const verts = [];
+    const creases = [];
+    const m = rawVerts.length;
+    for (let i = 0; i < m; i++) {
+      const a = rawVerts[i];
+      const b = rawVerts[(i + 1) % m];
+      if (vDistSq(a, b) < 1e-6) continue;
+      verts.push(a);
+      creases.push(Boolean(rawCreases[i]));
+    }
+    if (verts.length < 3) return;
+
+    const n = newellNormal(verts);
+    const len = Math.hypot(n.x, n.y, n.z);
+    if (len < 1e-6) return;
+
+    if (vDot(n, expectedOut) < 0) {
+      const k = verts.length;
+      const revV = new Array(k);
+      const revC = new Array(k);
+      for (let i = 0; i < k; i++) revV[i] = verts[k - 1 - i];
+      for (let i = 0; i < k; i++) revC[i] = creases[(k - 2 - i + k) % k];
+      list.push({
+        verts: revV,
+        normal: { x: -n.x / len, y: -n.y / len, z: -n.z / len },
+        creases: revC,
+        adj: new Array(k).fill(-1),
+        tag,
+      });
+      return;
+    }
+
+    list.push({
+      verts,
+      normal: { x: n.x / len, y: n.y / len, z: n.z / len },
+      creases,
+      adj: new Array(verts.length).fill(-1),
+      tag,
+    });
+  }
+
+  function attachManifoldAdjacency(faces) {
+    const vKey = (v) => `${Math.round(v.x * 100)},${Math.round(v.y * 100)},${Math.round(v.z * 100)}`;
+    const edgeMap = new Map();
+
+    for (let fi = 0; fi < faces.length; fi++) {
+      const vs = faces[fi].verts;
+      const k = vs.length;
+      for (let e = 0; e < k; e++) {
+        const ka = vKey(vs[e]);
+        const kb = vKey(vs[(e + 1) % k]);
+        const ek = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+        let list = edgeMap.get(ek);
+        if (!list) {
+          list = [];
+          edgeMap.set(ek, list);
+        }
+        list.push({ fi, e });
       }
-      quads.push({ verts, normal: vNorm(n), creases: flags, tag });
-    };
+    }
 
-    // -------------------------------------------------------------------------
-    // A. SINGLE-ENVELOPING WORM GEAR SECTOR (5 TEETH, CONCAVE THROAT)
-    // -------------------------------------------------------------------------
-    const pitchAng = (2 * Math.PI) / 22;
-    const rTipBase = RG_3D + 7.5;
-    const rRootBase = RG_3D - 9.0;
-    const rHub = 56;
+    let openEdges = 0;
+    let nonManifoldEdges = 0;
+    edgeMap.forEach((list) => {
+      if (list.length === 2) {
+        const a = list[0], b = list[1];
+        faces[a.fi].adj[a.e] = b.fi;
+        faces[b.fi].adj[b.e] = a.fi;
+      } else if (list.length === 1) {
+        openEdges++;
+      } else {
+        nonManifoldEdges++;
+      }
+    });
+
+    return { faces, openEdges, nonManifoldEdges };
+  }
+
+  function buildWormGearSector3D(yGearCenter) {
+    const faces = [];
+    const pitchAng = (2 * Math.PI) / NG_3D;
+    const rTipBase = RG_3D + A_3D;
+    const rRootBase = RG_3D - B_3D;
+    const rHub = 50;
+    const rRootThroatArc = RW_3D + B_3D; // 31.4 (clears worm tip 29.6 by 1.8)
+    const tanPhi = Math.tan((20 * Math.PI) / 180);
     const prof = [];
 
+    // Tooth idx = 0 sits at x = 0 inside worm groove; compact mid-flank subdivision keeps depth sorting crisp
     for (let idx = -2; idx <= 2; idx++) {
       const cA = Math.PI / 2 + idx * pitchAng;
-      const hP = pitchAng * 0.25;
-      const hR = hP + 0.022;
-      const hT = hP - 0.020;
-      if (idx === -2) prof.push({ a: cA - pitchAng * 0.5, r: rRootBase, isCrease: true, isTooth: false });
-      prof.push({ a: cA - hR, r: rRootBase, isCrease: true, isTooth: true });
-      prof.push({ a: cA - hT, r: rTipBase,  isCrease: true, isTooth: true });
-      prof.push({ a: cA + hT, r: rTipBase,  isCrease: true, isTooth: true });
-      prof.push({ a: cA + hR, r: rRootBase, isCrease: true, isTooth: true });
-      prof.push({ a: cA + pitchAng * 0.5, r: rRootBase, isCrease: idx === 2, isTooth: false });
+      const halfToothP = pitchAng * 0.20;
+      const halfTip = Math.max(0.014, halfToothP - (A_3D * tanPhi) / RG_3D);
+      const halfRoot = halfToothP + (B_3D * tanPhi) / RG_3D;
+
+      if (idx === -2) prof.push({ a: cA - pitchAng * 0.5, layer: 0, isCrease: true });
+      prof.push({ a: cA - halfRoot,   layer: 0, isCrease: true });
+      prof.push({ a: cA - halfToothP, layer: 1, isCrease: false });
+      prof.push({ a: cA - halfTip,    layer: 2, isCrease: true });
+      prof.push({ a: cA + halfTip,    layer: 2, isCrease: true });
+      prof.push({ a: cA + halfToothP, layer: 1, isCrease: false });
+      prof.push({ a: cA + halfRoot,   layer: 0, isCrease: true });
+      prof.push({ a: cA + pitchAng * 0.5, layer: 0, isCrease: idx === 2 });
     }
 
     const clean = [];
@@ -1676,154 +1841,322 @@
       if (clean.length === 0 || prof[i].a > clean[clean.length - 1].a + 0.0005) clean.push(prof[i]);
     }
     const N = clean.length;
-    const zSlices = [-32, -22, -11, 0, 11, 22, 32];
-    const tanLam = Math.tan((10 * Math.PI) / 180);
+    const zCount = 10;
+    const zSlices = [];
+    for (let s = 0; s <= zCount; s++) {
+      zSlices.push(-FG_HALF_3D + (s / zCount) * (FG_HALF_3D * 2));
+    }
+    const rRings = 4;
 
-    const gearR = (ptObj, z) => {
-      const u = z / FG_HALF_3D;
-      const lift = 8.5 * u * u;
-      return ptObj.r + lift;
+    const layerArc = (layer) => (layer === 2 ? RT_3D : layer === 1 ? RW_3D : rRootThroatArc);
+    const layerBaseR = (layer) => (layer === 2 ? rTipBase : layer === 1 ? RG_3D : rRootBase);
+
+    const outerR = (pObj, z) => {
+      const rArc = layerArc(pObj.layer);
+      const lift = rArc - Math.sqrt(Math.max(1, rArc * rArc - z * z));
+      return layerBaseR(pObj.layer) + lift;
     };
-    const gearA = (ptObj, z) => ptObj.a + (z / RG_3D) * tanLam;
-    const gPt = (a, r, z) => ({ x: r * Math.cos(a), y: r * Math.sin(a) + Y_GEAR_3D, z });
+    const outerA = (pObj, z) => {
+      const rArc = layerArc(pObj.layer);
+      return pObj.a + Math.asin(Math.max(-0.92, Math.min(0.92, z / rArc))) / NG_3D;
+    };
 
-    // Front & back gear faces
+    const gridPt = (pObj, z, k) => {
+      const f = k / rRings;
+      const r = rHub + f * (outerR(pObj, z) - rHub);
+      const a = pObj.a + f * (outerA(pObj, z) - pObj.a);
+      return { x: r * Math.cos(a), y: r * Math.sin(a) + yGearCenter, z };
+    };
+
+    // 1. Front & back gear faces (4 radial rings, zero T-junctions)
     [
       { z: FG_HALF_3D, out: { x: 0, y: 0, z: 1 } },
       { z: -FG_HALF_3D, out: { x: 0, y: 0, z: -1 } },
     ].forEach(({ z, out }) => {
-      for (let i = 0; i < N - 1; i++) {
-        const h0 = clean[i].a, h1 = clean[i + 1].a;
-        const a0 = gearA(clean[i], z), a1 = gearA(clean[i + 1], z);
-        const r0 = gearR(clean[i], z), r1 = gearR(clean[i + 1], z);
-        addQuad(gPt(h0, rHub, z), gPt(h1, rHub, z), gPt(a1, r1, z), gPt(a0, r0, z), out, [true, i === N - 2, true, i === 0], 'gearCap');
+      for (let k = 0; k < rRings; k++) {
+        for (let i = 0; i < N - 1; i++) {
+          pushSolidPoly(
+            faces,
+            [gridPt(clean[i], z, k), gridPt(clean[i + 1], z, k), gridPt(clean[i + 1], z, k + 1), gridPt(clean[i], z, k + 1)],
+            [k === 0, i === N - 2, k === rRings - 1, i === 0],
+            out,
+            'gearCap'
+          );
+        }
       }
     });
 
-    // Concave throated outer tooth strip
-    for (let s = 0; s < zSlices.length - 1; s++) {
+    // 2. Concave single-enveloping outer tooth surface (10 Z-slices)
+    for (let s = 0; s < zCount; s++) {
       const z0 = zSlices[s], z1 = zSlices[s + 1];
       for (let i = 0; i < N - 1; i++) {
         const pA = clean[i], pB = clean[i + 1];
-        const q0 = gPt(gearA(pA, z0), gearR(pA, z0), z0);
-        const q1 = gPt(gearA(pB, z0), gearR(pB, z0), z0);
-        const q2 = gPt(gearA(pB, z1), gearR(pB, z1), z1);
-        const q3 = gPt(gearA(pA, z1), gearR(pA, z1), z1);
+        const q0 = gridPt(pA, z0, rRings);
+        const q1 = gridPt(pB, z0, rRings);
+        const q2 = gridPt(pB, z1, rRings);
+        const q3 = gridPt(pA, z1, rRings);
         const out = { x: q1.y - q0.y, y: -(q1.x - q0.x), z: 0 };
-        const isCrest = pA.r > rRootBase + 1 && pB.r > rRootBase + 1;
-        addQuad(q0, q1, q2, q3, out, [s === 0, pB.isCrease, s === zSlices.length - 2, pA.isCrease], isCrest ? 'gearThroat' : 'gearFlank');
+        const isCrest = pA.layer === 2 && pB.layer === 2;
+        pushSolidPoly(
+          faces,
+          [q0, q1, q2, q3],
+          [s === 0, pB.isCrease, s === zCount - 1, pA.isCrease],
+          out,
+          isCrest ? 'gearThroat' : 'gearFlank'
+        );
       }
     }
 
-    // Inner hub cylinder & sector side walls
-    for (let i = 0; i < N - 1; i++) {
-      const a0 = clean[i].a, a1 = clean[i + 1].a;
-      const aMid = (a0 + a1) * 0.5;
-      addQuad(
-        gPt(a0, rHub, -FG_HALF_3D), gPt(a1, rHub, -FG_HALF_3D),
-        gPt(a1, rHub, FG_HALF_3D), gPt(a0, rHub, FG_HALF_3D),
-        { x: -Math.cos(aMid), y: -Math.sin(aMid), z: 0 },
-        [true, i === N - 2, true, i === 0],
-        'gearHub'
-      );
+    // 3. Inner hub bore cylinder
+    for (let s = 0; s < zCount; s++) {
+      const z0 = zSlices[s], z1 = zSlices[s + 1];
+      for (let i = 0; i < N - 1; i++) {
+        const pA = clean[i], pB = clean[i + 1];
+        const aMid = (pA.a + pB.a) * 0.5;
+        pushSolidPoly(
+          faces,
+          [gridPt(pA, z0, 0), gridPt(pB, z0, 0), gridPt(pB, z1, 0), gridPt(pA, z1, 0)],
+          [s === 0, i === N - 2, s === zCount - 1, i === 0],
+          { x: -Math.cos(aMid), y: -Math.sin(aMid), z: 0 },
+          'gearHub'
+        );
+      }
     }
+
+    // 4. Sector side walls matching caps & hub vertex-for-vertex
     [
       { idx: 0, sign: 1 },
       { idx: N - 1, sign: -1 },
     ].forEach(({ idx, sign }) => {
       const pObj = clean[idx];
-      const a0 = pObj.a;
-      const rEdge = gearR(pObj, FG_HALF_3D);
-      addQuad(
-        gPt(a0, rHub, -FG_HALF_3D), gPt(gearA(pObj, -FG_HALF_3D), rEdge, -FG_HALF_3D),
-        gPt(gearA(pObj, FG_HALF_3D), rEdge, FG_HALF_3D), gPt(a0, rHub, FG_HALF_3D),
-        { x: sign * Math.sin(a0), y: -sign * Math.cos(a0), z: 0 },
-        [true, true, true, true],
-        'gearSide'
-      );
+      const outN = { x: sign * Math.sin(pObj.a), y: -sign * Math.cos(pObj.a), z: 0 };
+      for (let s = 0; s < zCount; s++) {
+        const z0 = zSlices[s], z1 = zSlices[s + 1];
+        for (let k = 0; k < rRings; k++) {
+          pushSolidPoly(
+            faces,
+            [gridPt(pObj, z0, k), gridPt(pObj, z0, k + 1), gridPt(pObj, z1, k + 1), gridPt(pObj, z1, k)],
+            [s === 0, k === rRings - 1, s === zCount - 1, k === 0],
+            outN,
+            'gearSide'
+          );
+        }
+      }
     });
 
-    // -------------------------------------------------------------------------
-    // B. CYLINDRICAL HELICAL WORM (HORIZONTAL ALONG X AT y = +16)
-    // -------------------------------------------------------------------------
-    const rWRoot = RW_3D - 9.0;  // 23
-    const rWTip = RW_3D + 7.5;   // 39.5
-    const rWShaft = 13;
-    const px3 = 26;
-    const turns = 5;
-    const segsPerTurn = 16;
-    const totalSteps = turns * segsPerTurn;
-    const xStart = -turns * px3 * 0.5;
+    return attachManifoldAdjacency(faces);
+  }
 
-    const wProf = [
-      { u: 0.00 * px3, r: rWRoot, c: true },
-      { u: 0.18 * px3, r: rWRoot, c: true },
-      { u: 0.34 * px3, r: rWTip,  c: true },
-      { u: 0.66 * px3, r: rWTip,  c: true },
-      { u: 0.82 * px3, r: rWRoot, c: true },
-      { u: 1.00 * px3, r: rWRoot, c: false },
+  function buildWormSolid3D(yWormCenter) {
+    const faces = [];
+    const segs = 28;
+    const turns = 6; // Even turn count places grooves at x = 0, +-20, +-40 and crests at +-10, +-30, +-50
+    const totalSteps = turns * segs;
+    const rWShaft = 11.0;
+    const rWRoot = RW_3D - B_3D;         // 20.6 (clears gear throat Rt = 21.8 by 1.2)
+    const rWTip = RW_3D + A_3D - 0.6;    // 29.6 (clears gear root 31.4 by 1.8)
+    const hThread = rWTip - rWRoot;      // 9.0
+
+    const xStart = -((turns + 1) * PX_3D) * 0.5; // -70
+    const xEnd = ((turns + 1) * PX_3D) * 0.5;    // +70
+    const xLeftCap = xStart - 4;                 // -74
+    const xRightCap = xEnd + 4;                  // +74
+    const xLeftShaft = xLeftCap - 20;            // -94
+    const xRightShaft = xRightCap + 20;          // +94
+
+    const angAt = (idx) => (((idx % segs) + segs) % segs) * ((Math.PI * 2) / segs);
+    const wPt = (x, r, idx) => {
+      const th = angAt(idx);
+      return { x, y: yWormCenter + r * Math.cos(th), z: r * Math.sin(th) };
+    };
+    const radOut = (idxA, idxB) => {
+      const th0 = angAt(idxA);
+      const th1 = angAt(idxB);
+      let d = th1 - th0;
+      if (d < -Math.PI) d += Math.PI * 2;
+      if (d > Math.PI) d -= Math.PI * 2;
+      const thM = th0 + d * 0.5;
+      return { x: 0, y: Math.cos(thM), z: Math.sin(thM) };
+    };
+
+    // Subdivided trapezoidal thread profile (t = 0.5 crest -> x = +-10, +-30, +-50 at bottom; grooves at 0, +-20, +-40)
+    const prof = [
+      { t: 0.000, h: 0.0, c: false },
+      { t: 0.240, h: 0.0, c: true },
+      { t: 0.315, h: 0.5, c: false },
+      { t: 0.390, h: 1.0, c: true },
+      { t: 0.610, h: 1.0, c: true },
+      { t: 0.685, h: 0.5, c: false },
+      { t: 0.760, h: 0.0, c: true },
+      { t: 1.000, h: 0.0, c: false },
     ];
-    const wPt = (x, r, th) => ({ x, y: Y_WORM_3D + r * Math.cos(th), z: r * Math.sin(th) });
 
+    const fadeAt = (step) => {
+      if (step <= 8 || step >= totalSteps - 8) return 0;
+      if (step < 24) return 0.5 - 0.5 * Math.cos((Math.PI * (step - 8)) / 16);
+      if (step > totalSteps - 24) return 0.5 - 0.5 * Math.cos((Math.PI * (totalSteps - 8 - step)) / 16);
+      return 1;
+    };
+
+    // 1. Unified single-manifold helical surface
+    const cPitch = PX_3D / (Math.PI * 2);
     for (let s = 0; s < totalSteps; s++) {
-      const th0 = (s / segsPerTurn) * Math.PI * 2;
-      const th1 = ((s + 1) / segsPerTurn) * Math.PI * 2;
-      const thMid = (th0 + th1) * 0.5;
-      const xBase0 = xStart + (s / segsPerTurn) * px3;
-      const xBase1 = xStart + ((s + 1) / segsPerTurn) * px3;
+      const f0 = fadeAt(s);
+      const f1 = fadeAt(s + 1);
+      const hasCrest = f0 > 0.08 || f1 > 0.08;
+      const th0 = angAt(s);
+      const thM = th0 + Math.PI / segs;
+      const cosM = Math.cos(thM), sinM = Math.sin(thM);
+      const xBase0 = xStart + (s / segs) * PX_3D;
+      const xBase1 = xStart + ((s + 1) / segs) * PX_3D;
 
-      for (let j = 0; j < wProf.length - 1; j++) {
-        const a = wProf[j], b = wProf[j + 1];
-        const x0 = Math.max(-WORM_LEN_HALF, Math.min(WORM_LEN_HALF, xBase0 + a.u));
-        const x1 = Math.max(-WORM_LEN_HALF, Math.min(WORM_LEN_HALF, xBase0 + b.u));
-        const x2 = Math.max(-WORM_LEN_HALF, Math.min(WORM_LEN_HALF, xBase1 + b.u));
-        const x3 = Math.max(-WORM_LEN_HALF, Math.min(WORM_LEN_HALF, xBase1 + a.u));
-        if (Math.abs(x1 - x0) < 0.05 && Math.abs(x2 - x3) < 0.05) continue;
+      for (let j = 0; j < prof.length - 1; j++) {
+        const a = prof[j], b = prof[j + 1];
+        const rA0 = rWRoot + a.h * hThread * f0;
+        const rB0 = rWRoot + b.h * hThread * f0;
+        const rB1 = rWRoot + b.h * hThread * f1;
+        const rA1 = rWRoot + a.h * hThread * f1;
 
-        const q0 = wPt(x0, a.r, th0);
-        const q1 = wPt(x1, b.r, th0);
-        const q2 = wPt(x2, b.r, th1);
-        const q3 = wPt(x3, a.r, th1);
-        const dr = b.r - a.r;
-        const dx = b.u - a.u;
-        const out = { x: -dr, y: dx * Math.cos(thMid), z: dx * Math.sin(thMid) };
-        const isTip = a.r > rWRoot + 1 && b.r > rWRoot + 1;
-        addQuad(q0, q1, q2, q3, out, [false, b.c, false, a.c], isTip ? 'wormTip' : 'wormBody');
+        const q0 = wPt(xBase0 + a.t * PX_3D, rA0, s);
+        const q1 = wPt(xBase0 + b.t * PX_3D, rB0, s);
+        const q2 = wPt(xBase1 + b.t * PX_3D, rB1, s + 1);
+        const q3 = wPt(xBase1 + a.t * PX_3D, rA1, s + 1);
+
+        const rMid = (rA0 + rB0 + rB1 + rA1) * 0.25;
+        const du = (b.t - a.t) * PX_3D;
+        const dr = ((b.h - a.h) * hThread) * (f0 + f1) * 0.5;
+        const tTh = { x: cPitch, y: -rMid * sinM, z: rMid * cosM };
+        const tPr = { x: du, y: dr * cosM, z: dr * sinM };
+        const out = vCross(tTh, tPr);
+
+        const isTip = hasCrest && a.h === 1 && b.h === 1;
+        pushSolidPoly(
+          faces,
+          [q0, q1, q2, q3],
+          [false, hasCrest && b.c, false, hasCrest && a.c],
+          out,
+          isTip ? 'wormTip' : hasCrest ? 'wormFlank' : 'wormCore'
+        );
       }
     }
 
-    // Worm shaft end stubs & end caps
-    const stubSteps = 14;
-    [
-      { xA: -WORM_LEN_HALF - 26, xB: -WORM_LEN_HALF, outX: -1 },
-      { xA: WORM_LEN_HALF, xB: WORM_LEN_HALF + 26, outX: 1 },
-    ].forEach(({ xA, xB, outX }) => {
-      const capX = outX < 0 ? xB : xA;
-      for (let i = 0; i < stubSteps; i++) {
-        const th0 = (i / stubSteps) * Math.PI * 2;
-        const th1 = ((i + 1) / stubSteps) * Math.PI * 2;
-        const thM = (th0 + th1) * 0.5;
-        addQuad(
-          wPt(xA, rWShaft, th0), wPt(xB, rWShaft, th0),
-          wPt(xB, rWShaft, th1), wPt(xA, rWShaft, th1),
-          { x: 0, y: Math.cos(thM), z: Math.sin(thM) },
-          [false, i === 0, false, false],
-          'wormShaft'
+    // 2. Left & right exact T-junction-free helical closure wedges
+    for (let s = 0; s < segs; s++) {
+      const u0 = s / segs, u1 = (s + 1) / segs;
+      const v0 = 1 - u0, v1 = 1 - u1;
+      const out = radOut(s, s + 1);
+
+      for (let j = 0; j < prof.length - 1; j++) {
+        const tA = prof[j].t, tB = prof[j + 1].t;
+        pushSolidPoly(
+          faces,
+          [
+            wPt(xStart + tA * u0 * PX_3D, rWRoot, s),
+            wPt(xStart + tB * u0 * PX_3D, rWRoot, s),
+            wPt(xStart + tB * u1 * PX_3D, rWRoot, s + 1),
+            wPt(xStart + tA * u1 * PX_3D, rWRoot, s + 1),
+          ],
+          [false, false, false, false],
+          out,
+          'wormCore'
         );
-        addQuad(
-          wPt(capX, rWShaft, th0), wPt(capX, rWRoot, th0),
-          wPt(capX, rWRoot, th1), wPt(capX, rWShaft, th1),
-          { x: outX, y: 0, z: 0 },
-          [false, true, false, true],
-          'wormCap'
+        pushSolidPoly(
+          faces,
+          [
+            wPt(xEnd - (1 - tA) * v0 * PX_3D, rWRoot, s),
+            wPt(xEnd - (1 - tB) * v0 * PX_3D, rWRoot, s),
+            wPt(xEnd - (1 - tB) * v1 * PX_3D, rWRoot, s + 1),
+            wPt(xEnd - (1 - tA) * v1 * PX_3D, rWRoot, s + 1),
+          ],
+          [false, false, false, false],
+          out,
+          'wormCore'
         );
       }
-    });
+    }
 
-    return quads;
+    // 3. Root end collars, annular end caps, shaft stubs & solid shaft end discs
+    for (let s = 0; s < segs; s++) {
+      const out = radOut(s, s + 1);
+      pushSolidPoly(
+        faces,
+        [wPt(xLeftCap, rWRoot, s), wPt(xStart, rWRoot, s), wPt(xStart, rWRoot, s + 1), wPt(xLeftCap, rWRoot, s + 1)],
+        [false, false, false, true],
+        out,
+        'wormCore'
+      );
+      pushSolidPoly(
+        faces,
+        [wPt(xEnd, rWRoot, s), wPt(xRightCap, rWRoot, s), wPt(xRightCap, rWRoot, s + 1), wPt(xEnd, rWRoot, s + 1)],
+        [false, true, false, false],
+        out,
+        'wormCore'
+      );
+      pushSolidPoly(
+        faces,
+        [wPt(xLeftCap, rWShaft, s), wPt(xLeftCap, rWRoot, s), wPt(xLeftCap, rWRoot, s + 1), wPt(xLeftCap, rWShaft, s + 1)],
+        [false, true, false, true],
+        { x: -1, y: 0, z: 0 },
+        'wormCap'
+      );
+      pushSolidPoly(
+        faces,
+        [wPt(xRightCap, rWShaft, s), wPt(xRightCap, rWRoot, s), wPt(xRightCap, rWRoot, s + 1), wPt(xRightCap, rWShaft, s + 1)],
+        [false, true, false, true],
+        { x: 1, y: 0, z: 0 },
+        'wormCap'
+      );
+      const xLM = (xLeftShaft + xLeftCap) * 0.5;
+      const xRM = (xRightCap + xRightShaft) * 0.5;
+      pushSolidPoly(
+        faces,
+        [wPt(xLeftShaft, rWShaft, s), wPt(xLM, rWShaft, s), wPt(xLM, rWShaft, s + 1), wPt(xLeftShaft, rWShaft, s + 1)],
+        [false, false, false, true],
+        out,
+        'wormShaft'
+      );
+      pushSolidPoly(
+        faces,
+        [wPt(xLM, rWShaft, s), wPt(xLeftCap, rWShaft, s), wPt(xLeftCap, rWShaft, s + 1), wPt(xLM, rWShaft, s + 1)],
+        [false, true, false, false],
+        out,
+        'wormShaft'
+      );
+      pushSolidPoly(
+        faces,
+        [wPt(xRightCap, rWShaft, s), wPt(xRM, rWShaft, s), wPt(xRM, rWShaft, s + 1), wPt(xRightCap, rWShaft, s + 1)],
+        [false, false, false, true],
+        out,
+        'wormShaft'
+      );
+      pushSolidPoly(
+        faces,
+        [wPt(xRM, rWShaft, s), wPt(xRightShaft, rWShaft, s), wPt(xRightShaft, rWShaft, s + 1), wPt(xRM, rWShaft, s + 1)],
+        [false, true, false, false],
+        out,
+        'wormShaft'
+      );
+    }
+
+    const leftDiscV = [], rightDiscV = [], discC = [];
+    for (let s = 0; s < segs; s++) {
+      leftDiscV.push(wPt(xLeftShaft, rWShaft, s));
+      rightDiscV.push(wPt(xRightShaft, rWShaft, s));
+      discC.push(true);
+    }
+    pushSolidPoly(faces, leftDiscV, discC, { x: -1, y: 0, z: 0 }, 'wormCap');
+    pushSolidPoly(faces, rightDiscV, discC, { x: 1, y: 0, z: 0 }, 'wormCap');
+
+    return attachManifoldAdjacency(faces);
   }
 
-  const WORM_MESH_3D = buildWorm3DScene();
+  const Y_GEAR_ONLY = -74;
+  const Y_GEAR_ASM  = -94;
+  const Y_WORM_ASM  = Y_GEAR_ASM + RG_3D + RW_3D; // +14.76 (exact pitch tangency at y = -11.24)
+
+  const GEAR_ONLY_SOLID = buildWormGearSector3D(Y_GEAR_ONLY);
+  const ASM_GEAR_SOLID  = buildWormGearSector3D(Y_GEAR_ASM);
+  const ASM_WORM_SOLID  = buildWormSolid3D(Y_WORM_ASM);
 
   function draw3DArrow(p1, p2, color, width = 2.6, dashed = false) {
     const s1 = projectOrtho(p1);
@@ -1845,38 +2178,58 @@
   }
 
   function renderWorm3D(part) {
+    const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
+    const solids = isGearOnly ? [GEAR_ONLY_SOLID] : [ASM_GEAR_SOLID, ASM_WORM_SOLID];
     const keyLight = vNorm({ x: -0.35, y: 0.72, z: 0.62 });
     const visible = [];
 
-    for (let i = 0; i < WORM_MESH_3D.length; i++) {
-      const q = WORM_MESH_3D[i];
-      const nRot = rotateOrtho(q.normal, yaw3D, pitch3D);
-      if (nRot.z <= 1e-4) continue;
+    for (let si = 0; si < solids.length; si++) {
+      const faces = solids[si].faces;
+      const isFront = new Uint8Array(faces.length);
+      const nRots = new Array(faces.length);
 
-      const proj = q.verts.map(projectOrtho);
-      const avgZ = (proj[0].z + proj[1].z + proj[2].z + proj[3].z) * 0.25;
-      const ndl = Math.max(0, vDot(nRot, keyLight));
-      const isWorm = q.tag.startsWith('worm');
-      const baseLow = isWorm ? 204 : 218;
-      const baseHigh = isWorm ? 244 : 253;
-      const gray = Math.round(baseLow + (baseHigh - baseLow) * (0.35 + 0.65 * ndl));
+      for (let i = 0; i < faces.length; i++) {
+        const nr = rotateOrtho(faces[i].normal, yaw3D, pitch3D);
+        nRots[i] = nr;
+        if (nr.z > 1e-4) isFront[i] = 1;
+      }
 
-      let fill = `rgb(${gray}, ${gray}, ${gray})`;
-      if (part.id === 'envelopingThroat' && q.tag === 'gearThroat') fill = '#E6E6FA';
-      else if (part.id === 'gearFaceWidth' && (q.tag === 'gearThroat' || q.tag === 'gearFlank')) fill = '#E4ECFA';
+      for (let i = 0; i < faces.length; i++) {
+        if (!isFront[i]) continue;
+        const f = faces[i];
+        const proj = f.verts.map(projectOrtho);
+        let zSum = 0;
+        for (let k = 0; k < proj.length; k++) zSum += proj[k].z;
+        const avgZ = zSum / proj.length;
 
-      visible.push({ proj, avgZ, fill, creases: q.creases });
+        const ndl = Math.max(0, vDot(nRots[i], keyLight));
+        const isWorm = f.tag.startsWith('worm');
+        const baseLow = isWorm ? 204 : 218;
+        const baseHigh = isWorm ? 245 : 253;
+        const gray = Math.round(baseLow + (baseHigh - baseLow) * (0.35 + 0.65 * ndl));
+
+        let fill = `rgb(${gray}, ${gray}, ${gray})`;
+        if (part.id === 'envelopingThroat' && f.tag === 'gearThroat') fill = '#E6E6FA';
+        else if (part.id === 'gearFaceWidth' && (f.tag === 'gearThroat' || f.tag === 'gearFlank')) fill = '#E4ECFA';
+
+        const edges = new Array(proj.length);
+        for (let e = 0; e < proj.length; e++) {
+          const opp = f.adj[e];
+          edges[e] = f.creases[e] || (opp >= 0 && !isFront[opp]);
+        }
+
+        visible.push({ proj, avgZ, fill, edges });
+      }
     }
 
     visible.sort((a, b) => a.avgZ - b.avgZ);
 
     for (let i = 0; i < visible.length; i++) {
       const f = visible[i];
+      const pts = f.proj;
       ctx3d.beginPath();
-      ctx3d.moveTo(f.proj[0].x, f.proj[0].y);
-      ctx3d.lineTo(f.proj[1].x, f.proj[1].y);
-      ctx3d.lineTo(f.proj[2].x, f.proj[2].y);
-      ctx3d.lineTo(f.proj[3].x, f.proj[3].y);
+      ctx3d.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx3d.lineTo(pts[k].x, pts[k].y);
       ctx3d.closePath();
 
       ctx3d.fillStyle = f.fill;
@@ -1887,9 +2240,9 @@
 
       ctx3d.strokeStyle = COL.inkSoft;
       ctx3d.lineWidth = 1.05;
-      for (let e = 0; e < 4; e++) {
-        if (!f.creases[e]) continue;
-        const pA = f.proj[e], pB = f.proj[(e + 1) % 4];
+      for (let e = 0; e < pts.length; e++) {
+        if (!f.edges[e]) continue;
+        const pA = pts[e], pB = pts[(e + 1) % pts.length];
         ctx3d.beginPath();
         ctx3d.moveTo(pA.x, pA.y);
         ctx3d.lineTo(pB.x, pB.y);
@@ -1897,11 +2250,83 @@
       }
     }
 
-    // Worm shaft axis (X) & Gear shaft axis (Z)
-    const wA1 = projectOrtho({ x: -120, y: Y_WORM_3D, z: 0 });
-    const wA2 = projectOrtho({ x: 120,  y: Y_WORM_3D, z: 0 });
-    const gA1 = projectOrtho({ x: 0, y: Y_GEAR_3D, z: -68 });
-    const gA2 = projectOrtho({ x: 0, y: Y_GEAR_3D, z: 68 });
+    if (part.id === 'gearFaceWidth') {
+      const rimLift = RT_3D - Math.sqrt(Math.max(1, RT_3D * RT_3D - FG_HALF_3D * FG_HALF_3D));
+      const yRim = Y_GEAR_ONLY + RG_3D + A_3D + rimLift;
+      const pB = projectOrtho({ x: 0, y: yRim, z: -FG_HALF_3D });
+      const pF = projectOrtho({ x: 0, y: yRim, z: FG_HALF_3D });
+      const dB = projectOrtho({ x: 0, y: yRim + 24, z: -FG_HALF_3D });
+      const dF = projectOrtho({ x: 0, y: yRim + 24, z: FG_HALF_3D });
+      const dist = Math.hypot(dF.x - dB.x, dF.y - dB.y);
+
+      if (dist < 6) {
+        ctx3d.save();
+        ctx3d.strokeStyle = COL.blue;
+        ctx3d.lineWidth = 1.6;
+        ctx3d.beginPath();
+        ctx3d.moveTo(pF.x, pF.y); ctx3d.lineTo(pF.x, pF.y - 26);
+        ctx3d.stroke();
+        ctx3d.restore();
+        drawDot(ctx3d, pF.x, pF.y, COL.blue, 4.4);
+        drawLabelPill(ctx3d, pF.x, pF.y - 36, 'Fg \u00B7 Gear Face Width (Axial)', COL.blue, 'center', COL.blueTint);
+        return;
+      }
+
+      ctx3d.save();
+      ctx3d.strokeStyle = COL.blue;
+      ctx3d.lineWidth = 1.25;
+      ctx3d.setLineDash([4, 3]);
+      ctx3d.beginPath();
+      ctx3d.moveTo(pB.x, pB.y); ctx3d.lineTo(dB.x, dB.y);
+      ctx3d.moveTo(pF.x, pF.y); ctx3d.lineTo(dF.x, dF.y);
+      ctx3d.stroke();
+      ctx3d.restore();
+
+      drawVector(ctx3d, dB.x, dB.y, dF.x, dF.y, COL.blue, 2.3, true);
+      drawDot(ctx3d, dB.x, dB.y, COL.blue, 4.0);
+      drawDot(ctx3d, dF.x, dF.y, COL.blue, 4.0);
+      drawLabelPill(ctx3d, (dB.x + dF.x) / 2, (dB.y + dF.y) / 2 - 18, 'Fg \u00B7 Gear Face Width', COL.blue, 'center', COL.blueTint);
+      return;
+    }
+
+    if (part.id === 'envelopingThroat') {
+      const yWormRef = Y_GEAR_ONLY + RG_3D + RW_3D;
+      ctx3d.save();
+      ctx3d.strokeStyle = COL.violet;
+      ctx3d.lineWidth = 2.6;
+      ctx3d.beginPath();
+      for (let s = 0; s <= 18; s++) {
+        const z = -FG_HALF_3D + (s / 18) * (FG_HALF_3D * 2);
+        const y = yWormRef - Math.sqrt(Math.max(1, RT_3D * RT_3D - z * z));
+        const p = projectOrtho({ x: 0, y, z });
+        if (s === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
+      }
+      ctx3d.stroke();
+
+      ctx3d.strokeStyle = COL.blue;
+      ctx3d.lineWidth = 1.4;
+      ctx3d.setLineDash([5, 4]);
+      ctx3d.beginPath();
+      for (let s = 0; s <= 28; s++) {
+        const th = (s / 28) * Math.PI * 2;
+        const p = projectOrtho({ x: 0, y: yWormRef + RW_3D * Math.cos(th), z: RW_3D * Math.sin(th) });
+        if (s === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
+      }
+      ctx3d.stroke();
+      ctx3d.restore();
+
+      const pMid = projectOrtho({ x: 0, y: yWormRef - RT_3D, z: 0 });
+      const pRefTop = projectOrtho({ x: 0, y: yWormRef + RW_3D, z: 0 });
+      drawDot(ctx3d, pMid.x, pMid.y, COL.violet, 4.8);
+      drawLabelPill(ctx3d, pMid.x + 14, pMid.y + 22, 'Concave Single-Enveloping Throat', COL.violet, 'left', COL.violetTint);
+      drawLabelPill(ctx3d, pRefTop.x, pRefTop.y - 14, 'Mating Worm Pitch Circle', COL.blue, 'center', COL.blueTint);
+      return;
+    }
+
+    const wA1 = projectOrtho({ x: -112, y: Y_WORM_ASM, z: 0 });
+    const wA2 = projectOrtho({ x: 112,  y: Y_WORM_ASM, z: 0 });
+    const gA1 = projectOrtho({ x: 0, y: Y_GEAR_ASM, z: -56 });
+    const gA2 = projectOrtho({ x: 0, y: Y_GEAR_ASM, z: 56 });
 
     ctx3d.save();
     ctx3d.strokeStyle = part.id === 'shaftAngle' ? COL.blue : COL.gray500;
@@ -1917,68 +2342,27 @@
     ctx3d.stroke();
     ctx3d.restore();
 
-    if (part.id === 'gearFaceWidth') {
-      const yRim = Y_GEAR_3D + RG_3D + 16;
-      const pB = projectOrtho({ x: 0, y: yRim, z: -FG_HALF_3D });
-      const pF = projectOrtho({ x: 0, y: yRim, z: FG_HALF_3D });
-      const dB = projectOrtho({ x: 0, y: yRim - 34, z: -FG_HALF_3D });
-      const dF = projectOrtho({ x: 0, y: yRim - 34, z: FG_HALF_3D });
-      ctx3d.save();
-      ctx3d.strokeStyle = COL.blue;
-      ctx3d.lineWidth = 1.2;
-      ctx3d.setLineDash([4, 3]);
-      ctx3d.beginPath();
-      ctx3d.moveTo(pB.x, pB.y); ctx3d.lineTo(dB.x, dB.y);
-      ctx3d.moveTo(pF.x, pF.y); ctx3d.lineTo(dF.x, dF.y);
-      ctx3d.stroke();
-      ctx3d.restore();
-      drawVector(ctx3d, dB.x, dB.y, dF.x, dF.y, COL.blue, 2.3, true);
-      drawDot(ctx3d, dB.x, dB.y, COL.blue, 4.0);
-      drawDot(ctx3d, dF.x, dF.y, COL.blue, 4.0);
-      drawLabelPill(ctx3d, (dB.x + dF.x) / 2, (dB.y + dF.y) / 2 + 18, 'Fg \u00B7 Gear Face Width', COL.blue, 'center', COL.blueTint);
-      return;
-    }
-
-    if (part.id === 'envelopingThroat') {
-      ctx3d.save();
-      ctx3d.strokeStyle = COL.violet;
-      ctx3d.lineWidth = 2.6;
-      ctx3d.beginPath();
-      for (let s = 0; s <= 16; s++) {
-        const z = -FG_HALF_3D + (s / 16) * (FG_HALF_3D * 2);
-        const u = z / FG_HALF_3D;
-        const y = Y_GEAR_3D + RG_3D + 7.5 + 8.5 * u * u;
-        const p = projectOrtho({ x: 0, y, z });
-        if (s === 0) ctx3d.moveTo(p.x, p.y); else ctx3d.lineTo(p.x, p.y);
-      }
-      ctx3d.stroke();
-      ctx3d.restore();
-      const pMid = projectOrtho({ x: 0, y: Y_GEAR_3D + RG_3D + 7.5, z: 0 });
-      drawDot(ctx3d, pMid.x, pMid.y, COL.violet, 4.8);
-      drawLabelPill(ctx3d, pMid.x + 16, pMid.y + 20, 'Concave Single-Enveloping Throat', COL.violet, 'left', COL.violetTint);
-      return;
-    }
-
     if (part.id === 'shaftAngle') {
-      const pW = projectOrtho({ x: 0, y: Y_WORM_3D, z: 0 });
-      const pG = projectOrtho({ x: 0, y: Y_GEAR_3D, z: 0 });
+      const pW = projectOrtho({ x: 0, y: Y_WORM_ASM, z: 0 });
+      const pG = projectOrtho({ x: 0, y: Y_GEAR_ASM, z: 0 });
       drawVector(ctx3d, pW.x, pW.y, pG.x, pG.y, COL.amber, 1.8, true, true);
+      drawDot(ctx3d, pW.x, pW.y, COL.blue, 4.2);
+      drawDot(ctx3d, pG.x, pG.y, COL.emerald, 4.2);
       drawLabelPill(ctx3d, wA2.x - 10, wA2.y - 16, 'Worm Axis (X)', COL.blue, 'right', COL.blueTint);
       drawLabelPill(ctx3d, gA2.x + 10, gA2.y + 12, 'Gear Axis (Z)', COL.emerald, 'left', COL.emeraldTint);
       drawLabelPill(ctx3d, (pW.x + pG.x) / 2 + 16, (pW.y + pG.y) / 2, '\u03A3 = 90\u00B0 Skew Shafts', COL.emerald, 'left', COL.emeraldTint);
       return;
     }
 
-    // 3D Orthogonal Worm Gear Forces at Contact Pitch Point O = (0, -16, 0)
-    const O = { x: 0, y: Y_WORM_3D - RW_3D, z: 0 };
+    const O = { x: 0, y: Y_WORM_ASM - RW_3D, z: 0 };
     const pulse = 1 + Math.sin((animPhase * Math.PI) / 90) * 0.03;
     const lenWtw = 74 * pulse;
-    const lenWtg = 90 * pulse;
+    const lenWtg = 88 * pulse;
     const lenWr = 56 * pulse;
 
-    const P_TW = { x: O.x, y: O.y, z: O.z + lenWtw };   // Along +Z (Worm Tangential = Gear Axial)
-    const P_TG = { x: O.x + lenWtg, y: O.y, z: O.z };   // Along +X (Gear Tangential = Worm Axial)
-    const P_R  = { x: O.x, y: O.y - lenWr, z: O.z };    // Along -Y (Radial Separating)
+    const P_TW = { x: O.x, y: O.y, z: O.z + lenWtw };
+    const P_TG = { x: O.x + lenWtg, y: O.y, z: O.z };
+    const P_R  = { x: O.x, y: O.y - lenWr, z: O.z };
 
     const sO  = projectOrtho(O);
     const sTW = projectOrtho(P_TW);
@@ -1990,24 +2374,30 @@
     ctx3d.save();
     ctx3d.globalAlpha = alphaFor('wormTangentialForce');
     draw3DArrow(O, P_TW, COL.blue, part.id === 'wormTangentialForce' ? 3.2 : 2.1);
-    drawLabelPill(ctx3d, sTW.x - 10, sTW.y + 12, 'Wtw = Wag (Worm Tangential)', COL.blue, 'right', COL.blueTint);
+    drawLabelPill(ctx3d, sTW.x - 10, sTW.y + 14, 'Wtw = Wag (Worm Tang. = Gear Axial)', COL.blue, 'right', COL.blueTint);
     ctx3d.restore();
 
     ctx3d.save();
     ctx3d.globalAlpha = alphaFor('gearTangentialForce');
     draw3DArrow(O, P_TG, COL.emerald, part.id === 'gearTangentialForce' ? 3.2 : 2.1);
-    drawLabelPill(ctx3d, sTG.x + 10, sTG.y - 8, 'Wtg = Waw (Gear Tangential)', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx3d, sTG.x + 10, sTG.y - 10, 'Wtg = Waw (Gear Tang. = Worm Axial)', COL.emerald, 'left', COL.emeraldTint);
     ctx3d.restore();
 
     ctx3d.save();
     ctx3d.globalAlpha = alphaFor('wormRadialForce');
     draw3DArrow(O, P_R, COL.orange, part.id === 'wormRadialForce' ? 3.2 : 2.1);
-    drawLabelPill(ctx3d, sR.x + 10, sR.y + 14, 'Wr (Radial Force)', COL.orange, 'left', COL.orangeTint);
+    drawLabelPill(ctx3d, sR.x + 10, sR.y + 14, 'Wrw = Wrg (Radial Separating)', COL.orange, 'left', COL.orangeTint);
     ctx3d.restore();
 
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
   }
 
+  const WORM_3D_STATS = {
+    gearOnly: { faces: GEAR_ONLY_SOLID.faces.length, openEdges: GEAR_ONLY_SOLID.openEdges, nonManifoldEdges: GEAR_ONLY_SOLID.nonManifoldEdges },
+    asmGear:  { faces: ASM_GEAR_SOLID.faces.length,  openEdges: ASM_GEAR_SOLID.openEdges,  nonManifoldEdges: ASM_GEAR_SOLID.nonManifoldEdges },
+    asmWorm:  { faces: ASM_WORM_SOLID.faces.length,  openEdges: ASM_WORM_SOLID.openEdges,  nonManifoldEdges: ASM_WORM_SOLID.nonManifoldEdges },
+    solids:   { gear: ASM_GEAR_SOLID, worm: ASM_WORM_SOLID },
+  };
   const WORM_CORE_IDS = [
     'velocityRatio',
     'centerDistance',
@@ -2039,5 +2429,6 @@
     render2D: renderWorm2D,
     render3D: renderWorm3D,
     renderContextBar: renderWormContextBar,
+    _stats3d: WORM_3D_STATS,
   });
 })();
