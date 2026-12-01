@@ -359,7 +359,7 @@
     },
 
     // -------------------------------------------------------------------------
-    // 5. 3D GEOMETRY & FORCES (WATER-TIGHT 3D SOLID + 3D FORCE PRISM)
+    // 5. 3D GEOMETRY & FORCES
     // -------------------------------------------------------------------------
     {
       id: 'faceWidth', cat: 'helical3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
@@ -449,15 +449,15 @@
   // ===========================================================================
   // 2. INTERACTIVE STATE & PARAMETRIC 2D INVOLUTE GEOMETRY
   // ===========================================================================
-  let helicalPsiDeg = 25;    // 5..45 deg (live helix angle)
-  let helicalPhiNDeg = 20;   // 14.5..25 deg (live normal pressure angle)
+  let helicalPsiDeg = 25;
+  let helicalPhiNDeg = 20;
 
   const Z1 = 18;
   const Z2 = 14;
   const RP1 = 114;
-  const MOD_2D = (RP1 * 2) / Z1; // 12.667
-  const RP2 = (MOD_2D * Z2) / 2; // 88.667
-  const CD_2D = RP1 + RP2;       // 202.667
+  const MOD_2D = (RP1 * 2) / Z1;
+  const RP2 = (MOD_2D * Z2) / 2;
+  const CD_2D = RP1 + RP2;
   const HA_2D = MOD_2D * 0.92;
   const HF_2D = MOD_2D * 1.15;
   const RA1 = RP1 + HA_2D;
@@ -785,7 +785,6 @@
       }
 
       if (!best) {
-        // Fine grid sweep fallback inside viewport
         for (let gy = minY; gy <= maxY; gy += stepY) {
           for (let gx = minX; gx <= maxX; gx += 26) {
             trySlot(gx, gy);
@@ -801,7 +800,6 @@
 
     placedPills.push({ x: rx, y: ry, w, h, text });
 
-    // Subtle leader tick if solver moved pill noticeably away from its target anchor
     const ax = anchor ? anchor.x : sx;
     const ay = anchor ? anchor.y : sy;
     const cxBox = rx + w / 2;
@@ -905,8 +903,6 @@
   // 6. DEDICATED 2D HELICAL TRIGONOMETRIC & SCHEMATIC VIEWS
   // ===========================================================================
   function renderPitchCylinderTriangle2D(part) {
-    // Top-Down Shaded Helical Gear Cylinder (Vertical Shaft Axis)
-    // Shows exact pitch right triangle: pt (horizontal transverse), pn (90 deg normal), px (vertical axial), angle psi
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
@@ -921,13 +917,10 @@
     const ptPx = Math.min(cylHalfW * 0.62, 108);
     const stripeHalf = ptPx * 0.16;
 
-    // Helical tooth centerline slanted by psi from vertical shaft axis:
-    // Unit tangent along tooth t = (sinP, -cosP); perpendicular normal n = (cosP, sinP)
     const tx = sinP, ty = -cosP;
     const nx = cosP, ny = sinP;
 
     ctx2d.save();
-    // Vertical gear shaft stubs (top & bottom)
     ctx2d.fillStyle = COL.gray100;
     ctx2d.strokeStyle = COL.ink;
     ctx2d.lineWidth = 1.25;
@@ -936,7 +929,6 @@
     ctx2d.fillRect(cx - shaftHalfW, cy + cylHalfH, shaftHalfW * 2, shaftH);
     ctx2d.strokeRect(cx - shaftHalfW, cy + cylHalfH, shaftHalfW * 2, shaftH);
 
-    // Shaded helical gear cylinder face
     const grad = ctx2d.createLinearGradient(cx - cylHalfW, 0, cx + cylHalfW, 0);
     grad.addColorStop(0, '#E4E4E9');
     grad.addColorStop(0.28, '#FFFFFF');
@@ -945,7 +937,6 @@
     ctx2d.fillStyle = grad;
     ctx2d.fillRect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
 
-    // Clipped slanted helical tooth ridges
     ctx2d.save();
     ctx2d.beginPath();
     ctx2d.rect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
@@ -981,7 +972,6 @@
     }
     ctx2d.restore();
 
-    // Cylinder border + vertical shaft axis centerline
     ctx2d.strokeStyle = COL.ink;
     ctx2d.lineWidth = 1.5;
     ctx2d.strokeRect(cx - cylHalfW, cy - cylHalfH, cylHalfW * 2, cylHalfH * 2);
@@ -995,7 +985,6 @@
     ctx2d.stroke();
     ctx2d.setLineDash([]);
 
-    // Key points on Ridge 0 (A) and Ridge 1 (B horizontal = pt, Foot perpendicular = pn, C vertical = px)
     const A = { x: cx - ptPx * 0.5, y: cy - 12 };
     const B = { x: cx + ptPx * 0.5, y: cy - 12 };
     const pnLen = ptPx * cosP;
@@ -1005,14 +994,11 @@
     const pxLen = showPx ? Math.min(cylHalfH * 1.45, ptPx / Math.max(0.14, Math.tan(psiRad))) : 0;
     const C = { x: A.x, y: A.y + pxLen };
 
-    // Shaded right triangle
     if (helicalPsiDeg > 0.3) {
       ctx2d.beginPath();
       if (showPx) {
-        // Right triangle A (90 deg) -> B (pt) -> C (px) with Tooth 1 as hypotenuse
         const trueC = { x: A.x, y: A.y + ptPx / Math.tan(psiRad) };
-        const clamped = trueC.y <= cy + cylHalfH + 14;
-        const cPt = clamped ? trueC : C;
+        const cPt = trueC.y <= cy + cylHalfH + 14 ? trueC : C;
         ctx2d.moveTo(A.x, A.y);
         ctx2d.lineTo(B.x, B.y);
         ctx2d.lineTo(cPt.x, cPt.y);
@@ -1020,7 +1006,6 @@
         ctx2d.fillStyle = 'rgba(67, 56, 202, 0.14)';
         ctx2d.fill();
       } else {
-        // Right triangle A -> B (Hyp = pt) -> Foot (90 deg, Adj = pn)
         ctx2d.moveTo(A.x, A.y);
         ctx2d.lineTo(B.x, B.y);
         ctx2d.lineTo(Foot.x, Foot.y);
@@ -1029,7 +1014,6 @@
         ctx2d.fill();
       }
 
-      // Angle psi arc at A (between horizontal pt and normal pn)
       const arcR = Math.min(36, pnLen * 0.45);
       ctx2d.beginPath();
       ctx2d.moveTo(A.x, A.y);
@@ -1041,7 +1025,6 @@
       ctx2d.lineWidth = 1.7;
       ctx2d.stroke();
 
-      // Closing dashed leg along Ridge 1
       ctx2d.strokeStyle = COL.ink;
       ctx2d.lineWidth = 1.6;
       ctx2d.setLineDash([4, 3]);
@@ -1057,7 +1040,6 @@
       drawRightAngleMark(ctx2d, Foot.x, Foot.y, -nx, -ny, tx, ty, 10, COL.ink);
     }
 
-    // Primary arrows
     const isPt = part.id === 'transverseCircularPitch';
     const isPn = part.id === 'normalCircularPitch';
     drawVector(ctx2d, A.x, A.y, B.x, B.y, COL.blue, isPt ? 3.0 : 2.3, true);
@@ -1090,7 +1072,6 @@
   }
 
   function renderDiametralPitchTriangle2D(part) {
-    // Right Triangle showing cos(psi) = Pt / Pn (Hyp = Pn, Adj = Pt)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const sinP = Math.sin(psiRad);
@@ -1115,7 +1096,6 @@
     ctx2d.fillStyle = isPn ? COL.orangeTint : COL.blueTint;
     ctx2d.fill();
 
-    // Angle psi sector at bottom-left
     const arcR = Math.min(54, adj * 0.36);
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yBot);
@@ -1127,7 +1107,6 @@
     ctx2d.lineWidth = 1.9;
     ctx2d.stroke();
 
-    // Dashed vertical closing leg (Pn sin psi)
     ctx2d.strokeStyle = COL.gray500;
     ctx2d.lineWidth = 1.5;
     ctx2d.setLineDash([5, 4]);
@@ -1140,7 +1119,6 @@
 
     drawRightAngleMark(ctx2d, xR, yBot, -1, 0, 0, -1, Math.min(14, opp * 0.35), COL.ink);
 
-    // Adjacent = Pt (horizontal), Hypotenuse = Pn (slanted)
     drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, isPn ? 2.4 : 3.1, true);
     drawVector(ctx2d, xL, yBot, xR, yTop, COL.orange, isPn ? 3.1 : 2.4, true);
 
@@ -1155,8 +1133,6 @@
   }
 
   function renderHelixLeadTriangle2D(part) {
-    // Unwrapped Pitch Cylinder Right Triangle (tan psi = pi*d / L)
-    // Vertical leg (Shaft Axis) = L (Adjacent to psi); Horizontal leg = pi*d (Opposite to psi)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const tanP = Math.tan(psiRad);
     const maxW = Math.min(viewW * 0.56, 250);
@@ -1187,7 +1163,6 @@
     ctx2d.fillStyle = isLead ? COL.emeraldTint : COL.orangeTint;
     ctx2d.fill();
 
-    // Helix angle psi sector at top-left between vertical shaft axis (L) and helix hypotenuse
     const arcR = Math.min(54, legL * 0.45);
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop);
@@ -1199,7 +1174,6 @@
     ctx2d.lineWidth = 2.0;
     ctx2d.stroke();
 
-    // Hypotenuse (Unwrapped Tooth Helix)
     ctx2d.strokeStyle = COL.orange;
     ctx2d.lineWidth = 2.6;
     ctx2d.beginPath();
@@ -1210,7 +1184,6 @@
 
     drawRightAngleMark(ctx2d, xL, yBot, 1, 0, 0, -1, Math.min(14, legCirc * 0.28, legL * 0.28), COL.ink);
 
-    // Adjacent = L (vertical shaft axis), Opposite = pi*d (horizontal pitch circumference)
     drawVector(ctx2d, xL, yTop, xL, yBot, COL.emerald, isLead ? 3.0 : 2.3, true);
     drawVector(ctx2d, xL, yBot, xR, yBot, COL.blue, 2.4, true);
 
@@ -1225,7 +1198,6 @@
   }
 
   function renderBaseHelixAngle2D() {
-    // Shared-Lead Right Triangles comparing Pitch Cylinder (pi*d, psi) vs Base Cylinder (pi*db = pi*d*cos(phi_t), psi_b)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const phiTRad = (getPhiTDeg() * Math.PI) / 180;
     const psiBRad = Math.atan(Math.tan(psiRad) * Math.cos(phiTRad));
@@ -1248,21 +1220,18 @@
     const yBot = yTop + legL;
 
     ctx2d.save();
-    // Outer Pitch Cylinder triangle
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop); ctx2d.lineTo(xL, yBot); ctx2d.lineTo(xPitch, yBot);
     ctx2d.closePath();
     ctx2d.fillStyle = COL.orangeTint;
     ctx2d.fill();
 
-    // Inner Base Cylinder triangle (same Lead L, narrower base circumference pi*db)
     ctx2d.beginPath();
     ctx2d.moveTo(xL, yTop); ctx2d.lineTo(xL, yBot); ctx2d.lineTo(xBase, yBot);
     ctx2d.closePath();
     ctx2d.fillStyle = COL.violetTint;
     ctx2d.fill();
 
-    // Angle sectors at top-left
     const rOuter = Math.min(62, legL * 0.50);
     const rInner = Math.min(40, legL * 0.34);
     ctx2d.beginPath();
@@ -1285,7 +1254,6 @@
     ctx2d.lineWidth = 2.0;
     ctx2d.stroke();
 
-    // Hypotenuses
     ctx2d.strokeStyle = COL.orange;
     ctx2d.lineWidth = 2.0;
     ctx2d.setLineDash([5, 4]);
@@ -1313,7 +1281,6 @@
   }
 
   function renderVirtualTeeth2D() {
-    // Oblique Normal-Plane Ellipse cut across pitch cylinder + Osculating Virtual Circle of radius rv = r / cos^2(psi)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const cosP = Math.cos(psiRad);
     const factor = 1 / (cosP * cosP * cosP);
@@ -1321,23 +1288,19 @@
     const cy = viewH * 0.54;
 
     const rPitch = Math.min(viewW * 0.22, viewH * 0.26, 78);
-    const semiA = rPitch / cosP; // Semi-major axis of oblique cut ellipse
+    const semiA = rPitch / cosP;
     const rVirt = Math.min(rPitch / (cosP * cosP), viewH * 1.4);
 
-    // Top vertex P of both pitch circle & ellipse is at (cx, cy - rPitch)
-    // Wait: at minor-axis vertex (top), curvature radius is a^2 / b = (r/cosP)^2 / r = r / cos^2(psi)!
     const yTop = cy - rPitch;
     const yVirtCenter = yTop + rVirt;
 
     ctx2d.save();
-    // Clip osculating virtual circle cleanly to canvas
     ctx2d.beginPath();
     ctx2d.arc(cx, yVirtCenter, rVirt, -Math.PI * 0.82, -Math.PI * 0.18, false);
     ctx2d.strokeStyle = COL.emerald;
     ctx2d.lineWidth = 2.8;
     ctx2d.stroke();
 
-    // Oblique Normal-Plane Ellipse (semi-major = a horizontal, semi-minor = r vertical)
     ctx2d.beginPath();
     ctx2d.ellipse(cx, cy, semiA, rPitch, 0, 0, Math.PI * 2);
     ctx2d.fillStyle = 'rgba(15, 118, 110, 0.08)';
@@ -1348,7 +1311,6 @@
     ctx2d.stroke();
     ctx2d.setLineDash([]);
 
-    // Actual Pitch Circle (radius rPitch)
     ctx2d.beginPath();
     ctx2d.arc(cx, cy, rPitch, 0, Math.PI * 2);
     ctx2d.fillStyle = 'rgba(29, 78, 216, 0.07)';
@@ -1357,7 +1319,6 @@
     ctx2d.lineWidth = 2.0;
     ctx2d.stroke();
 
-    // Centerlines
     ctx2d.strokeStyle = COL.gray300;
     ctx2d.lineWidth = 1.0;
     ctx2d.beginPath();
@@ -1378,7 +1339,6 @@
   }
 
   function renderOverlapRatio2D() {
-    // Top-Down Helical Gear Face showing Face Width F vs Axial Pitch px (mF = F / px)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const tanP = Math.tan(psiRad);
     const cx = viewW * 0.5;
@@ -1397,7 +1357,6 @@
     ctx2d.fillStyle = ok ? 'rgba(15, 118, 110, 0.06)' : 'rgba(185, 28, 28, 0.06)';
     ctx2d.fillRect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
 
-    // Clip slanted helical tooth lines inside face width F
     ctx2d.save();
     ctx2d.beginPath();
     ctx2d.rect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
@@ -1421,7 +1380,6 @@
     ctx2d.lineWidth = 1.6;
     ctx2d.strokeRect(cx - gearHalfW, yTop, gearHalfW * 2, faceH);
 
-    // Right triangle inside face showing Face Advance = F * tan(psi) vs pt
     const x0 = cx - ptPx * 0.5;
     const xAdv = x0 + Math.min(gearHalfW * 1.35, shiftX);
     ctx2d.strokeStyle = COL.amber;
@@ -1435,7 +1393,6 @@
 
     drawRightAngleMark(ctx2d, x0, yTop, 1, 0, 0, 1, 10, COL.ink);
 
-    // Dimension arrows for F (left) and px (right)
     const xDimL = cx - gearHalfW - 18;
     const xDimR = cx + gearHalfW + 18;
     drawVector(ctx2d, xDimL, yTop, xDimL, yBot, COL.blue, 2.3, true);
@@ -1452,7 +1409,6 @@
   }
 
   function renderHandOfHelix2D() {
-    // Dual Parallel-Shaft Helical Cylinders showing Opposite Hand Pairing (RH + LH)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const tanP = Math.tan(psiRad);
     const cx = viewW * 0.5;
@@ -1471,7 +1427,6 @@
       ctx2d.fillStyle = tint;
       ctx2d.fillRect(x0, yT, wBox, hBox);
 
-      // Shaft stubs
       const sw = 20;
       const sx = x0 + wBox / 2 - sw / 2;
       ctx2d.fillStyle = COL.gray100;
@@ -1482,7 +1437,6 @@
       ctx2d.fillRect(sx, yB, sw, 20);
       ctx2d.strokeRect(sx, yB, sw, 20);
 
-      // Slanted teeth (RH slopes up-right: +1; LH slopes up-left: -1)
       ctx2d.save();
       ctx2d.beginPath();
       ctx2d.rect(x0, yT, wBox, hBox);
@@ -1504,7 +1458,6 @@
       ctx2d.strokeRect(x0, yT, wBox, hBox);
       ctx2d.restore();
 
-      // Opposite axial thrust arrows on shafts
       const midX = x0 + wBox / 2;
       if (handSign > 0) {
         drawVector(ctx2d, midX, yT - 6, midX, yT - 34, accent, 2.2);
@@ -1561,7 +1514,6 @@
 
     const sc = getScale2D();
     const rot1 = !part || part.spin ? (animPhase * Math.PI) / 180 : 0;
-    // Exact involute meshing phase: gear 1 has tooth at top (-PI/2); gear 2 sits at y = -CD_2D with tooth space at bottom (+PI/2)
     const rot2 = Math.PI + Math.PI / Z2 - (rot1 * Z1) / Z2;
 
     const isMeshPart = !part || part.id === 'velocityRatio' || part.id === 'centerDistance' || part.id === 'workingDepth' || part.id === 'rootClearance';
@@ -1571,7 +1523,6 @@
     ctx2d.translate(viewW / 2 - cam.x * sc, viewH / 2 - cam.y * sc);
     ctx2d.scale(sc, sc);
 
-    // Top Mating Pinion (Z2)
     if (isMeshPart || isDepthPart) {
       ctx2d.save();
       ctx2d.globalAlpha = isMeshPart ? 0.92 : 0.45;
@@ -1582,7 +1533,6 @@
       ctx2d.lineWidth = 1.15 / sc;
       ctx2d.stroke();
 
-      // Pinion bore & pitch circle
       ctx2d.beginPath();
       ctx2d.arc(0, -CD_2D, 24, 0, Math.PI * 2);
       ctx2d.fillStyle = '#FFFFFF';
@@ -1598,7 +1548,6 @@
       ctx2d.restore();
     }
 
-    // Main Helical Gear (Z1, centered at 0,0)
     ctx2d.save();
     ctx2d.globalAlpha = isDepthPart ? 0.65 : 0.96;
     traceInvoluteGear(ctx2d, 0, 0, Z1, RP1, RA1, RF1, rot1);
@@ -1608,7 +1557,6 @@
     ctx2d.lineWidth = 1.2 / sc;
     ctx2d.stroke();
 
-    // Faint back-face helical tooth offset ghost to visually distinguish helical gears in 2D transverse view
     ctx2d.save();
     ctx2d.globalAlpha = 0.16;
     traceInvoluteGear(ctx2d, 0, 0, Z1, RP1, RA1, RF1, rot1 + 0.11);
@@ -1618,7 +1566,6 @@
     ctx2d.stroke();
     ctx2d.restore();
 
-    // Hub & bore
     ctx2d.beginPath();
     ctx2d.arc(0, 0, 42, 0, Math.PI * 2);
     ctx2d.fillStyle = '#FFFFFF';
@@ -1630,7 +1577,6 @@
     ctx2d.stroke();
     ctx2d.restore();
 
-    // Pitch / Outside / Root reference circles
     const drawRefCirc = (r, c, dash, active) => {
       ctx2d.save();
       ctx2d.globalAlpha = active ? 0.96 : 0.25;
@@ -1755,8 +1701,6 @@
   // ===========================================================================
   // 8. WATERTIGHT 2-MANIFOLD 3D HELICAL GEAR ENGINE + 3D FORCE/ANGLE PRISM
   // ===========================================================================
-  const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-  const vCross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
   const vDot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
   const vNorm = (a) => { const l = Math.hypot(a.x, a.y, a.z) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; };
 
@@ -1878,15 +1822,13 @@
     const psiRad = (psiDeg * Math.PI) / 180;
     const tanPsi = Math.tan(psiRad);
     const fHalf = herringbone ? F_HALF_HB : F_HALF_3D;
-    const zCount = herringbone ? 8 : 6; // Even slices ensure exact chevron apex at z = 0
-    const rRings = 2;
+    const zCount = herringbone ? 8 : 6;
 
     const pitchAng = (2 * Math.PI) / Z_3D;
     const halfP = pitchAng * 0.25;
     const halfT = halfP * 0.54;
     const halfR = halfP * 1.24;
 
-    // 4 clean profile nodes per tooth (72 circumferential vertices -> 100% closed periodic loop)
     const prof = [];
     for (let i = 0; i < Z_3D; i++) {
       const cA = Math.PI / 2 + i * pitchAng;
@@ -1900,7 +1842,6 @@
     const zAt = (s) => -fHalf + (s / zCount) * (fHalf * 2);
     const twistAt = (z) => (herringbone ? (Math.abs(z) / RP_3D) * tanPsi : (z / RP_3D) * tanPsi);
 
-    // Precompute exact shared vertex rings so adjacency is 100% bitwise exact
     const outerGrid = [];
     for (let s = 0; s <= zCount; s++) {
       const z = zAt(s);
@@ -1929,7 +1870,6 @@
       midFront[i]  = { x: rMid * Math.cos(a0 + twFront * 0.5), y: rMid * Math.sin(a0 + twFront * 0.5) + yCenter, z:  fHalf };
     }
 
-    // 1. Outer helical toothed cylinder (zCount slices)
     for (let s = 0; s < zCount; s++) {
       const isMidApexFront = herringbone && s === zCount / 2 - 1;
       const isMidApexBack  = herringbone && s === zCount / 2;
@@ -1952,18 +1892,14 @@
       }
     }
 
-    // 2. Front & back gear faces (2 radial rings, exact vertex match with outerGrid & bore)
     for (let i = 0; i < N; i++) {
       const iNext = (i + 1) % N;
-      // Front face (+Z)
       pushSolidPoly(faces, [boreFront[i], boreFront[iNext], midFront[iNext], midFront[i]], [true, false, false, false], { x: 0, y: 0, z: 1 }, 'helicalCap');
       pushSolidPoly(faces, [midFront[i], midFront[iNext], outerGrid[zCount][iNext], outerGrid[zCount][i]], [false, false, true, false], { x: 0, y: 0, z: 1 }, 'helicalCap');
-      // Back face (-Z)
       pushSolidPoly(faces, [boreBack[i], boreBack[iNext], midBack[iNext], midBack[i]], [true, false, false, false], { x: 0, y: 0, z: -1 }, 'helicalCap');
       pushSolidPoly(faces, [midBack[i], midBack[iNext], outerGrid[0][iNext], outerGrid[0][i]], [false, false, true, false], { x: 0, y: 0, z: -1 }, 'helicalCap');
     }
 
-    // 3. Inner cylindrical bore wall (1 axial span matching front & back caps)
     for (let i = 0; i < N; i++) {
       const iNext = (i + 1) % N;
       const aMid = (prof[i].a + prof[iNext].a) * 0.5;
@@ -2143,7 +2079,6 @@
     }
     ctx3d.restore();
 
-    // Gear shaft centerline along Z
     const ax1 = projectOrtho({ x: 0, y: yC, z: -56 });
     const ax2 = projectOrtho({ x: 0, y: yC, z: 56 });
     ctx3d.save();
@@ -2155,9 +2090,6 @@
     ctx3d.stroke();
     ctx3d.restore();
 
-    // -------------------------------------------------------------------------
-    // A. FACE WIDTH (F)
-    // -------------------------------------------------------------------------
     if (part.id === 'faceWidth') {
       const yRim = yC + RA_3D;
       const pB = projectOrtho({ x: 0, y: yRim, z: -F_HALF_3D });
@@ -2189,9 +2121,6 @@
       return;
     }
 
-    // -------------------------------------------------------------------------
-    // B. DOUBLE HELICAL (HERRINGBONE) CANCELED AXIAL THRUST
-    // -------------------------------------------------------------------------
     if (isHerringbone) {
       const yTop = yC + RA_3D + 12;
       const pL1 = { x: 0, y: yTop, z: -F_HALF_HB - 22 };
@@ -2211,34 +2140,28 @@
       return;
     }
 
-    // -------------------------------------------------------------------------
-    // C. 3D RECTANGULAR FORCE & ANGLE PRISM ON FADED HELICAL GEAR
-    //    Unifies Wt, Wr, Wa, Wp, Wn with psi, phi_n, phi_t & all 3 right triangles
-    // -------------------------------------------------------------------------
+    // 3D Rectangular Force & Angle Prism on Faded Helical Gear
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const phiNRad = (helicalPhiNDeg * Math.PI) / 180;
     const phiTRad = Math.atan(Math.tan(phiNRad) / Math.cos(psiRad));
     const phiTDeg = (phiTRad * 180) / Math.PI;
 
-    // Contact pitch point O on top pitch cylinder of faded helical gear
     const Lt = 88;
     const La = Lt * Math.tan(psiRad);
     const Lr = Lt * Math.tan(phiTRad);
     const O = { x: -Lt * 0.48, y: yC + RP_3D + 10, z: -La * 0.45 };
 
-    // 8 vertices of the exact 3D Rectangular Prism
-    const Pt  = { x: O.x + Lt, y: O.y,      z: O.z };       // Tangential Wt (+X)
-    const Pa  = { x: O.x,      y: O.y,      z: O.z + La };  // Axial Wa (+Z)
-    const Pp  = { x: O.x + Lt, y: O.y,      z: O.z + La };  // Pitch-plane resultant Wp
-    const Pr  = { x: O.x,      y: O.y - Lr, z: O.z };       // Radial Wr (-Y)
-    const Ptr = { x: O.x + Lt, y: O.y - Lr, z: O.z };       // Transverse-plane resultant
+    const Pt  = { x: O.x + Lt, y: O.y,      z: O.z };
+    const Pa  = { x: O.x,      y: O.y,      z: O.z + La };
+    const Pp  = { x: O.x + Lt, y: O.y,      z: O.z + La };
+    const Pr  = { x: O.x,      y: O.y - Lr, z: O.z };
+    const Ptr = { x: O.x + Lt, y: O.y - Lr, z: O.z };
     const Par = { x: O.x,      y: O.y - Lr, z: O.z + La };
-    const Pn  = { x: O.x + Lt, y: O.y - Lr, z: O.z + La };  // Total Normal Force Wn
+    const Pn  = { x: O.x + Lt, y: O.y - Lr, z: O.z + La };
 
     const sO = projectOrtho(O),   sPt = projectOrtho(Pt),   sPa = projectOrtho(Pa),   sPp = projectOrtho(Pp);
     const sPr = projectOrtho(Pr), sPtr = projectOrtho(Ptr), sPar = projectOrtho(Par), sPn = projectOrtho(Pn);
 
-    // 1. Tinted right-triangle planes inside the rectangular prism
     const fillTri = (a, b, c, color) => {
       ctx3d.save();
       ctx3d.beginPath();
@@ -2254,7 +2177,6 @@
     fillTri(sO, sPt, sPtr, isFocus('transversePressureAngle', 'tangentialForce') ? 'rgba(29, 78, 216, 0.17)' : 'rgba(29, 78, 216, 0.09)');
     fillTri(sO, sPp, sPn,  isFocus('normalPressureAngle', 'radialForce', 'normalForce') ? 'rgba(185, 28, 28, 0.18)' : 'rgba(185, 28, 28, 0.10)');
 
-    // 2. All 12 wireframe edges of the rectangular prism
     const boxEdges = [
       [sO, sPt], [sO, sPa], [sPt, sPp], [sPa, sPp],
       [sPr, sPtr], [sPr, sPar], [sPtr, sPn], [sPar, sPn],
@@ -2271,18 +2193,15 @@
     });
     ctx3d.restore();
 
-    // 3. True 3D right-angle corner squares on all 3 planes
     const sqSize = Math.min(10, Lr * 0.35, La * 0.42);
-    draw3DRightAngle(Pt, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, sqSize, COL.violet);  // Pitch plane (psi)
-    draw3DRightAngle(Pt, { x: -1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, sqSize, COL.blue);   // Transverse plane (phi_t)
-    draw3DRightAngle(Pp, { x: -Lt, y: 0, z: -La }, { x: 0, y: -1, z: 0 }, sqSize, COL.orange); // Normal plane (phi_n)
+    draw3DRightAngle(Pt, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, sqSize, COL.violet);
+    draw3DRightAngle(Pt, { x: -1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, sqSize, COL.blue);
+    draw3DRightAngle(Pp, { x: -Lt, y: 0, z: -La }, { x: 0, y: -1, z: 0 }, sqSize, COL.orange);
 
-    // 4. Projected 3D angle sectors for psi, phi_t, and phi_n
     const psiMid  = draw3DAngleSector(O, { x: Lt, y: 0, z: 0 },   { x: Lt, y: 0, z: La },   36, COL.violet, 'rgba(67, 56, 202, 0.24)');
     const phitMid = draw3DAngleSector(O, { x: Lt, y: 0, z: 0 },   { x: Lt, y: -Lr, z: 0 },  44, COL.blue,   'rgba(29, 78, 216, 0.20)');
     const phinMid = draw3DAngleSector(O, { x: Lt, y: 0, z: La },  { x: Lt, y: -Lr, z: La }, 52, COL.orange, 'rgba(185, 28, 28, 0.26)');
 
-    // 5. All force arrows forming the rectangular prism & its diagonals
     const wFor = (active) => (active ? 3.3 : 2.1);
     const aFor = (active) => (active ? 1.0 : 0.62);
 
@@ -2314,12 +2233,11 @@
 
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
 
-    // 6. Clean collision-free labels around the 3D rectangular prism
-    drawLabelPill(ctx3d, sPt.x + 12,  sPt.y - 12,  'Wt (Tangential)', COL.blue,    'left',  COL.blueTint,    sPt);
-    drawLabelPill(ctx3d, sPa.x - 12,  sPa.y + 4,   'Wa (Axial Thrust)', COL.violet, 'right', COL.violetTint,  sPa);
-    drawLabelPill(ctx3d, sPr.x - 12,  sPr.y + 12,  'Wr (Radial)',      COL.orange, 'right', COL.orangeTint,  sPr);
-    drawLabelPill(ctx3d, sPp.x + 12,  sPp.y - 4,   'Wp (Pitch Plane)', COL.emerald,'left',  COL.emeraldTint, sPp);
-    drawLabelPill(ctx3d, sPn.x + 12,  sPn.y + 14,  'Wn (Normal Force)',COL.orange, 'left',  COL.orangeTint,  sPn);
+    drawLabelPill(ctx3d, sPt.x + 12,  sPt.y - 12,  'Wt (Tangential)',  COL.blue,    'left',   COL.blueTint,    sPt);
+    drawLabelPill(ctx3d, sPa.x - 12,  sPa.y + 4,   'Wa (Axial Thrust)',COL.violet,  'right',  COL.violetTint,  sPa);
+    drawLabelPill(ctx3d, sPr.x - 12,  sPr.y + 12,  'Wr (Radial)',      COL.orange,  'right',  COL.orangeTint,  sPr);
+    drawLabelPill(ctx3d, sPp.x + 12,  sPp.y - 4,   'Wp (Pitch Plane)', COL.emerald, 'left',   COL.emeraldTint, sPp);
+    drawLabelPill(ctx3d, sPn.x + 12,  sPn.y + 14,  'Wn (Normal Force)',COL.orange,  'left',   COL.orangeTint,  sPn);
 
     drawLabelPill(ctx3d, psiMid.x - 10,  psiMid.y - 18,  `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`,  COL.violet, 'right',  COL.violetTint, psiMid);
     drawLabelPill(ctx3d, phitMid.x + 12, phitMid.y - 16, `\u03C6t = ${phiTDeg.toFixed(1)}\u00B0`,       COL.blue,   'left',   COL.blueTint,   phitMid);
@@ -2351,7 +2269,6 @@
     getLastPills: () => placedPills.slice(),
   };
 
-  // Register Helical Gear into Multi-Gear Catalog
   window.GEAR_REGISTRY.register({
     id: 'helical',
     name: 'Helical Gear',
