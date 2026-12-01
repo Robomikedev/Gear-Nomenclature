@@ -378,7 +378,11 @@
         { sym: 'd<sub>b</sub>', def: 'Base circle diameter', ref: 'baseDia' },
         { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}${mu(', ')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}${mop('=')}${frac(mv('d<sub>b</sub>'), mv('d'))}${mu(', ')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>n</sub>'))}`,
+      formula: fstack([
+        { tag: 'Tangent', expr: `${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}` },
+        { tag: 'Cosine',  expr: `${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}${mop('=')}${frac(mv('d<sub>b</sub>'), mv('d'))}` },
+        { tag: 'Sine',    expr: `${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>n</sub>'))}` },
+      ]),
       cam: { x: 0, y: -128, z: 2.15 },
     },
     {

@@ -33,6 +33,7 @@ function syncPartViewport(part, resetPreset = false) {
     targetCam.y = part.cam.y;
     targetCam.z = part.cam.z;
   }
+  renderFormulaPane(part, false);
   renderContextBar(part);
   syncPlaybackBar(gear, part);
 }
@@ -365,6 +366,11 @@ function gearHas145(gear) {
 
 function getPartFormula(part) {
   if (!part) return '';
+  const gear = getActiveGear();
+  if (gear && typeof gear.getFormula === 'function') {
+    const dyn = gear.getFormula(part);
+    if (dyn) return dyn;
+  }
   if (formulaStd === '14_5' && part.formula145) return part.formula145;
   return part.formula;
 }
@@ -656,12 +662,26 @@ function fitFormulaExpr() {
   const card = formulaPane ? formulaPane.querySelector('.formula-card') : null;
   const expr = card ? card.querySelector('.math-expr') : null;
   if (!card || !expr) return;
-  expr.style.fontSize = '';
   const avail = Math.max(120, card.clientWidth - 28);
+  const rows = expr.querySelectorAll ? Array.from(expr.querySelectorAll('.formula-row-eq')) : [];
+  if (rows.length > 0) {
+    expr.style.fontSize = '';
+    const basePx = parseFloat(window.getComputedStyle(expr).fontSize) || 24;
+    rows.forEach((row) => {
+      row.style.fontSize = '';
+      const actual = row.scrollWidth;
+      if (actual > avail) {
+        const scaled = Math.max(13, Math.floor(((basePx * avail) / actual) * 10) / 10);
+        row.style.fontSize = scaled + 'px';
+      }
+    });
+    return;
+  }
+  expr.style.fontSize = '';
   const actual = expr.scrollWidth;
   if (actual > avail) {
     const basePx = parseFloat(window.getComputedStyle(expr).fontSize) || 24;
-    const scaled = Math.max(13, Math.floor((basePx * avail) / actual * 10) / 10);
+    const scaled = Math.max(13, Math.floor(((basePx * avail) / actual) * 10) / 10);
     expr.style.fontSize = scaled + 'px';
   }
 }

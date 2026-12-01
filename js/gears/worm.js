@@ -440,7 +440,7 @@
         { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle', ref: 'helixAngle' },
         { sym: '&psi;<sub>g</sub>', def: 'Gear helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('&Sigma;')}${mop('=')}${mv('&psi;<sub>w</sub>')}${mop('+')}${mv('&psi;<sub>g</sub>')}${mop('=')}${mu('90&deg;')}`,
+      formula: `${mu('&Sigma;')}${mop('=')}${mv('&psi;<sub>w</sub>')}${mop('+')}${mv('&psi;<sub>g</sub>')}${mop('=')}${mu('90&deg;')}`,
       preset3d: 'threeQuarter',
     },
 

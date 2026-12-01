@@ -28,6 +28,13 @@ const mu = (u) => `<span class="mu">${u}</span>`;
 const mfn = (f) => `<span class="mfn">${f}</span>`;
 const mop = (o) => `<span class="mop">${o}</span>`;
 const frac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+const fstack = (rows) =>
+  `<span class="formula-stack">${rows
+    .map(
+      (r) =>
+        `<span class="formula-row">${r.tag ? `<span class="formula-row-tag">${r.tag}</span>` : ''}<span class="formula-row-eq">${r.expr}</span></span>`
+    )
+    .join('')}</span>`;
 
 // =============================================================================
 // 2. MULTI-GEAR MODULE REGISTRY
