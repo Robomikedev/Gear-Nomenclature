@@ -126,11 +126,11 @@
         { sym: '&gamma;<sub>o</sub>', def: 'Face (tip) cone angle from shaft axis' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
         { sym: '&alpha;<sub>a</sub>', def: 'Addendum angle (opposite outer addendum)' },
-        { sym: 'h<sub>a</sub>, A<sub>o</sub>', def: 'Outer addendum and outer cone distance', ref: 'addendum' },
+        { sym: 'a, A<sub>o</sub>', def: 'Outer addendum and outer cone distance', ref: 'addendum' },
       ],
       formula: fstack([
         { tag: 'Tip Cone Angle', expr: `${mv('&gamma;<sub>o</sub>')}${mop('=')}${mv('&gamma;')}${mop('+')}${mv('&alpha;<sub>a</sub>')}` },
-        { tag: 'Addendum Angle', expr: `${mfn('tan')}${mu('(')}${mv('&alpha;<sub>a</sub>')}${mu(')')}${mop('=')}${frac(mv('h<sub>a</sub>'), mv('A<sub>o</sub>'))}` },
+        { tag: 'Addendum Angle', expr: `${mfn('tan')}${mu('(')}${mv('&alpha;<sub>a</sub>')}${mu(')')}${mop('=')}${frac(mv('a'), mv('A<sub>o</sub>'))}` },
       ]),
       preset3d: 'front',
     },
@@ -142,11 +142,11 @@
         { sym: '&gamma;<sub>r</sub>', def: 'Root cone angle from shaft axis' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
         { sym: '&alpha;<sub>f</sub>', def: 'Dedendum angle (opposite outer dedendum)' },
-        { sym: 'h<sub>f</sub>, A<sub>o</sub>', def: 'Outer dedendum and outer cone distance', ref: 'dedendum' },
+        { sym: 'b, A<sub>o</sub>', def: 'Outer dedendum and outer cone distance', ref: 'dedendum' },
       ],
       formula: fstack([
         { tag: 'Root Cone Angle', expr: `${mv('&gamma;<sub>r</sub>')}${mop('=')}${mv('&gamma;')}${mop('&minus;')}${mv('&alpha;<sub>f</sub>')}` },
-        { tag: 'Dedendum Angle',  expr: `${mfn('tan')}${mu('(')}${mv('&alpha;<sub>f</sub>')}${mu(')')}${mop('=')}${frac(mv('h<sub>f</sub>'), mv('A<sub>o</sub>'))}` },
+        { tag: 'Dedendum Angle',  expr: `${mfn('tan')}${mu('(')}${mv('&alpha;<sub>f</sub>')}${mu(')')}${mop('=')}${frac(mv('b'), mv('A<sub>o</sub>'))}` },
       ]),
       preset3d: 'front',
     },
@@ -218,10 +218,10 @@
       terms: [
         { sym: 'd<sub>a</sub>', def: 'Outside diameter at the tooth crown' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
-        { sym: 'h<sub>a</sub>', def: 'Outer addendum', ref: 'addendum' },
+        { sym: 'a', def: 'Outer addendum', ref: 'addendum' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('a')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
       preset3d: 'front',
     },
     {
@@ -231,10 +231,10 @@
       terms: [
         { sym: 'X<sub>o</sub>', def: 'Axial distance from apex crossing to crown plane' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
-        { sym: 'h<sub>a</sub>', def: 'Outer addendum', ref: 'addendum' },
+        { sym: 'a', def: 'Outer addendum', ref: 'addendum' },
         { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('X<sub>o</sub>')}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('X<sub>o</sub>')}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('&minus;')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
       preset3d: 'front',
     },
     {
@@ -269,27 +269,27 @@
     // -------------------------------------------------------------------------
     {
       id: 'addendum', cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: 'h<sub>a</sub>', name: 'Outer Addendum',
+      sym: 'a', name: 'Outer Addendum',
       takeaway: 'The height of the bevel tooth above the pitch cone measured perpendicular to the pitch line along the outer back cone. Equal-addendum full-depth bevel gears size it directly from the outer module or diametral pitch.',
       terms: [
-        { sym: 'h<sub>a</sub>', def: 'Outer addendum at large end' },
+        { sym: 'a', def: 'Outer addendum at large end' },
         { sym: 'm', def: 'Outer module (metric)', ref: 'pitchDia' },
         { sym: 'P<sub>d</sub>', def: 'Outer diametral pitch (US customary)', ref: 'pitchDia' },
       ],
-      formula: `${mv('h<sub>a</sub>')}${mop('=')}${mu('1.0')}${mv('m')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}`,
+      formula: `${mv('a')}${mop('=')}${mu('1.0')}${mv('m')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}`,
       preset3d: 'front',
     },
     {
       id: 'dedendum', cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: 'h<sub>f</sub>', name: 'Outer Dedendum',
+      sym: 'b', name: 'Outer Dedendum',
       takeaway: 'The depth of the tooth space below the pitch cone measured along the outer back cone. Standard 20&deg; full-depth bevel gears use a slightly deeper root cut than 14.5&deg; gears to provide extra clearance and fillet room.',
       terms: [
-        { sym: 'h<sub>f</sub>', def: 'Outer dedendum at large end' },
+        { sym: 'b', def: 'Outer dedendum at large end' },
         { sym: 'm', def: 'Outer module', ref: 'pitchDia' },
         { sym: 'P<sub>d</sub>', def: 'Outer diametral pitch', ref: 'pitchDia' },
       ],
-      formula: `${mv('h<sub>f</sub>')}${mop('=')}${mu('1.25')}${mv('m')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
-      formula145: `${mv('h<sub>f</sub>')}${mop('=')}${mu('1.157')}${mv('m')}${mop('=')}${frac(mu('1.157'), mv('P<sub>d</sub>'))}`,
+      formula: `${mv('b')}${mop('=')}${mu('1.25')}${mv('m')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('b')}${mop('=')}${mu('1.157')}${mv('m')}${mop('=')}${frac(mu('1.157'), mv('P<sub>d</sub>'))}`,
       preset3d: 'front',
     },
     {
@@ -298,11 +298,11 @@
       takeaway: 'The total tooth height from the outer tip cone to the root cone measured along the back cone. It combines the outer addendum and outer dedendum heights.',
       terms: [
         { sym: 'h', def: 'Outer whole depth' },
-        { sym: 'h<sub>a</sub>', def: 'Outer addendum', ref: 'addendum' },
-        { sym: 'h<sub>f</sub>', def: 'Outer dedendum', ref: 'dedendum' },
+        { sym: 'a', def: 'Outer addendum', ref: 'addendum' },
+        { sym: 'b', def: 'Outer dedendum', ref: 'dedendum' },
       ],
-      formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${mu('2.25')}${mv('m')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
-      formula145: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${mu('2.157')}${mv('m')}${mop('=')}${frac(mu('2.157'), mv('P<sub>d</sub>'))}`,
+      formula: `${mv('h')}${mop('=')}${mv('a')}${mop('+')}${mv('b')}${mop('=')}${mu('2.25')}${mv('m')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('h')}${mop('=')}${mv('a')}${mop('+')}${mv('b')}${mop('=')}${mu('2.157')}${mv('m')}${mop('=')}${frac(mu('2.157'), mv('P<sub>d</sub>'))}`,
       preset3d: 'front',
     },
     {
@@ -311,10 +311,10 @@
       takeaway: 'The depth of engagement of the mating bevel teeth measured along the outer back cone. Standard full-depth teeth leave a small root clearance gap beneath this working depth.',
       terms: [
         { sym: 'h<sub>w</sub>', def: 'Outer working depth' },
-        { sym: 'h<sub>a</sub>', def: 'Outer addendum', ref: 'addendum' },
+        { sym: 'a', def: 'Outer addendum', ref: 'addendum' },
         { sym: 'm, P<sub>d</sub>', def: 'Outer module and diametral pitch', ref: 'pitchDia' },
       ],
-      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${mu('2.0')}${mv('m')}${mop('=')}${frac(mu('2.0'), mv('P<sub>d</sub>'))}`,
+      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('a')}${mop('=')}${mu('2.0')}${mv('m')}${mop('=')}${frac(mu('2.0'), mv('P<sub>d</sub>'))}`,
       preset3d: 'front',
     },
     {
@@ -1834,7 +1834,7 @@
       drawDot(ctx3d, sT.x, sT.y, COL.orange, 4.4);
       drawLabelPill(ctx3d, mGam.x + 14, mGam.y + 12, '\u03B3', COL.blue, 'left', COL.blueTint, mGam);
       drawLabelPill(ctx3d, mOut.x + 16, mOut.y - 12, isFace ? '\u03B3o' : '\u03B3r', COL.orange, 'left', COL.orangeTint, mOut);
-      drawLabelPill(ctx3d, sT.x + 14, sT.y - 12, isFace ? 'ha' : 'hf', COL.blue, 'left', COL.blueTint, sT);
+      drawLabelPill(ctx3d, sT.x + 14, sT.y - 12, isFace ? 'ha' : 'b', COL.blue, 'left', COL.blueTint, sT);
       drawLabelPill(ctx3d, sAo.x - 10, sAo.y - 18, 'Ao', COL.ink, 'right', '#FFFFFF', sAo);
       return;
     }
@@ -1850,7 +1850,7 @@
         const sTop = projectOrtho(pTipOut), sOut = projectOrtho(pOutTop);
         drawLabelPill(ctx3d, sTop.x + 16, sTop.y - 12, 'da', COL.orange, 'left', COL.orangeTint, sTop);
         drawLabelPill(ctx3d, sOut.x + 16, sOut.y + 14, 'd', COL.blue, 'left', COL.blueTint, sOut);
-        drawLabelPill(ctx3d, sTop.x - 14, sTop.y - 14, 'ha', COL.orange, 'right', COL.orangeTint, sTop);
+        drawLabelPill(ctx3d, sTop.x - 14, sTop.y - 14, 'a', COL.orange, 'right', COL.orangeTint, sTop);
         drawLabelPill(ctx3d, mG.x + 12, mG.y + 8, '\u03B3', COL.ink, 'left', '#FFFFFF', mG);
       } else if (id === 'meanPitchDia') {
         draw3DCircleYZ(O.x + am * cg1, O.y, am * sg1, COL.emerald, 2.4, [5, 3]);
@@ -1887,7 +1887,7 @@
       drawDot(ctx3d, sTop.x, sTop.y, COL.violet, 4.4);
       drawLabelPill(ctx3d, sMid.x, sMid.y + 22, 'Xo', COL.violet, 'center', COL.violetTint, sMid);
       drawLabelPill(ctx3d, sAo.x - 10, sAo.y - 16, 'Ao', COL.emerald, 'right', COL.emeraldTint, sAo);
-      drawLabelPill(ctx3d, sTop.x + 14, sTop.y - 12, 'ha', COL.orange, 'left', COL.orangeTint, sTop);
+      drawLabelPill(ctx3d, sTop.x + 14, sTop.y - 12, 'a', COL.orange, 'left', COL.orangeTint, sTop);
       drawLabelPill(ctx3d, mG.x + 12, mG.y - 10, '\u03B3', COL.ink, 'left', '#FFFFFF', mG);
       return;
     }
@@ -1973,16 +1973,16 @@
         draw3DArrow({ x: pOutTop.x + offB.x * 0.6, y: pOutTop.y + offB.y * 0.6, z: 0 }, { x: pTipOut.x + offB.x * 0.6, y: pTipOut.y + offB.y * 0.6, z: 0 }, COL.blue, 2.0, true);
         draw3DArrow({ x: pOutTop.x + offB.x * 0.6, y: pOutTop.y + offB.y * 0.6, z: 0 }, { x: pRootOut.x + offB.x * 0.6, y: pRootOut.y + offB.y * 0.6, z: 0 }, COL.orange, 2.0, true);
         draw3DArrow({ x: pRootOut.x + offB.x * 1.6, y: pRootOut.y + offB.y * 1.6, z: 0 }, { x: pTipOut.x + offB.x * 1.6, y: pTipOut.y + offB.y * 1.6, z: 0 }, COL.ink, 2.7, true);
-        drawLabelPill(ctx3d, sTip.x + 24, sTip.y - 14, 'ha', COL.blue, 'left', COL.blueTint);
-        drawLabelPill(ctx3d, sOut.x + 28, sOut.y + 2, 'h = ha + hf', COL.ink, 'left', '#FFFFFF', sOut);
-        drawLabelPill(ctx3d, sOut.x + 24, sOut.y + 24, 'hf', COL.orange, 'left', COL.orangeTint);
+        drawLabelPill(ctx3d, sTip.x + 24, sTip.y - 14, 'a', COL.blue, 'left', COL.blueTint);
+        drawLabelPill(ctx3d, sOut.x + 28, sOut.y + 2, 'h = a + b', COL.ink, 'left', '#FFFFFF', sOut);
+        drawLabelPill(ctx3d, sOut.x + 24, sOut.y + 24, 'b', COL.orange, 'left', COL.orangeTint);
         return;
       }
 
       if (id === 'workingDepth') {
         draw3DLine(pWorkIn, pWorkOut, COL.emerald, 1.6, [4, 3]);
         draw3DArrow({ x: pWorkOut.x + offB.x, y: pWorkOut.y + offB.y, z: 0 }, { x: pTipOut.x + offB.x, y: pTipOut.y + offB.y, z: 0 }, COL.emerald, 2.8, true);
-        drawLabelPill(ctx3d, sOut.x + 20, sOut.y - 6, 'hw = 2 ha', COL.emerald, 'left', COL.emeraldTint, sOut);
+        drawLabelPill(ctx3d, sOut.x + 20, sOut.y - 6, 'hw = 2a', COL.emerald, 'left', COL.emeraldTint, sOut);
         return;
       }
 

@@ -32,16 +32,16 @@
       id: 'tipCircle', cat: 'circles', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'r<sub>a</sub>', name: 'Tip Circle',
       takeaway: 'The outermost circle that touches the top edge of every gear tooth. It is also called the addendum circle.',
-      terms: [ { sym: 'r<sub>a</sub>', def: 'Tip circle (addendum) radius' }, { sym: 'r', def: 'Pitch circle radius', ref: 'pitchCircle' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' } ],
-      formula: `${mv('r<sub>a</sub>')}${mop('=')}${mv('r')}${mop('+')}${mv('h<sub>a</sub>')}`,
+      terms: [ { sym: 'r<sub>a</sub>', def: 'Tip circle (addendum) radius' }, { sym: 'r', def: 'Pitch circle radius', ref: 'pitchCircle' }, { sym: 'a', def: 'Addendum', ref: 'addendum' } ],
+      formula: `${mv('r<sub>a</sub>')}${mop('=')}${mv('r')}${mop('+')}${mv('a')}`,
       cam: { x: 0, y: -22, z: 1.02 },
     },
     {
       id: 'outsideDia', cat: 'circles', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'd<sub>a</sub>', name: 'Outside Diameter',
       takeaway: 'The full outer tip-to-tip diameter of the gear blank measured across the tooth crests. Standard full-depth gears use the same outside diameter proportion for both 14.5&deg; and 20&deg; pressure angles.',
-      terms: [ { sym: 'd<sub>a</sub>', def: 'Outside (tip) diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(`${mv('T')}${mop('+')}${mu('2')}`, mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'd<sub>a</sub>', def: 'Outside (tip) diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'a', def: 'Addendum', ref: 'addendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('a')}${mop('=')}${frac(`${mv('T')}${mop('+')}${mu('2')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.02 },
     },
     {
@@ -88,17 +88,17 @@
       id: 'rootCircle', cat: 'circles', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
       sym: 'r<sub>f</sub>', name: 'Root Circle',
       takeaway: 'The innermost circle that runs along the bottom floor of all the spaces between teeth. It is also called the dedendum circle.',
-      terms: [ { sym: 'r<sub>f</sub>', def: 'Root circle radius' }, { sym: 'r', def: 'Pitch circle radius', ref: 'pitchCircle' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' } ],
-      formula: `${mv('r<sub>f</sub>')}${mop('=')}${mv('r')}${mop('&minus;')}${mv('h<sub>f</sub>')}`,
+      terms: [ { sym: 'r<sub>f</sub>', def: 'Root circle radius' }, { sym: 'r', def: 'Pitch circle radius', ref: 'pitchCircle' }, { sym: 'b', def: 'Dedendum', ref: 'dedendum' } ],
+      formula: `${mv('r<sub>f</sub>')}${mop('=')}${mv('r')}${mop('&minus;')}${mv('b')}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
     {
       id: 'rootDia', cat: 'circles', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
       sym: 'd<sub>f</sub>', name: 'Root Diameter',
       takeaway: 'The inner diameter measured across the bottoms of opposite tooth spaces at the root circle. It defines the solid rim left beneath the gear teeth.',
-      terms: [ { sym: 'd<sub>f</sub>', def: 'Root circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.5')}`, mv('P<sub>d</sub>'))}`,
-      formula145: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.314')}`, mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'd<sub>f</sub>', def: 'Root circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'b', def: 'Dedendum', ref: 'dedendum' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('b')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.5')}`, mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('b')}${mop('=')}${frac(`${mv('T')}${mop('&minus;')}${mu('2.314')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
 
@@ -107,20 +107,20 @@
     // -------------------------------------------------------------------------
     {
       id: 'addendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 'h<sub>a</sub>', name: 'Addendum',
+      sym: 'a', name: 'Addendum',
       takeaway: 'The radial height of a tooth extending outward above the pitch circle to the tip circle. Standard full-depth involute gears use the same addendum proportion for both 14.5&deg; and 20&deg; pressure angles.',
-      terms: [ { sym: 'h<sub>a</sub>', def: 'Addendum (tooth height above pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('1'), mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'a', def: 'Addendum (tooth height above pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('a')}${mop('=')}${frac(mu('1'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -136, z: 3.15 },
     },
     {
       id: 'dedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
-      sym: 'h<sub>f</sub>', name: 'Dedendum',
+      sym: 'b', name: 'Dedendum',
       takeaway: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Standard full-depth gears cut a deeper dedendum at 20&deg; than at 14.5&deg; to provide extra root clearance and fillet room.',
       takeaway145: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Standard 14.5&deg; full-depth gears use a slightly shallower dedendum than 20&deg; gears.',
-      terms: [ { sym: 'h<sub>f</sub>', def: 'Dedendum (depth below pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
-      formula145: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.157'), mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'b', def: 'Dedendum (depth below pitch circle)' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('b')}${mop('=')}${frac(mu('1.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('b')}${mop('=')}${frac(mu('1.157'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -118, z: 3.15 },
     },
     {
@@ -128,17 +128,17 @@
       sym: 'h', name: 'Whole Depth',
       takeaway: 'The total radial height of a tooth measured from the root circle to the tip circle. Standard 20&deg; full-depth teeth are slightly taller overall than 14.5&deg; teeth because of their larger root clearance.',
       takeaway145: 'The total radial height of a tooth measured from the root circle to the tip circle. Standard 14.5&deg; full-depth teeth are slightly shorter overall than 20&deg; teeth because of their smaller root clearance.',
-      terms: [ { sym: 'h', def: 'Whole depth (total tooth height)' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
-      formula145: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.157'), mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'h', def: 'Whole depth (total tooth height)' }, { sym: 'a', def: 'Addendum', ref: 'addendum' }, { sym: 'b', def: 'Dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('h')}${mop('=')}${mv('a')}${mop('+')}${mv('b')}${mop('=')}${frac(mu('2.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('h')}${mop('=')}${mv('a')}${mop('+')}${mv('b')}${mop('=')}${frac(mu('2.157'), mv('P<sub>d</sub>'))}`,
       cam: { x: 10, y: -126, z: 2.9 },
     },
     {
       id: 'workingDepth', cat: 'depths', mode: '2d', spin: false, fixedPhase: Math.PI / 16, color: COL.blue, tint: COL.blueTint,
       sym: 'h<sub>w</sub>', name: 'Working Depth',
       takeaway: 'The radial depth a mating tooth extends into the tooth space during mesh. Standard full-depth gears use the same working depth for both 14.5&deg; and 20&deg; pressure angles.',
-      terms: [ { sym: 'h<sub>w</sub>', def: 'Working depth (depth of engagement)' }, { sym: 'h<sub>a1</sub>, h<sub>a2</sub>', def: 'Addendums of the mating gears', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('2'), mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'h<sub>w</sub>', def: 'Working depth (depth of engagement)' }, { sym: 'a<sub>1</sub>, a<sub>2</sub>', def: 'Addendums of the mating gears', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('a')}${mop('=')}${frac(mu('2'), mv('P<sub>d</sub>'))}`,
       cam: { x: 12, y: -128, z: 3.0 },
     },
     {
@@ -146,9 +146,9 @@
       sym: 'c', name: 'Root Clearance',
       takeaway: 'The radial bottom gap left between the tip of a mating tooth and the root floor of the tooth space. Standard 20&deg; gears provide a wider clearance gap than 14.5&deg; gears to allow lubrication and a stronger root fillet.',
       takeaway145: 'The radial bottom gap left between the tip of a mating tooth and the root floor of the tooth space. Standard 14.5&deg; gears use a narrower clearance gap than 20&deg; gears.',
-      terms: [ { sym: 'c', def: 'Root clearance (bottom gap)' }, { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.25'), mv('P<sub>d</sub>'))}`,
-      formula145: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.157'), mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'c', def: 'Root clearance (bottom gap)' }, { sym: 'b', def: 'Dedendum', ref: 'dedendum' }, { sym: 'a', def: 'Addendum', ref: 'addendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('c')}${mop('=')}${mv('b')}${mop('&minus;')}${mv('a')}${mop('=')}${frac(mu('0.25'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('c')}${mop('=')}${mv('b')}${mop('&minus;')}${mv('a')}${mop('=')}${frac(mu('0.157'), mv('P<sub>d</sub>'))}`,
       cam: { x: 8, y: -112, z: 4.2 },
     },
 
@@ -234,10 +234,10 @@
     },
     {
       id: 'chordalAddendum', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 'h<sub>ac</sub>', name: 'Chordal Addendum',
+      sym: 'a<sub>c</sub>', name: 'Chordal Addendum',
       takeaway: 'The straight vertical height from the pitch-circle chord of a tooth up to the tooth tip. It is slightly taller than the regular addendum because the pitch circle curves downward, and it sets the depth stop on a gear-tooth caliper.',
-      terms: [ { sym: 'h<sub>ac</sub>', def: 'Chordal addendum (caliper depth setting)' }, { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' }, { sym: 's', def: 'Circular tooth thickness', ref: 'circularThickness' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' } ],
-      formula: `${mv('h<sub>ac</sub>')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${frac(`${mv('s')}<sup>2</sup>`, `${mu('4')}${mv('d')}`)}`,
+      terms: [ { sym: 'a<sub>c</sub>', def: 'Chordal addendum (caliper depth setting)' }, { sym: 'a', def: 'Addendum', ref: 'addendum' }, { sym: 's', def: 'Circular tooth thickness', ref: 'circularThickness' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' } ],
+      formula: `${mv('a<sub>c</sub>')}${mop('=')}${mv('a')}${mop('+')}${frac(`${mv('s')}<sup>2</sup>`, `${mu('4')}${mv('d')}`)}`,
       cam: { x: 0, y: -132, z: 4.1 },
     },
     {
@@ -312,7 +312,7 @@
     {
       id: 'undercut', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'T<sub>min</sub>', name: 'Undercut',
-      takeaway: 'An unwanted notch accidentally cut out of the base of a tooth when a small pinion has fewer teeth than T<sub>min</sub>. This narrows and weakens the tooth root.',
+      takeaway: 'An unwanted notch accidentally cut out of the base of a tooth when a small pinion as fewer teeth than T<sub>min</sub>. This narrows and weakens the tooth root.',
       terms: [ { sym: 'T<sub>min</sub>', def: 'Minimum teeth to avoid undercutting' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
       formula: `${mv('T<sub>min</sub>')}${mop('=')}${frac(mu('2'), `${mfn('sin')}<sup>2</sup>${mu('(')}${mv('&alpha;')}${mu(')')}`)}`,
       cam: { x: 0, y: -118, z: 3.55 },
@@ -321,10 +321,10 @@
       id: 'stubTeeth', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: 'Stub', name: 'Stub Teeth',
       takeaway: 'Shorter, stockier gear teeth made with reduced addendum and dedendum heights. Because the teeth are shorter and wider at the base, they resist bending better under heavy shock loads.',
-      terms: [ { sym: 'h<sub>a</sub>', def: 'Stub tooth addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Stub tooth dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      terms: [ { sym: 'a', def: 'Stub tooth addendum', ref: 'addendum' }, { sym: 'b', def: 'Stub tooth dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
       formula: fstack([
-        { tag: 'Stub Addendum', expr: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.8'), mv('P<sub>d</sub>'))}` },
-        { tag: 'Stub Dedendum', expr: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}` },
+        { tag: 'Stub Addendum', expr: `${mv('a')}${mop('=')}${frac(mu('0.8'), mv('P<sub>d</sub>'))}` },
+        { tag: 'Stub Dedendum', expr: `${mv('b')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}` },
       ]),
       cam: { x: 0, y: -126, z: 3.35 },
     },
@@ -1313,7 +1313,7 @@
         const pA2 = w2s(0, -RA1);
         drawVector(ctx2d, pA1.x, pA1.y, pA2.x, pA2.y, COL.orange, 2.2, true);
         const mainLbl = part.id === 'module' ? 'm \u00B7 Module' : 'Pd \u00B7 Diametral Pitch';
-        const haLbl = part.id === 'module' ? 'ha = m' : 'ha = 1 / Pd';
+        const haLbl = part.id === 'module' ? 'ha = m' : 'a = 1 / Pd';
         drawLabelPill(ctx2d, (pL.x + pR.x) / 2, pL.y + 22, mainLbl, col, 'center', part.tint);
         drawLabelPill(ctx2d, pA2.x + 14, (pA1.y + pA2.y) / 2, haLbl, COL.orange, 'left', COL.orangeTint);
         break;

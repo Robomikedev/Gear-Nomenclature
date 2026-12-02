@@ -572,7 +572,7 @@
     {
       id: 'wormRadialForce', dualView: true, cat: 'forces3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
-      takeaway: 'The separating force pushing straight outward along the center line trying to push both shafts apart. It has the exact same magnitude on both the worm and the worm gear.',
+      takeaway: 'The separating force pushing straight outward along the center line trying to push both shafts apart. It as the exact same magnitude on both the worm and the worm gear.',
       terms: [
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (equal on worm and gear)' }, { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank', ref: 'normalForce' }, { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' } ],
       formula: `${mv('W<sub>rw</sub>')}${mop('=')}${mv('W<sub>rg</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,

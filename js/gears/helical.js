@@ -51,10 +51,10 @@
       terms: [
         { sym: 'd<sub>a</sub>', def: 'Outside (tip) diameter' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
-        { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
+        { sym: 'a', def: 'Addendum', ref: 'addendum' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${frac(mu('2'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('a')}${mop('=')}${mv('d')}${mop('+')}${frac(mu('2'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.02 },
     },
     {
@@ -64,10 +64,10 @@
       terms: [
         { sym: 'd<sub>f</sub>', def: 'Root circle diameter' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
-        { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' },
+        { sym: 'b', def: 'Dedendum', ref: 'dedendum' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('h<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${frac(mu('2.5'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('d<sub>f</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mu('2')}${mv('b')}${mop('=')}${mv('d')}${mop('&minus;')}${frac(mu('2.5'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.05 },
     },
     {
@@ -261,24 +261,24 @@
     // -------------------------------------------------------------------------
     {
       id: 'addendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 'h<sub>a</sub>', name: 'Addendum',
+      sym: 'a', name: 'Addendum',
       takeaway: 'The radial tooth height projecting outward above the pitch circle to the tip circle. Helical tooth proportions are sized from the normal diametral pitch P<sub>dn</sub> because standard hobs cut straight across the normal plane.',
       terms: [
-        { sym: 'h<sub>a</sub>', def: 'Addendum height above pitch circle' },
+        { sym: 'a', def: 'Addendum height above pitch circle' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('1'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('a')}${mop('=')}${frac(mu('1'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -130, z: 3.15 },
     },
     {
       id: 'dedendum', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
-      sym: 'h<sub>f</sub>', name: 'Dedendum',
+      sym: 'b', name: 'Dedendum',
       takeaway: 'The radial depth of the tooth space cut inward below the pitch circle to the root circle. Like the addendum, standard full-depth helical dedendum is sized directly from the normal diametral pitch P<sub>dn</sub>.',
       terms: [
-        { sym: 'h<sub>f</sub>', def: 'Dedendum depth below pitch circle' },
+        { sym: 'b', def: 'Dedendum depth below pitch circle' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.25'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('b')}${mop('=')}${frac(mu('1.25'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -116, z: 3.15 },
     },
     {
@@ -287,11 +287,11 @@
       takeaway: 'The total radial tooth height measured from the root circle to the tip circle. It combines the normal-plane addendum and dedendum heights.',
       terms: [
         { sym: 'h', def: 'Whole depth of tooth' },
-        { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
-        { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' },
+        { sym: 'a', def: 'Addendum', ref: 'addendum' },
+        { sym: 'b', def: 'Dedendum', ref: 'dedendum' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h')}${mop('=')}${mv('h<sub>a</sub>')}${mop('+')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('2.25'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('h')}${mop('=')}${mv('a')}${mop('+')}${mv('b')}${mop('=')}${frac(mu('2.25'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -124, z: 3.0 },
     },
     {
@@ -300,10 +300,10 @@
       takeaway: 'The radial engagement depth reached by a mating tooth inside the tooth space during meshing. It spans twice the addendum height above the root clearance gap.',
       terms: [
         { sym: 'h<sub>w</sub>', def: 'Working depth of engagement' },
-        { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
+        { sym: 'a', def: 'Addendum', ref: 'addendum' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('2'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('h<sub>w</sub>')}${mop('=')}${mu('2')}${mv('a')}${mop('=')}${frac(mu('2'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -128, z: 3.1 },
     },
     {
@@ -312,11 +312,11 @@
       takeaway: 'The radial bottom gap between the tip of a mating tooth and the root floor of the tooth space. It ensures smooth lubrication and prevents tip interference at the root fillet.',
       terms: [
         { sym: 'c', def: 'Root clearance gap' },
-        { sym: 'h<sub>f</sub>', def: 'Dedendum', ref: 'dedendum' },
-        { sym: 'h<sub>a</sub>', def: 'Addendum', ref: 'addendum' },
+        { sym: 'b', def: 'Dedendum', ref: 'dedendum' },
+        { sym: 'a', def: 'Addendum', ref: 'addendum' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('c')}${mop('=')}${mv('h<sub>f</sub>')}${mop('&minus;')}${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.25'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('c')}${mop('=')}${mv('b')}${mop('&minus;')}${mv('a')}${mop('=')}${frac(mu('0.25'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: -112, z: 3.8 },
     },
     {

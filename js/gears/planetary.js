@@ -61,7 +61,7 @@
     {
       id: 'ringGear', cat: 'components', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'T<sub>r</sub>', name: 'Ring (Annulus) Gear',
-      takeaway: 'The outer internal gear whose teeth point radially inward to enclose and mesh with all planet gears. Because it has the largest pitch diameter, holding the ring fixed provides high torque multiplication at the carrier.',
+      takeaway: 'The outer internal gear whose teeth point radially inward to enclose and mesh with all planet gears. Because it as the largest pitch diameter, holding the ring fixed provides high torque multiplication at the carrier.',
       terms: [
         { sym: 'T<sub>r</sub>', def: 'Number of internal teeth on the ring gear' },
         { sym: 'T<sub>s</sub>', def: 'Sun gear tooth count', ref: 'sunGear' },
@@ -195,11 +195,11 @@
         { sym: 'd<sub>ar</sub>', def: 'Internal ring tip (minor) diameter' },
         { sym: 'd<sub>fr</sub>', def: 'Internal ring root (major) diameter' },
         { sym: 'd<sub>r</sub>', def: 'Ring pitch diameter', ref: 'pitchDiameters' },
-        { sym: 'h<sub>a</sub>, h<sub>f</sub>', def: 'Addendum and dedendum' },
+        { sym: 'a, b', def: 'Addendum and dedendum' },
       ],
       formula: fstack([
-        { tag: 'Internal Tip (Addendum)', expr: `${mv('d<sub>ar</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('&minus;')}${mu('2')}${mv('h<sub>a</sub>')}` },
-        { tag: 'Internal Root (Dedendum)', expr: `${mv('d<sub>fr</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('+')}${mu('2')}${mv('h<sub>f</sub>')}` },
+        { tag: 'Internal Tip (Addendum)', expr: `${mv('d<sub>ar</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('&minus;')}${mu('2')}${mv('a')}` },
+        { tag: 'Internal Root (Dedendum)', expr: `${mv('d<sub>fr</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('+')}${mu('2')}${mv('b')}` },
       ]),
       cam: { x: 0, y: -128, z: 2.35 },
     },
