@@ -137,10 +137,10 @@
           `<circle cx="${P.x}" cy="${P.y}" r="2.8" fill="${C.ink}"/>` +
           svgPill(52, 16, 'Pinion (T1, d1)', C.blue, C.blueTint, { x: 118, y: 38 }) +
           svgPill(324, 16, 'Gear (T2, d2)', C.violet, C.violetTint, { x: 224, y: 28 }) +
-          svgPill(320, 42, 'Line of Action (\u03B1)', C.orange, C.orangeTint, loaB) +
+          svgPill(320, 42, 'Line of Action (\u03C6)', C.orange, C.orangeTint, loaB) +
           svgPill(52, 88, 'Base Circle db', C.emerald, C.emeraldTint, { x: 124, y: 68 }) +
           svgPill(320, 88, 'C = (d1 + d2)/2', C.ink, C.white, { x: 176, y: 92 }) +
-          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">SPUR MESH: Pitch Point P, Pitch Circles d1/d2, Base Circle db = d cos\u03B1</text>` +
+          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">SPUR MESH: Pitch Point P, Pitch Circles d1/d2, Base Circle db = d cos\u03C6</text>` +
         `</svg>`
       );
     }
@@ -397,7 +397,7 @@
         svgPill(52, 74, 'Wr (Radial)', C.orange, C.orangeTint, Pr) +
         svgPill(322, 86, 'Wn (Normal)', C.violet, C.violetTint, Pn);
       const dot = `<circle cx="${O.x}" cy="${O.y}" r="3.0" fill="${C.ink}"/>`;
-      const legend = `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">3/4 SPUR FORCE TRIANGLE (\u03B1): Wt = Wn cos\u03B1,  Wr = Wt tan\u03B1 = Wn sin\u03B1</text>`;
+      const legend = `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">3/4 SPUR FORCE TRIANGLE (\u03C6): Wt = Wn cos\u03C6,  Wr = Wt tan\u03C6 = Wn sin\u03C6</text>`;
       return `<svg class="ps-hero-svg" viewBox="0 0 380 112" xmlns="http://www.w3.org/2000/svg">${tri}${box}${sq}${vecs}${dot}${pills}${legend}</svg>`;
     }
 
@@ -429,13 +429,13 @@
       conditions: [
         ['Shafts', 'Parallel (\u03A3 = 0\u00B0)'],
         ['Mating Law', 'Pd1=Pd2, m1=m2, VR = T2/T1 = d2/d1 = N1/N2 = τ2/τ1'],
-        ['Pressure', '\u03B11 = \u03B12 (std 20\u00B0 / 25\u00B0)'],
+        ['Pressure', '\u03C61 = \u03C62 (std 20\u00B0 / 25\u00B0)'],
         ['Thrust', 'Wa = 0'],
       ],
       triangles: [
-        ['Force (\u03B1)', 'Wt = Wn cos\u03B1', 'Wr = Wt tan\u03B1', 'Wn = \u221A(Wt\u00B2+Wr\u00B2)'],
-        ['Base (\u03B1)', 'db = d cos\u03B1', 'rb = r cos\u03B1', 'LOA tangent to db'],
-        ['Mesh', 'C = (d1+d2)/2', 'VR = T2/T1', 'T \u2265 2/sin\u00B2\u03B1 (no undercut)'],
+        ['Force (\u03C6)', 'Wt = Wn cos\u03C6', 'Wr = Wt tan\u03C6', 'Wn = \u221A(Wt\u00B2+Wr\u00B2)'],
+        ['Base (\u03C6)', 'db = d cos\u03C6', 'rb = r cos\u03C6', 'LOA tangent to db'],
+        ['Mesh', 'C = (d1+d2)/2', 'VR = T2/T1', 'T \u2265 2/sin\u00B2\u03C6 (no undercut)'],
       ],
     },
     helical: {

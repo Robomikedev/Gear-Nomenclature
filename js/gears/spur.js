@@ -72,16 +72,16 @@
       id: 'baseCircle', cat: 'circles', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'r<sub>b</sub>', name: 'Base Circle',
       takeaway: 'The hidden construction circle inside the gear used to shape the curved sides of the teeth. Imagine unwinding a tight string from this circle to trace the tooth curve.',
-      terms: [ { sym: 'r<sub>b</sub>', def: 'Base circle radius' }, { sym: 'r', def: 'Pitch circle radius', ref: 'pitchCircle' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('r<sub>b</sub>')}${mop('=')}${mv('r')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [ { sym: 'r<sub>b</sub>', def: 'Base circle radius' }, { sym: 'r', def: 'Pitch circle radius', ref: 'pitchCircle' }, { sym: '&phi;', def: 'Pressure angle', ref: 'pressureAngle' } ],
+      formula: `${mv('r<sub>b</sub>')}${mop('=')}${mv('r')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`,
       cam: { x: 18, y: -96, z: 2.0 },
     },
     {
       id: 'baseDia', cat: 'circles', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'd<sub>b</sub>', name: 'Base Diameter',
       takeaway: 'The diameter of the smaller base circle from which the involute tooth curves are generated. It is always smaller than the pitch diameter and shrinks as the pressure angle increases.',
-      terms: [ { sym: 'd<sub>b</sub>', def: 'Base circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('d<sub>b</sub>')}${mop('=')}${mv('d')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [ { sym: 'd<sub>b</sub>', def: 'Base circle diameter' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: '&phi;', def: 'Pressure angle', ref: 'pressureAngle' } ],
+      formula: `${mv('d<sub>b</sub>')}${mop('=')}${mv('d')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
     {
@@ -184,7 +184,7 @@
         { sym: 'P<sub>c1</sub>, P<sub>c2</sub>', def: 'Circular pitch measured along each pitch circle', ref: 'circularPitch' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch diameters proportional to tooth counts', ref: 'pitchDia' },
         { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on pinion and mating gear' },
-        { sym: '&alpha;<sub>1</sub>, &alpha;<sub>2</sub>', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&phi;<sub>1</sub>, &phi;<sub>2</sub>', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
         { tag: 'Pitch Match', expr: `${mv('P<sub>d1</sub>')}${mop('=')}${mv('P<sub>d2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>1</sub>')}${mop('=')}${mv('m<sub>2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}` },
@@ -204,10 +204,10 @@
         { sym: 'C', def: 'Standard center distance between parallel shafts', ref: 'centerDistance' },
         { sym: '&tau;<sub>1</sub>, &tau;<sub>2</sub>', def: 'Shaft torques produced by shared tangential load', ref: 'tangentialForce' },
         { sym: 'VR', def: 'Gear velocity ratio (tooth and speed ratio)', ref: 'speedRatio' },
-        { sym: '&alpha;', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&phi;', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
-        { tag: 'Shared Pitch', expr: `${mv('P<sub>d1</sub>')}${mop('=')}${mv('P<sub>d2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>1</sub>')}${mop('=')}${mv('m<sub>2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('&alpha;<sub>1</sub>')}${mop('=')}${mv('&alpha;<sub>2</sub>')}` },
+        { tag: 'Shared Pitch', expr: `${mv('P<sub>d1</sub>')}${mop('=')}${mv('P<sub>d2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>1</sub>')}${mop('=')}${mv('m<sub>2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('&phi;<sub>1</sub>')}${mop('=')}${mv('&phi;<sub>2</sub>')}` },
         { tag: 'Teeth, Size & Speed', expr: `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(mv('r<sub>2</sub>'), mv('r<sub>1</sub>'))}${mop('=')}${frac(mv('N<sub>1</sub>'), mv('N<sub>2</sub>'))}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${mv('VR')}` },
         { tag: 'Center Distance', expr: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('m')}${mu('(')}${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}${mu(')')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}` },
         { tag: 'Force & Ideal Torque', expr: `${mv('W<sub>t1</sub>')}${mop('=')}${mv('W<sub>t2</sub>')}${mu(',&nbsp;&nbsp;')}${frac(mv('&tau;<sub>2</sub>'), mv('&tau;<sub>1</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${mv('VR')}` },
@@ -234,8 +234,8 @@
       id: 'basePitch', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'p<sub>b</sub>', name: 'Base Pitch',
       takeaway: 'The curved distance along the base circle between matching sides of neighboring teeth. It is also the constant spacing between contact points along the line of action.',
-      terms: [ { sym: 'p<sub>b</sub>', def: 'Base pitch' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('p<sub>b</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`, mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: 'p<sub>b</sub>', def: 'Base pitch' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' }, { sym: '&phi;', def: 'Pressure angle', ref: 'pressureAngle' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('p<sub>b</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`, mv('P<sub>d</sub>'))}`,
       cam: { x: 22, y: -116, z: 2.55 },
     },
     {
@@ -286,8 +286,8 @@
       id: 'involuteCurve', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'inv', name: 'Involute Curve',
       takeaway: 'The smooth curve traced by the end of a tight string as it unwinds from the base circle. Gear teeth use this curve so mating gears turn at a steady, smooth speed.',
-      terms: [ { sym: 'inv(&alpha;)', def: 'Involute function (in radians)' }, { sym: '&alpha;', def: 'Pressure angle (in radians)', ref: 'pressureAngle' } ],
-      formula: `${mfn('inv')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('&minus;')}${mv('&alpha;')}`,
+      terms: [ { sym: 'inv(&phi;)', def: 'Involute function (in radians)' }, { sym: '&phi;', def: 'Pressure angle (in radians)', ref: 'pressureAngle' } ],
+      formula: `${mfn('inv')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&minus;')}${mv('&phi;')}`,
       cam: { x: 20, y: -102, z: 2.35 },
     },
     {
@@ -335,8 +335,8 @@
       id: 'undercut', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'T<sub>min</sub>', name: 'Undercut',
       takeaway: 'An unwanted notch accidentally cut out of the base of a tooth when a small pinion as fewer teeth than T<sub>min</sub>. This narrows and weakens the tooth root.',
-      terms: [ { sym: 'T<sub>min</sub>', def: 'Minimum teeth to avoid undercutting' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('T<sub>min</sub>')}${mop('=')}${frac(mu('2'), `${mfn('sin')}<sup>2</sup>${mu('(')}${mv('&alpha;')}${mu(')')}`)}`,
+      terms: [ { sym: 'T<sub>min</sub>', def: 'Minimum teeth to avoid undercutting' }, { sym: '&phi;', def: 'Pressure angle', ref: 'pressureAngle' } ],
+      formula: `${mv('T<sub>min</sub>')}${mop('=')}${frac(mu('2'), `${mfn('sin')}<sup>2</sup>${mu('(')}${mv('&phi;')}${mu(')')}`)}`,
       cam: { x: 0, y: -118, z: 3.55 },
     },
     {
@@ -398,44 +398,44 @@
     },
     {
       id: 'pathOfContact', cat: 'mesh', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
-      sym: 'g<sub>&alpha;</sub>', name: 'Length of Path of Contact',
+      sym: 'g<sub>&phi;</sub>', name: 'Length of Path of Contact',
       takeaway: 'The active portion of the line of action where two teeth stay touching from first contact until they separate. It is bounded by the tip circles of both gears.',
-      terms: [ { sym: 'g<sub>&alpha;</sub>', def: 'Length of path of contact' }, { sym: 'r<sub>a1</sub>, r<sub>a2</sub>', def: 'Tip circle radii', ref: 'tipCircle' }, { sym: 'r<sub>b1</sub>, r<sub>b2</sub>', def: 'Base circle radii', ref: 'baseCircle' }, { sym: 'C', def: 'Center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('g<sub>&alpha;</sub>')}${mop('=')}${msqrt(`${mv('r<sub>a1</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b1</sub>')}<sup>2</sup>`)}${mop('+')}${msqrt(`${mv('r<sub>a2</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b2</sub>')}<sup>2</sup>`)}${mop('&minus;')}${mv('C')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [ { sym: 'g<sub>&phi;</sub>', def: 'Length of path of contact' }, { sym: 'r<sub>a1</sub>, r<sub>a2</sub>', def: 'Tip circle radii', ref: 'tipCircle' }, { sym: 'r<sub>b1</sub>, r<sub>b2</sub>', def: 'Base circle radii', ref: 'baseCircle' }, { sym: 'C', def: 'Center distance', ref: 'centerDistance' }, { sym: '&phi;', def: 'Pressure angle', ref: 'pressureAngle' } ],
+      formula: `${mv('g<sub>&phi;</sub>')}${mop('=')}${msqrt(`${mv('r<sub>a1</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b1</sub>')}<sup>2</sup>`)}${mop('+')}${msqrt(`${mv('r<sub>a2</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b2</sub>')}<sup>2</sup>`)}${mop('&minus;')}${mv('C')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}`,
       cam: { x: 0, y: -128, z: 1.9 },
     },
     {
       id: 'contactRatio', cat: 'mesh', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
       sym: '&epsilon;<sub>&alpha;</sub>', name: 'Contact Ratio',
       takeaway: 'The average number of tooth pairs touching at the same time during rotation. Keeping this above 1.2 ensures the next pair engages before the previous pair lets go, giving smooth motion.',
-      terms: [ { sym: '&epsilon;<sub>&alpha;</sub>', def: 'Transverse contact ratio' }, { sym: 'g<sub>&alpha;</sub>', def: 'Length of path of contact', ref: 'pathOfContact' }, { sym: 'p<sub>b</sub>', def: 'Base pitch', ref: 'basePitch' } ],
-      formula: `${mv('&epsilon;<sub>&alpha;</sub>')}${mop('=')}${frac(mv('g<sub>&alpha;</sub>'), mv('p<sub>b</sub>'))}`,
+      terms: [ { sym: '&epsilon;<sub>&alpha;</sub>', def: 'Transverse contact ratio' }, { sym: 'g<sub>&phi;</sub>', def: 'Length of path of contact', ref: 'pathOfContact' }, { sym: 'p<sub>b</sub>', def: 'Base pitch', ref: 'basePitch' } ],
+      formula: `${mv('&epsilon;<sub>&alpha;</sub>')}${mop('=')}${frac(mv('g<sub>&phi;</sub>'), mv('p<sub>b</sub>'))}`,
       cam: { x: 0, y: -128, z: 1.95 },
     },
     {
       id: 'pressureAngle', preset3d: 'threeQuarter', dualView: true, cat: 'mesh', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
-      sym: '&alpha;', name: 'Pressure Angle',
+      sym: '&phi;', name: 'Pressure Angle',
       takeaway: 'The angle between the line of action and the pitch-circle tangent at the pitch point, showing how steeply the teeth push against each other. On the pitch-point force right triangle, it sets the split between useful turning force and inward separating force, with common board exam values of 14.5&deg;, 20&deg;, and 25&deg;.',
       terms: [
-        { sym: '&alpha;', def: 'Tooth pressure angle along the line of action' },
+        { sym: '&phi;', def: 'Tooth pressure angle along the line of action' },
         { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load (adjacent leg)', ref: 'tangentialForce' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating load (opposite leg)', ref: 'radialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load (hypotenuse)', ref: 'normalForce' },
         { sym: 'd<sub>b</sub>, d', def: 'Base diameter and pitch diameter', ref: 'baseDia' },
       ],
       formula: fstack([
-        { tag: 'Tangent', expr: `${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}` },
-        { tag: 'Cosine',  expr: `${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}${mop('=')}${frac(mv('d<sub>b</sub>'), mv('d'))}` },
-        { tag: 'Sine',    expr: `${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>n</sub>'))}` },
+        { tag: 'Tangent', expr: `${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}` },
+        { tag: 'Cosine',  expr: `${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}${mop('=')}${frac(mv('d<sub>b</sub>'), mv('d'))}` },
+        { tag: 'Sine',    expr: `${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>n</sub>'))}` },
       ]),
       cam: { x: 0, y: -128, z: 2.15 },
     },
     {
       id: 'operatingPressureAngle', preset3d: 'threeQuarter', dualView: true, cat: 'mesh', mode: '3d', spin: true, color: COL.amber, tint: COL.amberTint,
-      sym: '&alpha;<sub>w</sub>', name: 'Operating Pressure Angle',
+      sym: '&phi;<sub>w</sub>', name: 'Operating Pressure Angle',
       takeaway: 'The new working pressure angle created when two gears are mounted slightly farther apart than their standard center distance. Involute teeth still run smoothly even when this angle increases.',
-      terms: [ { sym: '&alpha;<sub>w</sub>', def: 'Operating pressure angle' }, { sym: 'C', def: 'Standard center distance', ref: 'centerDistance' }, { sym: 'C<sub>w</sub>', def: 'Operating (mounted) center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Standard pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mfn('cos')}${mu('(')}${mv('&alpha;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(mv('C'), mv('C<sub>w</sub>'))}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [ { sym: '&phi;<sub>w</sub>', def: 'Operating pressure angle' }, { sym: 'C', def: 'Standard center distance', ref: 'centerDistance' }, { sym: 'C<sub>w</sub>', def: 'Operating (mounted) center distance', ref: 'centerDistance' }, { sym: '&phi;', def: 'Standard pressure angle', ref: 'pressureAngle' } ],
+      formula: `${mfn('cos')}${mu('(')}${mv('&phi;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(mv('C'), mv('C<sub>w</sub>'))}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`,
       cam: { x: 0, y: -128, z: 1.85 },
     },
 
@@ -561,11 +561,11 @@
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load along the line of action' },
         { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating load', ref: 'radialForce' },
-        { sym: '&alpha;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
         { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}` },
-        { tag: 'Force Triangle (&alpha;)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}`)}` },
+        { tag: 'Force Triangle (&phi;)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}`)}` },
       ]),
     },
     {
@@ -577,11 +577,11 @@
         { sym: '&tau;', def: 'Transmitted shaft torque' },
         { sym: 'd, r', def: 'Pitch diameter and pitch radius', ref: 'pitchDia' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load along the line of action', ref: 'normalForce' },
-        { sym: '&alpha;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
         { tag: 'From Torque', expr: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d'))}${mop('=')}${frac(mv('&tau;'), mv('r'))}` },
-        { tag: 'Force Triangle (&alpha;)', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}` },
+        { tag: 'Force Triangle (&phi;)', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}` },
       ]),
     },
     {
@@ -592,10 +592,10 @@
         { sym: 'W<sub>r</sub>', def: 'Radial separating load pushing shafts apart' },
         { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load along the line of action', ref: 'normalForce' },
-        { sym: '&alpha;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
-        { tag: 'Force Triangle (&alpha;)', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}` },
+        { tag: 'Force Triangle (&phi;)', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}` },
       ]),
     },
   ];
@@ -2021,7 +2021,7 @@
           ctx2d,
           pEnd.x + 12,
           pEnd.y - 10,
-          part.id === 'pathOfContact' ? 'g\u03B1 \u00B7 Length of Path of Contact' : '\u03B5\u03B1 \u00B7 Contact Ratio',
+          part.id === 'pathOfContact' ? 'g\u03B1 \u00B7 Length of Path of Contact' : '\u03B5\u03C6 \u00B7 Contact Ratio',
           COL.violet,
           'left',
           COL.violetTint
@@ -2084,7 +2084,7 @@
         drawLabelPill(ctx2d, pPt.x + wtPx * 0.5, pPt.y + 20, 'Wt \u00B7 Tangential', COL.blue, 'center', COL.blueTint);
         drawLabelPill(ctx2d, wnX + 12, pPt.y - wrPx * 0.5, 'Wr \u00B7 Radial', COL.orange, 'left', COL.orangeTint);
         drawLabelPill(ctx2d, wnX + 10, wnY - 18, 'Wn \u00B7 Normal Force', COL.emerald, 'left', COL.emeraldTint);
-        drawLabelPill(ctx2d, pPt.x - 16, pPt.y - 30, `\u03B1 = ${activeAlphaDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint);
+        drawLabelPill(ctx2d, pPt.x - 16, pPt.y - 30, `\u03C6 = ${activeAlphaDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint);
         break;
       }
 
@@ -2137,7 +2137,7 @@
         drawDot(ctx2d, t1.x, t1.y, COL.emerald, 4.4);
         drawDot(ctx2d, pPt.x, pPt.y, COL.ink, 4.6);
         drawLabelPill(ctx2d, t1.x - 10, t1.y + 12, 'rb \u00B7 Base Radius', COL.emerald, 'right', COL.emeraldTint);
-        drawLabelPill(ctx2d, pPt.x + 18, pPt.y + 24, `\u03B1w = ${((alphaW * 180) / Math.PI).toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
+        drawLabelPill(ctx2d, pPt.x + 18, pPt.y + 24, `\u03C6w = ${((alphaW * 180) / Math.PI).toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
         break;
       }
 
@@ -2698,7 +2698,7 @@
     ctx3d.save();
     ctx3d.globalAlpha = alphaFor('normalForce');
     draw3DArrow(O, PN, COL.emerald, part.id === 'normalForce' ? 3.2 : 2.3);
-    drawLabelPill(ctx3d, sN.x + 10, sN.y + 12, 'Wn · Normal Force (α = 20°)', COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx3d, sN.x + 10, sN.y + 12, 'Wn · Normal Force (φ = 20°)', COL.emerald, 'left', COL.emeraldTint);
     ctx3d.restore();
 
     drawDot(ctx3d, sO.x, sO.y, COL.ink, 4.8);
@@ -2730,7 +2730,7 @@
     categories: SPUR_CATEGORIES,
     parts: SPUR_PARTS,
     coreIds: SPUR_CORE_IDS,
-    tableSubtitles: { '20_25': '20&deg; / 25&deg; Full-Depth', '14_5': '14.5&deg; Full-Depth' },
+    tableSubtitles: { '20_25': 'Pressure Angle &phi; = 20&deg; / 25&deg; Full-Depth', '14_5': 'Pressure Angle &phi; = 14.5&deg; Full-Depth' },
     overview: SPUR_OVERVIEW,
     render2D: renderSpur2D,
     render3D: renderSpur3D,

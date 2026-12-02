@@ -2003,3 +2003,44 @@ html, body {
   }
 }
 /* === PRINT_SHEETS_A4_END === */
+
+/* === PA_TOGGLE_LABEL_START === */
+.pa-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #52525b;
+  background: #f4f4f5;
+  border-right: 1px solid #d4d4d8;
+  white-space: nowrap;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .pa-toggle-label {
+    padding: 0 6px;
+    font-size: 9px;
+  }
+}
+/* === PA_TOGGLE_LABEL_END === */
+
+/* === SYM_KEEP_CASE_START === */
+.sym-keep {
+  text-transform: none !important;
+  font-family: "STIX Two Math", "Times New Roman", serif !important;
+  font-style: italic;
+  font-size: 1.12em;
+  line-height: 1;
+}
+
+.pa-toggle-label,
+#formulaModal th,
+.formula-table th {
+  text-transform: none !important;
+}
+/* === SYM_KEEP_CASE_END === */

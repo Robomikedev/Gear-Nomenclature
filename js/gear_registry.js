@@ -432,7 +432,7 @@ window.GEAR_REGISTRY = (() => {
   T.drawSpur2DForceGeom = function (ctx, w, h, cfg) {
     ctx.save();
     T.clear(ctx, w, h);
-    T.drawHeader(ctx, w, '2D SPUR MESH & FORCE TRIANGLE', '\u03B1');
+    T.drawHeader(ctx, w, '2D SPUR MESH & FORCE TRIANGLE', '\u03C6');
     const placed = [];
     const pad = w < 460 ? 8 : 14;
     const topY = 34;
@@ -467,9 +467,9 @@ window.GEAR_REGISTRY = (() => {
     T.pill(ctx, cx + R * 0.72, cy - 16, 'Line of Action', C.violet, C.violetTint, 'center', w, h, placed);
 
     T.drawRightTriCard(ctx, b2, {
-      tag: '2. 2D FORCE RIGHT TRIANGLE (\u03B1)',
+      tag: '2. 2D FORCE RIGHT TRIANGLE (\u03C6)',
       angleDeg: cfg.alphaDeg,
-      angleText: '\u03B1',
+      angleText: '\u03C6',
       accent: C.orange,
       active: true,
       hi: cfg.hi,

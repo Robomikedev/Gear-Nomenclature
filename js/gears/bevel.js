@@ -658,7 +658,7 @@
           ${presetButtonsHtml()}
           ${showForceControls ? `
             <div class="seg-group" role="group" aria-label="Pressure angle">
-              <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 14.5) < 0.1 ? 'active' : ''}" data-bphi="14.5">14.5&deg;</button>
+              <span class="pa-toggle-label" title="Tooth Pressure Angle">Pressure Angle (&alpha;)</span><button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 14.5) < 0.1 ? 'active' : ''}" data-bphi="14.5">14.5&deg;</button>
               <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 20) < 0.1 ? 'active' : ''}" data-bphi="20">20&deg;</button>
               <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 25) < 0.1 ? 'active' : ''}" data-bphi="25">25&deg;</button>
             </div>
@@ -2040,8 +2040,8 @@
     coreIds: BEVEL_CORE_IDS,
     tableSubtitle: '90\u00B0 Intersecting Straight Bevel',
     tableSubtitles: {
-      '20_25': '20\u00B0/25\u00B0 Full-Depth Straight Bevel',
-      '14_5':  '14.5\u00B0 Full-Depth Straight Bevel',
+      '20_25': 'Pressure Angle \u03B1 = 20\u00B0/25\u00B0 Full-Depth Straight Bevel',
+      '14_5':  'Pressure Angle \u03B1 = 14.5\u00B0 Full-Depth Straight Bevel',
     },
     overview: BEVEL_OVERVIEW,
     getFormula: getBevelFormula,
