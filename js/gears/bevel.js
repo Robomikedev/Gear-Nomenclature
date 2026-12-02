@@ -38,6 +38,10 @@
       tag: 'Gear (90&deg; Shafts)',
       expr: `${mfn('tan')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mu(',&nbsp;&nbsp;')}${mv('&gamma;<sub>2</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&gamma;<sub>1</sub>')}`,
     },
+    {
+      tag: 'Force Prism (Straight Bevel)',
+      expr: `${mfn('tan')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>r</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>s</sub>'))}`,
+    },
   ]);
 
   const FORMULA_CONE_OBLIQUE = fstack([
@@ -48,6 +52,10 @@
     {
       tag: 'Gear (Any Shaft Angle &Sigma;)',
       expr: `${mv('&gamma;<sub>2</sub>')}${mop('=')}${mu('&Sigma;')}${mop('&minus;')}${mv('&gamma;<sub>1</sub>')}`,
+    },
+    {
+      tag: 'Force Prism (Straight Bevel)',
+      expr: `${mfn('tan')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>r</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>s</sub>'))}`,
     },
   ]);
 
@@ -63,6 +71,8 @@
         { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles of pinion and gear' },
         { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on pinion and gear', ref: 'pitchDia' },
         { sym: '&Sigma;', def: 'Shaft angle between intersecting axes', ref: 'shaftAngle' },
+        { sym: 'W<sub>a</sub>, W<sub>r</sub>', def: 'Axial thrust and radial force components', ref: 'axialThrustForce' },
+        { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
       ],
       formula: FORMULA_CONE_90,
       preset3d: 'front',
@@ -169,6 +179,19 @@
         { sym: 'A<sub>m</sub>', def: 'Mean cone distance', ref: 'meanConeDistance' },
       ],
       formula: `${mv('d<sub>m</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mv('F')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${mu('2')}${mv('A<sub>m</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      preset3d: 'threeQuarter',
+    },
+    {
+      id: 'pitchLineVelocity', cat: 'diameters', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
+      sym: 'v<sub>m</sub>', name: 'Pitch Line Velocity',
+      takeaway: 'The tangential linear speed evaluated at the mean pitch circle halfway along the bevel tooth face width. Mating bevel gears share the exact same mean pitch line velocity where their pitch cones roll together.',
+      terms: [
+        { sym: 'v<sub>m</sub>', def: 'Mean pitch line velocity at mid-face' },
+        { sym: 'd<sub>m</sub>, r<sub>m</sub>', def: 'Mean pitch diameter and mean pitch radius', ref: 'meanPitchDia' },
+        { sym: 'N', def: 'Rotational speed (revolutions per unit time)' },
+        { sym: '&omega;', def: 'Angular velocity (radians per unit time)' },
+      ],
+      formula: `${mv('v<sub>m</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('d<sub>m</sub>')}${mop('&middot;')}${mv('N')}${mop('=')}${mv('&omega;')}${mop('&middot;')}${mv('r<sub>m</sub>')}${mop('=')}${frac(`${mv('&omega;')}${mop('&middot;')}${mv('d<sub>m</sub>')}`, mu('2'))}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -331,8 +354,13 @@
         { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force' },
         { sym: '&tau;', def: 'Transmitted shaft torque' },
         { sym: 'd<sub>m</sub>, r<sub>m</sub>', def: 'Mean pitch diameter and mean pitch radius', ref: 'meanPitchDia' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
+        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
-      formula: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mv('&tau;')}`, mv('d<sub>m</sub>'))}${mop('=')}${frac(mv('&tau;'), mv('r<sub>m</sub>'))}`,
+      formula: fstack([
+        { tag: 'From Torque', expr: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d<sub>m</sub>'))}${mop('=')}${frac(mv('&tau;'), mv('r<sub>m</sub>'))}` },
+        { tag: 'Force Triangle (&phi;)', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
@@ -342,11 +370,15 @@
       terms: [
         { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force', ref: 'tangentialForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: 'W<sub>r</sub>', def: 'Radial force perpendicular to shaft', ref: 'radialSeparatingForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft', ref: 'axialThrustForce' },
       ],
-      formula: `${mv('W<sub>s</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${msqrt(`${mv('W<sub>r</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>`)}`,
+      formula: fstack([
+        { tag: 'Pressure Triangle (&phi;)', expr: `${mv('W<sub>s</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}` },
+        { tag: 'Pitch Cone Components', expr: `${mv('W<sub>s</sub>')}${mop('=')}${msqrt(`${mv('W<sub>r</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>`)}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
@@ -360,7 +392,10 @@
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: fstack([
+        { tag: 'Pitch Cone Triangle (&gamma;)', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
+        { tag: 'From Tangential Load', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
@@ -374,21 +409,28 @@
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: fstack([
+        { tag: 'Pitch Cone Triangle (&gamma;)', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
+        { tag: 'From Tangential Load', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
       id: 'normalForce', cat: 'forces', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
-      sym: 'W<sub>n</sub>', name: 'Total Normal Tooth Load',
+      sym: 'W<sub>n</sub>', name: 'Total Normal Force',
       takeaway: 'The resultant 3D contact force acting perpendicular to the straight bevel tooth flank at the mean pitch point. It forms the full space diagonal of the orthogonal W<sub>t</sub>, W<sub>a</sub>, and W<sub>r</sub> force prism.',
       terms: [
-        { sym: 'W<sub>n</sub>', def: 'Resultant normal tooth load' },
-        { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to bevel flank' },
+        { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force', ref: 'tangentialForce' },
+        { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force', ref: 'axialThrustForce' },
         { sym: 'W<sub>r</sub>', def: 'Radial force', ref: 'radialSeparatingForce' },
         { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
-      formula: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`)}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}`,
+      formula: fstack([
+        { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>s</sub>')}<sup>2</sup>`)}` },
+        { tag: 'Pressure Triangle (&phi;)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>s</sub>'), `${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}`)}` },
+      ]),
       preset3d: 'threeQuarter',
     },
 
@@ -437,7 +479,7 @@
     'coneDistance',
     'meanConeDistance',
     'pitchDia',
-    'meanPitchDia',
+    'meanPitchDia', 'pitchLineVelocity',
     'outsideDia',
     'backConeRadius',
     'virtualTeeth',
@@ -469,7 +511,7 @@
   const FORCE_3D_IDS = ['pressureAngle', 'tangentialForce', 'separatingForce', 'axialThrustForce', 'radialSeparatingForce', 'normalForce'];
   const DEPTH_IDS = ['addendum', 'dedendum', 'wholeDepth', 'workingDepth', 'faceWidth', 'meanModule', 'lewisBendingStrength'];
   const TREDGOLD_IDS = ['backConeRadius', 'virtualTeeth'];
-  const DIA_IDS = ['pitchDia', 'meanPitchDia', 'outsideDia', 'crownBacking'];
+  const DIA_IDS = ['pitchDia', 'meanPitchDia', 'pitchLineVelocity', 'outsideDia', 'crownBacking'];
   const ANGLE_CONES_IDS = ['faceAngle', 'rootAngle'];
   const PINION_FOCUS_IDS = [...FORCE_3D_IDS, ...DEPTH_IDS, ...TREDGOLD_IDS, ...DIA_IDS, ...ANGLE_CONES_IDS];
 

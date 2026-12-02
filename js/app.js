@@ -622,6 +622,7 @@ function openFormulaModal() {
   modalScope = sidebarScope;
   renderFormulaModal();
   formulaModal.classList.remove('is-hidden');
+  if (typeof layoutModalFormulas === 'function') requestAnimationFrame(layoutModalFormulas);
   if (btnFormulaTable) btnFormulaTable.classList.add('is-active');
 }
 
@@ -1340,3 +1341,7 @@ updateScrubberUI();
 requestAnimationFrame(tick);
 
 window.addEventListener('resize', fitFormulaExpr);
+
+if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { if (typeof fitFormulaExpr === 'function') fitFormulaExpr(); });
+}

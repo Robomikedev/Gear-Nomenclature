@@ -123,7 +123,10 @@
         { sym: 'T<sub>p</sub>', def: 'Planet gear teeth', ref: 'planetGear' },
         { sym: 'd<sub>r</sub>, d<sub>s</sub>, d<sub>p</sub>', def: 'Pitch diameters of ring, sun, and planet', ref: 'pitchDiameters' },
       ],
-      formula: `${mv('T<sub>r</sub>')}${mop('=')}${mv('T<sub>s</sub>')}${mop('+')}${mu('2')}${mv('T<sub>p</sub>')}${mop('&hArr;')}${mv('d<sub>r</sub>')}${mop('=')}${mv('d<sub>s</sub>')}${mop('+')}${mu('2')}${mv('d<sub>p</sub>')}`,
+      formula: fstack([
+        { tag: 'Tooth Counts', expr: `${mv('T<sub>r</sub>')}${mop('=')}${mv('T<sub>s</sub>')}${mop('+')}${mu('2')}${mv('T<sub>p</sub>')}` },
+        { tag: 'Pitch Diameters', expr: `${mv('d<sub>r</sub>')}${mop('=')}${mv('d<sub>s</sub>')}${mop('+')}${mu('2')}${mv('d<sub>p</sub>')}` },
+      ]),
       cam: { x: 0, y: -32, z: 1.02 },
     },
     {
@@ -149,7 +152,10 @@
         { sym: 'N<sub>p</sub>', def: 'Number of equally spaced planets', ref: 'numPlanets' },
         { sym: 'T<sub>s</sub>, T<sub>p</sub>', def: 'Sun and planet tooth counts', ref: 'planetGear' },
       ],
-      formula: `${mv('d<sub>ap</sub>')}${mop('&lt;')}${mu('2')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('&pi;'), mv('N<sub>p</sub>'))}${mu(')')}${mop('&hArr;')}${mv('T<sub>p</sub>')}${mop('+')}${mu('2')}${mop('&lt;')}${mu('(')}${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>p</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('&pi;'), mv('N<sub>p</sub>'))}${mu(')')}`,
+      formula: fstack([
+        { tag: 'Geometric Clearance', expr: `${mv('d<sub>ap</sub>')}${mop('&lt;')}${mu('2')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('&pi;'), mv('N<sub>p</sub>'))}${mu(')')}` },
+        { tag: 'Tooth-Count Form', expr: `${mv('T<sub>p</sub>')}${mop('+')}${mu('2')}${mop('&lt;')}${mu('(')}${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>p</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('&pi;'), mv('N<sub>p</sub>'))}${mu(')')}` },
+      ]),
       cam: { x: 0, y: 0, z: 0.94 },
     },
     {
@@ -174,7 +180,10 @@
         { sym: 'd<sub>r</sub>', def: 'Ring pitch diameter', ref: 'pitchDiameters' },
         { sym: 'h<sub>a</sub>, h<sub>f</sub>', def: 'Addendum and dedendum' },
       ],
-      formula: `${mv('d<sub>ar</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('&minus;')}${mu('2')}${mv('h<sub>a</sub>')}${mu(', ')}${mv('d<sub>fr</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('+')}${mu('2')}${mv('h<sub>f</sub>')}`,
+      formula: fstack([
+        { tag: 'Internal Tip (Addendum)', expr: `${mv('d<sub>ar</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('&minus;')}${mu('2')}${mv('h<sub>a</sub>')}` },
+        { tag: 'Internal Root (Dedendum)', expr: `${mv('d<sub>fr</sub>')}${mop('=')}${mv('d<sub>r</sub>')}${mop('+')}${mu('2')}${mv('h<sub>f</sub>')}` },
+      ]),
       cam: { x: 0, y: -128, z: 2.35 },
     },
 
@@ -191,7 +200,10 @@
         { sym: 'T<sub>r</sub>', def: 'Ring gear teeth', ref: 'ringGear' },
         { sym: 'e', def: 'Basic train value with carrier fixed', ref: 'trainValue' },
       ],
-      formula: `${frac(`${mv('&omega;<sub>r</sub>')}${mop('&minus;')}${mv('&omega;<sub>c</sub>')}`, `${mv('&omega;<sub>s</sub>')}${mop('&minus;')}${mv('&omega;<sub>c</sub>')}`)}${mop('=')}${mop('&minus;')}${frac(mv('T<sub>s</sub>'), mv('T<sub>r</sub>'))}${mop('&hArr;')}${mv('T<sub>s</sub>')}${mv('&omega;<sub>s</sub>')}${mop('+')}${mv('T<sub>r</sub>')}${mv('&omega;<sub>r</sub>')}${mop('=')}${mu('(')}${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>r</sub>')}${mu(')')}${mv('&omega;<sub>c</sub>')}`,
+      formula: fstack([
+        { tag: 'Relative Speed Ratio', expr: `${frac(`${mv('&omega;<sub>r</sub>')}${mop('&minus;')}${mv('&omega;<sub>c</sub>')}`, `${mv('&omega;<sub>s</sub>')}${mop('&minus;')}${mv('&omega;<sub>c</sub>')}`)}${mop('=')}${mop('&minus;')}${frac(mv('T<sub>s</sub>'), mv('T<sub>r</sub>'))}` },
+        { tag: 'Linear Speed Form', expr: `${mv('T<sub>s</sub>')}${mv('&omega;<sub>s</sub>')}${mop('+')}${mv('T<sub>r</sub>')}${mv('&omega;<sub>r</sub>')}${mop('=')}${mu('(')}${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>r</sub>')}${mu(')')}${mv('&omega;<sub>c</sub>')}` },
+      ]),
       cam: { x: 0, y: 0, z: 0.92 },
     },
     {
@@ -229,6 +241,22 @@
       ],
       formula: `${mv('&omega;<sub>c</sub>')}${mop('=')}${frac(`${mv('T<sub>s</sub>')}${mv('&omega;<sub>s</sub>')}${mop('+')}${mv('T<sub>r</sub>')}${mv('&omega;<sub>r</sub>')}`, `${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>r</sub>')}`)}`,
       cam: { x: 0, y: 0, z: 0.92 },
+    },
+    {
+      id: 'pitchLineVelocity', cat: 'kinematics', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
+      sym: 'v<sub>rel</sub>', name: 'Pitch Line Velocity',
+      takeaway: 'The tangential pitch speed of the meshing teeth measured relative to the rotating planet carrier. Because the planet pins orbit with the carrier, both the sun-planet and ring-planet meshes share this exact relative pitch line velocity.',
+      terms: [
+        { sym: 'v<sub>rel</sub>', def: 'Pitch line velocity relative to the planet carrier' },
+        { sym: 'd<sub>s</sub>, d<sub>r</sub>', def: 'Pitch diameters of sun and ring gears', ref: 'pitchDiameters' },
+        { sym: 'N<sub>s</sub>, N<sub>r</sub>, N<sub>c</sub>', def: 'Rotational speeds of sun, ring, and carrier (revolutions per unit time)' },
+        { sym: '&omega;<sub>s</sub>, &omega;<sub>r</sub>, &omega;<sub>c</sub>', def: 'Angular velocities of sun, ring, and carrier (radians per unit time)', ref: 'willisEquation' },
+      ],
+      formula: fstack([
+        { tag: 'From Speed (N)', expr: `${mv('v<sub>rel</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('d<sub>s</sub>')}${mop('&middot;')}${mu('|')}${mv('N<sub>s</sub>')}${mop('&minus;')}${mv('N<sub>c</sub>')}${mu('|')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('d<sub>r</sub>')}${mop('&middot;')}${mu('|')}${mv('N<sub>r</sub>')}${mop('&minus;')}${mv('N<sub>c</sub>')}${mu('|')}` },
+        { tag: 'From Angular Speed (&omega;)', expr: `${mv('v<sub>rel</sub>')}${mop('=')}${frac(mv('d<sub>s</sub>'), mu('2'))}${mop('&middot;')}${mu('|')}${mv('&omega;<sub>s</sub>')}${mop('&minus;')}${mv('&omega;<sub>c</sub>')}${mu('|')}${mop('=')}${frac(mv('d<sub>r</sub>'), mu('2'))}${mop('&middot;')}${mu('|')}${mv('&omega;<sub>r</sub>')}${mop('&minus;')}${mv('&omega;<sub>c</sub>')}${mu('|')}` },
+      ]),
+      cam: { x: 0, y: -56, z: 1.50 },
     },
     {
       id: 'meshFrequency', cat: 'kinematics', mode: '2d', spin: true, color: COL.amber, tint: COL.amberTint,
@@ -302,7 +330,10 @@
         { sym: '&omega;<sub>s</sub>, &omega;<sub>c</sub>, &omega;<sub>r</sub>', def: 'All three coaxial speeds equal in lock-up', ref: 'willisEquation' },
         { sym: 'VR', def: 'Unity 1 to 1 velocity ratio' },
       ],
-      formula: `${mv('&omega;<sub>s</sub>')}${mop('=')}${mv('&omega;<sub>c</sub>')}${mop('=')}${mv('&omega;<sub>r</sub>')}${mop('&rArr;')}${mv('VR')}${mop('=')}${mu('1')}`,
+      formula: fstack([
+        { tag: 'Locked Speeds', expr: `${mv('&omega;<sub>s</sub>')}${mop('=')}${mv('&omega;<sub>c</sub>')}${mop('=')}${mv('&omega;<sub>r</sub>')}` },
+        { tag: 'Velocity Ratio', expr: `${mv('VR')}${mop('=')}${mu('1')}` },
+      ]),
       cam: { x: 0, y: 0, z: 0.92 },
     },
 
@@ -317,7 +348,10 @@
         { sym: '&tau;<sub>s</sub>, &tau;<sub>r</sub>, &tau;<sub>c</sub>', def: 'External torques on sun, ring, and carrier' },
         { sym: 'T<sub>s</sub>, T<sub>r</sub>', def: 'Sun and ring tooth counts', ref: 'coaxialCondition' },
       ],
-      formula: `${mv('&tau;<sub>s</sub>')}${mop('+')}${mv('&tau;<sub>r</sub>')}${mop('+')}${mv('&tau;<sub>c</sub>')}${mop('=')}${mu('0')}${mu(', ')}${frac(mv('&tau;<sub>r</sub>'), mv('&tau;<sub>s</sub>'))}${mop('=')}${frac(mv('T<sub>r</sub>'), mv('T<sub>s</sub>'))}`,
+      formula: fstack([
+        { tag: 'Static Balance', expr: `${mv('&tau;<sub>s</sub>')}${mop('+')}${mv('&tau;<sub>r</sub>')}${mop('+')}${mv('&tau;<sub>c</sub>')}${mop('=')}${mu('0')}` },
+        { tag: 'Ring-to-Sun Ratio', expr: `${frac(mv('&tau;<sub>r</sub>'), mv('&tau;<sub>s</sub>'))}${mop('=')}${frac(mv('T<sub>r</sub>'), mv('T<sub>s</sub>'))}` },
+      ]),
       cam: { x: 0, y: 0, z: 0.92 },
     },
     {
@@ -343,7 +377,10 @@
         { sym: 'T<sub>r</sub>', def: 'Outer internal ring gear housing', ref: 'ringGear' },
         { sym: 'C', def: 'Coaxial planet carrier and output shaft', ref: 'planetCarrier' },
       ],
-      formula: `${mv('T<sub>r</sub>')}${mop('=')}${mv('T<sub>s</sub>')}${mop('+')}${mu('2')}${mv('T<sub>p</sub>')}${mu(', ')}${mv('VR<sub>red</sub>')}${mop('=')}${mu('1')}${mop('+')}${frac(mv('T<sub>r</sub>'), mv('T<sub>s</sub>'))}`,
+      formula: fstack([
+        { tag: 'Coaxial Constraint', expr: `${mv('T<sub>r</sub>')}${mop('=')}${mv('T<sub>s</sub>')}${mop('+')}${mu('2')}${mv('T<sub>p</sub>')}` },
+        { tag: 'Standard Reduction', expr: `${mv('VR<sub>red</sub>')}${mop('=')}${mu('1')}${mop('+')}${frac(mv('T<sub>r</sub>'), mv('T<sub>s</sub>'))}` },
+      ]),
       preset3d: 'threeQuarter',
     },
   ];
@@ -358,7 +395,7 @@
     'coaxialCondition',
     'assemblyCondition',
     'adjacentCondition',
-    'willisEquation',
+    'willisEquation', 'pitchLineVelocity',
     'trainValue',
     'reductionRatio',
     'overdriveRatio',
@@ -529,6 +566,7 @@
   }
 
   function renderPlanetaryContextBar(part, bar, refreshView) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'willisEquation' });
     if (!part || part.id === 'willisEquation' || part.id === 'planetSpinSpeed' || part.id === 'torqueEquilibrium') {
       bar.classList.remove('is-hidden');
       bar.innerHTML = `<div class="ctx-cluster">${modeButtonsHtml()}${planetCountButtonsHtml()}</div>`;
@@ -1037,6 +1075,7 @@
   // 7. MASTER 2D RENDERER FOR PLANETARY GEAR
   // ===========================================================================
   function renderPlanetary2D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'willisEquation' });
     resetLabelLayout();
     ctx2d.clearRect(0, 0, viewW, viewH);
 

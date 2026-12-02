@@ -177,17 +177,21 @@
     {
       id: 'helixAngle', cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&psi;', name: 'Helix Angle',
-      takeaway: 'The slant angle measured between the gear shaft axis and the helical tooth tangent on the pitch cylinder. It governs both the unwrapped pitch triangle and the ratio of axial thrust to tangential force.',
+      takeaway: 'The inclination angle between a helical tooth trace and the gear shaft axis. On the 3D force prism it is also the angle of the top pitch-plane right triangle relating tangential load W<sub>t</sub>, axial thrust W<sub>a</sub>, and pitch-plane resultant W<sub>p</sub>.',
       terms: [
-        { sym: '&psi;', def: 'Helix angle measured from shaft axis' },
-        { sym: 'W<sub>a</sub>', def: 'Axial thrust load along shaft', ref: 'axialForce' },
-        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
-        { sym: '&pi;d', def: 'Pitch circumference (opposite leg)', ref: 'pitchDia' },
-        { sym: 'L', def: 'Helical lead (adjacent leg)', ref: 'lead' },
-        { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
-        { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
+        { sym: '&psi;', def: 'Helix angle measured from the shaft axis' },
+        { sym: 'd', def: 'Transverse pitch diameter', ref: 'pitchDia' },
+        { sym: 'L', def: 'Helical lead advance per full turn', ref: 'lead' },
+        { sym: 'P<sub>c</sub>, P<sub>x</sub>', def: 'Transverse circular pitch and axial pitch', ref: 'transverseCircularPitch' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust force (opposite leg)', ref: 'axialForce' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant (hypotenuse)', ref: 'pitchPlaneForce' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>t</sub>'))}`,
+      formula: fstack([
+        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}` },
+        { tag: 'Force Prism', expr: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>t</sub>'))}` },
+        { tag: 'Pitch-Plane Ratios', expr: `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>p</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>p</sub>'))}` },
+      ]),
       cam: { x: 0, y: 0, z: 1.0 },
       preset3d: 'threeQuarter',
     },
@@ -340,6 +344,20 @@
       cam: { x: 0, y: -116, z: 0.86 },
     },
     {
+      id: 'pitchLineVelocity', cat: 'mesh', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
+      sym: 'v', name: 'Pitch Line Velocity',
+      takeaway: 'The tangential linear speed of a point moving along the transverse pitch circle. Mating helical gears on parallel shafts share the exact same pitch line velocity at the mesh point.',
+      terms: [
+        { sym: 'v', def: 'Pitch line (tangential) velocity in the transverse plane' },
+        { sym: 'd', def: 'Transverse pitch circle diameter', ref: 'pitchDia' },
+        { sym: 'r', def: 'Transverse pitch circle radius' },
+        { sym: 'N', def: 'Rotational speed (revolutions per unit time)' },
+        { sym: '&omega;', def: 'Angular velocity (radians per unit time)' },
+      ],
+      formula: `${mv('v')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('d')}${mop('&middot;')}${mv('N')}${mop('=')}${mv('&omega;')}${mop('&middot;')}${mv('r')}${mop('=')}${frac(`${mv('&omega;')}${mop('&middot;')}${mv('d')}`, mu('2'))}`,
+      cam: { x: 0, y: -116, z: 0.86 },
+    },
+    {
       id: 'overlapRatio', cat: 'mesh', mode: '2d', spin: false, fixedPhase: 0, color: COL.amber, tint: COL.amberTint,
       sym: 'm<sub>F</sub>', name: 'Overlap Ratio',
       takeaway: 'How many axial pitches fit across the face width of a helical gear, also called the face contact ratio. Keeping m<sub>F</sub> at least 1.0 ensures the leading end of one tooth advances a full circular pitch before the trailing end leaves contact.',
@@ -363,7 +381,10 @@
         { sym: 'RH', def: 'Right-hand helix (slants up and to the right)' },
         { sym: 'LH', def: 'Left-hand helix (slants up and to the left)' },
       ],
-      formula: `${mv('&psi;<sub>1</sub>')}${mop('+')}${mv('&psi;<sub>2</sub>')}${mop('=')}${mu('0&deg;')}${mu(',&nbsp;&nbsp;')}${mu('|')}${mv('&psi;<sub>1</sub>')}${mu('|')}${mop('=')}${mu('|')}${mv('&psi;<sub>2</sub>')}${mu('|')}`,
+      formula: fstack([
+        { tag: 'Opposite Hands (Parallel Shafts)', expr: `${mv('&psi;<sub>1</sub>')}${mop('+')}${mv('&psi;<sub>2</sub>')}${mop('=')}${mu('0&deg;')}` },
+        { tag: 'Equal Magnitude', expr: `${mu('|')}${mv('&psi;<sub>1</sub>')}${mu('|')}${mop('=')}${mu('|')}${mv('&psi;<sub>2</sub>')}${mu('|')}` },
+      ]),
       cam: { x: 0, y: 0, z: 1.0 },
     },
 
@@ -388,14 +409,18 @@
       sym: 'W<sub>t</sub>', name: 'Tangential Force',
       takeaway: 'The useful torque-transmitting force acting tangent to the pitch cylinder. On the 3D rectangular force prism it is the adjacent leg shared by both the pitch-plane helix triangle and the transverse pressure-angle triangle.',
       terms: [
-        { sym: 'W<sub>t</sub>', def: 'Tangential (transmitted) force' },
-        { sym: '&tau;', def: 'Shaft torque' },
-        { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
-        { sym: 'W<sub>n</sub>', def: 'Total normal contact force', ref: 'normalForce' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted tooth load' },
+        { sym: '&tau;', def: 'Transmitted shaft torque' },
+        { sym: 'd, r', def: 'Transverse pitch diameter and radius', ref: 'pitchDia' },
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d'))}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`,
+      formula: fstack([
+        { tag: 'From Torque', expr: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d'))}${mop('=')}${frac(mv('&tau;'), mv('r'))}` },
+        { tag: 'Force Prism', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
@@ -418,17 +443,19 @@
     },
     {
       id: 'radialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: 'W<sub>r</sub>', name: 'Radial Separating Force',
+      sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both transverse pressure angle &phi;<sub>t</sub> and normal pressure angle &phi;<sub>n</sub>.',
       terms: [
+        { sym: 'W<sub>r</sub>', def: 'Radial separating load pushing shafts apart' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force', ref: 'tangentialForce' },
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force' },
-        { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
-        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
-        { sym: 'W<sub>n</sub>', def: 'Total normal force', ref: 'normalForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
+        { sym: '&phi;<sub>t</sub>, &phi;<sub>n</sub>', def: 'Transverse and normal pressure angles', ref: 'normalPressureAngle' },
       ],
-      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,
+      formula: fstack([
+        { tag: 'Transverse & Normal Planes', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}` },
+        { tag: 'From Normal Load', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
@@ -436,13 +463,17 @@
       sym: 'W<sub>a</sub>', name: 'Axial Thrust Force',
       takeaway: 'The sideways force pushing along the gear shaft axis caused by the slanted helical teeth. On the top pitch plane of the 3D prism it is the leg opposite the helix angle &psi;, requiring thrust bearings unless canceled by a herringbone gear.',
       terms: [
-        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft' },
-        { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along the gear shaft' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force', ref: 'tangentialForce' },
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
-        { sym: 'W<sub>n</sub>', def: 'Total normal force', ref: 'normalForce' },
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
-      formula: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}`,
+      formula: fstack([
+        { tag: 'Pitch Plane (&psi;)', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}` },
+        { tag: 'From Normal Load', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
@@ -450,14 +481,17 @@
       sym: 'W<sub>n</sub>', name: 'Total Normal Force',
       takeaway: 'The true 3D contact force pressing straight perpendicular to the slanted tooth flank. It forms the full space diagonal of the rectangular force prism built from orthogonal components W<sub>t</sub>, W<sub>r</sub>, and W<sub>a</sub>.',
       terms: [
-        { sym: 'W<sub>n</sub>', def: 'Total 3D normal contact force (prism space diagonal)' },
-        { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force', ref: 'radialForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to helical flank' },
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant perpendicular to tooth', ref: 'pitchPlaneForce' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force', ref: 'tangentialForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force', ref: 'axialForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating force', ref: 'radialForce' },
+        { sym: '&phi;<sub>n</sub>, &psi;', def: 'Normal pressure angle and helix angle', ref: 'normalPressureAngle' },
       ],
-      formula: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2`)}`,
+      formula: fstack([
+        { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}${mop('=')}${msqrt(`${mv('W<sub>p</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}` },
+        { tag: 'Normal Plane (&phi;<sub>n</sub>)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>p</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}` },
+      ]),
       preset3d: 'threeQuarter',
     },
     {
@@ -521,6 +555,7 @@
   ];
 
   function isHelicalPart3D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'velocityRatio' });
     if (!part) return false;
     if (CIRC_PITCH_IDS.includes(part.id)) return circPitchView === '3d';
     if (part.id === 'transverseDiametralPitch') return diaPitchView === '3d';
@@ -2447,6 +2482,7 @@
   // 7. MAIN 2D HELICAL GEAR RENDERER
   // ===========================================================================
   function renderHelical2D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'velocityRatio' });
     resetLabelLayout();
 
     if (part) {
@@ -2981,6 +3017,7 @@
   }
 
   function renderHelical3D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'velocityRatio' });
     resetLabelLayout();
     const isPitch3D = PITCH_3D_IDS.includes(part.id);
     const isPrism = PRISM_IDS.includes(part.id) || part.id === 'helixAngle';
@@ -3460,7 +3497,7 @@
   }
 
   const HELICAL_CORE_IDS = [
-    'velocityRatio',
+    'velocityRatio', 'pitchLineVelocity',
     'centerDistance',
     'pitchDia',
     'outsideDia',

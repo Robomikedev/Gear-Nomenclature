@@ -168,7 +168,10 @@
       sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
       takeaway: 'The primary US customary measure of tooth size, counting how many teeth fit per inch of pitch diameter. A larger P<sub>d</sub> means smaller, finer teeth, and mating gears must share the exact same diametral pitch.',
       terms: [ { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch)' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' }, { sym: 'd', def: 'Pitch circle diameter in inches', ref: 'pitchDia' }, { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'circularPitch' } ],
-      formula: `${mv('P<sub>d</sub>')}${mop('=')}${frac(mv('T'), mv('d'))}${mu(',&nbsp;&nbsp;')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('P<sub>c</sub>')}${mop('=')}${mu('&pi;')}`,
+      formula: fstack([
+        { tag: 'Definition', expr: `${mv('P<sub>d</sub>')}${mop('=')}${frac(mv('T'), mv('d'))}` },
+        { tag: 'Pitch Relation', expr: `${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('P<sub>c</sub>')}${mop('=')}${mu('&pi;')}` },
+      ]),
       cam: { x: 0, y: -40, z: 1.28 },
     },
     {
@@ -301,7 +304,10 @@
       sym: 'Stub', name: 'Stub Teeth',
       takeaway: 'Shorter, stockier gear teeth made with reduced addendum and dedendum heights. Because the teeth are shorter and wider at the base, they resist bending better under heavy shock loads.',
       terms: [ { sym: 'h<sub>a</sub>', def: 'Stub tooth addendum', ref: 'addendum' }, { sym: 'h<sub>f</sub>', def: 'Stub tooth dedendum', ref: 'dedendum' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.8'), mv('P<sub>d</sub>'))}${mu(',&nbsp;&nbsp;')}${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}`,
+      formula: fstack([
+        { tag: 'Stub Addendum', expr: `${mv('h<sub>a</sub>')}${mop('=')}${frac(mu('0.8'), mv('P<sub>d</sub>'))}` },
+        { tag: 'Stub Dedendum', expr: `${mv('h<sub>f</sub>')}${mop('=')}${frac(mu('1.0'), mv('P<sub>d</sub>'))}` },
+      ]),
       cam: { x: 0, y: -126, z: 3.35 },
     },
 
@@ -371,12 +377,11 @@
       sym: '&alpha;', name: 'Pressure Angle',
       takeaway: 'The angle between the line of action and the pitch-circle tangent at the pitch point, showing how steeply the teeth push against each other. On the pitch-point force right triangle, it sets the split between useful turning force and inward separating force, with common board exam values of 14.5&deg;, 20&deg;, and 25&deg;.',
       terms: [
-        { sym: '&alpha;', def: 'Standard pressure angle (14.5, 20, or 25 deg)' },
-        { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
-        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
+        { sym: '&alpha;', def: 'Tooth pressure angle along the line of action' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load (adjacent leg)', ref: 'tangentialForce' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating load (opposite leg)', ref: 'radialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load (hypotenuse)', ref: 'normalForce' },
-        { sym: 'd<sub>b</sub>', def: 'Base circle diameter', ref: 'baseDia' },
-        { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' },
+        { sym: 'd<sub>b</sub>, d', def: 'Base diameter and pitch diameter', ref: 'baseDia' },
       ],
       formula: fstack([
         { tag: 'Tangent', expr: `${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}` },
@@ -437,6 +442,20 @@
       formula: `${mv('i')}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}`,
       cam: { x: 0, y: -10, z: 0.85 },
     },
+    {
+      id: 'pitchLineVelocity', cat: 'trains', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
+      sym: 'v', name: 'Pitch Line Velocity',
+      takeaway: 'The tangential linear speed of a point moving along the pitch circle. Because meshing spur gears roll without slip at the pitch point, both gears share the exact same pitch line velocity.',
+      terms: [
+        { sym: 'v', def: 'Pitch line (tangential) velocity along the pitch circle' },
+        { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' },
+        { sym: 'r', def: 'Pitch circle radius', ref: 'pitchCircle' },
+        { sym: 'N', def: 'Rotational speed (revolutions per unit time)' },
+        { sym: '&omega;', def: 'Angular velocity (radians per unit time)' },
+      ],
+      formula: `${mv('v')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('d')}${mop('&middot;')}${mv('N')}${mop('=')}${mv('&omega;')}${mop('&middot;')}${mv('r')}${mop('=')}${frac(`${mv('&omega;')}${mop('&middot;')}${mv('d')}`, mu('2'))}`,
+      cam: { x: 0, y: -128, z: 1.52 },
+    },
 
     // -------------------------------------------------------------------------
     // 7. 3D GEOMETRY & FLANK MODIFICATIONS
@@ -484,24 +503,48 @@
     // -------------------------------------------------------------------------
     {
       id: 'normalForce', cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'W<sub>n</sub>', name: 'Normal Force',
+      sym: 'W<sub>n</sub>', name: 'Total Normal Force',
       takeaway: 'The total pushing force acting straight into the tooth surface along the line of action. Because spur gear teeth are straight, there is zero sideways force along the shaft.',
-      terms: [ { sym: 'W<sub>n</sub>', def: 'Total normal tooth load' }, { sym: 'W<sub>t</sub>', def: 'Tangential (transmitted) force', ref: 'tangentialForce' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`)}`,
+      terms: [
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load along the line of action' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating load', ref: 'radialForce' },
+        { sym: '&alpha;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}` },
+        { tag: 'Force Triangle (&alpha;)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}`)}` },
+      ]),
     },
     {
       id: 'tangentialForce', cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>t</sub>', name: 'Tangential Force',
       takeaway: 'The useful turning force acting along the pitch circle rim. This is the component that actually creates shaft torque and transmits mechanical power.',
-      terms: [ { sym: 'W<sub>t</sub>', def: 'Tangential (transmitted) force' }, { sym: '&tau;', def: 'Transmitted shaft torque', ref: 'drivingGear' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' } ],
-      formula: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d'))}`,
+      terms: [
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted tooth load' },
+        { sym: '&tau;', def: 'Transmitted shaft torque' },
+        { sym: 'd, r', def: 'Pitch diameter and pitch radius', ref: 'pitchDia' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load along the line of action', ref: 'normalForce' },
+        { sym: '&alpha;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'From Torque', expr: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d'))}${mop('=')}${frac(mv('&tau;'), mv('r'))}` },
+        { tag: 'Force Triangle (&alpha;)', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}` },
+      ]),
     },
     {
       id: 'radialForce', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The inward pushing force aimed toward the center of the shaft. It tries to push the two meshing gears apart without doing any useful turning work.',
-      terms: [ { sym: 'W<sub>r</sub>', def: 'Radial (separating) force' }, { sym: 'W<sub>t</sub>', def: 'Tangential (transmitted) force', ref: 'tangentialForce' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [
+        { sym: 'W<sub>r</sub>', def: 'Radial separating load pushing shafts apart' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted load', ref: 'tangentialForce' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load along the line of action', ref: 'normalForce' },
+        { sym: '&alpha;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'Force Triangle (&alpha;)', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&alpha;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}` },
+      ]),
     },
   ];
 
@@ -731,6 +774,7 @@
   // ===========================================================================  // 4. 2D INTERACTIVE SPUR GEAR RENDERER
   // ===========================================================================
   function renderSpur2D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'pitchPoint' });
     const sc = getScale2D();
     const phaseRad = (animPhase * Math.PI) / 180;
 
@@ -2606,7 +2650,7 @@
     'chordalAddendum',
     'diametralPitch',
     'circularPitch',
-    'speedRatio',
+    'speedRatio', 'pitchLineVelocity',
   ];
 
   // Register Spur Gear into Multi-Gear Catalog

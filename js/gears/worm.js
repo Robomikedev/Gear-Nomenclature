@@ -335,7 +335,7 @@
     {
       id: 'axialPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&phi;<sub>x</sub>', name: 'Pressure Angle',
-      takeaway: 'The worm pressure angle measured in the axial plane along the worm shaft, which matches the transverse pressure angle of the mating worm gear. On the 3D force prism it lies on the front vertical face between worm axial load W<sub>x</sub> and the axial resultant.',
+      takeaway: 'The worm pressure angle measured in the axial plane along the worm shaft, matching the transverse pressure angle of the mating worm gear. On the 3D force prism it is the front vertical right triangle with worm axial load W<sub>x</sub> as adjacent leg and radial load W<sub>r</sub> as opposite leg.',
       terms: [
         { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle (worm axial / gear transverse plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' },
@@ -351,7 +351,10 @@
       sym: '&psi;', name: 'Helix Angle',
       takeaway: 'The slant angle measured from the shaft axis to the thread line. On the unwrapped right triangle, the worm helix angle &psi;<sub>w</sub> complements the lead angle &lambda;, while on 90&deg; shafts the mating worm gear helix angle &psi;<sub>g</sub> matches the worm lead angle.',
       terms: [ { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle (measured from worm shaft axis)' }, { sym: '&psi;<sub>g</sub>', def: 'Gear helix angle (matches &lambda; on 90&deg; shafts)' }, { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' }, { sym: '&pi;D<sub>w</sub>', def: 'Worm pitch circumference (opposite leg)', ref: 'wormPitchDia' }, { sym: 'L', def: 'Worm lead (adjacent leg)', ref: 'lead' } ],
-      formula: `${mv('&psi;<sub>w</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&lambda;')}${mu(',&nbsp;&nbsp;')}${mfn('tan')}${mu('(')}${mv('&psi;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mv('D<sub>w</sub>')}`, mv('L'))}`,
+      formula: fstack([
+        { tag: 'Complement of Lead', expr: `${mv('&psi;<sub>w</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&lambda;')}` },
+        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&psi;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`, mv('L'))}` },
+      ]),
       cam: { x: 0, y: -158, z: 1.55 },
     },
 
@@ -377,6 +380,24 @@
       terms: [ { sym: 'VR', def: 'Velocity (speed) ratio' }, { sym: '&omega;<sub>w</sub>, &omega;<sub>g</sub>', def: 'Angular speeds of worm and gear' }, { sym: 'N<sub>g</sub>', def: 'Number of gear teeth', ref: 'gearTeeth' }, { sym: 'N<sub>w</sub>', def: 'Number of worm threads (starts)', ref: 'numStarts' } ],
       formula: `${mv('VR')}${mop('=')}${frac(mv('&omega;<sub>w</sub>'), mv('&omega;<sub>g</sub>'))}${mop('=')}${frac(mv('N<sub>g</sub>'), mv('N<sub>w</sub>'))}`,
       cam: { x: 0, y: -62, z: 0.90 },
+    },
+    {
+      id: 'pitchLineVelocity', cat: 'mesh', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
+      sym: 'V<sub>w</sub>, V<sub>g</sub>', name: 'Pitch Line Velocity',
+      takeaway: 'The tangential pitch speeds of the worm and worm gear wheel. Because the worm threads slide across the mating gear teeth at 90&deg;, the two pitch velocities are unequal and form the legs of the lead-angle velocity triangle.',
+      terms: [
+        { sym: 'V<sub>w</sub>, V<sub>g</sub>', def: 'Pitch line velocities of the worm and worm gear' },
+        { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
+        { sym: 'D<sub>g</sub>', def: 'Worm gear pitch diameter', ref: 'gearPitchDia' },
+        { sym: 'n<sub>w</sub>, n<sub>g</sub>', def: 'Rotational speeds of worm and gear (revolutions per unit time)' },
+        { sym: '&omega;<sub>w</sub>, &omega;<sub>g</sub>', def: 'Angular velocities of worm and gear (radians per unit time)' },
+        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
+      ],
+      formula: fstack([
+        { tag: 'Worm', expr: `${mv('V<sub>w</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}${mop('&middot;')}${mv('n<sub>w</sub>')}${mop('=')}${mv('&omega;<sub>w</sub>')}${mop('&middot;')}${frac(mv('D<sub>w</sub>'), mu('2'))}` },
+        { tag: 'Worm Gear', expr: `${mv('V<sub>g</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('D<sub>g</sub>')}${mop('&middot;')}${mv('n<sub>g</sub>')}${mop('=')}${mv('V<sub>w</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}` },
+      ]),
+      cam: { x: 0, y: -158, z: 1.45 },
     },
     {
       id: 'rubbingVelocity', cat: 'mesh', mode: '2d', spin: true, color: COL.amber, tint: COL.amberTint,
@@ -522,7 +543,7 @@
     },
     {
       id: 'wormRadialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: 'W<sub>r</sub>', name: 'Radial Separating Force',
+      sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The separating force pushing straight outward along the center line trying to push both shafts apart. It has the exact same magnitude on both the worm and the worm gear.',
       terms: [
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (equal on worm and gear)' }, { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank', ref: 'normalForce' }, { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' } ],
@@ -577,6 +598,7 @@
   const THROAT_IDS = ['throatDia', 'gearOutsideDia', 'throatRadius'];
 
   function isWormPart3D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     if (!part) return false;
     if (THROAT_IDS.includes(part.id)) return throatViewMode === '3d';
     return part.mode === '3d';
@@ -606,6 +628,7 @@
   }
 
   function renderWormContextBar(part, bar, refreshView) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     if (!part) return false;
 
     if (THROAT_IDS.includes(part.id)) {
@@ -659,7 +682,7 @@
       return true;
     }
 
-    if ((part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce') || part.id === 'axialPressureAngle') {
+    if ((part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce' || part.id === 'wormTangentialForce' || part.id === 'gearTangentialForce') || part.id === 'axialPressureAngle') {
       bar.classList.remove('is-hidden');
       const phiNNow = (Math.atan(Math.tan((wormAxialPhiDeg * Math.PI) / 180) * Math.cos((wormLeadDeg * Math.PI) / 180)) * 180) / Math.PI;
       bar.innerHTML = `
@@ -2208,6 +2231,7 @@
   // ===========================================================================  // 7. MAIN 2D WORM GEAR RENDERER
   // ===========================================================================
   function renderWorm2D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     const sc = getScale2D();
 
     if (part && (part.id === 'throatDia' || part.id === 'gearOutsideDia' || part.id === 'throatRadius')) {
@@ -3431,9 +3455,10 @@
   }
 
   function renderWorm3D(part) {
+    if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
-    const isNpaPrism = (part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce') || part.id === 'axialPressureAngle';
+    const isNpaPrism = (part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce' || part.id === 'wormTangentialForce' || part.id === 'gearTangentialForce') || part.id === 'axialPressureAngle';
     wormOrthoDiv = isNpaPrism ? (viewW < 460 ? 226 : 206) : 292;
     wormOrthoOffY = isNpaPrism ? 18 : 8;
     const solids = isSlicedThroat
@@ -3691,8 +3716,8 @@
       pitchPlaneForce:     { Wx: 0.90, Wt: 0.90, Wp: 1.00, Wr: 0.42, Wxr: 0.20, Wn: 0.65, lam: 1.00, phix: 0.20, phin: 0.65 },
       normalPressureAngle: { Wx: 0.42, Wt: 0.25, Wp: 1.00, Wr: 1.00, Wxr: 0.35, Wn: 1.00, lam: 0.45, phix: 0.42, phin: 1.00 },
       axialPressureAngle:  { Wx: 1.00, Wt: 0.22, Wp: 0.28, Wr: 1.00, Wxr: 1.00, Wn: 0.28, lam: 0.22, phix: 1.00, phin: 0.22 },
-      wormTangentialForce: { Wx: 0.35, Wt: 1.00, Wp: 0.65, Wr: 0.28, Wxr: 0.22, Wn: 0.40, lam: 0.72, phix: 0.20, phin: 0.20 },
-      gearTangentialForce: { Wx: 1.00, Wt: 0.35, Wp: 0.65, Wr: 0.28, Wxr: 0.40, Wn: 0.40, lam: 0.72, phix: 0.35, phin: 0.20 },
+      wormTangentialForce: { Wx: 0.68, Wt: 1.00, Wp: 0.85, Wr: 0.25, Wxr: 0.20, Wn: 0.38, lam: 0.95, phix: 0.20, phin: 0.20 },
+      gearTangentialForce: { Wx: 1.00, Wt: 0.68, Wp: 0.85, Wr: 0.25, Wxr: 0.25, Wn: 0.38, lam: 0.95, phix: 0.22, phin: 0.20 },
       wormRadialForce:     { Wx: 0.38, Wt: 0.28, Wp: 0.72, Wr: 1.00, Wxr: 0.42, Wn: 1.00, lam: 0.28, phix: 0.35, phin: 0.90 },
     };
     const wF = WORM_PRISM_FOCUS[pId] || { Wx: 0.72, Wt: 0.72, Wp: 0.55, Wr: 0.72, Wxr: 0.35, Wn: 1.00, lam: 0.45, phix: 0.45, phin: 0.75 };
@@ -3771,7 +3796,7 @@
     drawWVec(pO,  pPx,  COL.blue,    wF.Wx);
     drawWVec(pO,  pPt,  COL.violet,  wF.Wt);
     drawWVec(pO,  pPp,  COL.emerald, wF.Wp);
-    if (pId === 'pitchPlaneForce' || pId === 'normalForce') drawWVec(pPx, pPp, COL.violet, pId === 'pitchPlaneForce' ? 0.90 : 0.72, true);
+    if (pId === 'pitchPlaneForce' || pId === 'normalForce' || pId === 'wormTangentialForce' || pId === 'gearTangentialForce') drawWVec(pPx, pPp, COL.violet, (pId === 'pitchPlaneForce' || pId === 'wormTangentialForce') ? 0.92 : 0.72, true);
     drawWVec(pO,  pPxr, COL.blue,    wF.Wxr, pId !== 'axialPressureAngle');
     drawWVec(pO,  pPn,  (pId === 'normalForce' || pId === 'wormRadialForce') ? COL.violet : COL.orange,  wF.Wn);
 
@@ -3865,6 +3890,18 @@
       drawLabelPill(ctx3d, oWr.x, oWr.y,      'Wr \u00B7 Radial',             COL.orange,  oWr.align, COL.orangeTint,  sWrMid);
       drawLabelPill(ctx3d, oWx.x, oWx.y - 8,  'Wx',                           COL.blue,    oWx.align, COL.blueTint,    sPPx);
       drawLabelPill(ctx3d, oWt.x, oWt.y,      'Wt',                           COL.violet,  oWt.align, COL.violetTint,  sPPt);
+    } else if (pId === 'wormTangentialForce' || pId === 'gearTangentialForce') {
+      const isWormTan = pId === 'wormTangentialForce';
+      const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
+      const sWtLeg = { x: (sPPx.x + sPPp.x) * 0.5, y: (sPPx.y + sPPp.y) * 0.5 };
+      const oWx = pushWOut(sPPx, 22, 1, -0.4);
+      const oWt = pushWOut(sWtLeg, 24, 0.6, 0.8);
+      const oWp = pushWOut(sWpMid, 28, 0, -1);
+      const oLam = { x: sPO.x - 16, y: sPO.y - 24, align: 'right' };
+      drawLabelPill(ctx3d, oWt.x,  oWt.y,      isWormTan ? 'Wtw = Wag (Worm)' : 'Wtw = Wag', COL.violet,  oWt.align, COL.violetTint,  sWtLeg);
+      drawLabelPill(ctx3d, oWx.x,  oWx.y,      isWormTan ? 'Wtg = Waw' : 'Wtg = Waw (Gear)', COL.blue,    oWx.align, COL.blueTint,    sPPx);
+      drawLabelPill(ctx3d, oWp.x,  oWp.y - 12, 'Wp \u00B7 Pitch-Plane',                     COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
+      drawLabelPill(ctx3d, oLam.x, oLam.y,     `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`,  COL.emerald, oLam.align, COL.emeraldTint, pLamMid);
     } else if (pId === 'axialPressureAngle') {
       const sWrMid = { x: (sPPx.x + sPPxr.x) * 0.5, y: (sPPx.y + sPPxr.y) * 0.5 };
       const oWx = pushWOut(sPPx, 24, 1, -0.4);
@@ -4063,7 +4100,7 @@
     solids:     { gear: ASM_GEAR_SOLID, worm: ASM_WORM_SOLID, sliceWheel: SLICE_WHEEL_SOLID, sliceWorm: SLICE_WORM_SOLID },
   };
   const WORM_CORE_IDS = [
-    'velocityRatio',
+    'velocityRatio', 'pitchLineVelocity',
     'centerDistance',
     'wormPitchDia',
     'gearPitchDia',
