@@ -1218,6 +1218,8 @@ function selectPart(id, opts = {}) {
       canvasStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
+
+  if (typeof updateDimModeToggle === 'function') updateDimModeToggle();
 }
 // 3D Drag-to-Orbit Pointer Handlers (Touch & WebView Safe)
 let orbitPointerId = null;
@@ -1353,33 +1355,47 @@ if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => { if (typeof fitFormulaExpr === 'function') fitFormulaExpr(); });
 }
 
-
-function updateDimModeToggle(part) {
-  if (!dimModeToggle) return;
-  const gear = getActiveGear();
+function updateDimModeToggle(explicitPart) {
+  const el = document.getElementById('dimModeToggle');
+  if (!el) return;
+  const gear = typeof getActiveGear === 'function' ? getActiveGear() : null;
+  const part = explicitPart !== undefined ? explicitPart : (gear && typeof selectedId !== 'undefined' && selectedId ? gear.parts.find((p) => p.id === selectedId) : null);
   const show = Boolean(part && part.dualView);
-  dimModeToggle.classList.toggle('is-hidden', !show);
+  el.classList.toggle('is-hidden', !show);
   if (show) {
     const mode = isPart3D(gear, part) ? '3d' : '2d';
-    dimModeToggle.querySelectorAll('[data-dim-mode]').forEach((btn) => {
+    el.querySelectorAll('[data-dim-mode]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.dimMode === mode);
     });
-    if (dimModeToggle.parentElement && dimModeToggle.parentElement.classList) {
-      dimModeToggle.parentElement.classList.remove('is-hidden');
-    }
   }
 }
 
-if (dimModeToggle) {
-  dimModeToggle.querySelectorAll('[data-dim-mode]').forEach((btn) => {
+(function bindDimModeToggle() {
+  const el = document.getElementById('dimModeToggle');
+  if (!el) return;
+  el.querySelectorAll('[data-dim-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const m = btn.dataset.dimMode;
       if (m !== '2d' && m !== '3d') return;
       viewModeOverride = m;
-      const g = getActiveGear();
-      const activePart = g && selectedId ? g.parts.find((p) => p.id === selectedId) : null;
-      if (typeof syncPartViewport === 'function') syncPartViewport(activePart);
-      else updateDimModeToggle(activePart);
+      const gear = typeof getActiveGear === 'function' ? getActiveGear() : null;
+      const part = (gear && typeof selectedId !== 'undefined' && selectedId ? gear.parts.find((p) => p.id === selectedId) : null);
+      if (typeof syncPartViewport === 'function') syncPartViewport(part);
+      if (typeof canvas3d !== 'undefined' && typeof canvas2d !== 'undefined' && gear) {
+        const use3d = isPart3D(gear, part);
+        canvas3d.classList.toggle('is-hidden', !use3d);
+        canvas2d.classList.toggle('is-hidden', use3d);
+        const c3 = document.getElementById('controls3d');
+        if (c3) c3.classList.toggle('is-hidden', !use3d);
+        if (typeof gear.renderContextBar === 'function' && typeof contextBar !== 'undefined') {
+          const shown = gear.renderContextBar(part, contextBar, () => {});
+          contextBar.classList.toggle('is-hidden', !shown);
+          if (c3 && shown) c3.classList.add('is-hidden');
+        }
+        if (use3d && typeof gear.render3D === 'function') gear.render3D(part);
+        else if (!use3d && typeof gear.render2D === 'function') gear.render2D(part);
+      }
+      updateDimModeToggle(part);
     });
   });
-}
+})();

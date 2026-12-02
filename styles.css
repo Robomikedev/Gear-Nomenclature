@@ -1624,7 +1624,16 @@ html, body {
   }
 }
 
+
+.canvas-viewport {
+  position: relative;
+}
+
 .dim-mode-toggle {
-  flex-shrink: 0;
-  margin-right: 4px;
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 28;
+  background: var(--bg, #ffffff);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }

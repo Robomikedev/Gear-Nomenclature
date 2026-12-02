@@ -105,7 +105,7 @@
       cam: { x: 0, y: -158, z: 1.55 },
     },
     {
-      id: 'leadAngle', preset3d: 'threeQuarter', dualView: true, cat: 'wormGeom', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
+      id: 'leadAngle', preset3d: 'top', dualView: true, cat: 'wormGeom', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&lambda;', name: 'Lead Angle',
       takeaway: 'The inclination angle between a worm thread helix and a plane perpendicular to the worm shaft axis. On a standard 90&deg; worm gearset, &lambda; equals the mating worm gear helix angle &psi;<sub>g</sub>, and on the 3D force prism it forms the top pitch-plane right triangle.',
       terms: [
@@ -349,7 +349,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'helixAngle', preset3d: 'threeQuarter', dualView: true, cat: 'depths', mode: '3d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
+      id: 'helixAngle', preset3d: 'top', dualView: true, cat: 'depths', mode: '3d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: '&psi;<sub>w</sub>, &psi;<sub>g</sub>', name: 'Helix Angle',
       takeaway: 'The helix angle measured from the gear or worm shaft axis. For a standard 90&deg; shaft-angle worm gearset, the mating worm gear helix angle &psi;<sub>g</sub> equals the worm lead angle &lambda;, while the worm helix angle &psi;<sub>w</sub> is its complement.',
       terms: [
@@ -638,6 +638,61 @@
   }
 
   function renderWormContextBar(part, bar, refreshView) {
+    /* WORM_ANGLE_3D_CTX */
+    if (part && (part.id === 'leadAngle' || part.id === 'helixAngle')) {
+      const in3D = typeof viewModeOverride === 'undefined' || viewModeOverride !== '2d';
+      const activePr =
+        Math.abs(pitch3D - PRESETS_3D.top.pitch) < 0.15 ? 'top' :
+        Math.abs(pitch3D - PRESETS_3D.front.pitch) < 0.12 && Math.abs(yaw3D - PRESETS_3D.front.yaw) < 0.12 ? 'front' :
+        Math.abs(yaw3D - PRESETS_3D.side.yaw) < 0.12 ? 'side' : 'threeQuarter';
+      const viewBtnsHtml = in3D
+        ? `<div class="seg-group" role="group" aria-label="3D view preset">
+            <button type="button" class="seg-btn ${activePr === 'threeQuarter' ? 'active' : ''}" data-wang-preset="threeQuarter">3/4 View</button>
+            <button type="button" class="seg-btn ${activePr === 'front' ? 'active' : ''}" data-wang-preset="front">Front</button>
+            <button type="button" class="seg-btn ${activePr === 'side' ? 'active' : ''}" data-wang-preset="side">Side</button>
+            <button type="button" class="seg-btn ${activePr === 'top' ? 'active' : ''}" data-wang-preset="top">Top</button>
+          </div>`
+        : '';
+      contextBar.classList.remove('is-hidden');
+      contextBar.innerHTML = `
+        <div class="ctx-cluster">
+          ${viewBtnsHtml}
+          <div class="ctx-slider-panel">
+            <span class="ctx-label">&lambda; = &psi;<sub>g</sub> = <span id="wAngLamReadout">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
+            <input type="range" min="5" max="40" step="0.5" value="${wormLeadDeg}" class="flat-range" id="wAngLamSlider" style="width:92px" />
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn ${Math.abs(wormLeadDeg - 6) < 0.4 ? 'active' : ''}" data-wang-lam="6">6&deg;</button>
+            <button type="button" class="seg-btn ${Math.abs(wormLeadDeg - 18) < 0.4 ? 'active' : ''}" data-wang-lam="18">18&deg;</button>
+            <button type="button" class="seg-btn ${Math.abs(wormLeadDeg - 28) < 0.4 ? 'active' : ''}" data-wang-lam="28">28&deg;</button>
+          </div>
+        </div>
+      `;
+      const sl = document.getElementById('wAngLamSlider');
+      const rd = document.getElementById('wAngLamReadout');
+      const snaps = contextBar.querySelectorAll('[data-wang-lam]');
+      const setLam = (val) => {
+        wormLeadDeg = Math.max(5, Math.min(40, parseFloat(val)));
+        if (sl) sl.value = String(wormLeadDeg);
+        if (rd) rd.textContent = wormLeadDeg.toFixed(1);
+        snaps.forEach((b) => b.classList.toggle('active', Math.abs(parseFloat(b.dataset.wangLam) - wormLeadDeg) < 0.4));
+      };
+      if (sl) {
+        sl.addEventListener('input', (e) => setLam(e.target.value));
+        sl.addEventListener('change', (e) => setLam(e.target.value));
+      }
+      snaps.forEach((b) => b.addEventListener('click', () => setLam(b.dataset.wangLam)));
+      const pBtns = contextBar.querySelectorAll('[data-wang-preset]');
+      pBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const pr = b.dataset.wangPreset;
+          if (!PRESETS_3D[pr]) return;
+          yaw3D = PRESETS_3D[pr].yaw; pitch3D = PRESETS_3D[pr].pitch; if (typeof targetYaw3D !== "undefined") { targetYaw3D = yaw3D; targetPitch3D = pitch3D; }
+          pBtns.forEach((x) => x.classList.toggle('active', x.dataset.wangPreset === pr));
+        });
+      });
+      return true;
+    }
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     if (!part) return false;
 
@@ -2257,8 +2312,8 @@
           angleDeg: lamD,
           baseLabel: '\u03C0 Dw',
           riseLabel: 'Lead L',
-          anglePill: `\u03BB = ${lamD.toFixed(1)}\u00B0`,
-          compPill: `\u03C8w = ${(90 - lamD).toFixed(1)}\u00B0`,
+          anglePill: '\u03BB',
+          compPill: '\u03C8w',
           accent: '#0F766E',
         });
         return;
@@ -2276,7 +2331,7 @@
         const fm = wForceMap[part.id];
         T.drawTriSheet(c2, viewW, viewH, '2D WORM 3-RIGHT-TRIANGLE FORCE DECOMPOSITION', `\u03BB = ${lamD.toFixed(1)}\u00B0 \u00B7 \u03C6x = ${phiXD.toFixed(1)}\u00B0 \u00B7 \u03C6n = ${phiND.toFixed(1)}\u00B0`, [
           {
-            tag: '1. PITCH PLANE (\u03BB)', angleDeg: lamD, angleText: `\u03BB = ${lamD.toFixed(1)}\u00B0`,
+            tag: '1. PITCH PLANE (\u03BB)', angleDeg: lamD, angleText: '\u03BB',
             accent: '#0F766E', active: fm.c === 0 || part.id === 'normalForce', hi: fm.c === 0 ? fm.hi : '',
             adjLabel: 'Wx = Wtg', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
             oppLabel: 'Wt = Wtw', oppCol: '#6D28D9', oppBg: '#F5F3FF',
@@ -2284,7 +2339,7 @@
             fillActive: 'rgba(15, 118, 110, 0.14)',
           },
           {
-            tag: '2. AXIAL PLANE (\u03C6x)', angleDeg: phiXD, angleText: `\u03C6x = ${phiXD.toFixed(1)}\u00B0`,
+            tag: '2. AXIAL PLANE (\u03C6x)', angleDeg: phiXD, angleText: '\u03C6x',
             accent: '#1D4ED8', active: fm.c === 1, hi: fm.c === 1 ? fm.hi : '',
             adjLabel: 'Wx', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
             oppLabel: 'Wr', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -2292,7 +2347,7 @@
             fillActive: 'rgba(29, 78, 216, 0.13)',
           },
           {
-            tag: '3. NORMAL PLANE (\u03C6n)', angleDeg: phiND, angleText: `\u03C6n = ${phiND.toFixed(1)}\u00B0`,
+            tag: '3. NORMAL PLANE (\u03C6n)', angleDeg: phiND, angleText: '\u03C6n',
             accent: '#C2410C', active: fm.c === 2 || part.id === 'pitchPlaneForce', hi: fm.c === 2 ? fm.hi : '',
             adjLabel: 'Wp \u00B7 Pitch-Plane', adjCol: '#0F766E', adjBg: '#F0FDFA',
             oppLabel: 'Wr \u00B7 Radial', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -3782,60 +3837,167 @@
       const isHelix = part.id === 'helixAngle';
       const lamD = wormLeadDeg;
       const psiWD = 90 - lamD;
-      const pL = 92;
-      const uXNeg = { x: -1, y: 0, z: 0 }, uZPos = { x: 0, y: 0, z: 1 };
-      const uTh = { x: -Math.sin(pLamRad), y: 0, z: Math.cos(pLamRad) };
-      const uWp = { x: Math.cos(pLamRad), y: 0, z: Math.sin(pLamRad) };
+      const pL = 94;
+      const uXNeg = { x: -1, y: 0, z: 0 };
+      const uZPos = { x: 0, y: 0, z: 1 }, uZNeg = { x: 0, y: 0, z: -1 };
+      const uTh   = { x: -Math.sin(pLamRad), y: 0, z:  Math.cos(pLamRad) };
+      const uThOp = { x:  Math.sin(pLamRad), y: 0, z: -Math.cos(pLamRad) };
 
-      const pWormA = { x: pO.x - pL * 0.90, y: pO.y, z: pO.z };
-      const pWormB = { x: pO.x + pL * 0.90, y: pO.y, z: pO.z };
-      const pGearA = { x: pO.x, y: pO.y, z: pO.z + pL * 0.92 };
-      const pThEnd = { x: pO.x + uTh.x * pL, y: pO.y, z: pO.z + uTh.z * pL };
-      const pThBk  = { x: pO.x - uTh.x * pL * 0.42, y: pO.y, z: pO.z - uTh.z * pL * 0.42 };
-      const pWpEnd = { x: pO.x + uWp.x * pL * 0.76, y: pO.y, z: pO.z + uWp.z * pL * 0.76 };
+      const pWormL = { x: pO.x - pL * 0.96, y: pO.y, z: pO.z };
+      const pWormR = { x: pO.x + pL * 0.80, y: pO.y, z: pO.z };
+      const pGearD = { x: pO.x, y: pO.y, z: pO.z + pL * 0.96 };
+      const pGearU = { x: pO.x, y: pO.y, z: pO.z - pL * 0.96 };
+      const pThD   = { x: pO.x + uTh.x * pL,   y: pO.y, z: pO.z + uTh.z * pL };
+      const pThU   = { x: pO.x + uThOp.x * pL, y: pO.y, z: pO.z + uThOp.z * pL };
 
       const sO3 = projectOrtho(pO);
-      const sWA = projectOrtho(pWormA), sGA = projectOrtho(pGearA);
-      const sTh = projectOrtho(pThEnd), sWp = projectOrtho(pWpEnd);
-
       const drawAngVec = (a, b, col, lw, dashed = false) => { draw3DArrow(a, b, col, lw, dashed); };
 
-      drawAngVec(pO, pWormA, COL.blue, isHelix ? 2.6 : 1.9, true);
-      drawAngVec(pO, pWormB, COL.blue, 1.5, true);
-      drawAngVec(pO, pGearA, COL.violet, 2.5, true);
-      draw3DRightAngle(pO, uXNeg, uZPos, 11, COL.ink);
+      const drawReadoutStrip = (items) => {
+        ctx3d.save();
+        const fs = viewW < 460 ? 10 : 11;
+        ctx3d.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+        const sep = '   \u00B7   ';
+        const tw = ctx3d.measureText(items.map((it) => it.text).join(sep)).width;
+        const padX = 10, boxH = fs + 12, bx = 12, by = viewH - boxH - 10;
+        ctx3d.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx3d.strokeStyle = '#D4D4D8';
+        ctx3d.lineWidth = 1.1;
+        ctx3d.beginPath(); ctx3d.rect(bx, by, tw + padX * 2, boxH); ctx3d.fill(); ctx3d.stroke();
+        let curX = bx + padX;
+        const midY = by + boxH * 0.5 + 0.5;
+        ctx3d.textAlign = 'left'; ctx3d.textBaseline = 'middle';
+        items.forEach((it, idx) => {
+          ctx3d.fillStyle = it.col; ctx3d.fillText(it.text, curX, midY);
+          curX += ctx3d.measureText(it.text).width;
+          if (idx < items.length - 1) {
+            ctx3d.fillStyle = '#A1A1AA'; ctx3d.fillText(sep, curX, midY);
+            curX += ctx3d.measureText(sep).width;
+          }
+        });
+        ctx3d.restore();
+      };
 
-      drawAngVec(pThBk, pThEnd, COL.ink, 3.2, false);
-      drawAngVec(pO, pWpEnd, COL.emerald, 1.8, true);
-      draw3DRightAngle(pO, uTh, uWp, 9.5, COL.emerald);
+      const placed = [];
+      const placePill = (prefX, prefY, text, col, bg, anchorPt) => {
+        if (typeof showLabels !== 'undefined' && !showLabels) return;
+        ctx3d.save();
+        const fs = viewW < 460 ? 10.5 : 11.5;
+        ctx3d.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+        const pw = ctx3d.measureText(text).width + 14;
+        const ph = fs + 10;
+        const pad = 8, topSafe = 40, botSafe = viewH - 38;
+        const minX = pad + pw * 0.5, maxX = Math.max(minX, viewW - pad - pw * 0.5);
+        const minY = topSafe + ph * 0.5, maxY = Math.max(minY, botSafe - ph * 0.5);
+        const clampX = (x) => Math.max(minX, Math.min(maxX, x));
+        const clampY = (y) => Math.max(minY, Math.min(maxY, y));
+        const isFree = (x, y) => {
+          const x0 = x - pw * 0.5, y0 = y - ph * 0.5;
+          for (let i = 0; i < placed.length; i++) {
+            const b = placed[i];
+            if (x0 < b.x + b.w + 4 && x0 + pw + 4 > b.x && y0 < b.y + b.h + 4 && y0 + ph + 4 > b.y) return false;
+          }
+          return true;
+        };
+        const bx = clampX(prefX), by = clampY(prefY);
+        let cx = bx, cy = by;
+        if (!isFree(bx, by)) {
+          const stepY = ph + 5, stepX = Math.max(24, pw * 0.45);
+          let best = null, bestD2 = Infinity;
+          for (let ix = -4; ix <= 4; ix++) {
+            for (let iy = -10; iy <= 10; iy++) {
+              if (ix === 0 && iy === 0) continue;
+              const tx = clampX(bx + ix * stepX), ty = clampY(by + iy * stepY);
+              if (!isFree(tx, ty)) continue;
+              const d2 = (tx - prefX) * (tx - prefX) * 1.2 + (ty - prefY) * (ty - prefY);
+              if (d2 < bestD2) { bestD2 = d2; best = { x: tx, y: ty }; }
+            }
+          }
+          if (!best) {
+            for (let ty = minY; ty <= maxY; ty += ph + 4) {
+              for (let tx = minX; tx <= maxX; tx += 22) {
+                if (!isFree(tx, ty)) continue;
+                const d2 = (tx - prefX) * (tx - prefX) + (ty - prefY) * (ty - prefY);
+                if (d2 < bestD2) { bestD2 = d2; best = { x: tx, y: ty }; }
+              }
+            }
+          }
+          if (best) { cx = best.x; cy = best.y; }
+        }
+        placed.push({ x: cx - pw * 0.5, y: cy - ph * 0.5, w: pw, h: ph, text });
+        ctx3d.restore();
+        drawLabelPill(ctx3d, cx, cy, text, col, 'center', bg, anchorPt);
+      };
 
-      const sLamArc = draw3DAngleSector(pO, uZPos, uTh, 46, COL.emerald, 'rgba(15, 118, 110, 0.26)');
-      const sPsiArc = draw3DAngleSector(pO, uXNeg, uTh, 34, COL.blue, isHelix ? 'rgba(29, 78, 216, 0.24)' : 'rgba(29, 78, 216, 0.11)');
-
-      drawDot(ctx3d, sO3.x, sO3.y, COL.ink, 5.0);
-
-      const pushAOut = (pt, dist, fx = 0, fy = -1) => {
+      const pushRad = (pt, dist, fx, fy) => {
         const dx = pt.x - sO3.x, dy = pt.y - sO3.y;
         const m = Math.hypot(dx, dy);
         const ux = m > 4 ? dx / m : fx;
         const uy = m > 4 ? dy / m : fy;
-        return { x: pt.x + ux * (dist + 34), y: pt.y + uy * (dist + 12) };
+        return { x: pt.x + ux * (dist + 32), y: pt.y + uy * (dist + 16) };
       };
 
-      const oLam = pushAOut(sLamArc, 22, 0.4, 1);
-      const oPsi = pushAOut(sPsiArc, 22, -0.8, -0.5);
-      const oTh  = pushAOut(sTh, 18, -0.2, 1);
-      drawLabelPill(ctx3d, oLam.x, oLam.y, `\u03BB = \u03C8g = ${lamD.toFixed(1)}\u00B0`, COL.emerald, 'center', COL.emeraldTint, sLamArc);
-      drawLabelPill(ctx3d, oPsi.x, oPsi.y, `\u03C8w = ${psiWD.toFixed(1)}\u00B0`, COL.blue, 'center', COL.blueTint, sPsiArc);
-      drawLabelPill(ctx3d, oTh.x,  oTh.y,  'Thread / Tooth Tangent', COL.ink, 'center', '#FFFFFF', sTh);
-      if (viewW >= 460) {
-        const oGA = pushAOut(sGA, 18, 0.8, 0.4);
-        const oWA = pushAOut(sWA, 18, -0.9, 0.2);
-        const oWp = pushAOut(sWp, 18, 0.9, -0.4);
-        drawLabelPill(ctx3d, oGA.x, oGA.y, 'Gear Axis (90\u00B0)', COL.violet, 'center', COL.violetTint, sGA);
-        drawLabelPill(ctx3d, oWA.x, oWA.y, 'Worm Axis', COL.blue, 'center', COL.blueTint, sWA);
-        drawLabelPill(ctx3d, oWp.x, oWp.y, 'Wp \u22A5 Thread', COL.emerald, 'center', COL.emeraldTint, sWp);
+      if (!isHelix) {
+        ctx3d.save(); ctx3d.globalAlpha = 0.42;
+        drawAngVec(pO, pWormL, '#71717A', 1.4, true);
+        drawAngVec(pO, pWormR, '#71717A', 1.2, true);
+        draw3DRightAngle(pO, uXNeg, uZNeg, 11, '#71717A');
+        ctx3d.restore();
+
+        drawAngVec(pO, pGearD, COL.emerald, 2.6, false);
+        drawAngVec(pO, pGearU, COL.emerald, 1.4, true);
+        drawAngVec(pThU, pThD, COL.ink, 3.4, false);
+
+        const sLamArc = draw3DAngleSector(pO, uZPos, uTh, 64, COL.emerald, 'rgba(15, 118, 110, 0.28)');
+        drawDot(ctx3d, sO3.x, sO3.y, COL.ink, 5.0);
+
+        const sTr = projectOrtho(pGearD), sTh = projectOrtho(pThU), sWA = projectOrtho(pWormL);
+        const oLam = pushRad(sLamArc, 26, -0.3, 1);
+        const oTh  = pushRad(sTh, 16, 0.6, -0.8);
+        placePill(oLam.x, oLam.y, '\u03BB', COL.emerald, COL.emeraldTint, sLamArc);
+        placePill(oTh.x,  oTh.y,  'Thread', COL.ink, '#FFFFFF', sTh);
+        if (viewW >= 440) {
+          const oTr = pushRad(sTr, 18, 0.3, 1), oWA = pushRad(sWA, 16, -1, 0);
+          placePill(oTr.x, oTr.y, 'Transverse Plane', COL.emerald, COL.emeraldTint, sTr);
+          placePill(oWA.x, oWA.y, 'Worm Axis', '#52525B', '#FFFFFF', sWA);
+        }
+        drawReadoutStrip([
+          { text: `\u03BB = ${lamD.toFixed(1)}\u00B0`, col: COL.emerald },
+          { text: `\u03C8g = \u03BB = ${lamD.toFixed(1)}\u00B0`, col: COL.orange },
+        ]);
+      } else {
+        draw3DRightAngle(pO, uXNeg, uZNeg, 13, COL.ink);
+        drawAngVec(pO, pWormL, COL.blue, 2.8, false);
+        drawAngVec(pO, pWormR, COL.blue, 1.2, true);
+        drawAngVec(pO, pGearU, COL.orange, 2.8, false);
+        drawAngVec(pO, pGearD, COL.orange, 1.2, true);
+        drawAngVec(pThU, pThD, COL.ink, 3.4, false);
+
+        const sPsiW = draw3DAngleSector(pO, uXNeg, uTh,   48, COL.blue,   'rgba(29, 78, 216, 0.24)');
+        const sPsiG = draw3DAngleSector(pO, uZNeg, uThOp, 60, COL.orange, 'rgba(194, 65, 12, 0.26)');
+        drawDot(ctx3d, sO3.x, sO3.y, COL.ink, 5.0);
+
+        const sWA = projectOrtho(pWormL), sGA = projectOrtho(pGearU), sTh = projectOrtho(pThD);
+        const oPsiW = pushRad(sPsiW, 24, -0.8, 0.6);
+        const oPsiG = pushRad(sPsiG, 24, 0.5, -0.8);
+        const oTh   = pushRad(sTh, 16, -0.3, 1);
+
+        placePill(oPsiW.x, oPsiW.y, '\u03C8w', COL.blue, COL.blueTint, sPsiW);
+        placePill(oPsiG.x, oPsiG.y, '\u03C8g', COL.orange, COL.orangeTint, sPsiG);
+        placePill(oTh.x,   oTh.y,   'Thread', COL.ink, '#FFFFFF', sTh);
+        if (viewW >= 440) {
+          const oWA = pushRad(sWA, 18, -1, 0), oGA = pushRad(sGA, 18, 0, -1);
+          placePill(oWA.x, oWA.y, 'Worm Axis', COL.blue, COL.blueTint, sWA);
+          placePill(oGA.x, oGA.y, 'Gear Axis', COL.orange, COL.orangeTint, sGA);
+        }
+        drawReadoutStrip([
+          { text: `\u03C8w = ${psiWD.toFixed(1)}\u00B0`, col: COL.blue },
+          { text: `\u03C8g = \u03BB = ${lamD.toFixed(1)}\u00B0`, col: COL.orange },
+          { text: '\u03A3 = 90\u00B0', col: '#52525B' },
+        ]);
       }
+
+      if (typeof window !== 'undefined') window._wormAnglePills = placed;
       return;
     }
     const sPO = projectOrtho(pO), sPPx = projectOrtho(pPx), sPPt = projectOrtho(pPt), sPPp = projectOrtho(pPp);
@@ -3963,92 +4125,145 @@
       const m = Math.hypot(dx, dy);
       const ux = m > 4 ? dx / m : fallX;
       const uy = m > 4 ? dy / m : fallY;
-      return {
-        x: pt.x + ux * (dist + 38),
-        y: pt.y + uy * (dist + 12),
-        align: 'center',
+      return { x: pt.x + ux * (dist + 38), y: pt.y + uy * (dist + 12), align: 'center' };
+    };
+
+    const placedPrism = [];
+    const placePrismPill = (prefX, prefY, text, col, bg, align, anchorPt) => {
+      if (typeof showLabels !== 'undefined' && !showLabels) return;
+      ctx3d.save();
+      const fs = viewW < 460 ? 10.5 : 11.5;
+      ctx3d.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+      const pw = ctx3d.measureText(text).width + 14;
+      const ph = fs + 10;
+      const pad = 8, topSafe = 40, botSafe = viewH - 38;
+      const minX = pad + pw * 0.5, maxX = Math.max(minX, viewW - pad - pw * 0.5);
+      const minY = topSafe + ph * 0.5, maxY = Math.max(minY, botSafe - ph * 0.5);
+      const clampX = (x) => Math.max(minX, Math.min(maxX, x));
+      const clampY = (y) => Math.max(minY, Math.min(maxY, y));
+      const isFree = (x, y) => {
+        const x0 = x - pw * 0.5, y0 = y - ph * 0.5;
+        for (let i = 0; i < placedPrism.length; i++) {
+          const b = placedPrism[i];
+          if (x0 < b.x + b.w + 4 && x0 + pw + 4 > b.x && y0 < b.y + b.h + 4 && y0 + ph + 4 > b.y) return false;
+        }
+        return true;
       };
+
+      const targetX = align === 'left' ? prefX + pw * 0.5 : align === 'right' ? prefX - pw * 0.5 : prefX;
+      const bx = clampX(targetX), by = clampY(prefY);
+      let cx = bx, cy = by;
+      if (!isFree(bx, by)) {
+        const stepY = ph + 5, stepX = Math.max(24, pw * 0.45);
+        let best = null, bestD2 = Infinity;
+        for (let ix = -4; ix <= 4; ix++) {
+          for (let iy = -10; iy <= 10; iy++) {
+            if (ix === 0 && iy === 0) continue;
+            const tx = clampX(bx + ix * stepX), ty = clampY(by + iy * stepY);
+            if (!isFree(tx, ty)) continue;
+            const d2 = (tx - targetX) * (tx - targetX) * 1.2 + (ty - prefY) * (ty - prefY);
+            if (d2 < bestD2) { bestD2 = d2; best = { x: tx, y: ty }; }
+          }
+        }
+        if (!best) {
+          for (let ty = minY; ty <= maxY; ty += ph + 4) {
+            for (let tx = minX; tx <= maxX; tx += 22) {
+              if (!isFree(tx, ty)) continue;
+              const d2 = (tx - targetX) * (tx - targetX) + (ty - prefY) * (ty - prefY);
+              if (d2 < bestD2) { bestD2 = d2; best = { x: tx, y: ty }; }
+            }
+          }
+        }
+        if (best) { cx = best.x; cy = best.y; }
+      }
+      placedPrism.push({ x: cx - pw * 0.5, y: cy - ph * 0.5, w: pw, h: ph, text });
+      ctx3d.restore();
+      drawLabelPill(ctx3d, cx, cy, text, col, 'center', bg, anchorPt);
     };
 
     if (pId === 'pitchPlaneForce') {
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
       const sWtLeg = { x: (sPPx.x + sPPp.x) * 0.5, y: (sPPx.y + sPPp.y) * 0.5 };
-      const oWp = pushWOut(sWpMid, 30, 0, -1);
-      const oWx = pushWOut(sPPx, 22, 1, -0.4);
-      const oWt = pushWOut(sWtLeg, 22, 0.6, 0.8);
-      const oWn = pushWOut(sPPn, 18, 0.7, 0.7);
-      const oLam = { x: sPO.x - 16, y: sPO.y - 24, align: 'right' };
-      drawLabelPill(ctx3d, oWp.x,  oWp.y - 14, 'Wp \u00B7 Pitch-Plane Resultant', COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
-      drawLabelPill(ctx3d, oWx.x,  oWx.y,      'Wx \u00B7 Adjacent',               COL.blue,    oWx.align, COL.blueTint,    sPPx);
-      drawLabelPill(ctx3d, oWt.x,  oWt.y,      'Wt \u00B7 Opposite',               COL.violet,  oWt.align, COL.violetTint,  sWtLeg);
-      drawLabelPill(ctx3d, oWn.x,  oWn.y,      'Wn \u00B7 Normal',                 COL.orange,  oWn.align, COL.orangeTint,  sPPn);
-      drawLabelPill(ctx3d, oLam.x, oLam.y,     `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, oLam.align, COL.emeraldTint, pLamMid);
+      const oWp = pushWOut(sWpMid, 28, 0, -1), oWx = pushWOut(sPPx, 22, 1, -0.4), oWt = pushWOut(sWtLeg, 22, 0.6, 0.8), oWn = pushWOut(sPPn, 18, 0.7, 0.7);
+      placePrismPill(oWp.x, oWp.y - 12, 'Wp \u00B7 Pitch-Plane', COL.emerald, COL.emeraldTint, 'center', sWpMid);
+      placePrismPill(oWx.x, oWx.y,      'Wx \u00B7 Adjacent',    COL.blue,    COL.blueTint,    'center', sPPx);
+      placePrismPill(oWt.x, oWt.y,      'Wt \u00B7 Opposite',    COL.violet,  COL.violetTint,  'center', sWtLeg);
+      placePrismPill(oWn.x, oWn.y,      'Wn \u00B7 Normal',      COL.orange,  COL.orangeTint,  'center', sPPn);
+      placePrismPill(sPO.x - 16, sPO.y - 24, '\u03BB',           COL.emerald, COL.emeraldTint, 'right',  pLamMid);
     } else if (pId === 'normalPressureAngle') {
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
-      const oWp = pushWOut(sWpMid, 24, 0, -1);
-      const oWr = { x: sWrMid.x + 24, y: sWrMid.y, align: 'left' };
-      const oWn = pushWOut(sPPn, 18, 0.7, 0.7);
-      const oPhin = { x: sPO.x - 16, y: sPO.y + 34, align: 'right' };
-      drawLabelPill(ctx3d, oWp.x,   oWp.y - 10, 'Wp \u00B7 Adjacent', COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
-      drawLabelPill(ctx3d, oWr.x,   oWr.y,      'Wr \u00B7 Opposite', COL.orange,  oWr.align, COL.orangeTint,  sWrMid);
-      drawLabelPill(ctx3d, oWn.x,   oWn.y + 8,  'Wn \u00B7 Normal',   COL.violet,  oWn.align, COL.violetTint,  sPPn);
-      drawLabelPill(ctx3d, oPhin.x, oPhin.y,    `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, COL.orange, oPhin.align, COL.orangeTint, pPhinMid);
-      if (viewW >= 460) {
-        const oLam = { x: sPPx.x + 12, y: sPPx.y - 26, align: 'left' };
-        drawLabelPill(ctx3d, oLam.x, oLam.y, `\u03BB = ${wormLeadDeg.toFixed(0)}\u00B0 \u00B7 \u03C6x = ${wormAxialPhiDeg.toFixed(0)}\u00B0`, COL.blue, oLam.align, COL.blueTint, pLamMid);
-      }
+      const oWp = pushWOut(sWpMid, 24, 0, -1), oWn = pushWOut(sPPn, 18, 0.7, 0.7);
+      placePrismPill(oWp.x, oWp.y - 10, 'Wp \u00B7 Adjacent', COL.emerald, COL.emeraldTint, 'center', sWpMid);
+      placePrismPill(sWrMid.x + 24, sWrMid.y, 'Wr \u00B7 Opposite', COL.orange, COL.orangeTint, 'left', sWrMid);
+      placePrismPill(oWn.x, oWn.y + 8,  'Wn \u00B7 Normal',   COL.violet,  COL.violetTint,  'center', sPPn);
+      placePrismPill(sPO.x - 16, sPO.y + 34, '\u03C6n',       COL.orange,  COL.orangeTint,  'right',  pPhinMid);
     } else if (pId === 'wormRadialForce') {
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
-      const oWr = { x: sWrMid.x + 26, y: sWrMid.y, align: 'left' };
-      const oWp = pushWOut(sWpMid, 26, 0, -1);
-      const oWn = pushWOut(sPPn, 20, 0.7, 0.7);
-      const oPhin = { x: sPO.x - 16, y: sPO.y + 32, align: 'right' };
-      drawLabelPill(ctx3d, oWr.x,   oWr.y,      'Wr \u00B7 Radial Force', COL.orange,  oWr.align,   COL.orangeTint,  sWrMid);
-      drawLabelPill(ctx3d, oWp.x,   oWp.y - 12, 'Wp \u00B7 Pitch-Plane',  COL.emerald, oWp.align,   COL.emeraldTint, sWpMid);
-      drawLabelPill(ctx3d, oWn.x,   oWn.y + 8,  'Wn \u00B7 Normal Force', COL.violet,  oWn.align,   COL.violetTint,  sPPn);
-      drawLabelPill(ctx3d, oPhin.x, oPhin.y,    `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, COL.orange, oPhin.align, COL.orangeTint, pPhinMid);
+      const oWp = pushWOut(sWpMid, 26, 0, -1), oWn = pushWOut(sPPn, 20, 0.7, 0.7);
+      placePrismPill(sWrMid.x + 26, sWrMid.y, 'Wr \u00B7 Radial',      COL.orange,  COL.orangeTint,  'left',   sWrMid);
+      placePrismPill(oWp.x, oWp.y - 12,       'Wp \u00B7 Pitch-Plane', COL.emerald, COL.emeraldTint, 'center', sWpMid);
+      placePrismPill(oWn.x, oWn.y + 8,        'Wn \u00B7 Normal',      COL.violet,  COL.violetTint,  'center', sPPn);
+      placePrismPill(sPO.x - 16, sPO.y + 32,  '\u03C6n',               COL.orange,  COL.orangeTint,  'right',  pPhinMid);
     } else if (pId === 'normalForce') {
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
-      const oWn = pushWOut(sPPn, 22, 0.7, 0.7);
-      const oWp = pushWOut(sWpMid, 28, 0, -1);
-      const oWr = { x: sWrMid.x + 26, y: sWrMid.y, align: 'left' };
-      const oWx = pushWOut(sPPx, 22, 1, -0.5);
-      const oWt = pushWOut(sPPt, 22, -0.7, 0.5);
-      drawLabelPill(ctx3d, oWn.x, oWn.y + 8,  'Wn \u00B7 Total Normal Force', COL.violet,  oWn.align, COL.violetTint,  sPPn);
-      drawLabelPill(ctx3d, oWp.x, oWp.y - 12, 'Wp \u00B7 Pitch-Plane',        COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
-      drawLabelPill(ctx3d, oWr.x, oWr.y,      'Wr \u00B7 Radial',             COL.orange,  oWr.align, COL.orangeTint,  sWrMid);
-      drawLabelPill(ctx3d, oWx.x, oWx.y - 8,  'Wx',                           COL.blue,    oWx.align, COL.blueTint,    sPPx);
-      drawLabelPill(ctx3d, oWt.x, oWt.y,      'Wt',                           COL.violet,  oWt.align, COL.violetTint,  sPPt);
+      const oWn = pushWOut(sPPn, 22, 0.7, 0.7), oWp = pushWOut(sWpMid, 28, 0, -1), oWx = pushWOut(sPPx, 22, 1, -0.5), oWt = pushWOut(sPPt, 22, -0.7, 0.5);
+      placePrismPill(oWn.x, oWn.y + 8,        'Wn \u00B7 Normal',      COL.violet,  COL.violetTint,  'center', sPPn);
+      placePrismPill(oWp.x, oWp.y - 12,       'Wp \u00B7 Pitch-Plane', COL.emerald, COL.emeraldTint, 'center', sWpMid);
+      placePrismPill(sWrMid.x + 26, sWrMid.y, 'Wr \u00B7 Radial',      COL.orange,  COL.orangeTint,  'left',   sWrMid);
+      placePrismPill(oWx.x, oWx.y - 8,        'Wx',                    COL.blue,    COL.blueTint,    'center', sPPx);
+      placePrismPill(oWt.x, oWt.y,            'Wt',                    COL.violet,  COL.violetTint,  'center', sPPt);
     } else if (pId === 'wormTangentialForce' || pId === 'gearTangentialForce') {
-      const isWormTan = pId === 'wormTangentialForce';
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
       const sWtLeg = { x: (sPPx.x + sPPp.x) * 0.5, y: (sPPx.y + sPPp.y) * 0.5 };
-      const oWx = pushWOut(sPPx, 22, 1, -0.4);
-      const oWt = pushWOut(sWtLeg, 24, 0.6, 0.8);
-      const oWp = pushWOut(sWpMid, 28, 0, -1);
-      const oLam = { x: sPO.x - 16, y: sPO.y - 24, align: 'right' };
-      drawLabelPill(ctx3d, oWt.x,  oWt.y,      isWormTan ? 'Wtw = Wag (Worm)' : 'Wtw = Wag', COL.violet,  oWt.align, COL.violetTint,  sWtLeg);
-      drawLabelPill(ctx3d, oWx.x,  oWx.y,      isWormTan ? 'Wtg = Waw' : 'Wtg = Waw (Gear)', COL.blue,    oWx.align, COL.blueTint,    sPPx);
-      drawLabelPill(ctx3d, oWp.x,  oWp.y - 12, 'Wp \u00B7 Pitch-Plane',                     COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
-      drawLabelPill(ctx3d, oLam.x, oLam.y,     `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`,  COL.emerald, oLam.align, COL.emeraldTint, pLamMid);
+      const oWx = pushWOut(sPPx, 22, 1, -0.4), oWt = pushWOut(sWtLeg, 24, 0.6, 0.8), oWp = pushWOut(sWpMid, 28, 0, -1);
+      placePrismPill(oWt.x, oWt.y,      'Wtw = Wag',             COL.violet,  COL.violetTint,  'center', sWtLeg);
+      placePrismPill(oWx.x, oWx.y,      'Wtg = Waw',             COL.blue,    COL.blueTint,    'center', sPPx);
+      placePrismPill(oWp.x, oWp.y - 12, 'Wp \u00B7 Pitch-Plane', COL.emerald, COL.emeraldTint, 'center', sWpMid);
+      placePrismPill(sPO.x - 16, sPO.y - 24, '\u03BB',           COL.emerald, COL.emeraldTint, 'right',  pLamMid);
     } else if (pId === 'axialPressureAngle') {
       const sWrMid = { x: (sPPx.x + sPPxr.x) * 0.5, y: (sPPx.y + sPPxr.y) * 0.5 };
       const oWx = pushWOut(sPPx, 24, 1, -0.4);
-      const oWr = { x: sWrMid.x + 24, y: sWrMid.y, align: 'left' };
-      const oPhiX = { x: sPO.x - 16, y: sPO.y + 30, align: 'right' };
-      drawLabelPill(ctx3d, oWx.x,   oWx.y - 8, 'Wx \u00B7 Adjacent', COL.blue,   oWx.align,   COL.blueTint,   sPPx);
-      drawLabelPill(ctx3d, oWr.x,   oWr.y,     'Wr \u00B7 Opposite', COL.orange, oWr.align,   COL.orangeTint, sWrMid);
-      drawLabelPill(ctx3d, oPhiX.x, oPhiX.y,   `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, COL.blue, oPhiX.align, COL.blueTint, pPhixMid);
+      placePrismPill(oWx.x, oWx.y - 8,        'Wx \u00B7 Adjacent', COL.blue,   COL.blueTint,   'center', sPPx);
+      placePrismPill(sWrMid.x + 24, sWrMid.y, 'Wr \u00B7 Opposite', COL.orange, COL.orangeTint, 'left',   sWrMid);
+      placePrismPill(sPO.x - 16, sPO.y + 30,  '\u03C6x',            COL.blue,   COL.blueTint,   'right',  pPhixMid);
     } else {
       const oWx = pushWOut(sPPx, 22), oWt = pushWOut(sPPt, 22), oWr = pushWOut(sPPr, 22), oWn = pushWOut(sPPn, 22);
-      drawLabelPill(ctx3d, oWx.x, oWx.y, 'Wtg = Waw', COL.blue,   oWx.align, COL.blueTint,   sPPx);
-      drawLabelPill(ctx3d, oWt.x, oWt.y, 'Wtw = Wag', COL.violet, oWt.align, COL.violetTint, sPPt);
-      drawLabelPill(ctx3d, oWr.x, oWr.y, 'Wr \u00B7 Radial', COL.orange, oWr.align, COL.orangeTint, sPPr);
-      drawLabelPill(ctx3d, oWn.x, oWn.y, 'Wn \u00B7 Normal', COL.ink, oWn.align, '#FFFFFF', sPPn);
+      placePrismPill(oWx.x, oWx.y, 'Wtg = Waw',       COL.blue,   COL.blueTint,   'center', sPPx);
+      placePrismPill(oWt.x, oWt.y, 'Wtw = Wag',       COL.violet, COL.violetTint, 'center', sPPt);
+      placePrismPill(oWr.x, oWr.y, 'Wr \u00B7 Radial', COL.orange, COL.orangeTint, 'center', sPPr);
+      placePrismPill(oWn.x, oWn.y, 'Wn \u00B7 Normal', COL.ink,    '#FFFFFF',      'center', sPPn);
     }
+
+    ctx3d.save();
+    const rFs = viewW < 460 ? 10 : 11;
+    ctx3d.font = `600 ${rFs}px "JetBrains Mono", ui-monospace, monospace`;
+    const rParts = [
+      { text: `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, col: COL.blue },
+      { text: `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, col: COL.emerald },
+      { text: `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, col: COL.orange },
+    ];
+    const rSep = '   \u00B7   ';
+    const rTw = ctx3d.measureText(rParts.map((r) => r.text).join(rSep)).width;
+    const rPadX = 10, rBoxH = rFs + 12, rBx = 12, rBy = viewH - rBoxH - 10;
+    ctx3d.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx3d.strokeStyle = '#D4D4D8';
+    ctx3d.lineWidth = 1.1;
+    ctx3d.beginPath(); ctx3d.rect(rBx, rBy, rTw + rPadX * 2, rBoxH); ctx3d.fill(); ctx3d.stroke();
+    let rX = rBx + rPadX;
+    ctx3d.textAlign = 'left'; ctx3d.textBaseline = 'middle';
+    rParts.forEach((r, idx) => {
+      ctx3d.fillStyle = r.col; ctx3d.fillText(r.text, rX, rBy + rBoxH * 0.5 + 0.5);
+      rX += ctx3d.measureText(r.text).width;
+      if (idx < rParts.length - 1) {
+        ctx3d.fillStyle = '#A1A1AA'; ctx3d.fillText(rSep, rX, rBy + rBoxH * 0.5 + 0.5);
+        rX += ctx3d.measureText(rSep).width;
+      }
+    });
+    ctx3d.restore();
+    if (typeof window !== 'undefined') window._wormAnglePills = placedPrism;
     return;
   }
 
