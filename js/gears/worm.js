@@ -472,7 +472,7 @@
         { sym: 'W<sub>x</sub>', def: 'Worm axial force matching gear tangential load', ref: 'gearTangentialForce' },
         { sym: 'W<sub>t</sub>', def: 'Worm tangential force matching gear axial thrust', ref: 'wormTangentialForce' },
         { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
-        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to thread flank' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to thread flank', ref: 'normalForce' },
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
@@ -486,8 +486,26 @@
       sym: 'W<sub>r</sub>', name: 'Radial Separating Force',
       takeaway: 'The separating force pushing straight outward along the center line trying to push both shafts apart. It has the exact same magnitude on both the worm and the worm gear.',
       terms: [
-        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (equal on worm and gear)' }, { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank' }, { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' } ],
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (equal on worm and gear)' }, { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank', ref: 'normalForce' }, { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' } ],
       formula: `${mv('W<sub>rw</sub>')}${mop('=')}${mv('W<sub>rg</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,
+      preset3d: 'threeQuarter',
+    },
+    {
+      id: 'normalForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
+      sym: 'W<sub>n</sub>', name: 'Total Normal Force',
+      takeaway: 'The resultant 3D contact load acting straight perpendicular to the slanted worm thread flank at the mesh point. It forms the full space diagonal of the orthogonal force prism built from worm axial load W<sub>x</sub>, worm tangential load W<sub>t</sub>, and radial load W<sub>r</sub>.',
+      terms: [
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to thread flank' },
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant perpendicular to worm thread', ref: 'pitchPlaneForce' },
+        { sym: 'W<sub>x</sub>', def: 'Worm axial force matching gear tangential load', ref: 'gearTangentialForce' },
+        { sym: 'W<sub>t</sub>', def: 'Worm tangential force matching gear axial thrust', ref: 'wormTangentialForce' },
+        { sym: 'W<sub>r</sub>', def: 'Radial separating force', ref: 'wormRadialForce' },
+        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>x</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}${mop('=')}${msqrt(`${mv('W<sub>p</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}` },
+        { tag: 'Normal Plane (&phi;<sub>n</sub>)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>p</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}` },
+      ]),
       preset3d: 'threeQuarter',
     },
   ];
@@ -602,7 +620,7 @@
       return true;
     }
 
-    if ((part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce') || part.id === 'axialPressureAngle') {
+    if ((part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce') || part.id === 'axialPressureAngle') {
       bar.classList.remove('is-hidden');
       const phiNNow = (Math.atan(Math.tan((wormAxialPhiDeg * Math.PI) / 180) * Math.cos((wormLeadDeg * Math.PI) / 180)) * 180) / Math.PI;
       bar.innerHTML = `
@@ -3376,7 +3394,7 @@
   function renderWorm3D(part) {
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
-    const isNpaPrism = (part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce') || part.id === 'axialPressureAngle';
+    const isNpaPrism = (part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce') || part.id === 'axialPressureAngle';
     wormOrthoDiv = isNpaPrism ? (viewW < 460 ? 226 : 206) : 292;
     wormOrthoOffY = isNpaPrism ? 18 : 8;
     const solids = isSlicedThroat
@@ -3630,6 +3648,7 @@
 
     const pId = part ? part.id : '';
     const WORM_PRISM_FOCUS = {
+      normalForce:         { Wx: 0.78, Wt: 0.78, Wp: 0.80, Wr: 0.90, Wxr: 0.20, Wn: 1.00, lam: 0.45, phix: 0.20, phin: 0.90 },
       pitchPlaneForce:     { Wx: 0.90, Wt: 0.90, Wp: 1.00, Wr: 0.42, Wxr: 0.20, Wn: 0.65, lam: 1.00, phix: 0.20, phin: 0.65 },
       normalPressureAngle: { Wx: 0.42, Wt: 0.25, Wp: 1.00, Wr: 1.00, Wxr: 0.35, Wn: 1.00, lam: 0.45, phix: 0.42, phin: 1.00 },
       axialPressureAngle:  { Wx: 1.00, Wt: 0.22, Wp: 0.28, Wr: 1.00, Wxr: 1.00, Wn: 0.28, lam: 0.22, phix: 1.00, phin: 0.22 },
@@ -3713,13 +3732,26 @@
     drawWVec(pO,  pPx,  COL.blue,    wF.Wx);
     drawWVec(pO,  pPt,  COL.violet,  wF.Wt);
     drawWVec(pO,  pPp,  COL.emerald, wF.Wp);
-    if (pId === 'pitchPlaneForce') drawWVec(pPx, pPp, COL.violet, 0.90, true);
+    if (pId === 'pitchPlaneForce' || pId === 'normalForce') drawWVec(pPx, pPp, COL.violet, pId === 'pitchPlaneForce' ? 0.90 : 0.72, true);
     drawWVec(pO,  pPxr, COL.blue,    wF.Wxr, pId !== 'axialPressureAngle');
-    drawWVec(pO,  pPn,  COL.orange,  wF.Wn);
+    drawWVec(pO,  pPn,  pId === 'normalForce' ? COL.violet : COL.orange,  wF.Wn);
 
-    if (pId === 'normalPressureAngle' || pId === 'wormRadialForce') {
+    if (pId === 'normalPressureAngle' || pId === 'wormRadialForce' || pId === 'normalForce') {
       drawWVec(pPp, pPn, COL.orange, 1.00, false);
       drawWVec(pO,  pPr, COL.orange, 0.26, true);
+    } else if (pId === 'normalForce') {
+      const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
+      const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
+      const oWn = pushWOut(sPPn, 22, 0.7, 0.7);
+      const oWp = pushWOut(sWpMid, 30, 0, -1);
+      const oWr = { x: sWrMid.x + 26, y: sWrMid.y, align: 'left' };
+      const oWx = pushWOut(sPPx, 22, 1, -0.5);
+      const oPhin = { x: sPO.x - 16, y: sPO.y + 32, align: 'right' };
+      drawLabelPill(ctx3d, oWn.x,   oWn.y + 8,  'Wn \u00B7 Total Normal Force', COL.violet,  oWn.align,   COL.violetTint,  sPPn);
+      drawLabelPill(ctx3d, oWp.x,   oWp.y - 12, 'Wp \u00B7 Pitch-Plane',        COL.emerald, oWp.align,   COL.emeraldTint, sWpMid);
+      drawLabelPill(ctx3d, oWr.x,   oWr.y,      'Wr \u00B7 Radial',             COL.orange,  oWr.align,   COL.orangeTint,  sWrMid);
+      drawLabelPill(ctx3d, oWx.x,   oWx.y - 8,  'Wx',                            COL.blue,    oWx.align,   COL.blueTint,    sPPx);
+      drawLabelPill(ctx3d, oPhin.x, oPhin.y,    `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, COL.orange, oPhin.align, COL.orangeTint, pPhinMid);
     } else if (pId === 'axialPressureAngle') {
       drawWVec(pPx, pPxr, COL.orange, 1.00, false);
       drawWVec(pO,  pPr,  COL.orange, 0.26, true);
@@ -3745,12 +3777,12 @@
     if (pId === 'pitchPlaneForce') {
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
       const sWtLeg = { x: (sPPx.x + sPPp.x) * 0.5, y: (sPPx.y + sPPp.y) * 0.5 };
-      const oWp = pushWOut(sWpMid, 24, 0, -1);
+      const oWp = pushWOut(sWpMid, 30, 0, -1);
       const oWx = pushWOut(sPPx, 22, 1, -0.4);
       const oWt = pushWOut(sWtLeg, 22, 0.6, 0.8);
       const oWn = pushWOut(sPPn, 18, 0.7, 0.7);
       const oLam = { x: sPO.x - 16, y: sPO.y - 24, align: 'right' };
-      drawLabelPill(ctx3d, oWp.x,  oWp.y,  'Wp \u00B7 Pitch-Plane Resultant', COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
+      drawLabelPill(ctx3d, oWp.x,  oWp.y - 14, 'Wp \u00B7 Pitch-Plane Resultant', COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
       drawLabelPill(ctx3d, oWx.x,  oWx.y,  'Wx \u00B7 Adjacent',               COL.blue,    oWx.align, COL.blueTint,    sPPx);
       drawLabelPill(ctx3d, oWt.x,  oWt.y,  'Wt \u00B7 Opposite',               COL.violet,  oWt.align, COL.violetTint,  sWtLeg);
       drawLabelPill(ctx3d, oWn.x,  oWn.y,  'Wn \u00B7 Normal',                 COL.orange,  oWn.align, COL.orangeTint,  sPPn);
@@ -3785,7 +3817,9 @@
       drawLabelPill(ctx3d, oWr.x, oWr.y, 'Wr \u00B7 Radial', COL.orange, oWr.align, COL.orangeTint, sPPr);
       drawLabelPill(ctx3d, oWn.x, oWn.y, 'Wn \u00B7 Normal', COL.ink, oWn.align, '#FFFFFF', sPPn);
     }
-    }
+    
+    return;
+  }
 
     // -------------------------------------------------------------------------
     // C. GEAR-ONLY 3D VIEWS (gearFaceWidth, envelopingThroat)
@@ -3974,7 +4008,7 @@
     'lead',
     'leadAngle',
     'axialPressureAngle',
-    'normalPressureAngle', 'pitchPlaneForce',
+    'normalPressureAngle', 'pitchPlaneForce', 'normalForce',
     'axialPitch',
     'numStarts',
     'gearTeeth',
