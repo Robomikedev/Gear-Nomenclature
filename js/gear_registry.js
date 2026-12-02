@@ -553,3 +553,286 @@ window.GEAR_REGISTRY = (() => {
   window.DRAW_2D_TECH = T;
 })();
 // === DRAW_2D_TECH_END ===
+
+// === EQUAL_PITCH_2D_START ===
+(function () {
+  'use strict';
+  if (!window.DRAW_2D_TECH) return;
+  const T = window.DRAW_2D_TECH;
+  const C = {
+    ink: '#18181B',
+    soft: '#52525B',
+    muted: '#71717A',
+    line: '#D4D4D8',
+    blue: '#1D4ED8',
+    blueTint: '#EFF6FF',
+    emerald: '#0F766E',
+    emeraldTint: '#F0FDFA',
+    orange: '#C2410C',
+    orangeTint: '#FFF7ED',
+    violet: '#6D28D9',
+    violetTint: '#F5F3FF',
+    white: '#FFFFFF',
+  };
+
+  // Non-oscillating 2D nearest-free-spot pill placer
+  function placeEqPill(ctx, prefX, prefY, text, col, bg, align, w, h, placed) {
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+    ctx.save();
+    const fs = w < 460 ? 10 : 11.5;
+    ctx.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+    const pw = ctx.measureText(text).width + 12;
+    const ph = fs + 9;
+    const pad = 8, topSafe = 38, botSafe = h - 10;
+    const minX = pad + pw * 0.5, maxX = Math.max(minX, w - pad - pw * 0.5);
+    const minY = topSafe + ph * 0.5, maxY = Math.max(minY, botSafe - ph * 0.5);
+    const clampX = (x) => Math.max(minX, Math.min(maxX, x));
+    const clampY = (y) => Math.max(minY, Math.min(maxY, y));
+    const isFree = (x, y) => {
+      const x0 = x - pw * 0.5, y0 = y - ph * 0.5;
+      for (let i = 0; i < placed.length; i++) {
+        const b = placed[i];
+        if (x0 < b.x + b.w + 4 && x0 + pw + 4 > b.x && y0 < b.y + b.h + 4 && y0 + ph + 4 > b.y) return false;
+      }
+      return true;
+    };
+    const targetX = align === 'left' ? prefX + pw * 0.5 : align === 'right' ? prefX - pw * 0.5 : prefX;
+    const bx = clampX(targetX), by = clampY(prefY);
+    let cx = bx, cy = by;
+    if (!isFree(bx, by)) {
+      const stepY = ph + 5, stepX = Math.max(20, pw * 0.45);
+      let best = null, bestD2 = Infinity;
+      for (let ix = -4; ix <= 4; ix++) {
+        for (let iy = -10; iy <= 10; iy++) {
+          if (ix === 0 && iy === 0) continue;
+          const tx = clampX(bx + ix * stepX), ty = clampY(by + iy * stepY);
+          if (!isFree(tx, ty)) continue;
+          const d2 = (tx - targetX) * (tx - targetX) * 1.15 + (ty - prefY) * (ty - prefY);
+          if (d2 < bestD2) { bestD2 = d2; best = { x: tx, y: ty }; }
+        }
+      }
+      if (!best) {
+        for (let ty = minY; ty <= maxY; ty += ph + 4) {
+          for (let tx = minX; tx <= maxX; tx += 18) {
+            if (!isFree(tx, ty)) continue;
+            const d2 = (tx - targetX) * (tx - targetX) + (ty - prefY) * (ty - prefY);
+            if (d2 < bestD2) { bestD2 = d2; best = { x: tx, y: ty }; }
+          }
+        }
+      }
+      if (best) { cx = best.x; cy = best.y; }
+    }
+    const box = { x: cx - pw * 0.5, y: cy - ph * 0.5, w: pw, h: ph, text };
+    placed.push(box);
+    T._lastPills.push(box);
+
+    ctx.fillStyle = bg || C.white;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  function dimBracket(ctx, x1, y1, x2, y2, col) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    T.seg(ctx, x1, y1, x2, y2, col, 2.0);
+    T.seg(ctx, x1 - nx * 6, y1 - ny * 6, x1 + nx * 6, y1 + ny * 6, col, 1.8);
+    T.seg(ctx, x2 - nx * 6, y2 - ny * 6, x2 + nx * 6, y2 + ny * 6, col, 1.8);
+  }
+
+  T.drawEqualPitch2D = function (ctx, w, h, gearId) {
+    ctx.save();
+    T.clear(ctx, w, h);
+    const placed = [];
+    const pad = w < 460 ? 10 : 18;
+    const box = { x: pad, y: 34, w: w - pad * 2, h: h - 34 - pad };
+    const cx = box.x + box.w * 0.5;
+    const cy = box.y + box.h * 0.54;
+    const S = Math.min(box.w, box.h);
+
+    if (gearId === 'spur') {
+      T.drawHeader(ctx, w, '2D SPUR EQUAL PITCH CONDITION', 'Pd1 = Pd2  \u00B7  m1 = m2  \u00B7  Pc1 = Pc2');
+      T.drawCardFrame(ctx, box, 'IDENTICAL TOOTH SPACING ON MATING PITCH CIRCLES', C.emerald, true);
+      const r1 = S * 0.25, r2 = S * 0.37;
+      const x1 = cx - r1, x2 = cx + r2;
+      // Pitch circles tangent at (cx, cy)
+      ctx.save();
+      ctx.strokeStyle = C.blue; ctx.lineWidth = 2.0; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(x1, cy, r1, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = C.violet;
+      ctx.beginPath(); ctx.arc(x2, cy, r2, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      // Equal arc-length tooth markers along both pitch circles
+      const pc = S * 0.14;
+      const dA1 = pc / r1, dA2 = pc / r2;
+      for (let k = -2; k <= 2; k++) {
+        const a1 = k * dA1;
+        const p1x = x1 + Math.cos(a1) * r1, p1y = cy + Math.sin(a1) * r1;
+        T.seg(ctx, x1 + Math.cos(a1) * (r1 - 10), cy + Math.sin(a1) * (r1 - 10), x1 + Math.cos(a1) * (r1 + 10), cy + Math.sin(a1) * (r1 + 10), C.blue, 2.2);
+        const a2 = Math.PI - k * dA2;
+        T.seg(ctx, x2 + Math.cos(a2) * (r2 - 10), cy + Math.sin(a2) * (r2 - 10), x2 + Math.cos(a2) * (r2 + 10), cy + Math.sin(a2) * (r2 + 10), C.violet, 2.2);
+        if (k === 0) {
+          ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(p1x, p1y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      }
+      // Highlight one identical pitch arc on Pinion (top) and Gear (bottom)
+      ctx.save();
+      ctx.strokeStyle = C.emerald; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.arc(x1, cy, r1, -dA1, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x2, cy, r2, Math.PI - dA2, Math.PI); ctx.stroke();
+      ctx.restore();
+
+      placeEqPill(ctx, x1, cy - r1 * 0.45, 'Pinion', C.blue, C.blueTint, 'center', w, h, placed);
+      placeEqPill(ctx, x2, cy - r2 * 0.45, 'Gear', C.violet, C.violetTint, 'center', w, h, placed);
+      placeEqPill(ctx, cx - 22, cy - pc * 1.15, 'Pc1', C.emerald, C.emeraldTint, 'right', w, h, placed);
+      placeEqPill(ctx, cx + 22, cy + pc * 1.15, 'Pc2', C.emerald, C.emeraldTint, 'left', w, h, placed);
+      placeEqPill(ctx, cx, box.y + box.h - 22, 'Pc1 = Pc2  \u00B7  Pd1 = Pd2', C.emerald, C.emeraldTint, 'center', w, h, placed);
+    } else if (gearId === 'helical') {
+      T.drawHeader(ctx, w, '2D HELICAL EQUAL PITCH CONDITION', 'Pcn1 = Pcn2  \u00B7  Parallel: Pc1 = Pc2, |\u03C81| = |\u03C82|');
+      T.drawCardFrame(ctx, box, 'OPPOSITE-HAND HELICAL MESH TOP VIEW (NORMAL & TRANSVERSE PITCH)', C.emerald, true);
+      const psi = (26 * Math.PI) / 180;
+      const dx = Math.sin(psi), dy = Math.cos(psi);
+      const pc = S * 0.18;
+      const bandH = S * 0.24;
+      // Pitch mesh line
+      T.seg(ctx, box.x + 24, cy, box.x + box.w - 24, cy, C.soft, 1.5, [6, 4]);
+      // Slanted teeth on Gear 1 (top) and mating Gear 2 (bottom, identical trace across contact)
+      for (let k = -2; k <= 2; k++) {
+        const mx = cx + k * pc;
+        T.seg(ctx, mx - dx * bandH, cy - dy * bandH, mx, cy, C.blue, 2.6);
+        T.seg(ctx, mx, cy, mx + dx * bandH, cy + dy * bandH, C.violet, 2.6);
+      }
+      // Transverse pitch Pc bracket along the pitch line
+      dimBracket(ctx, cx, cy - 10, cx + pc, cy - 10, C.blue);
+      // Normal pitch Pcn perpendicular between adjacent slanted teeth (k=0 and k=1)
+      const nx = dy, ny = -dx;
+      const pcn = pc * Math.cos(psi);
+      const a0x = cx - dx * bandH * 0.55, a0y = cy - dy * bandH * 0.55;
+      dimBracket(ctx, a0x, a0y, a0x + nx * pcn, a0y + ny * pcn, C.emerald);
+      const b0x = cx + dx * bandH * 0.55, b0y = cy + dy * bandH * 0.55;
+      dimBracket(ctx, b0x, b0y, b0x + nx * pcn, b0y + ny * pcn, C.emerald);
+
+      placeEqPill(ctx, box.x + 22, cy - bandH * 0.72, 'Gear 1 (+\u03C8)', C.blue, C.blueTint, 'left', w, h, placed);
+      placeEqPill(ctx, box.x + 22, cy + bandH * 0.72, 'Gear 2 (\u2212\u03C8)', C.violet, C.violetTint, 'left', w, h, placed);
+      placeEqPill(ctx, a0x + nx * pcn * 0.5, a0y - 22, 'Pcn1', C.emerald, C.emeraldTint, 'center', w, h, placed);
+      placeEqPill(ctx, b0x + nx * pcn * 0.5, b0y + 22, 'Pcn2', C.emerald, C.emeraldTint, 'center', w, h, placed);
+      placeEqPill(ctx, cx + pc * 0.5, cy - 28, 'Pc1 = Pc2', C.blue, C.blueTint, 'center', w, h, placed);
+      placeEqPill(ctx, cx, box.y + box.h - 22, 'Pcn1 = Pcn2', C.emerald, C.emeraldTint, 'center', w, h, placed);
+    } else if (gearId === 'worm') {
+      T.drawHeader(ctx, w, '2D WORM EQUAL PITCH CONDITION', '90\u00B0 Shafts: Pxw = Pcg  \u00B7  Pcnw = Pcng');
+      T.drawCardFrame(ctx, box, 'WORM AXIAL PITCH (Pxw) MATCHES GEAR CIRCULAR PITCH (Pcg)', C.emerald, true);
+      const px = S * 0.19;
+      const toothH = S * 0.14;
+      // Pitch line between worm (top) and worm gear (bottom)
+      T.seg(ctx, box.x + 24, cy, box.x + box.w - 24, cy, C.emerald, 1.8, [6, 4]);
+      // Draw worm trapezoidal threads above pitch line
+      ctx.save();
+      ctx.strokeStyle = C.blue; ctx.fillStyle = 'rgba(29, 78, 216, 0.10)'; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      const startX = cx - px * 2.25;
+      ctx.moveTo(startX, cy - toothH * 1.45);
+      for (let k = -2; k <= 1; k++) {
+        const tx = cx + k * px;
+        ctx.lineTo(tx - px * 0.34, cy - toothH * 0.65);
+        ctx.lineTo(tx - px * 0.16, cy + toothH * 0.45);
+        ctx.lineTo(tx + px * 0.16, cy + toothH * 0.45);
+        ctx.lineTo(tx + px * 0.34, cy - toothH * 0.65);
+      }
+      ctx.lineTo(cx + px * 2.25, cy - toothH * 1.45);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Draw mating worm gear teeth below pitch line (shifted by half pitch)
+      ctx.strokeStyle = C.orange; ctx.fillStyle = 'rgba(194, 65, 12, 0.10)'; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(startX, cy + toothH * 1.45);
+      for (let k = -2; k <= 1; k++) {
+        const gx = cx + (k + 0.5) * px;
+        ctx.lineTo(gx - px * 0.34, cy + toothH * 0.65);
+        ctx.lineTo(gx - px * 0.16, cy - toothH * 0.45);
+        ctx.lineTo(gx + px * 0.16, cy - toothH * 0.45);
+        ctx.lineTo(gx + px * 0.34, cy + toothH * 0.65);
+      }
+      ctx.lineTo(cx + px * 2.25, cy + toothH * 1.45);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Aligned equal-width brackets for Pxw (top) and Pcg (bottom)
+      dimBracket(ctx, cx - px, cy - toothH * 1.65, cx, cy - toothH * 1.65, C.blue);
+      dimBracket(ctx, cx - px * 0.5, cy + toothH * 1.65, cx + px * 0.5, cy + toothH * 1.65, C.orange);
+      // Vertical dashed alignment guides
+      T.seg(ctx, cx - px, cy - toothH * 1.65, cx - px, cy, C.blue, 1.0, [3, 3]);
+      T.seg(ctx, cx, cy - toothH * 1.65, cx, cy, C.blue, 1.0, [3, 3]);
+
+      placeEqPill(ctx, cx - px * 0.5, cy - toothH * 2.1, 'Pxw (Worm Axial)', C.blue, C.blueTint, 'center', w, h, placed);
+      placeEqPill(ctx, cx, cy + toothH * 2.1, 'Pcg (Gear Circular)', C.orange, C.orangeTint, 'center', w, h, placed);
+      placeEqPill(ctx, box.x + box.w - 18, cy, 'Pxw = Pcg', C.emerald, C.emeraldTint, 'right', w, h, placed);
+    } else if (gearId === 'planetary') {
+      T.drawHeader(ctx, w, '2D PLANETARY EQUAL PITCH CONDITION', 'ms = mp = mr  \u00B7  Pds = Pdp = Pdr');
+      T.drawCardFrame(ctx, box, 'COMMON MODULE ACROSS SUN, PLANETS & INTERNAL RING', C.emerald, true);
+      const rs = S * 0.14, rp = S * 0.11, rr = rs + 2 * rp;
+      const py = cy - (rs + rp);
+      ctx.save();
+      ctx.setLineDash([6, 4]); ctx.lineWidth = 2.0;
+      ctx.strokeStyle = C.blue; ctx.beginPath(); ctx.arc(cx, cy, rs, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = C.orange; ctx.beginPath(); ctx.arc(cx, py, rp, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = C.violet; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      // Highlight matching pitch arcs at both mesh points
+      const spY = cy - rs, prY = cy - rr;
+      ctx.save();
+      ctx.fillStyle = C.emerald;
+      ctx.beginPath(); ctx.arc(cx, spY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, prY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      T.seg(ctx, cx - 18, spY, cx + 18, spY, C.emerald, 2.6);
+      T.seg(ctx, cx - 18, prY, cx + 18, prY, C.emerald, 2.6);
+
+      placeEqPill(ctx, cx, cy + 4, 'Sun (ms)', C.blue, C.blueTint, 'center', w, h, placed);
+      placeEqPill(ctx, cx + rp + 14, py, 'Planet (mp)', C.orange, C.orangeTint, 'left', w, h, placed);
+      placeEqPill(ctx, cx + rr * 0.78, cy + rr * 0.55, 'Ring (mr)', C.violet, C.violetTint, 'left', w, h, placed);
+      placeEqPill(ctx, cx - rr * 0.45, spY, 'Pcs = Pcp', C.emerald, C.emeraldTint, 'right', w, h, placed);
+      placeEqPill(ctx, cx - rr * 0.45, prY, 'Pcp = Pcr', C.emerald, C.emeraldTint, 'right', w, h, placed);
+      placeEqPill(ctx, cx, box.y + box.h - 20, 'ms = mp = mr', C.emerald, C.emeraldTint, 'center', w, h, placed);
+    } else {
+      // BEVEL GEAR
+      T.drawHeader(ctx, w, '2D BEVEL EQUAL PITCH CONDITION', 'Pd1 = Pd2  \u00B7  Pc1 = Pc2  \u00B7  Ao1 = Ao2');
+      T.drawCardFrame(ctx, box, 'SHARED CONE APEX O & MATCHING BACK-CONE PITCH', C.emerald, true);
+      const ox = box.x + box.w * 0.24, oy = box.y + box.h * 0.76;
+      const Ao = Math.min(box.w * 0.54, box.h * 0.62);
+      const Ai = Ao * 0.64;
+      const g1 = (32 * Math.PI) / 180;
+      const pt = (r, a) => ({ x: ox + Math.cos(a) * r, y: oy - Math.sin(a) * r });
+      const pPin = pt(Ao * 1.04, 0), pGear = pt(Ao * 1.04, Math.PI / 2);
+      const pHeel = pt(Ao, g1), pToe = pt(Ai, g1);
+      // Pinion & Gear pitch cone sectors
+      ctx.save();
+      ctx.fillStyle = 'rgba(29, 78, 216, 0.10)';
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(pt(Ao, 0).x, pt(Ao, 0).y); ctx.lineTo(pHeel.x, pHeel.y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(109, 40, 217, 0.10)';
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(pt(Ao, Math.PI / 2).x, pt(Ao, Math.PI / 2).y); ctx.lineTo(pHeel.x, pHeel.y); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      T.seg(ctx, ox, oy, pPin.x, pPin.y, C.blue, 1.8, [6, 4]);
+      T.seg(ctx, ox, oy, pGear.x, pGear.y, C.violet, 1.8, [6, 4]);
+      T.seg(ctx, ox, oy, pHeel.x, pHeel.y, C.emerald, 3.0);
+      // Back-cone chord at heel (outer pitch circles meet here)
+      const bcNx = -Math.sin(g1), bcNy = -Math.cos(g1);
+      T.seg(ctx, pHeel.x - bcNx * 34, pHeel.y - bcNy * 34, pHeel.x + bcNx * 34, pHeel.y + bcNy * 34, C.orange, 2.4);
+      ctx.save();
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ox, oy, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(pHeel.x, pHeel.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      placeEqPill(ctx, ox, oy + 16, 'Apex O', C.ink, C.white, 'center', w, h, placed);
+      placeEqPill(ctx, pPin.x - 10, pPin.y + 14, 'Pinion Axis', C.blue, C.blueTint, 'right', w, h, placed);
+      placeEqPill(ctx, pGear.x + 12, pGear.y + 8, 'Gear Axis', C.violet, C.violetTint, 'left', w, h, placed);
+      placeEqPill(ctx, (ox + pToe.x) * 0.5 + 16, (oy + pToe.y) * 0.5 + 8, 'Ao1 = Ao2', C.emerald, C.emeraldTint, 'left', w, h, placed);
+      placeEqPill(ctx, pHeel.x + 14, pHeel.y - 16, 'Pd1 = Pd2 \u00B7 Pc1 = Pc2', C.orange, C.orangeTint, 'left', w, h, placed);
+    }
+
+    ctx.restore();
+  };
+})();
+// === EQUAL_PITCH_2D_END ===

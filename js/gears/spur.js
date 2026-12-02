@@ -175,6 +175,24 @@
       cam: { x: 0, y: -40, z: 1.28 },
     },
     {
+      id: 'equalPitch', cat: 'pitch', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      sym: 'P<sub>d1</sub> = P<sub>d2</sub>', name: 'Equal Pitch Condition',
+      takeaway: 'Two meshing spur gears must have identical tooth spacing on their pitch circles, meaning equal diametral pitch, equal module, equal circular pitch, and matching pressure angle so teeth roll smoothly without binding.',
+      terms: [
+        { sym: 'P<sub>d1</sub>, P<sub>d2</sub>', def: 'Diametral pitch of pinion and mating gear', ref: 'diametralPitch' },
+        { sym: 'm<sub>1</sub>, m<sub>2</sub>', def: 'Metric module of pinion and mating gear', ref: 'module' },
+        { sym: 'P<sub>c1</sub>, P<sub>c2</sub>', def: 'Circular pitch measured along each pitch circle', ref: 'circularPitch' },
+        { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch diameters proportional to tooth counts', ref: 'pitchDia' },
+        { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on pinion and mating gear' },
+        { sym: '&alpha;<sub>1</sub>, &alpha;<sub>2</sub>', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'Pitch Match', expr: `${mv('P<sub>d1</sub>')}${mop('=')}${mv('P<sub>d2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>1</sub>')}${mop('=')}${mv('m<sub>2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}` },
+        { tag: 'Diameter-Tooth Ratio', expr: `${frac(mv('d<sub>1</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('T<sub>2</sub>'))}${mop('=')}${mv('m')}${mop('=')}${frac(mu('1'), mv('P<sub>d</sub>'))}` },
+      ]),
+      cam: { x: 0, y: -40, z: 1.28 },
+    },
+    {
       id: 'numTeeth', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'T', name: 'Number of Teeth',
       takeaway: 'The total whole count of teeth cut around the circumference of a gear. Combined with diametral pitch, it sets the pitch diameter and gear ratio.',
@@ -774,6 +792,11 @@
   // ===========================================================================  // 4. 2D INTERACTIVE SPUR GEAR RENDERER
   // ===========================================================================
   function renderSpur2D(part) {
+    /* EQUAL_PITCH_2D */
+    if (part && part.id === 'equalPitch' && window.DRAW_2D_TECH && window.DRAW_2D_TECH.drawEqualPitch2D) {
+      window.DRAW_2D_TECH.drawEqualPitch2D(ctx2d, viewW, viewH, 'spur');
+      return;
+    }
     /* SPUR_DUAL_2D */
     if (part && window.DRAW_2D_TECH && (part.id === 'tangentialForce' || part.id === 'radialForce' || part.id === 'normalForce')) {
       const aDeg = typeof activeAlphaDeg === 'number' ? activeAlphaDeg : 20;
@@ -2656,7 +2679,7 @@
     'workingDepth',
     'chordalThickness',
     'chordalAddendum',
-    'diametralPitch',
+    'diametralPitch', 'equalPitch',
     'circularPitch',
     'speedRatio', 'pitchLineVelocity',
   ];

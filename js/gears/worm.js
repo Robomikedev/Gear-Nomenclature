@@ -91,6 +91,24 @@
       cam: { x: 0, y: -162, z: 2.05 },
     },
     {
+      id: 'equalPitch', cat: 'wormGeom', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      sym: 'P<sub>xw</sub> = P<sub>cg</sub>', name: 'Equal Pitch Condition',
+      takeaway: 'For a standard 90&deg; worm gearset, the axial pitch of the worm must equal the transverse circular pitch of the mating worm gear, and both share the same normal circular pitch. Unlike spur gears, the worm pitch diameter is chosen independently of thread count.',
+      terms: [
+        { sym: 'P<sub>xw</sub>', def: 'Worm axial pitch along the worm shaft', ref: 'axialPitch' },
+        { sym: 'P<sub>cg</sub>', def: 'Worm gear transverse circular pitch along its pitch circle' },
+        { sym: 'P<sub>cnw</sub>, P<sub>cng</sub>', def: 'Common normal circular pitch perpendicular to threads' },
+        { sym: 'D<sub>g</sub>, N<sub>g</sub>', def: 'Worm gear pitch diameter and tooth count', ref: 'gearPitchDia' },
+        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&psi;<sub>g</sub>', def: 'Mating worm gear helix angle (equals lead angle on 90&deg; shafts)', ref: 'helixAngle' },
+      ],
+      formula: fstack([
+        { tag: '90&deg; Mesh Pitch Match', expr: `${mv('P<sub>xw</sub>')}${mop('=')}${mv('P<sub>cg</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('D<sub>g</sub>')}`, mv('N<sub>g</sub>'))}` },
+        { tag: 'Normal Pitch Match', expr: `${mv('P<sub>cnw</sub>')}${mop('=')}${mv('P<sub>cng</sub>')}${mop('=')}${mv('P<sub>xw</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${mv('P<sub>cg</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;<sub>g</sub>')}${mu(')')}` },
+      ]),
+      cam: { x: 0, y: -162, z: 2.05 },
+    },
+    {
       id: 'lead', cat: 'wormGeom', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'L', name: 'Lead',
       takeaway: 'The axial distance a single thread advances along the worm shaft during one complete revolution. Multi-start worms advance farther per turn, trading reduction ratio for higher efficiency.',
@@ -2296,6 +2314,11 @@
   // ===========================================================================  // 7. MAIN 2D WORM GEAR RENDERER
   // ===========================================================================
   function renderWorm2D(part) {
+    /* EQUAL_PITCH_2D */
+    if (part && part.id === 'equalPitch' && window.DRAW_2D_TECH && window.DRAW_2D_TECH.drawEqualPitch2D) {
+      window.DRAW_2D_TECH.drawEqualPitch2D(ctx2d, viewW, viewH, 'worm');
+      return;
+    }
     /* WORM_DUAL_2D */
     if (part && window.DRAW_2D_TECH) {
       const T = window.DRAW_2D_TECH;
@@ -4455,7 +4478,7 @@
     'leadAngle', 'helixAngle',
     'axialPressureAngle',
     'normalPressureAngle', 'pitchPlaneForce', 'normalForce',
-    'axialPitch',
+    'axialPitch', 'equalPitch',
     'numStarts',
     'gearTeeth',
     'wormAddendum',

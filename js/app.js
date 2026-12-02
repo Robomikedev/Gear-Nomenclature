@@ -8,6 +8,7 @@ const dimModeToggle = document.getElementById('dimModeToggle');
 
 function isPart3D(gear, part) {
   if (part && part.dualView && viewModeOverride) return viewModeOverride === '3d';
+  if (part && part.mode === '2d') return false;
   if (gear && typeof gear.isPart3D === 'function') return Boolean(gear.isPart3D(part));
   if (!part) return false;
   return part.mode === '3d';

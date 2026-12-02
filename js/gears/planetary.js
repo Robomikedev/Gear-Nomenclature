@@ -114,6 +114,23 @@
       cam: { x: 0, y: -22, z: 1.05 },
     },
     {
+      id: 'equalPitch', cat: 'geometry', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      sym: 'm<sub>s</sub> = m<sub>p</sub> = m<sub>r</sub>', name: 'Equal Pitch Condition',
+      takeaway: 'The sun gear, every planet gear, and the internal ring gear must all share the exact same module, diametral pitch, circular pitch, and pressure angle. Because pitch is identical across all three elements, pitch diameters scale directly with tooth counts.',
+      terms: [
+        { sym: 'm<sub>s</sub>, m<sub>p</sub>, m<sub>r</sub>', def: 'Common metric module of sun, planet, and ring gears', ref: 'pitchDiameters' },
+        { sym: 'P<sub>ds</sub>, P<sub>dp</sub>, P<sub>dr</sub>', def: 'Common diametral pitch across all three elements' },
+        { sym: 'P<sub>cs</sub>, P<sub>cp</sub>, P<sub>cr</sub>', def: 'Common circular pitch at both sun-planet and planet-ring meshes' },
+        { sym: 'd<sub>s</sub>, d<sub>p</sub>, d<sub>r</sub>', def: 'Pitch diameters of sun, planet, and ring gears', ref: 'pitchDiameters' },
+        { sym: 'T<sub>s</sub>, T<sub>p</sub>, T<sub>r</sub>', def: 'Tooth counts linked by the coaxial assembly rule', ref: 'coaxialCondition' },
+      ],
+      formula: fstack([
+        { tag: 'Three-Element Match', expr: `${mv('m<sub>s</sub>')}${mop('=')}${mv('m<sub>p</sub>')}${mop('=')}${mv('m<sub>r</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>ds</sub>')}${mop('=')}${mv('P<sub>dp</sub>')}${mop('=')}${mv('P<sub>dr</sub>')}` },
+        { tag: 'Coaxial Scaling Ratio', expr: `${frac(mv('d<sub>s</sub>'), mv('T<sub>s</sub>'))}${mop('=')}${frac(mv('d<sub>p</sub>'), mv('T<sub>p</sub>'))}${mop('=')}${frac(mv('d<sub>r</sub>'), mv('T<sub>r</sub>'))}${mop('=')}${mv('m')}` },
+      ]),
+      cam: { x: 0, y: -32, z: 1.02 },
+    },
+    {
       id: 'coaxialCondition', cat: 'geometry', mode: '2d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'T<sub>r</sub>', name: 'Coaxial Center Condition',
       takeaway: 'The geometric requirement that the sun and ring gears share the exact same centerline while both meshing with the planet gear. The internal ring pitch diameter must exactly span the central sun plus two opposite planet pitch diameters.',
@@ -392,7 +409,7 @@
     'planetCarrier',
     'numPlanets',
     'centerDistance',
-    'coaxialCondition',
+    'coaxialCondition', 'equalPitch',
     'assemblyCondition',
     'adjacentCondition',
     'willisEquation', 'pitchLineVelocity',
@@ -1075,6 +1092,11 @@
   // 7. MASTER 2D RENDERER FOR PLANETARY GEAR
   // ===========================================================================
   function renderPlanetary2D(part) {
+    /* EQUAL_PITCH_2D */
+    if (part && part.id === 'equalPitch' && window.DRAW_2D_TECH && window.DRAW_2D_TECH.drawEqualPitch2D) {
+      window.DRAW_2D_TECH.drawEqualPitch2D(ctx2d, viewW, viewH, 'planetary');
+      return;
+    }
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'willisEquation' });
     resetLabelLayout();
     ctx2d.clearRect(0, 0, viewW, viewH);

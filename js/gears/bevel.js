@@ -168,6 +168,23 @@
       preset3d: 'threeQuarter',
     },
     {
+      id: 'equalPitch', cat: 'diameters', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      sym: 'P<sub>d1</sub> = P<sub>d2</sub>', name: 'Equal Pitch Condition',
+      takeaway: 'Mating bevel gears share a common cone apex and must have identical diametral pitch, module, and circular pitch at their outer back-cone pitch circles as well as at every matching cone distance along the tooth face.',
+      terms: [
+        { sym: 'P<sub>d1</sub>, P<sub>d2</sub>', def: 'Outer diametral pitch of bevel pinion and gear' },
+        { sym: 'm<sub>1</sub>, m<sub>2</sub>', def: 'Outer metric module of bevel pinion and gear' },
+        { sym: 'P<sub>c1</sub>, P<sub>c2</sub>', def: 'Circular pitch along the matching back-cone pitch circles' },
+        { sym: 'A<sub>o1</sub>, A<sub>o2</sub>', def: 'Equal outer cone distance from apex to heel' },
+        { sym: 'd<sub>1</sub>, d<sub>2</sub>, T<sub>1</sub>, T<sub>2</sub>', def: 'Outer pitch diameters and tooth counts', ref: 'pitchDia' },
+        { sym: '&phi;<sub>1</sub>, &phi;<sub>2</sub>', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'Back-Cone Pitch Match', expr: `${mv('P<sub>d1</sub>')}${mop('=')}${mv('P<sub>d2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>1</sub>')}${mop('=')}${mv('m<sub>2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}` },
+        { tag: 'Common Apex & Ratios', expr: `${mv('A<sub>o1</sub>')}${mop('=')}${mv('A<sub>o2</sub>')}${mu(',&nbsp;&nbsp;')}${frac(mv('d<sub>1</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('T<sub>2</sub>'))}` },
+      ]),
+    },
+    {
       id: 'meanPitchDia', cat: 'diameters', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'd<sub>m</sub>', name: 'Mean Pitch Diameter',
       takeaway: 'The pitch circle diameter measured halfway along the tooth face width at the mean cone distance. Tangential force and pitch-line velocity in power calculations use this mid-face diameter rather than the outer diameter.',
@@ -478,7 +495,7 @@
     'shaftAngle',
     'coneDistance',
     'meanConeDistance',
-    'pitchDia',
+    'pitchDia', 'equalPitch',
     'meanPitchDia', 'pitchLineVelocity',
     'outsideDia',
     'backConeRadius',
@@ -1991,6 +2008,11 @@
   }
 
   function renderBevel2D(part) {
+    /* EQUAL_PITCH_2D */
+    if (part && part.id === 'equalPitch' && window.DRAW_2D_TECH && window.DRAW_2D_TECH.drawEqualPitch2D) {
+      window.DRAW_2D_TECH.drawEqualPitch2D(ctx2d, viewW, viewH, 'bevel');
+      return;
+    }
     renderBevel3D(part);
   }
 

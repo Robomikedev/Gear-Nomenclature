@@ -99,6 +99,25 @@
       preset3d: 'threeQuarter',
     },
     {
+      id: 'equalPitch', cat: 'geom2d', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      sym: 'P<sub>cn1</sub> = P<sub>cn2</sub>', name: 'Equal Pitch Condition',
+      takeaway: 'Meshing helical gears must share identical normal pitch and normal pressure angle. On parallel shafts with equal opposite-hand helix angles, their transverse pitch and axial pitch are also identical.',
+      terms: [
+        { sym: 'P<sub>cn1</sub>, P<sub>cn2</sub>', def: 'Normal circular pitch measured perpendicular to teeth', ref: 'normalCircularPitch' },
+        { sym: 'P<sub>dn1</sub>, P<sub>dn2</sub>', def: 'Normal diametral pitch of mating helical gears', ref: 'normalDiametralPitch' },
+        { sym: 'm<sub>n1</sub>, m<sub>n2</sub>', def: 'Normal metric module of mating helical gears' },
+        { sym: 'P<sub>c1</sub>, P<sub>c2</sub>', def: 'Transverse circular pitch (equal on parallel shafts)', ref: 'transverseCircularPitch' },
+        { sym: 'P<sub>x1</sub>, P<sub>x2</sub>', def: 'Axial pitch along the shaft (equal on parallel shafts)', ref: 'axialPitch' },
+        { sym: '&psi;<sub>1</sub>, &psi;<sub>2</sub>', def: 'Opposite-hand helix angles on parallel shafts', ref: 'handOfHelix' },
+        { sym: '&phi;<sub>n1</sub>, &phi;<sub>n2</sub>', def: 'Matching normal pressure angle', ref: 'normalPressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'All Meshes (Normal Plane)', expr: `${mv('P<sub>cn1</sub>')}${mop('=')}${mv('P<sub>cn2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>dn1</sub>')}${mop('=')}${mv('P<sub>dn2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>n1</sub>')}${mop('=')}${mv('m<sub>n2</sub>')}` },
+        { tag: 'Parallel Shafts (Opposite Hands)', expr: `${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>x1</sub>')}${mop('=')}${mv('P<sub>x2</sub>')}${mu(',&nbsp;&nbsp;')}${mu('|')}${mv('&psi;<sub>1</sub>')}${mu('|')}${mop('=')}${mu('|')}${mv('&psi;<sub>2</sub>')}${mu('|')}` },
+      ]),
+      cam: { x: 0, y: 0, z: 1.0 },
+    },
+    {
       id: 'transverseDiametralPitch', cat: 'geom2d', mode: '2d', spin: false, fixedPhase: 0, color: COL.blue, tint: COL.blueTint,
       sym: 'P<sub>d</sub>', name: 'Diametral Pitch',
       takeaway: 'How many teeth fit per inch of pitch diameter on the flat front face perpendicular to the shaft. For the same pitch diameter, a larger transverse diametral pitch P<sub>d</sub> packs more, smaller teeth around the circle.',
@@ -2482,6 +2501,11 @@
   // 7. MAIN 2D HELICAL GEAR RENDERER
   // ===========================================================================
   function renderHelical2D(part) {
+    /* EQUAL_PITCH_2D */
+    if (part && part.id === 'equalPitch' && window.DRAW_2D_TECH && window.DRAW_2D_TECH.drawEqualPitch2D) {
+      window.DRAW_2D_TECH.drawEqualPitch2D(ctx2d, viewW, viewH, 'helical');
+      return;
+    }
     /* HELICAL_DUAL_2D */
     if (part && window.DRAW_2D_TECH) {
       const T = window.DRAW_2D_TECH;
@@ -3580,7 +3604,7 @@
     'helixAngle',
     'normalDiametralPitch',
     'transverseDiametralPitch',
-    'normalCircularPitch',
+    'normalCircularPitch', 'equalPitch',
     'axialPitch',
     'normalPressureAngle', 'pitchPlaneForce',
     'transversePressureAngle',
