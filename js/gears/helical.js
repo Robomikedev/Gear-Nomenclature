@@ -99,7 +99,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'equalPitch', cat: 'geom2d', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'equalPitch', cat: 'geom2d', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'P<sub>cn</sub>', name: 'Equal Pitch Condition',
       takeaway: 'Meshing helical gears must share identical normal pitch and normal pressure angle. On parallel shafts with equal opposite-hand helix angles, their transverse pitch and axial pitch are also identical.',
       terms: [
@@ -822,8 +822,8 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="seg-group" role="group" aria-label="Helix angle view">
-            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-ha-mode="3d">3D Forces</button>
-            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-ha-mode="2d">2D Lead</button>
+            <button type="button" class="seg-btn ${in3D ? 'active' : ''}" data-a-mode="3d">3D Forces</button>
+            <button type="button" class="seg-btn ${!in3D ? 'active' : ''}" data-a-mode="2d">2D Lead</button>
           </div>
           ${in3D ? presetButtonsHtml() : ''}
           <div class="ctx-slider-panel">
@@ -832,15 +832,15 @@
           </div>
           ${!in3D ? `
             <div class="seg-group">
-              <button type="button" class="seg-btn ${Math.abs(curPsi - 15) < 0.2 ? 'active' : ''}" data-ha-snap="15">15&deg;</button>
-              <button type="button" class="seg-btn ${Math.abs(curPsi - 25) < 0.2 ? 'active' : ''}" data-ha-snap="25">25&deg;</button>
-              <button type="button" class="seg-btn ${Math.abs(curPsi - 40) < 0.2 ? 'active' : ''}" data-ha-snap="40">40&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(curPsi - 15) < 0.2 ? 'active' : ''}" data-a-snap="15">15&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(curPsi - 25) < 0.2 ? 'active' : ''}" data-a-snap="25">25&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(curPsi - 40) < 0.2 ? 'active' : ''}" data-a-snap="40">40&deg;</button>
             </div>
           ` : ''}
         </div>
         ${in3D ? '<span class="hint-chip">Drag to orbit 3D solid</span>' : ''}
       `;
-      bar.querySelectorAll('[data-ha-mode]').forEach((b) => {
+      bar.querySelectorAll('[data-a-mode]').forEach((b) => {
         b.addEventListener('click', () => {
           const next = b.dataset.haMode === '2d' ? '2d' : '3d';
           if (helixAngleView === next) return;
@@ -852,7 +852,7 @@
       if (in3D) bindPresetButtons(bar, part, refreshView);
       const slider = document.getElementById('hHaPsiSlider');
       const readout = document.getElementById('hHaPsiRead');
-      const snaps = bar.querySelectorAll('[data-ha-snap]');
+      const snaps = bar.querySelectorAll('[data-a-snap]');
       const setPsi = (v) => {
         helicalPsiDeg = Math.max(8, Math.min(45, parseFloat(v)));
         slider.value = String(helicalPsiDeg);

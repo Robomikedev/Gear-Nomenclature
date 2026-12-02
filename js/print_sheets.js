@@ -139,7 +139,7 @@
           svgPill(324, 16, 'Gear (T2, d2)', C.violet, C.violetTint, { x: 224, y: 28 }) +
           svgPill(320, 42, 'Line of Action (\u03B1)', C.orange, C.orangeTint, loaB) +
           svgPill(52, 88, 'Base Circle db', C.emerald, C.emeraldTint, { x: 124, y: 68 }) +
-          svgPill(320, 88, 'a = (d1 + d2)/2', C.ink, C.white, { x: 176, y: 92 }) +
+          svgPill(320, 88, 'C = (d1 + d2)/2', C.ink, C.white, { x: 176, y: 92 }) +
           `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">SPUR MESH: Pitch Point P, Pitch Circles d1/d2, Base Circle db = d cos\u03B1</text>` +
         `</svg>`
       );
@@ -233,7 +233,7 @@
           svgPill(58, 16, 'ms = mp = mr', C.emerald, C.emeraldTint, { x: cx - 24, y: cy - 30 }) +
           svgPill(322, 16, 'Ring (Tr)', C.violet, C.violetTint, { x: cx + 34, y: cy - 26 }) +
           svgPill(322, 40, 'Planets (Tp, Np)', C.orange, C.orangeTint, { x: cx + 22, y: cy + 12 }) +
-          svgPill(322, 64, 'Carrier (a)', C.emerald, C.emeraldTint, { x: cx + 24, y: cy }) +
+          svgPill(322, 64, 'Carrier (C)', C.emerald, C.emeraldTint, { x: cx + 24, y: cy }) +
           svgPill(322, 88, 'Sun (Ts)', C.blue, C.blueTint, { x: cx + 9, y: cy + 7 }) +
           `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">EPICYCLIC TRAIN: Coaxial Tr = Ts + 2Tp,  Equal Module ms = mp = mr</text>` +
         `</svg>`
@@ -428,14 +428,14 @@
       kicker: 'TOPIC 01 \u00B7 PARALLEL SHAFTS \u00B7 STRAIGHT TEETH',
       conditions: [
         ['Shafts', 'Parallel (\u03A3 = 0\u00B0)'],
-        ['Mating Law', 'Pd1=Pd2, m1=m2, T2/T1 = d2/d1 = N1/N2 = τ2/τ1'],
+        ['Mating Law', 'Pd1=Pd2, m1=m2, VR = T2/T1 = d2/d1 = N1/N2 = τ2/τ1'],
         ['Pressure', '\u03B11 = \u03B12 (std 20\u00B0 / 25\u00B0)'],
         ['Thrust', 'Wa = 0'],
       ],
       triangles: [
         ['Force (\u03B1)', 'Wt = Wn cos\u03B1', 'Wr = Wt tan\u03B1', 'Wn = \u221A(Wt\u00B2+Wr\u00B2)'],
         ['Base (\u03B1)', 'db = d cos\u03B1', 'rb = r cos\u03B1', 'LOA tangent to db'],
-        ['Mesh', 'a = (d1+d2)/2', 'VR = T2/T1', 'T \u2265 2/sin\u00B2\u03B1 (no undercut)'],
+        ['Mesh', 'C = (d1+d2)/2', 'VR = T2/T1', 'T \u2265 2/sin\u00B2\u03B1 (no undercut)'],
       ],
     },
     helical: {

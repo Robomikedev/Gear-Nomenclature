@@ -201,16 +201,16 @@
         { sym: 'P<sub>d</sub>, m, P<sub>c</sub>', def: 'Shared diametral pitch, metric module, and circular pitch', ref: 'equalPitch' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch diameters proportional to tooth counts', ref: 'pitchDia' },
         { sym: 'N<sub>1</sub>, N<sub>2</sub>', def: 'Rotational speeds sharing equal pitch-line velocity', ref: 'pitchLineVelocity' },
-        { sym: 'a', def: 'Standard center distance between parallel shafts', ref: 'centerDistance' },
+        { sym: 'C', def: 'Standard center distance between parallel shafts', ref: 'centerDistance' },
         { sym: '&tau;<sub>1</sub>, &tau;<sub>2</sub>', def: 'Shaft torques produced by shared tangential load', ref: 'tangentialForce' },
-        { sym: 'i', def: 'Gear velocity ratio (tooth and speed ratio)', ref: 'speedRatio' },
+        { sym: 'VR', def: 'Gear velocity ratio (tooth and speed ratio)', ref: 'speedRatio' },
         { sym: '&alpha;', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
         { tag: 'Shared Pitch', expr: `${mv('P<sub>d1</sub>')}${mop('=')}${mv('P<sub>d2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>1</sub>')}${mop('=')}${mv('m<sub>2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('&alpha;<sub>1</sub>')}${mop('=')}${mv('&alpha;<sub>2</sub>')}` },
-        { tag: 'Teeth, Size & Speed', expr: `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(mv('r<sub>2</sub>'), mv('r<sub>1</sub>'))}${mop('=')}${frac(mv('N<sub>1</sub>'), mv('N<sub>2</sub>'))}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${mv('i')}` },
-        { tag: 'Center Distance', expr: `${mv('a')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('m')}${mu('(')}${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}${mu(')')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}` },
-        { tag: 'Force & Ideal Torque', expr: `${mv('W<sub>t1</sub>')}${mop('=')}${mv('W<sub>t2</sub>')}${mu(',&nbsp;&nbsp;')}${frac(mv('&tau;<sub>2</sub>'), mv('&tau;<sub>1</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${mv('i')}` },
+        { tag: 'Teeth, Size & Speed', expr: `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(mv('r<sub>2</sub>'), mv('r<sub>1</sub>'))}${mop('=')}${frac(mv('N<sub>1</sub>'), mv('N<sub>2</sub>'))}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${mv('VR')}` },
+        { tag: 'Center Distance', expr: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('m')}${mu('(')}${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}${mu(')')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}` },
+        { tag: 'Force & Ideal Torque', expr: `${mv('W<sub>t1</sub>')}${mop('=')}${mv('W<sub>t2</sub>')}${mu(',&nbsp;&nbsp;')}${frac(mv('&tau;<sub>2</sub>'), mv('&tau;<sub>1</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${mv('VR')}` },
       ]),
       cam: { x: 0, y: -40, z: 1.28 },
     },
@@ -316,11 +316,11 @@
     },
     {
       id: 'filletRadius', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 'r<sub>f</sub>', name: 'Fillet Radius',
+      sym: '&rho;<sub>f</sub>', name: 'Fillet Radius',
       takeaway: 'The concave curve radius at the base of the tooth flank where it blends smoothly into the root circle. A generous fillet radius lowers stress concentration and prevents fatigue cracking at the root.',
-      terms: [ { sym: 'r<sub>f</sub>', def: 'Root fillet radius' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('r<sub>f</sub>')}${mop('=')}${frac(mu('0.3'), mv('P<sub>d</sub>'))}`,
-      formula145: `${mv('r<sub>f</sub>')}${mop('&approx;')}${frac(mu('0.209'), mv('P<sub>d</sub>'))}`,
+      terms: [ { sym: '&rho;<sub>f</sub>', def: 'Root fillet radius' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('&rho;<sub>f</sub>')}${mop('=')}${frac(mu('0.3'), mv('P<sub>d</sub>'))}`,
+      formula145: `${mv('&rho;<sub>f</sub>')}${mop('&approx;')}${frac(mu('0.209'), mv('P<sub>d</sub>'))}`,
       cam: { x: 17, y: -112, z: 4.6 },
     },
     {
@@ -366,10 +366,10 @@
     },
     {
       id: 'centerDistance', cat: 'mesh', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'a', name: 'Center Distance',
+      sym: 'C', name: 'Center Distance',
       takeaway: 'The straight distance between the shaft centers of two meshing gears. For standard gears, it equals half the sum of both pitch diameters.',
-      terms: [ { sym: 'a', def: 'Standard center distance' }, { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch circle diameters', ref: 'pitchDia' }, { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on mating gears', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
-      formula: `${mv('a')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('m')}${mu('(')}${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}${mu(')')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}`,
+      terms: [ { sym: 'C', def: 'Standard center distance' }, { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch circle diameters', ref: 'pitchDia' }, { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on mating gears', ref: 'numTeeth' }, { sym: 'P<sub>d</sub>', def: 'Diametral pitch', ref: 'diametralPitch' } ],
+      formula: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('m')}${mu('(')}${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}${mu(')')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}`,
       cam: { x: 0, y: -128, z: 0.72 },
     },
     {
@@ -382,10 +382,10 @@
     },
     {
       id: 'contactPoint', cat: 'mesh', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
-      sym: 'C', name: 'Contact Point',
+      sym: 'K', name: 'Contact Point',
       takeaway: 'The moving spot where the two mating tooth surfaces actually touch at any instant. As the gears spin, this point travels straight along the line of action.',
-      terms: [ { sym: 'C', def: 'Instantaneous point of tooth contact' }, { sym: 'LoA', def: 'Line of action', ref: 'lineOfAction' } ],
-      formula: `${mv('C')}${mop('&isin;')}${mu('Line of Action')}`,
+      terms: [ { sym: 'K', def: 'Instantaneous point of tooth contact' }, { sym: 'LoA', def: 'Line of action', ref: 'lineOfAction' } ],
+      formula: `${mv('K')}${mop('&isin;')}${mu('Line of Action')}`,
       cam: { x: 0, y: -128, z: 2.05 },
     },
     {
@@ -400,8 +400,8 @@
       id: 'pathOfContact', cat: 'mesh', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
       sym: 'g<sub>&alpha;</sub>', name: 'Length of Path of Contact',
       takeaway: 'The active portion of the line of action where two teeth stay touching from first contact until they separate. It is bounded by the tip circles of both gears.',
-      terms: [ { sym: 'g<sub>&alpha;</sub>', def: 'Length of path of contact' }, { sym: 'r<sub>a1</sub>, r<sub>a2</sub>', def: 'Tip circle radii', ref: 'tipCircle' }, { sym: 'r<sub>b1</sub>, r<sub>b2</sub>', def: 'Base circle radii', ref: 'baseCircle' }, { sym: 'a', def: 'Center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mv('g<sub>&alpha;</sub>')}${mop('=')}${msqrt(`${mv('r<sub>a1</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b1</sub>')}<sup>2</sup>`)}${mop('+')}${msqrt(`${mv('r<sub>a2</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b2</sub>')}<sup>2</sup>`)}${mop('&minus;')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [ { sym: 'g<sub>&alpha;</sub>', def: 'Length of path of contact' }, { sym: 'r<sub>a1</sub>, r<sub>a2</sub>', def: 'Tip circle radii', ref: 'tipCircle' }, { sym: 'r<sub>b1</sub>, r<sub>b2</sub>', def: 'Base circle radii', ref: 'baseCircle' }, { sym: 'C', def: 'Center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Pressure angle', ref: 'pressureAngle' } ],
+      formula: `${mv('g<sub>&alpha;</sub>')}${mop('=')}${msqrt(`${mv('r<sub>a1</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b1</sub>')}<sup>2</sup>`)}${mop('+')}${msqrt(`${mv('r<sub>a2</sub>')}<sup>2</sup>${mop('&minus;')}${mv('r<sub>b2</sub>')}<sup>2</sup>`)}${mop('&minus;')}${mv('C')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
       cam: { x: 0, y: -128, z: 1.9 },
     },
     {
@@ -434,8 +434,8 @@
       id: 'operatingPressureAngle', preset3d: 'threeQuarter', dualView: true, cat: 'mesh', mode: '3d', spin: true, color: COL.amber, tint: COL.amberTint,
       sym: '&alpha;<sub>w</sub>', name: 'Operating Pressure Angle',
       takeaway: 'The new working pressure angle created when two gears are mounted slightly farther apart than their standard center distance. Involute teeth still run smoothly even when this angle increases.',
-      terms: [ { sym: '&alpha;<sub>w</sub>', def: 'Operating pressure angle' }, { sym: 'a', def: 'Standard center distance', ref: 'centerDistance' }, { sym: 'a<sub>w</sub>', def: 'Operating (mounted) center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Standard pressure angle', ref: 'pressureAngle' } ],
-      formula: `${mfn('cos')}${mu('(')}${mv('&alpha;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(mv('a'), mv('a<sub>w</sub>'))}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
+      terms: [ { sym: '&alpha;<sub>w</sub>', def: 'Operating pressure angle' }, { sym: 'C', def: 'Standard center distance', ref: 'centerDistance' }, { sym: 'C<sub>w</sub>', def: 'Operating (mounted) center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Standard pressure angle', ref: 'pressureAngle' } ],
+      formula: `${mfn('cos')}${mu('(')}${mv('&alpha;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(mv('C'), mv('C<sub>w</sub>'))}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&alpha;')}${mu(')')}`,
       cam: { x: 0, y: -128, z: 1.85 },
     },
 
@@ -470,18 +470,27 @@
       id: 'idlerGear', cat: 'trains', mode: '2d', spin: true, color: COL.amber, tint: COL.amberTint,
       sym: 'Idler', name: 'Idler Gear',
       takeaway: 'A middle gear placed between the driving and driven gears so both end gears spin in the same direction. Its tooth count cancels out and does not change the overall speed ratio.',
-      terms: [ { sym: 'i', def: 'Overall gear train speed ratio', ref: 'speedRatio' }, { sym: 'T<sub>1</sub>', def: 'Teeth on driving gear', ref: 'drivingGear' }, { sym: 'T<sub>2</sub>', def: 'Teeth on idler gear (cancels out)' }, { sym: 'T<sub>3</sub>', def: 'Teeth on driven gear', ref: 'drivenGear' } ],
-      formula: `${mv('i')}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('&middot;')}${frac(mv('T<sub>3</sub>'), mv('T<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>3</sub>'), mv('T<sub>1</sub>'))}`,
+      terms: [ { sym: 'VR', def: 'Overall gear train speed ratio', ref: 'speedRatio' }, { sym: 'T<sub>1</sub>', def: 'Teeth on driving gear', ref: 'drivingGear' }, { sym: 'T<sub>2</sub>', def: 'Teeth on idler gear (cancels out)' }, { sym: 'T<sub>3</sub>', def: 'Teeth on driven gear', ref: 'drivenGear' } ],
+      formula: `${mv('VR')}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('&middot;')}${frac(mv('T<sub>3</sub>'), mv('T<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>3</sub>'), mv('T<sub>1</sub>'))}`,
       cam: { x: 0, y: 0, z: 0.78 },
     },
     {
       id: 'speedRatio', cat: 'trains', mode: '2d', spin: true, color: COL.blue, tint: COL.blueTint,
-      sym: 'i', name: 'Speed Ratio',
-      takeaway: 'How fast the driving gear spins compared to the driven gear, found by dividing the driven tooth count by the driving tooth count. The smaller gear always turns faster.',
-      terms: [ { sym: 'i', def: 'Speed (velocity) ratio' }, { sym: '&omega;<sub>1</sub>, &omega;<sub>2</sub>', def: 'Driving and driven angular speeds', ref: 'dirRotation' }, { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on mating gears', ref: 'numTeeth' }, { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch circle diameters', ref: 'pitchDia' } ],
+      sym: 'VR', name: 'Velocity & Gear Ratio',
+      takeaway: 'Velocity ratio (VR) is the input-to-output speed ratio of two meshing gears, while gear ratio (GR) is specifically the larger-gear to smaller-pinion tooth ratio (always at least 1). For a standard speed reducer where the pinion drives the gear, VR and GR are identical.',
+      terms: [
+        { sym: 'VR', def: 'Velocity ratio (driver speed to driven speed)' },
+        { sym: 'GR', def: 'Gear ratio (larger gear teeth to smaller pinion teeth, always at least 1)' },
+        { sym: 'N<sub>1</sub>, N<sub>2</sub>', def: 'Rotational speeds of driving and driven gears' },
+        { sym: '&omega;<sub>1</sub>, &omega;<sub>2</sub>', def: 'Angular velocities of driving and driven gears' },
+        { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Tooth counts of driving and driven gears', ref: 'numTeeth' },
+        { sym: 'd<sub>1</sub>, d<sub>2</sub>, r<sub>1</sub>, r<sub>2</sub>', def: 'Pitch diameters and pitch radii of mating gears', ref: 'pitchDia' },
+        { sym: '&tau;<sub>1</sub>, &tau;<sub>2</sub>', def: 'Input and ideal output shaft torques' },
+      ],
       formula: fstack([
-        { tag: 'Kinematics', expr: `${mv('i')}${mop('=')}${frac(mv('N<sub>1</sub>'), mv('N<sub>2</sub>'))}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(mv('r<sub>2</sub>'), mv('r<sub>1</sub>'))}` },
-        { tag: 'Ideal Torque', expr: `${mv('i')}${mop('=')}${frac(mv('&tau;<sub>2</sub>'), mv('&tau;<sub>1</sub>'))}${mu('&nbsp;&nbsp;(')}${mv('v<sub>1</sub>')}${mop('=')}${mv('v<sub>2</sub>')}${mu(')')}` },
+        { tag: 'Velocity Ratio', expr: `${mv('VR')}${mop('=')}${frac(mv('N<sub>1</sub>'), mv('N<sub>2</sub>'))}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(mv('r<sub>2</sub>'), mv('r<sub>1</sub>'))}` },
+        { tag: 'Gear Ratio (&ge; 1)', expr: `${mv('GR')}${mop('=')}${frac(mv('T<sub>G</sub>'), mv('T<sub>P</sub>'))}${mop('=')}${frac(mv('d<sub>G</sub>'), mv('d<sub>P</sub>'))}${mu('&nbsp;&nbsp;(reducer: ')}${mv('GR')}${mop('=')}${mv('VR')}${mu(')')}` },
+        { tag: 'Ideal Torque', expr: `${mv('VR')}${mop('=')}${frac(mv('&tau;<sub>2</sub>'), mv('&tau;<sub>1</sub>'))}${mu('&nbsp;&nbsp;(')}${mv('v<sub>1</sub>')}${mop('=')}${mv('v<sub>2</sub>')}${mu(')')}` },
       ]),
       cam: { x: 0, y: -10, z: 0.85 },
     },
@@ -505,10 +514,10 @@
     // -------------------------------------------------------------------------
     {
       id: 'faceWidth', cat: 'spur3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: 'b', name: 'Face Width',
+      sym: 'F', name: 'Face Width',
       takeaway: 'The thickness of the gear teeth measured straight along the shaft direction. A wider face spreads the load over more metal so the gear can carry more power.',
-      terms: [ { sym: 'b', def: 'Face width (axial tooth length)' } ],
-      formula: `${mv('b')}${mop('=')}${mu('Axial Tooth Width')}`,
+      terms: [ { sym: 'F', def: 'Face width (axial tooth length)' } ],
+      formula: `${mv('F')}${mop('=')}${mu('Axial Tooth Width')}`,
     },
     {
       id: 'pitchCylinder', cat: 'spur3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
@@ -521,14 +530,14 @@
       id: 'toothSurface', cat: 'spur3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'Surf', name: 'Tooth Surface',
       takeaway: 'The full 3D working side of a spur tooth where contact happens, formed by extending the curved involute profile straight across the face width.',
-      terms: [ { sym: 'Involute', def: '2D involute tooth profile', ref: 'involuteProfile' }, { sym: 'b', def: 'Face width', ref: 'faceWidth' } ],
-      formula: `${mu('Involute')}${mop('&times;')}${mu('Face Width ')}${mv('b')}`,
+      terms: [ { sym: 'Involute', def: '2D involute tooth profile', ref: 'involuteProfile' }, { sym: 'F', def: 'Face width', ref: 'faceWidth' } ],
+      formula: `${mu('Involute')}${mop('&times;')}${mu('Face Width ')}${mv('F')}`,
     },
     {
       id: 'crowning', cat: 'spur3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: '&Delta;<sub>c</sub>', name: 'Crowning',
       takeaway: 'A very slight barrel-shaped curve given to the tooth surface across its width. It keeps contact safely near the middle of the tooth even if the shafts tilt slightly.',
-      terms: [ { sym: '&Delta;<sub>c</sub>', def: 'Crowning amount (mid-face convexity)' }, { sym: 'b', def: 'Face width along which crowning is applied', ref: 'faceWidth' } ],
+      terms: [ { sym: '&Delta;<sub>c</sub>', def: 'Crowning amount (mid-face convexity)' }, { sym: 'F', def: 'Face width along which crowning is applied', ref: 'faceWidth' } ],
       formula: `${mv('&Delta;<sub>c</sub>')}${mop('=')}${mu('Mid-Face Convexity')}`,
       preset3d: 'top',
     },
@@ -536,7 +545,7 @@
       id: 'endRelief', cat: 'spur3d', mode: '3d', spin: false, color: COL.amber, tint: COL.amberTint,
       sym: 'L<sub>e</sub>', name: 'End Relief',
       takeaway: 'A slight taper shaved off both outer ends of a tooth across its width. This keeps the sharp ends from digging in and chipping when shafts bend under heavy load.',
-      terms: [ { sym: 'L<sub>e</sub>', def: 'End relief taper length at each tooth end' }, { sym: 'b', def: 'Face width containing the relieved ends', ref: 'faceWidth' } ],
+      terms: [ { sym: 'L<sub>e</sub>', def: 'End relief taper length at each tooth end' }, { sym: 'F', def: 'Face width containing the relieved ends', ref: 'faceWidth' } ],
       formula: `${mv('L<sub>e</sub>')}${mop('=')}${mu('End Taper Length')}`,
       preset3d: 'top',
     },
@@ -1646,7 +1655,7 @@
         drawDot(ctx2d, pR.x, pR.y, COL.blue, 3.8);
         drawDot(ctx2d, pPitch.x, pPitch.y, COL.blue, 3.4);
         drawDot(ctx2d, pTip.x, pTip.y, COL.orange, 4.4);
-        drawLabelPill(ctx2d, pR.x + 16, (pChordMid.y + pTip.y) / 2, 'hac \u00B7 Chordal Addendum', COL.orange, 'left', COL.orangeTint);
+        drawLabelPill(ctx2d, pR.x + 16, (pChordMid.y + pTip.y) / 2, 'ac \u00B7 Chordal Addendum', COL.orange, 'left', COL.orangeTint);
         break;
       }
 
@@ -1874,7 +1883,7 @@
         const pStd = w2s(0, -RA1);
         const pStub = w2s(0, -(RP1 + 0.8 * MOD));
         drawVector(ctx2d, pStd.x, pStd.y, pStub.x, pStub.y, COL.violet, 2.0, true);
-        drawLabelPill(ctx2d, pStub.x + 24, pStub.y, 'Stub Teeth (Shortened ha)', COL.violet, 'left', COL.violetTint);
+        drawLabelPill(ctx2d, pStub.x + 24, pStub.y, 'Stub Teeth (Shortened a)', COL.violet, 'left', COL.violetTint);
         break;
       }
 
@@ -1884,7 +1893,7 @@
         drawVector(ctx2d, o1.x, o1.y, o2.x, o2.y, col, 2.2, true, true, -animPhase * 0.4);
         drawDot(ctx2d, o1.x, o1.y, col, 4.4);
         drawDot(ctx2d, o2.x, o2.y, col, 4.4);
-        drawLabelPill(ctx2d, o1.x + 14, (o1.y + o2.y) / 2, 'a · Center Distance', col, 'left', part.tint);
+        drawLabelPill(ctx2d, o1.x + 14, (o1.y + o2.y) / 2, 'C · Center Distance', col, 'left', part.tint);
         break;
       }
 
@@ -1948,7 +1957,7 @@
         drawDot(ctx2d, cPt.x, cPt.y, COL.orange, 5.4);
 
         drawLabelPill(ctx2d, pPt.x + 18, pPt.y + 18, 'P · Pitch Point', COL.blue, 'left', COL.blueTint);
-        drawLabelPill(ctx2d, cPt.x - 12, cPt.y - 18, 'C · Contact Point', COL.orange, 'right', COL.orangeTint);
+        drawLabelPill(ctx2d, cPt.x - 12, cPt.y - 18, 'K · Contact Point', COL.orange, 'right', COL.orangeTint);
         break;
       }
 
@@ -2470,7 +2479,7 @@
       drawVector(ctx3d, dB.x, dB.y, dF.x, dF.y, COL.blue, 2.3, true);
       drawDot(ctx3d, dB.x, dB.y, COL.blue, 4.0);
       drawDot(ctx3d, dF.x, dF.y, COL.blue, 4.0);
-      drawLabelPill(ctx3d, (dB.x + dF.x) / 2, (dB.y + dF.y) / 2 - 16, 'b · Face Width', COL.blue, 'center', COL.blueTint);
+      drawLabelPill(ctx3d, (dB.x + dF.x) / 2, (dB.y + dF.y) / 2 - 16, 'F · Face Width', COL.blue, 'center', COL.blueTint);
       return;
     }
 

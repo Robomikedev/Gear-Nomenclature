@@ -102,19 +102,19 @@
     // -------------------------------------------------------------------------
     {
       id: 'centerDistance', cat: 'geometry', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'a', name: 'Sun-Planet Center Distance',
+      sym: 'C', name: 'Sun-Planet Center Distance',
       takeaway: 'The radial distance from the main coaxial centerline to each planet pin center. For standard zero-profile-shift gears it equals the sum of sun and planet pitch radii, and simultaneously sets the internal mesh center distance between planet and ring.',
       terms: [
-        { sym: 'a', def: 'Sun-to-planet center distance (carrier pin radius)' },
+        { sym: 'C', def: 'Sun-to-planet center distance (carrier pin radius)' },
         { sym: 'd<sub>s</sub>, d<sub>p</sub>', def: 'Pitch diameters of sun and planet', ref: 'pitchDiameters' },
         { sym: 'T<sub>s</sub>, T<sub>p</sub>', def: 'Tooth counts of sun and planet', ref: 'sunGear' },
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch' },
       ],
-      formula: `${mv('a')}${mop('=')}${frac(`${mv('d<sub>s</sub>')}${mop('+')}${mv('d<sub>p</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>p</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}`,
+      formula: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>s</sub>')}${mop('+')}${mv('d<sub>p</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>p</sub>')}`, `${mu('2')}${mv('P<sub>d</sub>')}`)}`,
       cam: { x: 0, y: -22, z: 1.05 },
     },
     {
-      id: 'equalPitch', cat: 'geometry', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'equalPitch', cat: 'geometry', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'm<sub>s,p,r</sub>', name: 'Equal Pitch Condition',
       takeaway: 'The sun gear, every planet gear, and the internal ring gear must all share the exact same module, diametral pitch, circular pitch, and pressure angle. Because pitch is identical across all three elements, pitch diameters scale directly with tooth counts.',
       terms: [
@@ -165,12 +165,12 @@
       takeaway: 'The non-interference limit ensuring neighboring planet gears do not collide tip-to-tip around the carrier. The chord distance between adjacent planet centers must strictly exceed the outside tip diameter of a planet gear.',
       terms: [
         { sym: 'd<sub>ap</sub>', def: 'Outside tip diameter of a planet gear' },
-        { sym: 'a', def: 'Sun-to-planet center distance', ref: 'centerDistance' },
+        { sym: 'C', def: 'Sun-to-planet center distance', ref: 'centerDistance' },
         { sym: 'N<sub>p</sub>', def: 'Number of equally spaced planets', ref: 'numPlanets' },
         { sym: 'T<sub>s</sub>, T<sub>p</sub>', def: 'Sun and planet tooth counts', ref: 'planetGear' },
       ],
       formula: fstack([
-        { tag: 'Geometric Clearance', expr: `${mv('d<sub>ap</sub>')}${mop('&lt;')}${mu('2')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('&pi;'), mv('N<sub>p</sub>'))}${mu(')')}` },
+        { tag: 'Geometric Clearance', expr: `${mv('d<sub>ap</sub>')}${mop('&lt;')}${mu('2')}${mv('C')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('&pi;'), mv('N<sub>p</sub>'))}${mu(')')}` },
         { tag: 'Tooth-Count Form', expr: `${mv('T<sub>p</sub>')}${mop('+')}${mu('2')}${mop('&lt;')}${mu('(')}${mv('T<sub>s</sub>')}${mop('+')}${mv('T<sub>p</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('&pi;'), mv('N<sub>p</sub>'))}${mu(')')}` },
       ]),
       cam: { x: 0, y: 0, z: 0.94 },

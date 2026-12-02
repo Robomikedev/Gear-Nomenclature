@@ -168,7 +168,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'equalPitch', cat: 'diameters', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'equalPitch', cat: 'diameters', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'P<sub>d1</sub>=P<sub>d2</sub>', name: 'Equal Pitch Condition',
       takeaway: 'Mating bevel gears share a common cone apex and must have identical diametral pitch, module, and circular pitch at their outer back-cone pitch circles as well as at every matching cone distance along the tooth face.',
       terms: [
@@ -1958,14 +1958,14 @@
       if (id === 'addendum') {
         draw3DRightAngle(pOutTop, { x: O.x - pOutTop.x, y: O.y - pOutTop.y, z: 0 }, { x: pTipOut.x - pOutTop.x, y: pTipOut.y - pOutTop.y, z: 0 }, 7, COL.blue);
         draw3DArrow({ x: pOutTop.x + offB.x, y: pOutTop.y + offB.y, z: 0 }, { x: pTipOut.x + offB.x, y: pTipOut.y + offB.y, z: 0 }, COL.blue, 2.8, true);
-        drawLabelPill(ctx3d, sTip.x + 20, sTip.y - 10, 'ha \u00B7 Addendum', COL.blue, 'left', COL.blueTint, sTip);
+        drawLabelPill(ctx3d, sTip.x + 20, sTip.y - 10, 'a \u00B7 Addendum', COL.blue, 'left', COL.blueTint, sTip);
         return;
       }
 
       if (id === 'dedendum') {
         draw3DRightAngle(pOutTop, { x: O.x - pOutTop.x, y: O.y - pOutTop.y, z: 0 }, { x: pRootOut.x - pOutTop.x, y: pRootOut.y - pOutTop.y, z: 0 }, 7, COL.orange);
         draw3DArrow({ x: pOutTop.x + offB.x, y: pOutTop.y + offB.y, z: 0 }, { x: pRootOut.x + offB.x, y: pRootOut.y + offB.y, z: 0 }, COL.orange, 2.8, true);
-        drawLabelPill(ctx3d, sOut.x + 20, sOut.y + 14, 'hf \u00B7 Dedendum', COL.orange, 'left', COL.orangeTint, sOut);
+        drawLabelPill(ctx3d, sOut.x + 20, sOut.y + 14, 'b \u00B7 Dedendum', COL.orange, 'left', COL.orangeTint, sOut);
         return;
       }
 

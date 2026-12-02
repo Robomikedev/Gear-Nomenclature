@@ -91,7 +91,7 @@
       cam: { x: 0, y: -162, z: 2.05 },
     },
     {
-      id: 'equalPitch', cat: 'wormGeom', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'equalPitch', cat: 'wormGeom', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'P<sub>xw</sub>=P<sub>cg</sub>', name: 'Equal Pitch Condition',
       takeaway: 'For a standard 90&deg; worm gearset, the axial pitch of the worm must equal the transverse circular pitch of the mating worm gear, and both share the same normal circular pitch. Unlike spur gears, the worm pitch diameter is chosen independently of thread count.',
       terms: [

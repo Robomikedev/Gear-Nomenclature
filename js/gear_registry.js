@@ -565,8 +565,6 @@ window.GEAR_REGISTRY = (() => {
     soft: '#52525B',
     muted: '#71717A',
     line: '#D4D4D8',
-    metalFill: '#F4F4F5',
-    metalStroke: '#71717A',
     blue: '#1D4ED8',
     blueTint: '#EFF6FF',
     emerald: '#0F766E',
@@ -579,22 +577,21 @@ window.GEAR_REGISTRY = (() => {
   };
 
   function traceInvoluteGear(ctx, cx, cy, rPitch, teeth, mod, rot, internal = false) {
-    const rAdd = internal ? (rPitch - 0.9 * mod) : (rPitch + 1.0 * mod);
-    const rDed = internal ? (rPitch + 1.15 * mod) : Math.max(4, rPitch - 1.2 * mod);
+    const rAdd = internal ? (rPitch - 0.88 * mod) : (rPitch + 0.96 * mod);
+    const rDed = internal ? (rPitch + 1.12 * mod) : Math.max(4, rPitch - 1.18 * mod);
     const step = (Math.PI * 2) / teeth;
     ctx.beginPath();
     for (let i = 0; i < teeth; i++) {
       const a = rot + i * step;
-      // Tooth centered at angle `a`; half tooth thickness at pitch circle = step * 0.25
       const pts = [
-        [rDed,   a - step * 0.42],
+        [rDed,   a - step * 0.43],
         [rDed,   a - step * 0.34],
         [rPitch, a - step * 0.25],
-        [rAdd,   a - step * 0.14],
-        [rAdd,   a + step * 0.14],
+        [rAdd,   a - step * 0.135],
+        [rAdd,   a + step * 0.135],
         [rPitch, a + step * 0.25],
         [rDed,   a + step * 0.34],
-        [rDed,   a + step * 0.42],
+        [rDed,   a + step * 0.43],
       ];
       for (let k = 0; k < pts.length; k++) {
         const px = cx + pts[k][0] * Math.cos(pts[k][1]);
@@ -606,14 +603,44 @@ window.GEAR_REGISTRY = (() => {
     ctx.closePath();
   }
 
-  function drawGearHub(ctx, cx, cy, rBore, strokeCol) {
+  function drawIndexMarker(ctx, cx, cy, rPitch, rBore, rot, col) {
+    const ux = Math.cos(rot), uy = Math.sin(rot);
     ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.0;
+    ctx.globalAlpha = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(cx + ux * rBore, cy + uy * rBore);
+    ctx.lineTo(cx + ux * (rPitch * 0.94), cy + uy * (rPitch * 0.94));
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(cx + ux * rPitch, cy + uy * rPitch, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGearHub(ctx, cx, cy, rBore, rWeb, rot, strokeCol) {
+    ctx.save();
+    if (rWeb > rBore * 2.15) {
+      const holeDist = (rBore + rWeb) * 0.52;
+      const holeR = Math.max(4, (rWeb - rBore) * 0.28);
+      ctx.fillStyle = C.white;
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.1;
+      for (let k = 0; k < 5; k++) {
+        const a = rot + (k * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * holeDist, cy + Math.sin(a) * holeDist, holeR, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+    }
     ctx.fillStyle = C.white;
     ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.arc(cx, cy, rBore, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Crosshair center mark
-    const ch = Math.max(5, rBore * 0.48);
+    const ch = Math.max(5, rBore * 0.45);
     ctx.strokeStyle = '#A1A1AA'; ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.moveTo(cx - ch, cy); ctx.lineTo(cx + ch, cy);
@@ -654,19 +681,18 @@ window.GEAR_REGISTRY = (() => {
   }
 
   function drawDimArrow(ctx, x1, y1, x2, y2, col) {
-    T.vec(ctx, x2, y2, x1, y1, col, 1.45, false);
-    T.vec(ctx, x1, y1, x2, y2, col, 1.45, false);
+    T.vec(ctx, x2, y2, x1, y1, col, 1.4, false);
+    T.vec(ctx, x1, y1, x2, y2, col, 1.4, false);
   }
 
   function drawCurvedSpinArrow(ctx, cx, cy, r, startA, endA, ccw, col) {
     ctx.save();
     ctx.strokeStyle = col;
     ctx.fillStyle = col;
-    ctx.lineWidth = 1.7;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(cx, cy, r, startA, endA, ccw);
     ctx.stroke();
-    // Arrowhead at endA
     const tx = cx + r * Math.cos(endA), ty = cy + r * Math.sin(endA);
     const dir = ccw ? -1 : 1;
     const ux = -Math.sin(endA) * dir, uy = Math.cos(endA) * dir;
@@ -680,7 +706,6 @@ window.GEAR_REGISTRY = (() => {
     ctx.restore();
   }
 
-  // Native website callout pill with clean leader line clipped to pill border + zero-overlap solver
   function placeCleanPill(ctx, prefX, prefY, text, col, bg, align, anchorPt, w, h, placed) {
     if (typeof showLabels !== 'undefined' && !showLabels) return;
     ctx.save();
@@ -688,7 +713,7 @@ window.GEAR_REGISTRY = (() => {
     ctx.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
     const pw = ctx.measureText(text).width + 14;
     const ph = fs + 9;
-    const pad = 10, topSafe = 16, botSafe = h - 42;
+    const pad = 10, topSafe = 14, botSafe = h - 42;
     const minX = pad + pw * 0.5, maxX = Math.max(minX, w - pad - pw * 0.5);
     const minY = topSafe + ph * 0.5, maxY = Math.max(minY, botSafe - ph * 0.5);
     const clampX = (x) => Math.max(minX, Math.min(maxX, x));
@@ -742,8 +767,8 @@ window.GEAR_REGISTRY = (() => {
       const ex = cx - dx * t, ey = cy - dy * t;
       if (dist > 8) {
         ctx.strokeStyle = col;
-        ctx.globalAlpha = 0.65;
-        ctx.lineWidth = 1.15;
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.moveTo(anchorPt.x, anchorPt.y); ctx.lineTo(ex, ey); ctx.stroke();
         ctx.globalAlpha = 1;
       }
@@ -751,7 +776,7 @@ window.GEAR_REGISTRY = (() => {
 
     ctx.fillStyle = bg || C.white;
     ctx.strokeStyle = col;
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.fill(); ctx.stroke();
     ctx.fillStyle = col;
     ctx.textAlign = 'center';
@@ -760,164 +785,163 @@ window.GEAR_REGISTRY = (() => {
     ctx.restore();
   }
 
-  // ==========================================================================
-  // 1. SPUR MATING GEAR RELATIONS (BORDERLESS NATIVE TOOTHED GEAR MESH)
-  // ==========================================================================
   T.drawMatingRelations2D = function (ctx, w, h) {
     ctx.save();
     T.clear(ctx, w, h);
     const placed = [];
 
-    const T1 = 14, T2 = 24;
-    const mod = Math.min(w / 52, (h - 70) / 36);
+    const T1 = 12, T2 = 22;
+    const topSafe = 48;
+    const botSafe = h - 78;
+    const availW = Math.max(160, w - 88);
+    const availH = Math.max(120, botSafe - topSafe);
+    const mod = Math.min(availW / (T1 + T2 + 2.6), availH / (T2 + 2.6));
     const r1 = (mod * T1) * 0.5;
     const r2 = (mod * T2) * 0.5;
-    const aDist = r1 + r2;
 
-    const midX = w * 0.5;
-    const cy = h * 0.48;
-    const x1 = midX - aDist * 0.5 + (r2 - r1) * 0.12;
-    const x2 = x1 + aDist;
-    const px = x1 + r1; // Pitch point P
+    const x1 = w * 0.5 - r2;
+    const x2 = w * 0.5 + r1;
+    const px = x1 + r1;
+    const cy = topSafe + availH * 0.5;
 
-    const rot1 = 0;
+    const rot1 = (typeof animPhase === 'number' ? (animPhase * Math.PI) / 180 : 0);
     const rot2 = Math.PI / T2 - rot1 * (T1 / T2);
 
-    // Subtle horizontal centerline
-    T.seg(ctx, x1 - r1 - mod * 3.5, cy, x2 + r2 + mod * 3.5, cy, '#D4D4D8', 1.1, [6, 4]);
+    T.seg(ctx, x1 - r1 - mod * 2.4, cy, x2 + r2 + mod * 2.4, cy, '#E4E4E7', 1.1, [6, 4]);
 
-    // Real meshing involute toothed Pinion & Gear in neutral mechanical drafting palette
     ctx.save();
     traceInvoluteGear(ctx, x1, cy, r1, T1, mod, rot1, false);
-    ctx.fillStyle = '#F8FAFC';
-    ctx.strokeStyle = '#64748B';
-    ctx.lineWidth = 1.35;
+    ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.3;
     ctx.fill(); ctx.stroke();
 
     traceInvoluteGear(ctx, x2, cy, r2, T2, mod, rot2, false);
-    ctx.fillStyle = '#FAFAFA';
-    ctx.strokeStyle = '#64748B';
-    ctx.lineWidth = 1.35;
+    ctx.fillStyle = '#FAFAFA'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.3;
     ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    drawGearHub(ctx, x1, cy, Math.max(8, r1 * 0.28), '#64748B');
-    drawGearHub(ctx, x2, cy, Math.max(10, r2 * 0.24), '#64748B');
+    const bore1 = Math.max(7, r1 * 0.27);
+    const bore2 = Math.max(9, r2 * 0.21);
+    drawGearHub(ctx, x1, cy, bore1, r1 * 0.72, rot1, '#64748B');
+    drawGearHub(ctx, x2, cy, bore2, r2 * 0.76, rot2, '#64748B');
 
-    // Pitch circles (Blue Pinion, Violet Gear)
     ctx.save();
-    ctx.setLineDash([5, 3.5]); ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 3.5]); ctx.lineWidth = 1.65;
     ctx.strokeStyle = C.blue; ctx.beginPath(); ctx.arc(x1, cy, r1, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = C.violet; ctx.beginPath(); ctx.arc(x2, cy, r2, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    // Highlighted equal pitch arc Pc1 = Pc2 right above pitch point P
+    drawIndexMarker(ctx, x1, cy, r1, bore1, rot1, C.blue);
+    drawIndexMarker(ctx, x2, cy, r2, bore2, rot2, C.violet);
+
+    const spinOsc = Math.sin(rot1 * 2) * 0.08;
+    drawCurvedSpinArrow(ctx, x1, cy, r1 * 0.56, -Math.PI * 0.75 + spinOsc, -Math.PI * 0.25 + spinOsc, false, C.blue);
+    drawCurvedSpinArrow(ctx, x2, cy, r2 * 0.52, -Math.PI * 0.25 - spinOsc * 0.6, -Math.PI * 0.75 - spinOsc * 0.6, true, C.violet);
+
     const step1 = (Math.PI * 2) / T1;
     const step2 = (Math.PI * 2) / T2;
     ctx.save();
-    ctx.strokeStyle = C.emerald; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(x1, cy, r1, -step1, 0); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x2, cy, r2, Math.PI, Math.PI + step2); ctx.stroke();
+    ctx.strokeStyle = C.emerald; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x1, cy, r1, -Math.PI * 0.5 - step1 * 0.5, -Math.PI * 0.5 + step1 * 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x2, cy, r2, -Math.PI * 0.5 - step2 * 0.5, -Math.PI * 0.5 + step2 * 0.5); ctx.stroke();
     ctx.restore();
 
-    // Opposite rotation arrows (N1 faster CW, N2 slower CCW)
-    drawCurvedSpinArrow(ctx, x1, cy, r1 * 0.56, -Math.PI * 0.78, -Math.PI * 0.22, false, C.blue);
-    drawCurvedSpinArrow(ctx, x2, cy, r2 * 0.54, -Math.PI * 0.22, -Math.PI * 0.78, true, C.violet);
+    const wtLen = Math.max(24, mod * 2.4);
+    T.vec(ctx, px, cy - wtLen * 0.45, px, cy + wtLen, C.orange, 2.2, false);
+    ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(px, cy, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
-    // Center distance dimension line below the gears (a = r1 + r2)
-    const dimY = cy + r2 + mod * 2.5;
-    T.seg(ctx, x1, cy + r1 * 0.35, x1, dimY + 5, '#A1A1AA', 1.0, [3, 2.5]);
-    T.seg(ctx, x2, cy + r2 * 0.35, x2, dimY + 5, '#A1A1AA', 1.0, [3, 2.5]);
+    const dimY = cy + r2 + mod * 2.1;
+    T.seg(ctx, x1, cy + bore1 + 4, x1, dimY + 5, '#CBD5E1', 1.0, [3, 2.5]);
+    T.seg(ctx, x2, cy + bore2 + 4, x2, dimY + 5, '#CBD5E1', 1.0, [3, 2.5]);
     drawDimArrow(ctx, x1, dimY, x2, dimY, C.ink);
 
-    // Shared tangential force arrow Wt at Pitch Point P
-    T.vec(ctx, px, cy - mod * 2.6, px, cy + mod * 2.8, C.orange, 2.3, false);
-
-    // Single origin dot at Pitch Point P
-    ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(px, cy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-
-    // Crisp native symbol pills with leader lines
-    placeCleanPill(ctx, x1 - r1 * 0.55, cy - r1 - 24, 'Pinion (T1, d1, N1)', C.blue, C.blueTint, 'center', { x: x1 - r1 * 0.35, y: cy - r1 * 0.92 }, w, h, placed);
-    placeCleanPill(ctx, x2 + r2 * 0.35, cy - r2 - 20, 'Gear (T2, d2, N2)', C.violet, C.violetTint, 'center', { x: x2 + r2 * 0.2, y: cy - r2 * 0.94 }, w, h, placed);
-    placeCleanPill(ctx, px, cy - r2 * 0.85, 'Pc1 = Pc2', C.emerald, C.emeraldTint, 'center', { x: x1 + r1 * Math.cos(-step1 * 0.5), y: cy + r1 * Math.sin(-step1 * 0.5) }, w, h, placed);
-    placeCleanPill(ctx, px - 22, cy + r1 * 0.62, 'Wt1 = Wt2', C.orange, C.orangeTint, 'right', { x: px, y: cy + mod * 1.8 }, w, h, placed);
-    placeCleanPill(ctx, (x1 + x2) * 0.5, dimY + 14, 'a = r1 + r2', C.ink, C.white, 'center', { x: (x1 + x2) * 0.5, y: dimY }, w, h, placed);
+    const p1Crown = { x: x1, y: cy - r1 };
+    placeCleanPill(ctx, x1 - r1 * 0.72, cy - r1 - 24, 'Pinion (T1, d1, N1)', C.blue, C.blueTint, 'center', { x: x1 - r1 * 0.55, y: cy - r1 * 0.84 }, w, h, placed);
+    placeCleanPill(ctx, x2 + r2 * 0.48, cy - r2 - 20, 'Gear (T2, d2, N2)', C.violet, C.violetTint, 'center', { x: x2 + r2 * 0.35, y: cy - r2 * 0.94 }, w, h, placed);
+    placeCleanPill(ctx, px, cy - r2 - 18, 'Pc1 = Pc2', C.emerald, C.emeraldTint, 'center', p1Crown, w, h, placed);
+    placeCleanPill(ctx, x1 - r1 * 0.65, cy + r1 + 26, 'Wt1 = Wt2', C.orange, C.orangeTint, 'center', { x: px, y: cy + wtLen * 0.75 }, w, h, placed);
+    placeCleanPill(ctx, (x1 + x2) * 0.5, dimY + 14, 'C = r1 + r2', C.ink, C.white, 'center', { x: (x1 + x2) * 0.5, y: dimY }, w, h, placed);
 
     drawHudStrip(ctx, w, h, [
       { text: 'Pd1 = Pd2', col: C.emerald },
-      { text: 'T2/T1 = d2/d1 = N1/N2 = \u03C42/\u03C41 = i', col: C.blue },
+      { text: 'VR = T2/T1 = d2/d1 = N1/N2 = \u03C42/\u03C41', col: C.blue },
     ]);
     ctx.restore();
   };
 
-  // ==========================================================================
-  // 2. EQUAL PITCH CONDITION (ALL 5 GEARS IN NATIVE BORDERLESS DRAFTING STYLE)
-  // ==========================================================================
   T.drawEqualPitch2D = function (ctx, w, h, gearId) {
     ctx.save();
     T.clear(ctx, w, h);
     const placed = [];
+    const rotLive = (typeof animPhase === 'number' ? (animPhase * Math.PI) / 180 : 0);
 
     if (gearId === 'spur') {
-      // Zoomed real involute spur mesh highlighting identical tooth-to-tooth circular pitch Pc1 = Pc2
-      const T1 = 14, T2 = 22;
-      const mod = Math.min(w / 44, (h - 60) / 32);
+      const T1 = 12, T2 = 22;
+      const topSafe = 48;
+      const botSafe = h - 66;
+      const availW = Math.max(160, w - 88);
+      const availH = Math.max(120, botSafe - topSafe);
+      const mod = Math.min(availW / (T1 + T2 + 2.6), availH / (T2 + 2.6));
       const r1 = (mod * T1) * 0.5;
       const r2 = (mod * T2) * 0.5;
-      const px = w * 0.45;
-      const cy = h * 0.49;
-      const x1 = px - r1;
-      const x2 = px + r2;
 
-      const rot1 = 0;
+      const x1 = w * 0.5 - r2;
+      const x2 = w * 0.5 + r1;
+      const px = x1 + r1;
+      const cy = topSafe + availH * 0.5;
+
+      const rot1 = (typeof animPhase === 'number' ? (animPhase * Math.PI) / 180 : 0);
       const rot2 = Math.PI / T2 - rot1 * (T1 / T2);
 
-      T.seg(ctx, x1 - r1 - 24, cy, x2 + r2 + 24, cy, '#D4D4D8', 1.0, [6, 4]);
+      T.seg(ctx, x1 - r1 - mod * 2.2, cy, x2 + r2 + mod * 2.2, cy, '#E4E4E7', 1.0, [6, 4]);
 
       ctx.save();
       traceInvoluteGear(ctx, x1, cy, r1, T1, mod, rot1, false);
-      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.4;
+      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.3;
       ctx.fill(); ctx.stroke();
 
       traceInvoluteGear(ctx, x2, cy, r2, T2, mod, rot2, false);
-      ctx.fillStyle = '#FAFAFA'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.4;
+      ctx.fillStyle = '#FAFAFA'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.3;
       ctx.fill(); ctx.stroke();
       ctx.restore();
 
-      drawGearHub(ctx, x1, cy, Math.max(8, r1 * 0.28), '#64748B');
-      drawGearHub(ctx, x2, cy, Math.max(10, r2 * 0.24), '#64748B');
+      const bore1 = Math.max(7, r1 * 0.27);
+      const bore2 = Math.max(9, r2 * 0.21);
+      drawGearHub(ctx, x1, cy, bore1, r1 * 0.72, rot1, '#64748B');
+      drawGearHub(ctx, x2, cy, bore2, r2 * 0.76, rot2, '#64748B');
 
       ctx.save();
-      ctx.setLineDash([5, 3.5]); ctx.lineWidth = 1.7;
+      ctx.setLineDash([5, 3.5]); ctx.lineWidth = 1.65;
       ctx.strokeStyle = C.blue; ctx.beginPath(); ctx.arc(x1, cy, r1, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = C.violet; ctx.beginPath(); ctx.arc(x2, cy, r2, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // Highlight one exact tooth-to-tooth circular pitch arc on Pinion (above P) and Gear (below P)
       const step1 = (Math.PI * 2) / T1;
       const step2 = (Math.PI * 2) / T2;
-      ctx.save();
-      ctx.strokeStyle = C.emerald; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(x1, cy, r1, -step1, 0); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x2, cy, r2, Math.PI - step2, Math.PI); ctx.stroke();
-      ctx.restore();
+      const snapA1 = -Math.PI * 0.5 + (((rot1 % step1) + step1) % step1) - step1 * 0.5;
+      const snapA2 = -Math.PI * 0.5 + (((rot2 % step2) + step2) % step2) - step2 * 0.5;
 
-      // Radial tick lines marking pitch span on both gears
-      const a1Top = -step1;
-      const a2Bot = Math.PI - step2;
-      T.seg(ctx, x1 + (r1 - mod * 1.4) * Math.cos(a1Top), cy + (r1 - mod * 1.4) * Math.sin(a1Top), x1 + (r1 + mod * 1.6) * Math.cos(a1Top), cy + (r1 + mod * 1.6) * Math.sin(a1Top), C.emerald, 1.8);
-      T.seg(ctx, x2 + (r2 - mod * 1.4) * Math.cos(a2Bot), cy + (r2 - mod * 1.4) * Math.sin(a2Bot), x2 + (r2 + mod * 1.6) * Math.cos(a2Bot), cy + (r2 + mod * 1.6) * Math.sin(a2Bot), C.emerald, 1.8);
+      const drawPitchArc = (gx, gy, gr, aStart, stepA) => {
+        const aEnd = aStart + stepA;
+        ctx.save();
+        ctx.strokeStyle = C.emerald; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(gx, gy, gr, aStart, aEnd); ctx.stroke();
+        for (const a of [aStart, aEnd]) {
+          T.seg(ctx, gx + (gr - mod * 1.25) * Math.cos(a), gy + (gr - mod * 1.25) * Math.sin(a), gx + (gr + mod * 1.45) * Math.cos(a), gy + (gr + mod * 1.45) * Math.sin(a), C.emerald, 1.7);
+        }
+        ctx.restore();
+        const mid = (aStart + aEnd) * 0.5;
+        return { x: gx + gr * Math.cos(mid), y: gy + gr * Math.sin(mid) };
+      };
 
-      ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(px, cy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      const p1Mid = drawPitchArc(x1, cy, r1, snapA1, step1);
+      const p2Mid = drawPitchArc(x2, cy, r2, snapA2, step2);
 
-      const p1Mid = { x: x1 + r1 * Math.cos(-step1 * 0.5), y: cy + r1 * Math.sin(-step1 * 0.5) };
-      const p2Mid = { x: x2 + r2 * Math.cos(Math.PI - step2 * 0.5), y: cy + r2 * Math.sin(Math.PI - step2 * 0.5) };
+      ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(px, cy, 4.0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
-      placeCleanPill(ctx, x1 - r1 * 0.4, cy - r1 - 22, 'Pinion', C.blue, C.blueTint, 'center', { x: x1 - r1 * 0.25, y: cy - r1 * 0.92 }, w, h, placed);
-      placeCleanPill(ctx, x2 + r2 * 0.35, cy - r2 - 18, 'Gear', C.violet, C.violetTint, 'center', { x: x2 + r2 * 0.2, y: cy - r2 * 0.94 }, w, h, placed);
-      placeCleanPill(ctx, px - 24, cy - r1 * 0.95, 'Pc1', C.emerald, C.emeraldTint, 'right', p1Mid, w, h, placed);
-      placeCleanPill(ctx, px + 26, cy + r1 * 0.95, 'Pc2', C.emerald, C.emeraldTint, 'left', p2Mid, w, h, placed);
-      placeCleanPill(ctx, px, cy + r2 * 0.78, 'Pitch Point P', C.ink, C.white, 'center', { x: px, y: cy }, w, h, placed);
+      placeCleanPill(ctx, x1, cy - r1 - 26, 'Pc1 (Pinion Pitch)', C.emerald, C.emeraldTint, 'center', p1Mid, w, h, placed);
+      placeCleanPill(ctx, x2, cy - r2 - 22, 'Pc2 (Gear Pitch)', C.emerald, C.emeraldTint, 'center', p2Mid, w, h, placed);
+      placeCleanPill(ctx, x1 - r1 * 0.55, cy + r1 + 24, 'Pinion (Pd1)', C.blue, C.blueTint, 'center', { x: x1 - r1 * 0.4, y: cy + r1 * 0.9 }, w, h, placed);
+      placeCleanPill(ctx, x2 + r2 * 0.45, cy + r2 + 20, 'Gear (Pd2)', C.violet, C.violetTint, 'center', { x: x2 + r2 * 0.35, y: cy + r2 * 0.92 }, w, h, placed);
 
       drawHudStrip(ctx, w, h, [
         { text: 'Pd1 = Pd2', col: C.blue },
@@ -929,33 +953,31 @@ window.GEAR_REGISTRY = (() => {
     }
 
     if (gearId === 'helical') {
-      const cx = w * 0.5, cy = h * 0.48;
+      const cx = w * 0.5, cy = h * 0.47;
       const S = Math.min(w, h);
       const gearW = Math.min(w * 0.72, 420);
-      const gearH = S * 0.21;
+      const gearH = S * 0.20;
       const psi = (25 * Math.PI) / 180;
       const sx = Math.sin(psi), cyP = Math.cos(psi);
       const pc = gearW / 6.2;
+      const slide = (((rotLive * pc * 0.45) % pc) + pc) % pc;
 
-      // Clean shaded cylindrical gear blanks (top Gear 1, bottom Gear 2)
       ctx.save();
-      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.35;
+      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.3;
       ctx.fillRect(cx - gearW * 0.5, cy - gearH, gearW, gearH);
       ctx.strokeRect(cx - gearW * 0.5, cy - gearH, gearW, gearH);
       ctx.fillStyle = '#FAFAFA';
       ctx.fillRect(cx - gearW * 0.5, cy, gearW, gearH);
       ctx.strokeRect(cx - gearW * 0.5, cy, gearW, gearH);
 
-      // Slanted opposite-hand helical teeth clipped neatly to each gear face
-      const drawHelixFace = (topY, botY, sign, col) => {
+      const drawHelixFace = (topY, botY, col, fill) => {
         ctx.save();
         ctx.beginPath(); ctx.rect(cx - gearW * 0.5, topY, gearW, botY - topY); ctx.clip();
-        for (let k = -4; k <= 4; k++) {
-          const mx = cx + k * pc;
-          const xTop = mx - sign * sx * gearH;
-          const xBot = mx + sign * sx * gearH;
-          ctx.fillStyle = sign > 0 ? 'rgba(29, 78, 216, 0.08)' : 'rgba(109, 40, 217, 0.08)';
-          ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+        for (let k = -5; k <= 5; k++) {
+          const mx = cx + k * pc + slide;
+          const xTop = mx - sx * gearH;
+          const xBot = mx + sx * gearH;
+          ctx.fillStyle = fill; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(xTop - pc * 0.16, topY);
           ctx.lineTo(xTop + pc * 0.16, topY);
@@ -966,32 +988,26 @@ window.GEAR_REGISTRY = (() => {
         }
         ctx.restore();
       };
-      drawHelixFace(cy - gearH, cy, 1, C.blue);
-      drawHelixFace(cy, cy + gearH, 1, C.violet);
+      drawHelixFace(cy - gearH, cy, C.blue, 'rgba(29, 78, 216, 0.08)');
+      drawHelixFace(cy, cy + gearH, C.violet, 'rgba(109, 40, 217, 0.08)');
       ctx.restore();
 
-      // Pitch contact line
-      T.seg(ctx, cx - gearW * 0.55, cy, cx + gearW * 0.55, cy, C.emerald, 1.8, [6, 4]);
+      T.seg(ctx, cx - gearW * 0.54, cy, cx + gearW * 0.54, cy, C.emerald, 1.7, [6, 4]);
 
-      // Normal pitch caliper Pcn1 (top) and Pcn2 (bottom) perpendicular to tooth flank
       const nx = cyP, ny = -sx;
       const pcn = pc * Math.cos(psi);
-      const a0 = { x: cx - sx * gearH * 0.45, y: cy - gearH * 0.55 };
+      const a0 = { x: cx - sx * gearH * 0.45 + slide - pc * 0.5, y: cy - gearH * 0.55 };
       const a1 = { x: a0.x + nx * pcn, y: a0.y + ny * pcn };
       drawDimArrow(ctx, a0.x, a0.y, a1.x, a1.y, C.emerald);
 
-      const b0 = { x: cx + sx * gearH * 0.45, y: cy + gearH * 0.55 };
+      const b0 = { x: cx + sx * gearH * 0.45 + slide - pc * 0.5, y: cy + gearH * 0.55 };
       const b1 = { x: b0.x + nx * pcn, y: b0.y + ny * pcn };
       drawDimArrow(ctx, b0.x, b0.y, b1.x, b1.y, C.emerald);
 
-      // Transverse pitch Pc caliper along pitch line
-      drawDimArrow(ctx, cx - pc, cy - 12, cx, cy - 12, C.blue);
-
       placeCleanPill(ctx, cx - gearW * 0.34, cy - gearH - 22, 'Gear 1 (+\u03C8)', C.blue, C.blueTint, 'center', { x: cx - gearW * 0.3, y: cy - gearH }, w, h, placed);
       placeCleanPill(ctx, cx - gearW * 0.34, cy + gearH + 22, 'Gear 2 (\u2212\u03C8)', C.violet, C.violetTint, 'center', { x: cx - gearW * 0.3, y: cy + gearH }, w, h, placed);
-      placeCleanPill(ctx, (a0.x + a1.x) * 0.5 + 14, cy - gearH - 22, 'Pcn1', C.emerald, C.emeraldTint, 'center', { x: (a0.x + a1.x) * 0.5, y: (a0.y + a1.y) * 0.5 }, w, h, placed);
-      placeCleanPill(ctx, (b0.x + b1.x) * 0.5 + 14, cy + gearH + 22, 'Pcn2', C.emerald, C.emeraldTint, 'center', { x: (b0.x + b1.x) * 0.5, y: (b0.y + b1.y) * 0.5 }, w, h, placed);
-      placeCleanPill(ctx, cx - pc * 0.5, cy - gearH - 46, 'Pc1 = Pc2', C.blue, C.blueTint, 'center', { x: cx - pc * 0.5, y: cy - 12 }, w, h, placed);
+      placeCleanPill(ctx, cx + gearW * 0.24, cy - gearH - 22, 'Pcn1', C.emerald, C.emeraldTint, 'center', { x: (a0.x + a1.x) * 0.5, y: (a0.y + a1.y) * 0.5 }, w, h, placed);
+      placeCleanPill(ctx, cx + gearW * 0.24, cy + gearH + 22, 'Pcn2', C.emerald, C.emeraldTint, 'center', { x: (b0.x + b1.x) * 0.5, y: (b0.y + b1.y) * 0.5 }, w, h, placed);
 
       drawHudStrip(ctx, w, h, [
         { text: 'Pcn1 = Pcn2', col: C.emerald },
@@ -1003,55 +1019,53 @@ window.GEAR_REGISTRY = (() => {
     }
 
     if (gearId === 'worm') {
-      const cx = w * 0.5, cy = h * 0.49;
+      const cx = w * 0.5, cy = h * 0.47;
       const S = Math.min(w, h);
       const px = Math.min(w * 0.14, S * 0.22);
-      const toothH = px * 0.68;
+      const toothH = px * 0.66;
+      const slide = (((rotLive * px * 0.45) % px) + px) % px;
+      const clipW = px * 4.4;
 
-      T.seg(ctx, cx - px * 2.5, cy, cx + px * 2.5, cy, C.emerald, 1.6, [6, 4]);
+      T.seg(ctx, cx - clipW * 0.54, cy, cx + clipW * 0.54, cy, C.emerald, 1.6, [6, 4]);
 
       ctx.save();
-      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = C.blue; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.rect(cx - clipW * 0.5, cy - toothH * 1.6, clipW, toothH * 3.2); ctx.clip();
+
+      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = C.blue; ctx.lineWidth = 1.7;
       ctx.beginPath();
-      ctx.moveTo(cx - px * 2.35, cy - toothH * 1.45);
-      for (let k = -2; k <= 1; k++) {
-        const tx = cx + k * px;
+      ctx.moveTo(cx - px * 3.5 + slide, cy - toothH * 1.45);
+      for (let k = -3; k <= 3; k++) {
+        const tx = cx + k * px + slide;
         ctx.lineTo(tx - px * 0.34, cy - toothH * 0.62);
         ctx.lineTo(tx - px * 0.16, cy + toothH * 0.46);
         ctx.lineTo(tx + px * 0.16, cy + toothH * 0.46);
         ctx.lineTo(tx + px * 0.34, cy - toothH * 0.62);
       }
-      ctx.lineTo(cx + px * 2.35, cy - toothH * 1.45);
+      ctx.lineTo(cx + px * 3.5 + slide, cy - toothH * 1.45);
       ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = '#FFF7ED'; ctx.strokeStyle = C.orange; ctx.lineWidth = 1.8;
+      ctx.fillStyle = '#FFF7ED'; ctx.strokeStyle = C.orange; ctx.lineWidth = 1.7;
       ctx.beginPath();
-      ctx.moveTo(cx - px * 2.35, cy + toothH * 1.45);
-      for (let k = -2; k <= 1; k++) {
-        const gx = cx + (k + 0.5) * px;
+      ctx.moveTo(cx - px * 3.5 + slide, cy + toothH * 1.45);
+      for (let k = -3; k <= 3; k++) {
+        const gx = cx + (k + 0.5) * px + slide;
         ctx.lineTo(gx - px * 0.34, cy + toothH * 0.62);
         ctx.lineTo(gx - px * 0.16, cy - toothH * 0.46);
         ctx.lineTo(gx + px * 0.16, cy - toothH * 0.46);
         ctx.lineTo(gx + px * 0.34, cy + toothH * 0.62);
       }
-      ctx.lineTo(cx + px * 2.35, cy + toothH * 1.45);
+      ctx.lineTo(cx + px * 3.5 + slide, cy + toothH * 1.45);
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore();
 
-      // Aligned engineering dimension lines for Pxw (above worm) and Pcg (below wheel)
-      const topDimY = cy - toothH * 1.82;
-      const botDimY = cy + toothH * 1.82;
-      T.seg(ctx, cx - px, cy, cx - px, topDimY - 4, '#A1A1AA', 1.0, [3, 2.5]);
-      T.seg(ctx, cx, cy, cx, topDimY - 4, '#A1A1AA', 1.0, [3, 2.5]);
+      const topDimY = cy - toothH * 1.78;
+      const botDimY = cy + toothH * 1.78;
       drawDimArrow(ctx, cx - px, topDimY, cx, topDimY, C.blue);
-
-      T.seg(ctx, cx - px * 0.5, cy, cx - px * 0.5, botDimY + 4, '#A1A1AA', 1.0, [3, 2.5]);
-      T.seg(ctx, cx + px * 0.5, cy, cx + px * 0.5, botDimY + 4, '#A1A1AA', 1.0, [3, 2.5]);
       drawDimArrow(ctx, cx - px * 0.5, botDimY, cx + px * 0.5, botDimY, C.orange);
 
       placeCleanPill(ctx, cx - px * 0.5, topDimY - 18, 'Pxw (Worm Axial)', C.blue, C.blueTint, 'center', { x: cx - px * 0.5, y: topDimY }, w, h, placed);
       placeCleanPill(ctx, cx, botDimY + 18, 'Pcg (Gear Circular)', C.orange, C.orangeTint, 'center', { x: cx, y: botDimY }, w, h, placed);
-      placeCleanPill(ctx, cx + px * 2.1, cy, 'Pitch Line', C.emerald, C.emeraldTint, 'left', { x: cx + px * 1.9, y: cy }, w, h, placed);
+      placeCleanPill(ctx, cx + clipW * 0.5 + 14, cy, 'Pitch Line', C.emerald, C.emeraldTint, 'left', { x: cx + clipW * 0.5, y: cy }, w, h, placed);
 
       drawHudStrip(ctx, w, h, [
         { text: 'Pxw = Pcg', col: C.emerald },
@@ -1063,63 +1077,51 @@ window.GEAR_REGISTRY = (() => {
     }
 
     if (gearId === 'planetary') {
-      const cx = w * 0.46, cy = h * 0.48;
+      const cx = w * 0.5, cy = h * 0.47;
       const Ts = 12, Tp = 9, Tr = 30;
-      const mod = Math.min(w, h - 50) / 40;
+      const mod = Math.min(w - 180, h - 76) / 38;
       const rs = (mod * Ts) * 0.5;
       const rp = (mod * Tp) * 0.5;
       const rr = (mod * Tr) * 0.5;
+      const rotSun = rotLive;
+      const rotCar = rotSun * (Ts / (Ts + Tr));
 
-      // Internal Ring Gear body
       ctx.save();
-      ctx.fillStyle = '#FAFAFA'; ctx.strokeStyle = '#71717A'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(cx, cy, rr + mod * 3.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FAFAFA'; ctx.strokeStyle = '#71717A'; ctx.lineWidth = 1.35;
+      ctx.beginPath(); ctx.arc(cx, cy, rr + mod * 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       traceInvoluteGear(ctx, cx, cy, rr, Tr, mod, Math.PI / Tr, true);
-      ctx.fillStyle = C.white; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.25;
+      ctx.fillStyle = C.white; ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.2;
       ctx.fill(); ctx.stroke();
       ctx.restore();
 
-      // Dashed carrier pitch circle
       ctx.save();
-      ctx.strokeStyle = C.emerald; ctx.lineWidth = 1.3; ctx.setLineDash([5, 3.5]);
+      ctx.strokeStyle = C.emerald; ctx.lineWidth = 1.25; ctx.setLineDash([5, 3.5]);
       ctx.beginPath(); ctx.arc(cx, cy, rs + rp, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // 3 Toothed Planet Gears
-      const pAngs = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
-      pAngs.forEach((a) => {
+      for (let k = 0; k < 3; k++) {
+        const a = -Math.PI * 0.5 + rotCar + (k * Math.PI * 2) / 3;
         const px = cx + (rs + rp) * Math.cos(a);
         const py = cy + (rs + rp) * Math.sin(a);
+        const rotPl = a + Math.PI / Tp - (rotCar * Tr) / Tp;
         ctx.save();
-        traceInvoluteGear(ctx, px, py, rp, Tp, mod, a + Math.PI / Tp, false);
-        ctx.fillStyle = '#FFF7ED'; ctx.strokeStyle = C.orange; ctx.lineWidth = 1.25;
+        traceInvoluteGear(ctx, px, py, rp, Tp, mod, rotPl, false);
+        ctx.fillStyle = '#FFF7ED'; ctx.strokeStyle = C.orange; ctx.lineWidth = 1.2;
         ctx.fill(); ctx.stroke();
         ctx.restore();
-        drawGearHub(ctx, px, py, Math.max(4, rp * 0.25), C.emerald);
-      });
+        drawGearHub(ctx, px, py, Math.max(4, rp * 0.25), rp * 0.5, rotPl, C.emerald);
+      }
 
-      // Toothed Sun Gear
       ctx.save();
-      traceInvoluteGear(ctx, cx, cy, rs, Ts, mod, 0, false);
-      ctx.fillStyle = '#EFF6FF'; ctx.strokeStyle = C.blue; ctx.lineWidth = 1.35;
+      traceInvoluteGear(ctx, cx, cy, rs, Ts, mod, rotSun, false);
+      ctx.fillStyle = '#EFF6FF'; ctx.strokeStyle = C.blue; ctx.lineWidth = 1.3;
       ctx.fill(); ctx.stroke();
       ctx.restore();
-      drawGearHub(ctx, cx, cy, Math.max(6, rs * 0.3), C.blue);
+      drawGearHub(ctx, cx, cy, Math.max(6, rs * 0.3), rs * 0.6, rotSun, C.blue);
 
-      // Highlighted equal pitch mesh points at top planet
-      const spPt = { x: cx, y: cy - rs };
-      const prPt = { x: cx, y: cy - rr };
-      ctx.save();
-      ctx.fillStyle = C.emerald;
-      ctx.beginPath(); ctx.arc(spPt.x, spPt.y, 4.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(prPt.x, prPt.y, 4.2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      placeCleanPill(ctx, cx - rr - 14, spPt.y, 'Pcs = Pcp', C.emerald, C.emeraldTint, 'right', spPt, w, h, placed);
-      placeCleanPill(ctx, cx - rr - 14, prPt.y, 'Pcp = Pcr', C.emerald, C.emeraldTint, 'right', prPt, w, h, placed);
-      placeCleanPill(ctx, cx + rr + 18, cy - rr * 0.55, 'Ring (mr)', C.violet, C.violetTint, 'left', { x: cx + rr * 0.85, y: cy - rr * 0.55 }, w, h, placed);
-      placeCleanPill(ctx, cx + rr + 18, cy + rr * 0.1, 'Planet (mp)', C.orange, C.orangeTint, 'left', { x: cx + (rs + rp) * Math.cos(Math.PI / 6) + rp * 0.7, y: cy + (rs + rp) * Math.sin(Math.PI / 6) }, w, h, placed);
-      placeCleanPill(ctx, cx + rr + 18, cy + rr * 0.65, 'Sun (ms)', C.blue, C.blueTint, 'left', { x: cx + rs * 0.7, y: cy + rs * 0.5 }, w, h, placed);
+      placeCleanPill(ctx, cx - rr - 18, cy - rr * 0.48, 'Ring (mr)', C.violet, C.violetTint, 'right', { x: cx - rr * 0.85, y: cy - rr * 0.48 }, w, h, placed);
+      placeCleanPill(ctx, cx + rr + 18, cy - rr * 0.48, 'Planet (mp)', C.orange, C.orangeTint, 'left', { x: cx + (rs + rp) * 0.7, y: cy - (rs + rp) * 0.5 }, w, h, placed);
+      placeCleanPill(ctx, cx + rr + 18, cy + rr * 0.48, 'Sun (ms)', C.blue, C.blueTint, 'left', { x: cx + rs * 0.7, y: cy + rs * 0.5 }, w, h, placed);
 
       drawHudStrip(ctx, w, h, [
         { text: 'ms = mp = mr', col: C.emerald },
@@ -1130,42 +1132,41 @@ window.GEAR_REGISTRY = (() => {
       return;
     }
 
-    // Bevel Equal Pitch Condition (borderless 90-deg intersecting cone frustums)
-    const ox = w * 0.28, oy = h * 0.72;
-    const Ao = Math.min(w * 0.46, h * 0.58);
+    const Ao = Math.min(w * 0.44, h * 0.56);
     const Ai = Ao * 0.64;
+    const ox = w * 0.5 - Ao * 0.45;
+    const oy = h * 0.70;
     const g1 = (32 * Math.PI) / 180;
     const pt = (r, a) => ({ x: ox + Math.cos(a) * r, y: oy - Math.sin(a) * r });
-    const pPinAx = pt(Ao * 1.12, 0), pGearAx = pt(Ao * 1.10, Math.PI / 2);
+    const pPinAx = pt(Ao * 1.12, 0), pGearAx = pt(Ao * 1.08, Math.PI / 2);
     const pHeel = pt(Ao, g1), pToe = pt(Ai, g1);
     const pPinBotO = pt(Ao, -g1 * 0.45), pPinBotI = pt(Ai, -g1 * 0.45);
     const pGearTopO = pt(Ao, Math.PI * 0.5 + (Math.PI * 0.5 - g1) * 0.35), pGearTopI = pt(Ai, Math.PI * 0.5 + (Math.PI * 0.5 - g1) * 0.35);
 
     ctx.save();
-    ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = C.blue; ctx.lineWidth = 1.5;
+    ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = C.blue; ctx.lineWidth = 1.45;
     ctx.beginPath(); ctx.moveTo(pToe.x, pToe.y); ctx.lineTo(pHeel.x, pHeel.y); ctx.lineTo(pPinBotO.x, pPinBotO.y); ctx.lineTo(pPinBotI.x, pPinBotI.y); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = '#FAFAFA'; ctx.strokeStyle = C.violet; ctx.lineWidth = 1.5;
+    ctx.fillStyle = '#FAFAFA'; ctx.strokeStyle = C.violet; ctx.lineWidth = 1.45;
     ctx.beginPath(); ctx.moveTo(pToe.x, pToe.y); ctx.lineTo(pHeel.x, pHeel.y); ctx.lineTo(pGearTopO.x, pGearTopO.y); ctx.lineTo(pGearTopI.x, pGearTopI.y); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    T.seg(ctx, ox - 24, oy, pPinAx.x, pPinAx.y, C.blue, 1.4, [6, 4]);
-    T.seg(ctx, ox, oy + 20, pGearAx.x, pGearAx.y, C.violet, 1.4, [6, 4]);
-    T.seg(ctx, ox, oy, pHeel.x, pHeel.y, C.emerald, 2.8, null);
-    T.rightSq(ctx, ox, oy, 1, 0, 0, -1, 11, C.ink);
+    T.seg(ctx, ox - 20, oy, pPinAx.x, pPinAx.y, C.blue, 1.35, [6, 4]);
+    T.seg(ctx, ox, oy + 18, pGearAx.x, pGearAx.y, C.violet, 1.35, [6, 4]);
+    T.seg(ctx, ox, oy, pHeel.x, pHeel.y, C.emerald, 2.6, null);
+    T.rightSq(ctx, ox, oy, 1, 0, 0, -1, 10, C.ink);
 
     const bcNx = -Math.sin(g1), bcNy = -Math.cos(g1);
-    T.seg(ctx, pHeel.x - bcNx * 32, pHeel.y - bcNy * 32, pHeel.x + bcNx * 32, pHeel.y + bcNy * 32, C.orange, 2.2, null);
+    T.seg(ctx, pHeel.x - bcNx * 30, pHeel.y - bcNy * 30, pHeel.x + bcNx * 30, pHeel.y + bcNy * 30, C.orange, 2.1, null);
 
     ctx.save();
-    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ox, oy, 4.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(pHeel.x, pHeel.y, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ox, oy, 4.0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(pHeel.x, pHeel.y, 4.2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    placeCleanPill(ctx, ox - 18, oy + 16, 'Apex O', C.ink, C.white, 'right', { x: ox, y: oy }, w, h, placed);
+    placeCleanPill(ctx, ox - 16, oy + 16, 'Apex O', C.ink, C.white, 'right', { x: ox, y: oy }, w, h, placed);
     placeCleanPill(ctx, pPinAx.x, pPinAx.y + 16, 'Pinion Axis', C.blue, C.blueTint, 'center', pPinAx, w, h, placed);
     placeCleanPill(ctx, pGearAx.x + 14, pGearAx.y + 8, 'Gear Axis', C.violet, C.violetTint, 'left', pGearAx, w, h, placed);
-    placeCleanPill(ctx, (ox + pToe.x) * 0.5 + 22, (oy + pToe.y) * 0.5 + 14, 'Ao1 = Ao2', C.emerald, C.emeraldTint, 'left', { x: (ox + pToe.x) * 0.5, y: (oy + pToe.y) * 0.5 }, w, h, placed);
     placeCleanPill(ctx, pHeel.x + 22, pHeel.y - 16, 'Back-Cone Heel', C.orange, C.orangeTint, 'left', pHeel, w, h, placed);
 
     drawHudStrip(ctx, w, h, [
