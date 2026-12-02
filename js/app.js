@@ -508,6 +508,8 @@ function buildSidebar() {
   });
 
   emptySearch.classList.toggle('is-visible', totalVisible === 0);
+
+  if (searchInput && searchInput.value.trim() && typeof Event === 'function') searchInput.dispatchEvent(new Event('input'));
 }
 
 if (btnScopeCore) {

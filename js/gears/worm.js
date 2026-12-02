@@ -316,7 +316,7 @@
     {
       id: 'normalPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
-      takeaway: 'The pressure angle measured inside the diagonal normal plane perpendicular to the slanted worm thread. On the 3D force prism it lies between the vertical radial load W<sub>r</sub> and the diagonal pitch-plane resultant W<sub>p</sub>.',
+      takeaway: 'The pressure angle measured inside the diagonal normal plane perpendicular to the slanted worm thread. On the 3D force prism it lies between the diagonal pitch-plane resultant W<sub>p</sub> and the total normal load W<sub>n</sub>, opposite the vertical radial load W<sub>r</sub>.',
       terms: [ { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)' }, { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle on front X-Y face', ref: 'axialPressureAngle' }, { sym: '&lambda;', def: 'Lead angle on top pitch plane', ref: 'leadAngle' } ],
       formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>x</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`,
       preset3d: 'threeQuarter',
@@ -590,11 +590,11 @@
         <div class="ctx-cluster">
           ${presetButtonsHtml()}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&phi;<sub>x</sub> = <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
-            <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" />
+            <span class="ctx-label">&phi;<sub>x</sub> <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
+            <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" style="width:76px" />
           </div>
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; = <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg; (&phi;<sub>n</sub> = <span id="wPhiNRead">${phiNNow.toFixed(1)}</span>&deg;)</span>
+            <span class="ctx-label">&lambda; <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="5" max="35" step="0.5" value="${wormLeadDeg}" class="flat-range" id="wNpaLamSlider" />
           </div>
         </div>
@@ -2356,7 +2356,7 @@
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
             <span class="ctx-label">&phi;<sub>x</sub> = <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
-            <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" />
+            <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" style="width:76px" />
           </div>
           <div class="ctx-slider-panel">
             <span class="ctx-label">&lambda; = <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg; (&phi;<sub>n</sub> = <span id="wPhiNRead">${phiNNow.toFixed(1)}</span>&deg;)</span>
@@ -2408,7 +2408,7 @@
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
             <span class="ctx-label">&phi;<sub>x</sub> = <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
-            <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" />
+            <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" style="width:76px" />
           </div>
           <div class="ctx-slider-panel">
             <span class="ctx-label">&lambda; = <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg; (&phi;<sub>n</sub> = <span id="wPhiNRead">${phiNNow.toFixed(1)}</span>&deg;)</span>
@@ -2666,14 +2666,16 @@
     return { x: x1, y: y2, z: z2 };
   }
 
+  let wormOrthoDiv = 292;
+  let wormOrthoOffY = 8;
   function getOrthoScale() {
-    return Math.min(viewW, viewH) / 292;
+    return Math.min(viewW, viewH) / wormOrthoDiv;
   }
 
   function projectOrtho(p) {
     const r = rotateOrtho(p, yaw3D, pitch3D);
     const sc = getOrthoScale();
-    return { x: viewW / 2 + r.x * sc, y: viewH / 2 - r.y * sc + 8, z: r.z };
+    return { x: viewW / 2 + r.x * sc, y: viewH / 2 - r.y * sc + wormOrthoOffY, z: r.z };
   }
 
   // Exact matched 3D worm & single-enveloping worm gear parameters
@@ -3356,6 +3358,8 @@
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
     const isNpaPrism = part.id === 'normalPressureAngle' || part.id === 'axialPressureAngle';
+    wormOrthoDiv = isNpaPrism ? (viewW < 460 ? 226 : 206) : 292;
+    wormOrthoOffY = isNpaPrism ? 18 : 8;
     const solids = isSlicedThroat
       ? [SLICE_WHEEL_SOLID, SLICE_WORM_SOLID]
       : isGearOnly
@@ -3581,113 +3585,166 @@
     // -------------------------------------------------------------------------
     if (isNpaPrism) {
       const isAxialFocus = part.id === 'axialPressureAngle';
-      const phiXRad = (wormAxialPhiDeg * Math.PI) / 180;
-      const lamRad = (wormLeadDeg * Math.PI) / 180;
-      const phiNRad = Math.atan(Math.tan(phiXRad) * Math.cos(lamRad));
-      const phiNDeg = (phiNRad * 180) / Math.PI;
+          // Clean Zoomed 3D Worm Force Prism (Focus/Fade + Solid Closed Right Triangles + Outward Pills)
+    const pPhiXRad = (wormAxialPhiDeg * Math.PI) / 180;
+    const pLamRad = (wormLeadDeg * Math.PI) / 180;
+    const pPhiNRad = Math.atan(Math.tan(pPhiXRad) * Math.cos(pLamRad));
+    const pPhiNDeg = (pPhiNRad * 180) / Math.PI;
 
-      const O = { x: -34, y: Y_WORM_ASM - RW_3D + 16, z: -12 };
-      const Lp = 104;
-      const Lx = Lp * Math.cos(lamRad);
-      const Lz = Lp * Math.sin(lamRad);
-      const Lr = Lp * Math.tan(phiNRad);
+    const pLx = 92;
+    const pLr = Math.max(24, Math.min(68, pLx * Math.tan(pPhiXRad)));
+    const pLt = Math.max(18, Math.min(72, pLx * Math.tan(pLamRad)));
 
-      const Px  = { x: O.x + Lx, y: O.y,      z: O.z };
-      const Pz  = { x: O.x,      y: O.y,      z: O.z + Lz };
-      const Pxz = { x: O.x + Lx, y: O.y,      z: O.z + Lz };
-      const Pr  = { x: O.x,      y: O.y - Lr, z: O.z };
-      const Pxr = { x: O.x + Lx, y: O.y - Lr, z: O.z };
-      const Pzr = { x: O.x,      y: O.y - Lr, z: O.z + Lz };
-      const Pn  = { x: O.x + Lx, y: O.y - Lr, z: O.z + Lz };
+    const pBaseO = { x: -34, y: Y_WORM_ASM - RW_3D + 16, z: -12 };
+    const pO   = { x: pBaseO.x,       y: pBaseO.y,       z: pBaseO.z };
+    const pPx  = { x: pO.x + pLx,     y: pO.y,           z: pO.z };
+    const pPt  = { x: pO.x,           y: pO.y,           z: pO.z + pLt };
+    const pPp  = { x: pO.x + pLx,     y: pO.y,           z: pO.z + pLt };
+    const pPr  = { x: pO.x,           y: pO.y - pLr,     z: pO.z };
+    const pPxr = { x: pO.x + pLx,     y: pO.y - pLr,     z: pO.z };
+    const pPtr = { x: pO.x,           y: pO.y - pLr,     z: pO.z + pLt };
+    const pPn  = { x: pO.x + pLx,     y: pO.y - pLr,     z: pO.z + pLt };
 
-      const sO = projectOrtho(O), sPx = projectOrtho(Px), sPz = projectOrtho(Pz), sPxz = projectOrtho(Pxz);
-      const sPr = projectOrtho(Pr), sPxr = projectOrtho(Pxr), sPzr = projectOrtho(Pzr), sPn = projectOrtho(Pn);
+    const sPO = projectOrtho(pO), sPPx = projectOrtho(pPx), sPPt = projectOrtho(pPt), sPPp = projectOrtho(pPp);
+    const sPPr = projectOrtho(pPr), sPPxr = projectOrtho(pPxr), sPPtr = projectOrtho(pPtr), sPPn = projectOrtho(pPn);
+    const sPCtr = projectOrtho({ x: pO.x + pLx * 0.5, y: pO.y - pLr * 0.5, z: pO.z + pLt * 0.5 });
 
-      const fillTri = (a, b, c, color) => {
-        ctx3d.save();
-        ctx3d.beginPath();
-        ctx3d.moveTo(a.x, a.y); ctx3d.lineTo(b.x, b.y); ctx3d.lineTo(c.x, c.y);
-        ctx3d.closePath();
-        ctx3d.fillStyle = color;
-        ctx3d.fill();
-        ctx3d.restore();
-      };
-      fillTri(sO, sPx, sPxz, isAxialFocus ? 'rgba(15, 118, 110, 0.06)' : 'rgba(15, 118, 110, 0.13)');
-      fillTri(sO, sPx, sPxr, isAxialFocus ? 'rgba(29, 78, 216, 0.20)'  : 'rgba(29, 78, 216, 0.07)');
-      fillTri(sO, sPxz, sPn, isAxialFocus ? 'rgba(185, 28, 28, 0.06)'  : 'rgba(185, 28, 28, 0.17)');
+    const pId = part ? part.id : '';
+    const WORM_PRISM_FOCUS = {
+      normalPressureAngle: { Wx: 0.42, Wt: 0.25, Wp: 1.00, Wr: 1.00, Wxr: 0.35, Wn: 1.00, lam: 0.45, phix: 0.42, phin: 1.00 },
+      axialPressureAngle:  { Wx: 1.00, Wt: 0.22, Wp: 0.28, Wr: 1.00, Wxr: 1.00, Wn: 0.28, lam: 0.22, phix: 1.00, phin: 0.22 },
+      wormTangentialForce: { Wx: 0.35, Wt: 1.00, Wp: 0.65, Wr: 0.28, Wxr: 0.22, Wn: 0.40, lam: 0.72, phix: 0.20, phin: 0.20 },
+      gearTangentialForce: { Wx: 1.00, Wt: 0.35, Wp: 0.65, Wr: 0.28, Wxr: 0.40, Wn: 0.40, lam: 0.72, phix: 0.35, phin: 0.20 },
+      wormRadialForce:     { Wx: 0.38, Wt: 0.28, Wp: 0.72, Wr: 1.00, Wxr: 0.42, Wn: 1.00, lam: 0.28, phix: 0.35, phin: 0.90 },
+    };
+    const wF = WORM_PRISM_FOCUS[pId] || { Wx: 0.72, Wt: 0.72, Wp: 0.55, Wr: 0.72, Wxr: 0.35, Wn: 1.00, lam: 0.45, phix: 0.45, phin: 0.75 };
 
-      const boxEdges = [
-        [sO, sPx], [sO, sPz], [sPx, sPxz], [sPz, sPxz],
-        [sPr, sPxr], [sPr, sPzr], [sPxr, sPn], [sPzr, sPn],
-        [sO, sPr], [sPx, sPxr], [sPz, sPzr], [sPxz, sPn],
-      ];
+    const fillPrismTri = (a, b, c, color) => {
       ctx3d.save();
-      ctx3d.strokeStyle = COL.gray600;
-      ctx3d.lineWidth = 1.15;
-      ctx3d.setLineDash([5, 3.5]);
-      boxEdges.forEach(([a, b]) => {
-        ctx3d.beginPath();
-        ctx3d.moveTo(a.x, a.y); ctx3d.lineTo(b.x, b.y);
-        ctx3d.stroke();
-      });
+      ctx3d.beginPath();
+      ctx3d.moveTo(a.x, a.y); ctx3d.lineTo(b.x, b.y); ctx3d.lineTo(c.x, c.y);
+      ctx3d.closePath();
+      ctx3d.fillStyle = color;
+      ctx3d.fill();
       ctx3d.restore();
+    };
 
-      const sqSize = Math.min(10, Lr * 0.35, Lz * 0.45);
-      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 0.32 : 0.72;
-      draw3DRightAngle(Px,  { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, sqSize, COL.emerald);
+    if (wF.lam > 0.35)  fillPrismTri(sPO, sPPx, sPPp,  wF.lam > 0.7  ? 'rgba(15, 118, 110, 0.16)' : 'rgba(15, 118, 110, 0.08)');
+    if (wF.phix > 0.35) fillPrismTri(sPO, sPPx, sPPxr, wF.phix > 0.7 ? 'rgba(29, 78, 216, 0.16)'  : 'rgba(29, 78, 216, 0.07)');
+    if (wF.phin > 0.5)  fillPrismTri(sPO, sPPp, sPPn,  'rgba(185, 28, 28, 0.15)');
+
+    const pBoxEdges = [
+      [sPO, sPPx], [sPO, sPPt], [sPPx, sPPp], [sPPt, sPPp],
+      [sPPr, sPPxr], [sPPr, sPPtr], [sPPxr, sPPn], [sPPtr, sPPn],
+      [sPO, sPPr], [sPPx, sPPxr], [sPPt, sPPtr], [sPPp, sPPn],
+    ];
+    ctx3d.save();
+    ctx3d.strokeStyle = 'rgba(74, 74, 82, 0.38)';
+    ctx3d.lineWidth = 1.0;
+    ctx3d.setLineDash([4.5, 3]);
+    pBoxEdges.forEach(([a, b]) => {
+      ctx3d.beginPath(); ctx3d.moveTo(a.x, a.y); ctx3d.lineTo(b.x, b.y); ctx3d.stroke();
+    });
+    ctx3d.restore();
+
+    const pSq = Math.min(9.5, pLr * 0.32, pLt * 0.42);
+    if (wF.lam > 0.3) {
+      ctx3d.save(); ctx3d.globalAlpha = Math.max(0.35, wF.lam);
+      draw3DRightAngle(pPx, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, pSq, COL.emerald);
       ctx3d.restore();
-      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 1.0 : 0.34;
-      draw3DRightAngle(Px,  { x: -1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, sqSize, COL.blue);
+    }
+    if (wF.phix > 0.3) {
+      ctx3d.save(); ctx3d.globalAlpha = Math.max(0.35, wF.phix);
+      draw3DRightAngle(pPx, { x: -1, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }, pSq, COL.blue);
       ctx3d.restore();
-      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 0.32 : 1.0;
-      draw3DRightAngle(Pxz, { x: -Lx, y: 0, z: -Lz }, { x: 0, y: -1, z: 0 }, sqSize, COL.orange);
+    }
+    if (wF.phin > 0.4) {
+      ctx3d.save(); ctx3d.globalAlpha = Math.max(0.45, wF.phin);
+      draw3DRightAngle(pPp, { x: -pLx, y: 0, z: -pLt }, { x: 0, y: -1, z: 0 }, pSq, COL.orange);
       ctx3d.restore();
+    }
 
-      ctx3d.save(); ctx3d.globalAlpha = 0.32;
-      draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: 0, z: Lz }, 40, COL.emerald, 'rgba(15, 118, 110, 0.22)');
+    let pLamMid = sPO, pPhixMid = sPO, pPhinMid = sPO;
+    if (wF.lam > 0.25) {
+      ctx3d.save(); ctx3d.globalAlpha = wF.lam;
+      pLamMid = draw3DAngleSector(pO, { x: pLx, y: 0, z: 0 }, { x: pLx, y: 0, z: pLt }, 34, COL.emerald, 'rgba(15, 118, 110, 0.22)');
       ctx3d.restore();
-      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 1.0 : 0.26;
-      const phxMid = draw3DAngleSector(O, { x: Lx, y: 0, z: 0 }, { x: Lx, y: -Lr, z: 0 }, 46, COL.blue, 'rgba(29, 78, 216, 0.24)');
+    }
+    if (wF.phix > 0.25) {
+      ctx3d.save(); ctx3d.globalAlpha = wF.phix;
+      pPhixMid = draw3DAngleSector(pO, { x: pLx, y: 0, z: 0 }, { x: pLx, y: -pLr, z: 0 }, 42, COL.blue, 'rgba(29, 78, 216, 0.20)');
       ctx3d.restore();
-      ctx3d.save(); ctx3d.globalAlpha = isAxialFocus ? 0.26 : 1.0;
-      const phnMid = draw3DAngleSector(O, { x: Lx, y: 0, z: Lz }, { x: Lx, y: -Lr, z: Lz }, 54, COL.orange, 'rgba(185, 28, 28, 0.28)');
+    }
+    if (wF.phin > 0.25) {
+      ctx3d.save(); ctx3d.globalAlpha = wF.phin;
+      pPhinMid = draw3DAngleSector(pO, { x: pLx, y: 0, z: pLt }, { x: pLx, y: -pLr, z: pLt }, 50, COL.orange, 'rgba(185, 28, 28, 0.24)');
       ctx3d.restore();
+    }
 
-      if (isAxialFocus) {
-        ctx3d.save(); ctx3d.globalAlpha = 0.26;
-        draw3DArrow(O, Pz,  COL.gray600, 1.7);
-        draw3DArrow(O, Pxz, COL.emerald, 2.0);
-        draw3DArrow(O, Pn,  COL.orange,  2.0, true);
-        ctx3d.restore();
+    const drawWVec = (a, b, col, alpha, dashed = false) => {
+      if (alpha <= 0.1) return;
+      const lw = alpha > 0.85 ? 3.2 : 1.9;
+      ctx3d.save();
+      ctx3d.globalAlpha = alpha;
+      draw3DArrow(a, b, col, lw, dashed);
+      ctx3d.restore();
+    };
 
-        draw3DArrow(O,  Px,  COL.blue,   3.0);
-        draw3DArrow(O,  Pr,  COL.orange, 2.9);
-        draw3DArrow(Px, Pxr, COL.orange, 2.3, true);
-        draw3DArrow(O,  Pxr, COL.blue,   3.2);
-        drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
+    drawWVec(pO,  pPx,  COL.blue,    wF.Wx);
+    drawWVec(pO,  pPt,  COL.violet,  wF.Wt);
+    drawWVec(pO,  pPp,  COL.emerald, wF.Wp);
+    drawWVec(pO,  pPxr, COL.blue,    wF.Wxr, pId !== 'axialPressureAngle');
+    drawWVec(pO,  pPn,  COL.orange,  wF.Wn);
 
-        drawLabelPill(ctx3d, (sO.x + sPx.x) * 0.5, (sO.y + sPx.y) * 0.5 - 16, 'Wx \u00B7 Worm Axial', COL.blue, 'center', COL.blueTint);
-        drawLabelPill(ctx3d, (sO.x + sPr.x) * 0.5 - 12, (sO.y + sPr.y) * 0.5, 'Wr \u00B7 Radial', COL.orange, 'right', COL.orangeTint);
-        drawLabelPill(ctx3d, sPxr.x + 10, sPxr.y + 12, 'Wxr \u00B7 Axial Resultant', COL.blue, 'left', COL.blueTint);
-        drawLabelPill(ctx3d, phxMid.x + 8, phxMid.y - 14, `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint);
-      } else {
-        ctx3d.save(); ctx3d.globalAlpha = 0.30;
-        draw3DArrow(O, Px,  COL.blue,    2.0);
-        draw3DArrow(O, Pz,  COL.gray600, 1.7);
-        draw3DArrow(O, Pxr, COL.blue,    1.8, true);
-        ctx3d.restore();
+    if (pId === 'normalPressureAngle' || pId === 'wormRadialForce') {
+      drawWVec(pPp, pPn, COL.orange, 1.00, false);
+      drawWVec(pO,  pPr, COL.orange, 0.26, true);
+    } else if (pId === 'axialPressureAngle') {
+      drawWVec(pPx, pPxr, COL.orange, 1.00, false);
+      drawWVec(pO,  pPr,  COL.orange, 0.26, true);
+    } else {
+      drawWVec(pO,  pPr, COL.orange, wF.Wr, false);
+      drawWVec(pPp, pPn, COL.orange, wF.Wr * 0.45, true);
+    }
 
-        draw3DArrow(O, Pr,  COL.orange,  2.8);
-        draw3DArrow(O, Pxz, COL.emerald, 2.9);
-        draw3DArrow(O, Pn,  COL.orange,  3.3);
-        drawDot(ctx3d, sO.x, sO.y, COL.ink, 5.0);
+    drawDot(ctx3d, sPO.x, sPO.y, COL.ink, 5.0);
 
-        drawLabelPill(ctx3d, sPxz.x + 10, sPxz.y - 6,   'Wp \u00B7 Pitch Plane', COL.emerald, 'left', COL.emeraldTint);
-        drawLabelPill(ctx3d, (sO.x + sPr.x) * 0.5 - 12, (sO.y + sPr.y) * 0.5, 'Wr \u00B7 Radial', COL.orange, 'right', COL.orangeTint);
-        drawLabelPill(ctx3d, sPn.x + 10,  sPn.y + 14,   'Wn \u00B7 Normal Force', COL.orange, 'left', COL.orangeTint);
-        drawLabelPill(ctx3d, phnMid.x,    phnMid.y + 20, `\u03C6n = ${phiNDeg.toFixed(1)}\u00B0`, COL.orange, 'center', COL.orangeTint);
+    const pushWOut = (pt, dist) => {
+      const dx = pt.x - sPCtr.x, dy = pt.y - sPCtr.y;
+      const m = Math.hypot(dx, dy) || 1;
+      return { x: pt.x + (dx / m) * dist, y: pt.y + (dy / m) * dist, align: dx >= 0 ? 'left' : 'right' };
+    };
+
+    if (pId === 'normalPressureAngle') {
+      const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
+      const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
+      const oWp = pushWOut(sWpMid, 34);
+      const oWr = { x: sWrMid.x + 24, y: sWrMid.y, align: 'left' };
+      const oWn = pushWOut(sPPn, 24);
+      const oPhin = { x: sPO.x - 16, y: sPO.y + 34, align: 'right' };
+      drawLabelPill(ctx3d, oWp.x,   oWp.y - 10, 'Wp \u00B7 Adjacent', COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
+      drawLabelPill(ctx3d, oWr.x,   oWr.y,      'Wr \u00B7 Opposite', COL.orange,  oWr.align, COL.orangeTint,  sWrMid);
+      drawLabelPill(ctx3d, oWn.x,   oWn.y + 8,  'Wn \u00B7 Normal',   COL.violet,  oWn.align, COL.violetTint,  sPPn);
+      drawLabelPill(ctx3d, oPhin.x, oPhin.y,    `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, COL.orange, oPhin.align, COL.orangeTint, pPhinMid);
+      if (viewW >= 460) {
+        const oLam = { x: sPPx.x + 12, y: sPPx.y - 26, align: 'left' };
+        drawLabelPill(ctx3d, oLam.x, oLam.y, `\u03BB = ${wormLeadDeg.toFixed(0)}\u00B0 \u00B7 \u03C6x = ${wormAxialPhiDeg.toFixed(0)}\u00B0`, COL.blue, oLam.align, COL.blueTint, pLamMid);
       }
-      return;
+    } else if (pId === 'axialPressureAngle') {
+      const sWrMid = { x: (sPPx.x + sPPxr.x) * 0.5, y: (sPPx.y + sPPxr.y) * 0.5 };
+      const oWx = pushWOut(sPPx, 24);
+      const oWr = { x: sWrMid.x + 24, y: sWrMid.y, align: 'left' };
+      const oPhiX = { x: sPO.x - 16, y: sPO.y + 30, align: 'right' };
+      drawLabelPill(ctx3d, oWx.x,   oWx.y - 8, 'Wx \u00B7 Adjacent', COL.blue,   oWx.align,   COL.blueTint,   sPPx);
+      drawLabelPill(ctx3d, oWr.x,   oWr.y,     'Wr \u00B7 Opposite', COL.orange, oWr.align,   COL.orangeTint, sWrMid);
+      drawLabelPill(ctx3d, oPhiX.x, oPhiX.y,   `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, COL.blue, oPhiX.align, COL.blueTint, pPhixMid);
+    } else {
+      const oWx = pushWOut(sPPx, 22), oWt = pushWOut(sPPt, 22), oWr = pushWOut(sPPr, 22), oWn = pushWOut(sPPn, 22);
+      drawLabelPill(ctx3d, oWx.x, oWx.y, 'Wtg = Waw', COL.blue,   oWx.align, COL.blueTint,   sPPx);
+      drawLabelPill(ctx3d, oWt.x, oWt.y, 'Wtw = Wag', COL.violet, oWt.align, COL.violetTint, sPPt);
+      drawLabelPill(ctx3d, oWr.x, oWr.y, 'Wr \u00B7 Radial', COL.orange, oWr.align, COL.orangeTint, sPPr);
+      drawLabelPill(ctx3d, oWn.x, oWn.y, 'Wn \u00B7 Normal', COL.ink, oWn.align, '#FFFFFF', sPPn);
+    }
     }
 
     // -------------------------------------------------------------------------
