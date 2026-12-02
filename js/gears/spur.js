@@ -373,7 +373,7 @@
       cam: { x: 0, y: -128, z: 1.95 },
     },
     {
-      id: 'pressureAngle', cat: 'mesh', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
+      id: 'pressureAngle', preset3d: 'threeQuarter', dualView: true, cat: 'mesh', mode: '3d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: '&alpha;', name: 'Pressure Angle',
       takeaway: 'The angle between the line of action and the pitch-circle tangent at the pitch point, showing how steeply the teeth push against each other. On the pitch-point force right triangle, it sets the split between useful turning force and inward separating force, with common board exam values of 14.5&deg;, 20&deg;, and 25&deg;.',
       terms: [
@@ -391,7 +391,7 @@
       cam: { x: 0, y: -128, z: 2.15 },
     },
     {
-      id: 'operatingPressureAngle', cat: 'mesh', mode: '2d', spin: true, color: COL.amber, tint: COL.amberTint,
+      id: 'operatingPressureAngle', preset3d: 'threeQuarter', dualView: true, cat: 'mesh', mode: '3d', spin: true, color: COL.amber, tint: COL.amberTint,
       sym: '&alpha;<sub>w</sub>', name: 'Operating Pressure Angle',
       takeaway: 'The new working pressure angle created when two gears are mounted slightly farther apart than their standard center distance. Involute teeth still run smoothly even when this angle increases.',
       terms: [ { sym: '&alpha;<sub>w</sub>', def: 'Operating pressure angle' }, { sym: 'a', def: 'Standard center distance', ref: 'centerDistance' }, { sym: 'a<sub>w</sub>', def: 'Operating (mounted) center distance', ref: 'centerDistance' }, { sym: '&alpha;', def: 'Standard pressure angle', ref: 'pressureAngle' } ],
@@ -502,7 +502,7 @@
     // 8. TOOTH FORCES (3D)
     // -------------------------------------------------------------------------
     {
-      id: 'normalForce', cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'normalForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>n</sub>', name: 'Total Normal Force',
       takeaway: 'The total pushing force acting straight into the tooth surface along the line of action. Because spur gear teeth are straight, there is zero sideways force along the shaft.',
       terms: [
@@ -517,7 +517,7 @@
       ]),
     },
     {
-      id: 'tangentialForce', cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      id: 'tangentialForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>t</sub>', name: 'Tangential Force',
       takeaway: 'The useful turning force acting along the pitch circle rim. This is the component that actually creates shaft torque and transmits mechanical power.',
       terms: [
@@ -533,7 +533,7 @@
       ]),
     },
     {
-      id: 'radialForce', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'radialForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The inward pushing force aimed toward the center of the shaft. It tries to push the two meshing gears apart without doing any useful turning work.',
       terms: [
@@ -774,6 +774,13 @@
   // ===========================================================================  // 4. 2D INTERACTIVE SPUR GEAR RENDERER
   // ===========================================================================
   function renderSpur2D(part) {
+    /* SPUR_DUAL_2D */
+    if (part && window.DRAW_2D_TECH && (part.id === 'tangentialForce' || part.id === 'radialForce' || part.id === 'normalForce')) {
+      const aDeg = typeof activeAlphaDeg === 'number' ? activeAlphaDeg : 20;
+      const hi = part.id === 'tangentialForce' ? 'adj' : part.id === 'radialForce' ? 'opp' : 'hyp';
+      window.DRAW_2D_TECH.drawSpur2DForceGeom(ctx2d, viewW, viewH, { alphaDeg: aDeg, hi });
+      return;
+    }
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'pitchPoint' });
     const sc = getScale2D();
     const phaseRad = (animPhase * Math.PI) / 180;
@@ -2299,6 +2306,7 @@
   }
 
   function renderSpur3D(part) {
+    /* SPUR_ANGLE_3D */ if (part && (part.id === 'pressureAngle' || part.id === 'operatingPressureAngle')) part = Object.assign({}, part, { id: 'normalForce' });
     const quads = part.id === 'crowning' ? MESH_CROWN : part.id === 'endRelief' ? MESH_RELIEF : MESH_STD;
     const keyLight = vNorm({ x: -0.4, y: 0.7, z: 0.65 });
     const visible = [];

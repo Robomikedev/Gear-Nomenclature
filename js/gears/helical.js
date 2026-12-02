@@ -175,7 +175,7 @@
     // 2. HELIX & PRESSURE ANGLES
     // -------------------------------------------------------------------------
     {
-      id: 'helixAngle', cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
+      id: 'helixAngle', dualView: true, cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&psi;', name: 'Helix Angle',
       takeaway: 'The inclination angle between a helical tooth trace and the gear shaft axis. On the 3D force prism it is also the angle of the top pitch-plane right triangle relating tangential load W<sub>t</sub>, axial thrust W<sub>a</sub>, and pitch-plane resultant W<sub>p</sub>.',
       terms: [
@@ -196,7 +196,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'normalPressureAngle', cat: 'angles', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'normalPressureAngle', dualView: true, cat: 'angles', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
       takeaway: 'The tooth flank pressure angle measured inside the diagonal normal plane perpendicular to the slanted tooth. On the 3D rectangular force prism it lies between the pitch-plane resultant W<sub>p</sub> and the total normal load W<sub>n</sub>.',
       terms: [
@@ -210,7 +210,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'transversePressureAngle', cat: 'angles', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      id: 'transversePressureAngle', dualView: true, cat: 'angles', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&phi;<sub>t</sub>', name: 'Pressure Angle',
       takeaway: 'The gear pressure angle measured in the transverse plane on the flat front face perpendicular to the shaft. On the 3D rectangular force prism it lies on the front face between tangential load W<sub>t</sub> and the transverse resultant.',
       terms: [
@@ -224,7 +224,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'baseHelixAngle', cat: 'angles', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
+      id: 'baseHelixAngle', preset3d: 'threeQuarter', dualView: true, cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
       sym: '&psi;<sub>b</sub>', name: 'Base Helix Angle',
       takeaway: 'The helix angle measured on the smaller base cylinder rather than the pitch cylinder. Because both cylinders share the same axial lead while the base circumference is smaller, the base helix angle is always slightly gentler than the pitch helix angle.',
       terms: [
@@ -373,7 +373,7 @@
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
-      id: 'handOfHelix', cat: 'mesh', mode: '2d', spin: false, fixedPhase: 0, color: COL.amber, tint: COL.amberTint,
+      id: 'handOfHelix', preset3d: 'threeQuarter', dualView: true, cat: 'mesh', mode: '3d', spin: false, fixedPhase: 0, color: COL.amber, tint: COL.amberTint,
       sym: 'RH / LH', name: 'Hand of Helix',
       takeaway: 'The slant direction of the helical teeth viewed looking along the shaft axis. External helical gears mounted on parallel shafts must have equal helix angles of opposite hand, pairing one right-hand gear with one left-hand gear.',
       terms: [
@@ -405,7 +405,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'tangentialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      id: 'tangentialForce', dualView: true, cat: 'helical3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>t</sub>', name: 'Tangential Force',
       takeaway: 'The useful torque-transmitting force acting tangent to the pitch cylinder. On the 3D rectangular force prism it is the adjacent leg shared by both the pitch-plane helix triangle and the transverse pressure-angle triangle.',
       terms: [
@@ -424,7 +424,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'pitchPlaneForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'pitchPlaneForce', dualView: true, cat: 'helical3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>p</sub>', name: 'Pitch-Plane Force',
       takeaway: 'The horizontal resultant of tangential force W<sub>t</sub> and axial thrust W<sub>a</sub> lying flat on the pitch cylinder tangent plane perpendicular to the slanted helical tooth. It bridges the top helix-angle right triangle and the diagonal normal-plane right triangle.',
       terms: [
@@ -442,7 +442,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'radialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'radialForce', dualView: true, cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both transverse pressure angle &phi;<sub>t</sub> and normal pressure angle &phi;<sub>n</sub>.',
       terms: [
@@ -459,7 +459,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'axialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
+      id: 'axialForce', dualView: true, cat: 'helical3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'W<sub>a</sub>', name: 'Axial Thrust Force',
       takeaway: 'The sideways force pushing along the gear shaft axis caused by the slanted helical teeth. On the top pitch plane of the 3D prism it is the leg opposite the helix angle &psi;, requiring thrust bearings unless canceled by a herringbone gear.',
       terms: [
@@ -477,7 +477,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'normalForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'normalForce', dualView: true, cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>n</sub>', name: 'Total Normal Force',
       takeaway: 'The true 3D contact force pressing straight perpendicular to the slanted tooth flank. It forms the full space diagonal of the rectangular force prism built from orthogonal components W<sub>t</sub>, W<sub>r</sub>, and W<sub>a</sub>.',
       terms: [
@@ -538,7 +538,7 @@
     'radialForce',
     'axialForce',
     'normalForce',
-  ];
+  , 'helixAngle', 'baseHelixAngle', 'handOfHelix'];
 
   const CIRC_PITCH_IDS = ['normalCircularPitch', 'transverseCircularPitch'];
   const DIA_PITCH_IDS  = ['normalDiametralPitch', 'transverseDiametralPitch'];
@@ -2482,6 +2482,82 @@
   // 7. MAIN 2D HELICAL GEAR RENDERER
   // ===========================================================================
   function renderHelical2D(part) {
+    /* HELICAL_DUAL_2D */
+    if (part && window.DRAW_2D_TECH) {
+      const T = window.DRAW_2D_TECH;
+      const c2 = ctx2d;
+      const psiD = Number(helicalPsiDeg) || 25;
+      const phiND = Number(helicalPhiNDeg) || 20;
+      const psiR = (psiD * Math.PI) / 180;
+      const phiTD = (Math.atan(Math.tan((phiND * Math.PI) / 180) / Math.cos(psiR)) * 180) / Math.PI;
+      const psiBD = (Math.atan(Math.tan(psiR) * Math.cos((phiTD * Math.PI) / 180)) * 180) / Math.PI;
+
+      if (part.id === 'helixAngle' || part.id === 'baseHelixAngle' || part.id === 'handOfHelix') {
+        const isBase = part.id === 'baseHelixAngle';
+        const aD = isBase ? psiBD : psiD;
+        T.drawUnwrappedHelix2D(c2, viewW, viewH, {
+          isWorm: false,
+          title: isBase ? '2D BASE HELIX GEOMETRY & FORCE TRIANGLE' : '2D HELICAL CYLINDER & PITCH-PLANE FORCES',
+          sub: `\u03C8 = ${psiD.toFixed(1)}\u00B0 \u00B7 \u03C8b = ${psiBD.toFixed(1)}\u00B0`,
+          leftTag: isBase ? '1. DEVELOPED BASE CYLINDER (\u03C8b)' : '1. DEVELOPED PITCH CYLINDER (\u03C8)',
+          angleDeg: aD,
+          baseLabel: 'Lead L',
+          riseLabel: isBase ? '\u03C0 db' : '\u03C0 d',
+          anglePill: isBase ? `\u03C8b = ${psiBD.toFixed(1)}\u00B0` : `\u03C8 = ${psiD.toFixed(1)}\u00B0`,
+          accent: '#0F766E',
+          rightTri: {
+            tag: '2. PITCH-PLANE FORCE TRIANGLE (\u03C8)',
+            angleDeg: psiD, angleText: `\u03C8 = ${psiD.toFixed(1)}\u00B0`,
+            accent: '#0F766E', active: true, hi: 'hyp',
+            adjLabel: 'Wt \u00B7 Tangential', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
+            oppLabel: 'Wa \u00B7 Axial', oppCol: '#C2410C', oppBg: '#FFF7ED',
+            hypLabel: 'Wp \u00B7 Pitch-Plane', hypCol: '#0F766E', hypBg: '#F0FDFA',
+            fillActive: 'rgba(15, 118, 110, 0.14)',
+          },
+        });
+        return;
+      }
+
+      const hForceMap = {
+        tangentialForce: { c: 0, hi: 'adj' },
+        axialForce: { c: 0, hi: 'opp' },
+        pitchPlaneForce: { c: 0, hi: 'hyp' },
+        transversePressureAngle: { c: 1, hi: 'all' },
+        normalPressureAngle: { c: 2, hi: 'all' },
+        radialForce: { c: 2, hi: 'opp' },
+        normalForce: { c: 2, hi: 'hyp' },
+      };
+      if (hForceMap[part.id]) {
+        const fm = hForceMap[part.id];
+        T.drawTriSheet(c2, viewW, viewH, '2D HELICAL 3-RIGHT-TRIANGLE FORCE DECOMPOSITION', `\u03C8 = ${psiD.toFixed(1)}\u00B0 \u00B7 \u03C6t = ${phiTD.toFixed(1)}\u00B0 \u00B7 \u03C6n = ${phiND.toFixed(1)}\u00B0`, [
+          {
+            tag: '1. PITCH PLANE (\u03C8)', angleDeg: psiD, angleText: `\u03C8 = ${psiD.toFixed(1)}\u00B0`,
+            accent: '#0F766E', active: fm.c === 0 || part.id === 'normalForce', hi: fm.c === 0 ? fm.hi : '',
+            adjLabel: 'Wt', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
+            oppLabel: 'Wa', oppCol: '#C2410C', oppBg: '#FFF7ED',
+            hypLabel: 'Wp', hypCol: '#0F766E', hypBg: '#F0FDFA',
+            fillActive: 'rgba(15, 118, 110, 0.14)',
+          },
+          {
+            tag: '2. TRANSVERSE PLANE (\u03C6t)', angleDeg: phiTD, angleText: `\u03C6t = ${phiTD.toFixed(1)}\u00B0`,
+            accent: '#1D4ED8', active: fm.c === 1 || part.id === 'radialForce', hi: fm.c === 1 ? fm.hi : '',
+            adjLabel: 'Wt', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
+            oppLabel: 'Wr', oppCol: '#C2410C', oppBg: '#FFF7ED',
+            hypLabel: 'Wtr', hypCol: '#52525B', hypBg: '#FFFFFF',
+            fillActive: 'rgba(29, 78, 216, 0.13)',
+          },
+          {
+            tag: '3. NORMAL PLANE (\u03C6n)', angleDeg: phiND, angleText: `\u03C6n = ${phiND.toFixed(1)}\u00B0`,
+            accent: '#6D28D9', active: fm.c === 2 || part.id === 'pitchPlaneForce', hi: fm.c === 2 ? fm.hi : '',
+            adjLabel: 'Wp \u00B7 Pitch-Plane', adjCol: '#0F766E', adjBg: '#F0FDFA',
+            oppLabel: 'Wr \u00B7 Radial', oppCol: '#C2410C', oppBg: '#FFF7ED',
+            hypLabel: 'Wn \u00B7 Normal', hypCol: '#6D28D9', hypBg: '#F5F3FF',
+            fillActive: 'rgba(109, 40, 217, 0.13)',
+          },
+        ]);
+        return;
+      }
+    }
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'velocityRatio' });
     resetLabelLayout();
 

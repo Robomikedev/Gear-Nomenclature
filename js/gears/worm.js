@@ -105,11 +105,12 @@
       cam: { x: 0, y: -158, z: 1.55 },
     },
     {
-      id: 'leadAngle', cat: 'wormGeom', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
+      id: 'leadAngle', preset3d: 'threeQuarter', dualView: true, cat: 'wormGeom', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: '&lambda;', name: 'Lead Angle',
-      takeaway: 'The inclination angle between a worm thread helix and a plane perpendicular to the worm shaft axis. On the frictionless 3D force prism it is also the angle of the top pitch-plane right triangle relating worm tangential load W<sub>t</sub>, worm axial load W<sub>x</sub>, and pitch-plane resultant W<sub>p</sub>.',
+      takeaway: 'The inclination angle between a worm thread helix and a plane perpendicular to the worm shaft axis. On a standard 90&deg; worm gearset, &lambda; equals the mating worm gear helix angle &psi;<sub>g</sub>, and on the 3D force prism it forms the top pitch-plane right triangle.',
       terms: [
         { sym: '&lambda;', def: 'Worm lead angle (equals mating worm gear helix angle on 90&deg; shafts)' },
+        { sym: '&psi;<sub>g</sub>, &psi;<sub>w</sub>', def: 'Mating worm gear helix angle and worm helix angle', ref: 'helixAngle' },
         { sym: 'L', def: 'Worm axial advance per revolution', ref: 'lead' },
         { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
         { sym: 'W<sub>t</sub>, W<sub>tw</sub>', def: 'Worm tangential force matching gear axial thrust', ref: 'wormTangentialForce' },
@@ -118,6 +119,7 @@
       ],
       formula: fstack([
         { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}` },
+        { tag: '90&deg; Shaft-Angle Match', expr: `${mv('&lambda;')}${mop('=')}${mv('&psi;<sub>g</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&psi;<sub>w</sub>')}` },
         { tag: 'Ideal Force Prism', expr: `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>x</sub>'))}${mop('=')}${frac(mv('W<sub>tw</sub>'), mv('W<sub>tg</sub>'))}` },
         { tag: 'Pitch-Plane Ratios', expr: `${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('W<sub>x</sub>'), mv('W<sub>p</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>p</sub>'))}` },
       ]),
@@ -325,7 +327,7 @@
       cam: { x: 0, y: -162, z: 2.0 },
     },
     {
-      id: 'normalPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'normalPressureAngle', dualView: true, cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
       takeaway: 'The pressure angle measured inside the diagonal normal plane perpendicular to the slanted worm thread. On the 3D force prism it lies between the diagonal pitch-plane resultant W<sub>p</sub> and the total normal load W<sub>n</sub>, opposite the vertical radial load W<sub>r</sub>.',
       terms: [ { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)', ref: 'pitchPlaneForce' }, { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle on front X-Y face', ref: 'axialPressureAngle' }, { sym: '&lambda;', def: 'Lead angle on top pitch plane', ref: 'leadAngle' } ],
@@ -333,7 +335,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'axialPressureAngle', cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      id: 'axialPressureAngle', dualView: true, cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&phi;<sub>x</sub>', name: 'Pressure Angle',
       takeaway: 'The worm pressure angle measured in the axial plane along the worm shaft, matching the transverse pressure angle of the mating worm gear. On the 3D force prism it is the front vertical right triangle with worm axial load W<sub>x</sub> as adjacent leg and radial load W<sub>r</sub> as opposite leg.',
       terms: [
@@ -347,13 +349,21 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'helixAngle', cat: 'depths', mode: '2d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
-      sym: '&psi;', name: 'Helix Angle',
-      takeaway: 'The slant angle measured from the shaft axis to the thread line. On the unwrapped right triangle, the worm helix angle &psi;<sub>w</sub> complements the lead angle &lambda;, while on 90&deg; shafts the mating worm gear helix angle &psi;<sub>g</sub> matches the worm lead angle.',
-      terms: [ { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle (measured from worm shaft axis)' }, { sym: '&psi;<sub>g</sub>', def: 'Gear helix angle (matches &lambda; on 90&deg; shafts)' }, { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' }, { sym: '&pi;D<sub>w</sub>', def: 'Worm pitch circumference (opposite leg)', ref: 'wormPitchDia' }, { sym: 'L', def: 'Worm lead (adjacent leg)', ref: 'lead' } ],
+      id: 'helixAngle', preset3d: 'threeQuarter', dualView: true, cat: 'depths', mode: '3d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
+      sym: '&psi;<sub>w</sub>, &psi;<sub>g</sub>', name: 'Helix Angle',
+      takeaway: 'The helix angle measured from the gear or worm shaft axis. For a standard 90&deg; shaft-angle worm gearset, the mating worm gear helix angle &psi;<sub>g</sub> equals the worm lead angle &lambda;, while the worm helix angle &psi;<sub>w</sub> is its complement.',
+      terms: [
+        { sym: '&psi;<sub>g</sub>', def: 'Worm gear helix angle (equals worm lead angle on 90&deg; shafts)' },
+        { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle measured from the worm shaft axis' },
+        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&Sigma;', def: 'Shaft angle (90&deg; for standard orthogonal worm gearset)', ref: 'shaftAngle' },
+        { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
+        { sym: 'L', def: 'Worm axial advance per revolution', ref: 'lead' },
+      ],
       formula: fstack([
-        { tag: 'Complement of Lead', expr: `${mv('&psi;<sub>w</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&lambda;')}` },
-        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&psi;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`, mv('L'))}` },
+        { tag: '90&deg; Shaft-Angle Match', expr: `${mv('&psi;<sub>g</sub>')}${mop('=')}${mv('&lambda;')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&psi;<sub>w</sub>')}` },
+        { tag: 'Worm Helix Complement', expr: `${mv('&psi;<sub>w</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&lambda;')}${mu(',&nbsp;&nbsp;')}${mv('&psi;<sub>w</sub>')}${mop('+')}${mv('&psi;<sub>g</sub>')}${mop('=')}${mu('90&deg;')}` },
+        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&psi;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`, mv('L'))}${mu(',&nbsp;&nbsp;')}${mfn('tan')}${mu('(')}${mv('&psi;<sub>g</sub>')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}` },
       ]),
       cam: { x: 0, y: -158, z: 1.55 },
     },
@@ -464,9 +474,9 @@
       preset3d: 'side',
     },
     {
-      id: 'shaftAngle', cat: 'worm3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'shaftAngle', dualView: true, cat: 'worm3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: '&Sigma;', name: 'Shaft Angle',
-      takeaway: 'The angle between the non-intersecting worm shaft and worm gear shaft when viewed along their common center line. Standard worm gear drives operate at a right angle of 90 degrees.',
+      takeaway: 'The crossed-axis angle between the non-intersecting worm shaft and worm gear shaft, equal to the sum of the worm and gear helix angles. At the standard 90&deg; shaft angle, the gear helix angle &psi;<sub>g</sub> equals the worm lead angle &lambda; directly.',
       terms: [
         { sym: '&Sigma;', def: 'Shaft angle between axes' },
         { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle', ref: 'helixAngle' },
@@ -480,7 +490,7 @@
     // 6. TOOTH FORCES (3D)
     // -------------------------------------------------------------------------
     {
-      id: 'wormTangentialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      id: 'wormTangentialForce', dualView: true, cat: 'forces3d', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>tw</sub>', name: 'Worm Tangential = Gear Axial',
       takeaway: 'The tangential driving force acting on the worm pitch cylinder, which equals the axial thrust load on the mating worm gear on 90&deg; shafts. Sliding friction along the helical thread adds directly to this driving force.',
       terms: [
@@ -502,7 +512,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'gearTangentialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'gearTangentialForce', dualView: true, cat: 'forces3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>tg</sub>', name: 'Gear Tangential = Worm Axial',
       takeaway: 'The tangential output force turning the worm gear wheel, which equals the axial thrust load pushing along the worm shaft on 90&deg; shafts. Sliding friction subtracts from this transmitted output force.',
       terms: [
@@ -524,7 +534,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'pitchPlaneForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'pitchPlaneForce', dualView: true, cat: 'forces3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>p</sub>', name: 'Pitch-Plane Force',
       takeaway: 'The horizontal resultant of worm axial force W<sub>x</sub> and worm tangential force W<sub>t</sub> lying flat in the pitch plane perpendicular to the slanted worm thread. It bridges the top lead-angle right triangle and the diagonal normal-plane right triangle.',
       terms: [
@@ -542,7 +552,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'wormRadialForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'wormRadialForce', dualView: true, cat: 'forces3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The separating force pushing straight outward along the center line trying to push both shafts apart. It has the exact same magnitude on both the worm and the worm gear.',
       terms: [
@@ -551,7 +561,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'normalForce', cat: 'forces3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
+      id: 'normalForce', dualView: true, cat: 'forces3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'W<sub>n</sub>', name: 'Total Normal Force',
       takeaway: 'The resultant 3D contact load acting straight perpendicular to the slanted worm thread flank at the mesh point. It forms the full space diagonal of the orthogonal force prism built from worm axial load W<sub>x</sub>, worm tangential load W<sub>t</sub>, and radial load W<sub>r</sub>.',
       terms: [
@@ -2231,6 +2241,68 @@
   // ===========================================================================  // 7. MAIN 2D WORM GEAR RENDERER
   // ===========================================================================
   function renderWorm2D(part) {
+    /* WORM_DUAL_2D */
+    if (part && window.DRAW_2D_TECH) {
+      const T = window.DRAW_2D_TECH;
+      const c2 = ctx2d;
+      const lamD = wormLeadDeg;
+      const phiXD = wormAxialPhiDeg;
+      const phiND = (Math.atan(Math.tan((phiXD * Math.PI) / 180) * Math.cos((lamD * Math.PI) / 180)) * 180) / Math.PI;
+      if (part.id === 'leadAngle' || part.id === 'helixAngle' || part.id === 'shaftAngle') {
+        T.drawUnwrappedHelix2D(c2, viewW, viewH, {
+          isWorm: true,
+          title: '2D WORM LEAD & GEAR HELIX GEOMETRY',
+          sub: `\u03A3 = 90\u00B0 \u00B7 \u03C8g = \u03BB = ${lamD.toFixed(1)}\u00B0 \u00B7 \u03C8w = ${(90 - lamD).toFixed(1)}\u00B0`,
+          leftTag: '1. UNWRAPPED WORM PITCH CYLINDER',
+          angleDeg: lamD,
+          baseLabel: '\u03C0 Dw',
+          riseLabel: 'Lead L',
+          anglePill: `\u03BB = ${lamD.toFixed(1)}\u00B0`,
+          compPill: `\u03C8w = ${(90 - lamD).toFixed(1)}\u00B0`,
+          accent: '#0F766E',
+        });
+        return;
+      }
+      const wForceMap = {
+        pitchPlaneForce: { c: 0, hi: 'hyp' },
+        wormTangentialForce: { c: 0, hi: 'opp' },
+        gearTangentialForce: { c: 0, hi: 'adj' },
+        axialPressureAngle: { c: 1, hi: 'all' },
+        normalPressureAngle: { c: 2, hi: 'all' },
+        wormRadialForce: { c: 2, hi: 'opp' },
+        normalForce: { c: 2, hi: 'hyp' },
+      };
+      if (wForceMap[part.id]) {
+        const fm = wForceMap[part.id];
+        T.drawTriSheet(c2, viewW, viewH, '2D WORM 3-RIGHT-TRIANGLE FORCE DECOMPOSITION', `\u03BB = ${lamD.toFixed(1)}\u00B0 \u00B7 \u03C6x = ${phiXD.toFixed(1)}\u00B0 \u00B7 \u03C6n = ${phiND.toFixed(1)}\u00B0`, [
+          {
+            tag: '1. PITCH PLANE (\u03BB)', angleDeg: lamD, angleText: `\u03BB = ${lamD.toFixed(1)}\u00B0`,
+            accent: '#0F766E', active: fm.c === 0 || part.id === 'normalForce', hi: fm.c === 0 ? fm.hi : '',
+            adjLabel: 'Wx = Wtg', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
+            oppLabel: 'Wt = Wtw', oppCol: '#6D28D9', oppBg: '#F5F3FF',
+            hypLabel: 'Wp', hypCol: '#0F766E', hypBg: '#F0FDFA',
+            fillActive: 'rgba(15, 118, 110, 0.14)',
+          },
+          {
+            tag: '2. AXIAL PLANE (\u03C6x)', angleDeg: phiXD, angleText: `\u03C6x = ${phiXD.toFixed(1)}\u00B0`,
+            accent: '#1D4ED8', active: fm.c === 1, hi: fm.c === 1 ? fm.hi : '',
+            adjLabel: 'Wx', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
+            oppLabel: 'Wr', oppCol: '#C2410C', oppBg: '#FFF7ED',
+            hypLabel: 'Wxr', hypCol: '#52525B', hypBg: '#FFFFFF',
+            fillActive: 'rgba(29, 78, 216, 0.13)',
+          },
+          {
+            tag: '3. NORMAL PLANE (\u03C6n)', angleDeg: phiND, angleText: `\u03C6n = ${phiND.toFixed(1)}\u00B0`,
+            accent: '#C2410C', active: fm.c === 2 || part.id === 'pitchPlaneForce', hi: fm.c === 2 ? fm.hi : '',
+            adjLabel: 'Wp \u00B7 Pitch-Plane', adjCol: '#0F766E', adjBg: '#F0FDFA',
+            oppLabel: 'Wr \u00B7 Radial', oppCol: '#C2410C', oppBg: '#FFF7ED',
+            hypLabel: 'Wn \u00B7 Normal', hypCol: '#6D28D9', hypBg: '#F5F3FF',
+            fillActive: 'rgba(194, 65, 12, 0.13)',
+          },
+        ]);
+        return;
+      }
+    }
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     const sc = getScale2D();
 
@@ -3458,7 +3530,7 @@
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
-    const isNpaPrism = (part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce' || part.id === 'wormTangentialForce' || part.id === 'gearTangentialForce') || part.id === 'axialPressureAngle';
+    const isNpaPrism = (part.id === 'leadAngle' || part.id === 'helixAngle' || part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce' || part.id === 'wormTangentialForce' || part.id === 'gearTangentialForce') || part.id === 'axialPressureAngle';
     wormOrthoDiv = isNpaPrism ? (viewW < 460 ? 226 : 206) : 292;
     wormOrthoOffY = isNpaPrism ? 18 : 8;
     const solids = isSlicedThroat
@@ -3706,6 +3778,66 @@
     const pPtr = { x: pO.x,           y: pO.y - pLr,     z: pO.z + pLt };
     const pPn  = { x: pO.x + pLx,     y: pO.y - pLr,     z: pO.z + pLt };
 
+        if (part && (part.id === 'leadAngle' || part.id === 'helixAngle')) {
+      const isHelix = part.id === 'helixAngle';
+      const lamD = wormLeadDeg;
+      const psiWD = 90 - lamD;
+      const pL = 92;
+      const uXNeg = { x: -1, y: 0, z: 0 }, uZPos = { x: 0, y: 0, z: 1 };
+      const uTh = { x: -Math.sin(pLamRad), y: 0, z: Math.cos(pLamRad) };
+      const uWp = { x: Math.cos(pLamRad), y: 0, z: Math.sin(pLamRad) };
+
+      const pWormA = { x: pO.x - pL * 0.90, y: pO.y, z: pO.z };
+      const pWormB = { x: pO.x + pL * 0.90, y: pO.y, z: pO.z };
+      const pGearA = { x: pO.x, y: pO.y, z: pO.z + pL * 0.92 };
+      const pThEnd = { x: pO.x + uTh.x * pL, y: pO.y, z: pO.z + uTh.z * pL };
+      const pThBk  = { x: pO.x - uTh.x * pL * 0.42, y: pO.y, z: pO.z - uTh.z * pL * 0.42 };
+      const pWpEnd = { x: pO.x + uWp.x * pL * 0.76, y: pO.y, z: pO.z + uWp.z * pL * 0.76 };
+
+      const sO3 = projectOrtho(pO);
+      const sWA = projectOrtho(pWormA), sGA = projectOrtho(pGearA);
+      const sTh = projectOrtho(pThEnd), sWp = projectOrtho(pWpEnd);
+
+      const drawAngVec = (a, b, col, lw, dashed = false) => { draw3DArrow(a, b, col, lw, dashed); };
+
+      drawAngVec(pO, pWormA, COL.blue, isHelix ? 2.6 : 1.9, true);
+      drawAngVec(pO, pWormB, COL.blue, 1.5, true);
+      drawAngVec(pO, pGearA, COL.violet, 2.5, true);
+      draw3DRightAngle(pO, uXNeg, uZPos, 11, COL.ink);
+
+      drawAngVec(pThBk, pThEnd, COL.ink, 3.2, false);
+      drawAngVec(pO, pWpEnd, COL.emerald, 1.8, true);
+      draw3DRightAngle(pO, uTh, uWp, 9.5, COL.emerald);
+
+      const sLamArc = draw3DAngleSector(pO, uZPos, uTh, 46, COL.emerald, 'rgba(15, 118, 110, 0.26)');
+      const sPsiArc = draw3DAngleSector(pO, uXNeg, uTh, 34, COL.blue, isHelix ? 'rgba(29, 78, 216, 0.24)' : 'rgba(29, 78, 216, 0.11)');
+
+      drawDot(ctx3d, sO3.x, sO3.y, COL.ink, 5.0);
+
+      const pushAOut = (pt, dist, fx = 0, fy = -1) => {
+        const dx = pt.x - sO3.x, dy = pt.y - sO3.y;
+        const m = Math.hypot(dx, dy);
+        const ux = m > 4 ? dx / m : fx;
+        const uy = m > 4 ? dy / m : fy;
+        return { x: pt.x + ux * (dist + 34), y: pt.y + uy * (dist + 12) };
+      };
+
+      const oLam = pushAOut(sLamArc, 22, 0.4, 1);
+      const oPsi = pushAOut(sPsiArc, 22, -0.8, -0.5);
+      const oTh  = pushAOut(sTh, 18, -0.2, 1);
+      drawLabelPill(ctx3d, oLam.x, oLam.y, `\u03BB = \u03C8g = ${lamD.toFixed(1)}\u00B0`, COL.emerald, 'center', COL.emeraldTint, sLamArc);
+      drawLabelPill(ctx3d, oPsi.x, oPsi.y, `\u03C8w = ${psiWD.toFixed(1)}\u00B0`, COL.blue, 'center', COL.blueTint, sPsiArc);
+      drawLabelPill(ctx3d, oTh.x,  oTh.y,  'Thread / Tooth Tangent', COL.ink, 'center', '#FFFFFF', sTh);
+      if (viewW >= 460) {
+        const oGA = pushAOut(sGA, 18, 0.8, 0.4);
+        const oWA = pushAOut(sWA, 18, -0.9, 0.2);
+        const oWp = pushAOut(sWp, 18, 0.9, -0.4);
+        drawLabelPill(ctx3d, oGA.x, oGA.y, 'Gear Axis (90\u00B0)', COL.violet, 'center', COL.violetTint, sGA);
+        drawLabelPill(ctx3d, oWA.x, oWA.y, 'Worm Axis', COL.blue, 'center', COL.blueTint, sWA);
+        drawLabelPill(ctx3d, oWp.x, oWp.y, 'Wp \u22A5 Thread', COL.emerald, 'center', COL.emeraldTint, sWp);
+      }
+      return;
+    }
     const sPO = projectOrtho(pO), sPPx = projectOrtho(pPx), sPPt = projectOrtho(pPt), sPPp = projectOrtho(pPp);
     const sPPr = projectOrtho(pPr), sPPxr = projectOrtho(pPxr), sPPtr = projectOrtho(pPtr), sPPn = projectOrtho(pPn);
     const sPCtr = projectOrtho({ x: pO.x + pLx * 0.5, y: pO.y - pLr * 0.5, z: pO.z + pLt * 0.5 });
@@ -4105,7 +4237,7 @@
     'wormPitchDia',
     'gearPitchDia',
     'lead',
-    'leadAngle',
+    'leadAngle', 'helixAngle',
     'axialPressureAngle',
     'normalPressureAngle', 'pitchPlaneForce', 'normalForce',
     'axialPitch',

@@ -64,7 +64,7 @@
     // 1. PITCH & CONE GEOMETRY
     // -------------------------------------------------------------------------
     {
-      id: 'pitchConeAngle', cat: 'cones', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      id: 'pitchConeAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&gamma;', name: 'Pitch Cone Angle',
       takeaway: 'The half-apex angle of a bevel gear pitch cone measured from its shaft centerline to the shared pitch contact line. Switch between 90&deg; and oblique shaft angles above to compare the right-angle and general equations.',
       terms: [
@@ -78,7 +78,7 @@
       preset3d: 'front',
     },
     {
-      id: 'shaftAngle', cat: 'cones', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
+      id: 'shaftAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: '&Sigma;', name: 'Shaft Angle',
       takeaway: 'The angle between the intersecting axes of the pinion and gear shafts measured in the plane containing both centerlines. It equals the sum of both pitch cone angles and is commonly 90&deg; for right-angle drives.',
       terms: [
@@ -119,7 +119,7 @@
       preset3d: 'front',
     },
     {
-      id: 'faceAngle', cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'faceAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&gamma;<sub>o</sub>', name: 'Face Angle',
       takeaway: 'The angle between the gear shaft axis and the outer tip cone of the bevel teeth. At the outer back cone, the addendum rises perpendicular to the pitch cone, forming a narrow right triangle at the apex.',
       terms: [
@@ -135,7 +135,7 @@
       preset3d: 'front',
     },
     {
-      id: 'rootAngle', cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'rootAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&gamma;<sub>r</sub>', name: 'Root Angle',
       takeaway: 'The angle between the gear shaft axis and the bottom root cone of the tooth spaces. At the outer back cone, the dedendum drops perpendicular to the pitch cone, forming a narrow right triangle below the pitch line.',
       terms: [
@@ -330,7 +330,7 @@
     // 4. 3D FORCE COMPONENTS
     // -------------------------------------------------------------------------
     {
-      id: 'pressureAngle', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'pressureAngle', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: '&phi;', name: 'Pressure Angle',
       takeaway: 'The tooth flank inclination measured in the transverse plane at the mean pitch point (typically 20&deg; on modern straight bevel gears, with 14.5&deg; on older drives and 25&deg; for heavy loads). On the 3D force prism it sits between tangential load W<sub>t</sub> and normal tooth load W<sub>n</sub>, with the separating resultant W<sub>s</sub> acting perpendicular to the pitch cone.',
       terms: [
@@ -347,7 +347,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'tangentialForce', cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
+      id: 'tangentialForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'W<sub>t</sub>', name: 'Tangential Force (Mean Circle)',
       takeaway: 'The power-transmitting force acting tangent to the mean pitch circle at mid-face. It creates shaft torque and serves as the reference leg for resolving the axial, radial, and normal loads.',
       terms: [
@@ -364,7 +364,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'separatingForce', cat: 'forces', mode: '3d', spin: false, color: COL.ink, tint: COL.gray100,
+      id: 'separatingForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.ink, tint: COL.gray100,
       sym: 'W<sub>s</sub>', name: 'Separating Force',
       takeaway: 'The resultant separating load pushing straight into the pitch cone perpendicular to its slanted surface. Unlike a spur gear where this force acts purely radially, the tilted bevel cone splits W<sub>s</sub> into both radial load W<sub>r</sub> and axial thrust W<sub>a</sub>.',
       terms: [
@@ -382,7 +382,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'axialThrustForce', cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
+      id: 'axialThrustForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>a</sub>', name: 'Axial (Thrust) Force',
       takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. Because separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>a</sub> is the opposite leg of the &gamma; right triangle, and on 90&deg; shafts pinion thrust equals the mating gear radial load.',
       terms: [
@@ -399,7 +399,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'radialSeparatingForce', cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      id: 'radialSeparatingForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline. Because total separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>r</sub> is the adjacent leg of the &gamma; right triangle, and on 90&deg; shafts pinion radial load equals the mating gear axial thrust.',
       terms: [
@@ -416,7 +416,7 @@
       preset3d: 'threeQuarter',
     },
     {
-      id: 'normalForce', cat: 'forces', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
+      id: 'normalForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'W<sub>n</sub>', name: 'Total Normal Force',
       takeaway: 'The resultant 3D contact force acting perpendicular to the straight bevel tooth flank at the mean pitch point. It forms the full space diagonal of the orthogonal W<sub>t</sub>, W<sub>a</sub>, and W<sub>r</sub> force prism.',
       terms: [

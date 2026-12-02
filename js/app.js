@@ -3,7 +3,11 @@
 // =============================================================================
 // 1. PLAYBACK, SCRUBBER, KEYBOARD & GEAR SWITCHER CONTROLS
 // =============================================================================
+let viewModeOverride = null;
+const dimModeToggle = document.getElementById('dimModeToggle');
+
 function isPart3D(gear, part) {
+  if (part && part.dualView && viewModeOverride) return viewModeOverride === '3d';
   if (gear && typeof gear.isPart3D === 'function') return Boolean(gear.isPart3D(part));
   if (!part) return false;
   return part.mode === '3d';
@@ -36,6 +40,8 @@ function syncPartViewport(part, resetPreset = false) {
   renderFormulaPane(part, false);
   renderContextBar(part);
   syncPlaybackBar(gear, part);
+
+  if (typeof updateDimModeToggle === 'function') updateDimModeToggle(part);
 }
 
 function getActiveGear() {
@@ -1137,6 +1143,7 @@ function renderContextBar(part) {
 }
 
 function selectPart(id, opts = {}) {
+  viewModeOverride = null;
   const { recordHistory = true, fromWhere = false, preserveWhere = false, skipScroll = false, instantCam = false } = opts;
   const gear = getActiveGear();
   const nextId = id || null;
@@ -1344,4 +1351,35 @@ window.addEventListener('resize', fitFormulaExpr);
 
 if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => { if (typeof fitFormulaExpr === 'function') fitFormulaExpr(); });
+}
+
+
+function updateDimModeToggle(part) {
+  if (!dimModeToggle) return;
+  const gear = getActiveGear();
+  const show = Boolean(part && part.dualView);
+  dimModeToggle.classList.toggle('is-hidden', !show);
+  if (show) {
+    const mode = isPart3D(gear, part) ? '3d' : '2d';
+    dimModeToggle.querySelectorAll('[data-dim-mode]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.dimMode === mode);
+    });
+    if (dimModeToggle.parentElement && dimModeToggle.parentElement.classList) {
+      dimModeToggle.parentElement.classList.remove('is-hidden');
+    }
+  }
+}
+
+if (dimModeToggle) {
+  dimModeToggle.querySelectorAll('[data-dim-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.dimMode;
+      if (m !== '2d' && m !== '3d') return;
+      viewModeOverride = m;
+      const g = getActiveGear();
+      const activePart = g && selectedId ? g.parts.find((p) => p.id === selectedId) : null;
+      if (typeof syncPartViewport === 'function') syncPartViewport(activePart);
+      else updateDimModeToggle(activePart);
+    });
+  });
 }
