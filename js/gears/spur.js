@@ -248,10 +248,10 @@
     },
     {
       id: 'chordalThickness', cat: 'pitch', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: 's&#772;', name: 'Chordal Thickness',
+      sym: 't<sub>c</sub>', name: 'Chordal Thickness',
       takeaway: 'The straight-line width across a tooth at the pitch circle instead of along the curve. This is the exact width measured with a gear-tooth caliper during inspection.',
-      terms: [ { sym: 's&#772;', def: 'Chordal tooth thickness' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
-      formula: `${mv('s&#772;')}${mop('=')}${mv('d')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('90&deg;'), mv('T'))}${mu(')')}`,
+      terms: [ { sym: 't<sub>c</sub>', def: 'Chordal tooth thickness' }, { sym: 'd', def: 'Pitch circle diameter', ref: 'pitchDia' }, { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' } ],
+      formula: `${mv('t<sub>c</sub>')}${mop('=')}${mv('d')}${mop('&middot;')}${mfn('sin')}${mu('(')}${frac(mu('90&deg;'), mv('T'))}${mu(')')}`,
       cam: { x: 0, y: -130, z: 4.05 },
     },
     {
@@ -1617,7 +1617,7 @@
         drawVector(ctx2d, pL.x, pL.y, pR.x, pR.y, COL.orange, 2.5, true);
         drawDot(ctx2d, pL.x, pL.y, COL.orange, 4.4);
         drawDot(ctx2d, pR.x, pR.y, COL.orange, 4.4);
-        drawLabelPill(ctx2d, pMid.x, pMid.y - 24, 's\u0304 \u00B7 Chordal Thickness', COL.orange, 'center', COL.orangeTint);
+        drawLabelPill(ctx2d, pMid.x, pMid.y - 24, 'tc \u00B7 Chordal Thickness', COL.orange, 'center', COL.orangeTint);
         drawLabelPill(ctx2d, pR.x + 18, pMid.y + 38, 'Half-Tooth Angle', COL.blue, 'left', COL.blueTint);
         
         break;
