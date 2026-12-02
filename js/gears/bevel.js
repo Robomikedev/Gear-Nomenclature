@@ -169,7 +169,7 @@
     },
     {
       id: 'equalPitch', cat: 'diameters', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'P<sub>d1</sub> = P<sub>d2</sub>', name: 'Equal Pitch Condition',
+      sym: 'P<sub>d1</sub>=P<sub>d2</sub>', name: 'Equal Pitch Condition',
       takeaway: 'Mating bevel gears share a common cone apex and must have identical diametral pitch, module, and circular pitch at their outer back-cone pitch circles as well as at every matching cone distance along the tooth face.',
       terms: [
         { sym: 'P<sub>d1</sub>, P<sub>d2</sub>', def: 'Outer diametral pitch of bevel pinion and gear' },

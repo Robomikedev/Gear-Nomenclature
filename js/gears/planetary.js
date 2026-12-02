@@ -115,7 +115,7 @@
     },
     {
       id: 'equalPitch', cat: 'geometry', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'm<sub>s</sub> = m<sub>p</sub> = m<sub>r</sub>', name: 'Equal Pitch Condition',
+      sym: 'm<sub>s,p,r</sub>', name: 'Equal Pitch Condition',
       takeaway: 'The sun gear, every planet gear, and the internal ring gear must all share the exact same module, diametral pitch, circular pitch, and pressure angle. Because pitch is identical across all three elements, pitch diameters scale directly with tooth counts.',
       terms: [
         { sym: 'm<sub>s</sub>, m<sub>p</sub>, m<sub>r</sub>', def: 'Common metric module of sun, planet, and ring gears', ref: 'pitchDiameters' },

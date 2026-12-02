@@ -428,7 +428,7 @@
       kicker: 'TOPIC 01 \u00B7 PARALLEL SHAFTS \u00B7 STRAIGHT TEETH',
       conditions: [
         ['Shafts', 'Parallel (\u03A3 = 0\u00B0)'],
-        ['Equal Pitch', 'Pd1 = Pd2, m1 = m2, Pc1 = Pc2'],
+        ['Mating Law', 'Pd1=Pd2, m1=m2, T2/T1 = d2/d1 = N1/N2 = τ2/τ1'],
         ['Pressure', '\u03B11 = \u03B12 (std 20\u00B0 / 25\u00B0)'],
         ['Thrust', 'Wa = 0'],
       ],

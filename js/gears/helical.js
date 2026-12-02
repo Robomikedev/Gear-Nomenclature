@@ -100,7 +100,7 @@
     },
     {
       id: 'equalPitch', cat: 'geom2d', mode: '2d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'P<sub>cn1</sub> = P<sub>cn2</sub>', name: 'Equal Pitch Condition',
+      sym: 'P<sub>cn</sub>', name: 'Equal Pitch Condition',
       takeaway: 'Meshing helical gears must share identical normal pitch and normal pressure angle. On parallel shafts with equal opposite-hand helix angles, their transverse pitch and axial pitch are also identical.',
       terms: [
         { sym: 'P<sub>cn1</sub>, P<sub>cn2</sub>', def: 'Normal circular pitch measured perpendicular to teeth', ref: 'normalCircularPitch' },
