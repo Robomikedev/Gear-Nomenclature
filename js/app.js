@@ -966,6 +966,7 @@ function renderFormulaPane(part, triggerPulse = false) {
     });
   });
 
+  if (formulaPane) formulaPane.scrollTop = 0;
   fitFormulaExpr();
 
   if (triggerPulse) {

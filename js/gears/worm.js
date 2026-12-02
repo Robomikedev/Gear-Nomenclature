@@ -620,7 +620,7 @@
       return true;
     }
 
-    if ((part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce') || part.id === 'axialPressureAngle') {
+    if ((part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce') || part.id === 'axialPressureAngle') {
       bar.classList.remove('is-hidden');
       const phiNNow = (Math.atan(Math.tan((wormAxialPhiDeg * Math.PI) / 180) * Math.cos((wormLeadDeg * Math.PI) / 180)) * 180) / Math.PI;
       bar.innerHTML = `
@@ -3394,7 +3394,7 @@
   function renderWorm3D(part) {
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
-    const isNpaPrism = (part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce') || part.id === 'axialPressureAngle';
+    const isNpaPrism = (part.id === 'normalPressureAngle' || part.id === 'pitchPlaneForce' || part.id === 'normalForce' || part.id === 'wormRadialForce') || part.id === 'axialPressureAngle';
     wormOrthoDiv = isNpaPrism ? (viewW < 460 ? 226 : 206) : 292;
     wormOrthoOffY = isNpaPrism ? 18 : 8;
     const solids = isSlicedThroat
@@ -3734,7 +3734,7 @@
     drawWVec(pO,  pPp,  COL.emerald, wF.Wp);
     if (pId === 'pitchPlaneForce' || pId === 'normalForce') drawWVec(pPx, pPp, COL.violet, pId === 'pitchPlaneForce' ? 0.90 : 0.72, true);
     drawWVec(pO,  pPxr, COL.blue,    wF.Wxr, pId !== 'axialPressureAngle');
-    drawWVec(pO,  pPn,  pId === 'normalForce' ? COL.violet : COL.orange,  wF.Wn);
+    drawWVec(pO,  pPn,  (pId === 'normalForce' || pId === 'wormRadialForce') ? COL.violet : COL.orange,  wF.Wn);
 
     if (pId === 'normalPressureAngle' || pId === 'wormRadialForce' || pId === 'normalForce') {
       drawWVec(pPp, pPn, COL.orange, 1.00, false);
@@ -3783,10 +3783,10 @@
       const oWn = pushWOut(sPPn, 18, 0.7, 0.7);
       const oLam = { x: sPO.x - 16, y: sPO.y - 24, align: 'right' };
       drawLabelPill(ctx3d, oWp.x,  oWp.y - 14, 'Wp \u00B7 Pitch-Plane Resultant', COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
-      drawLabelPill(ctx3d, oWx.x,  oWx.y,  'Wx \u00B7 Adjacent',               COL.blue,    oWx.align, COL.blueTint,    sPPx);
-      drawLabelPill(ctx3d, oWt.x,  oWt.y,  'Wt \u00B7 Opposite',               COL.violet,  oWt.align, COL.violetTint,  sWtLeg);
-      drawLabelPill(ctx3d, oWn.x,  oWn.y,  'Wn \u00B7 Normal',                 COL.orange,  oWn.align, COL.orangeTint,  sPPn);
-      drawLabelPill(ctx3d, oLam.x, oLam.y, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, oLam.align, COL.emeraldTint, pLamMid);
+      drawLabelPill(ctx3d, oWx.x,  oWx.y,      'Wx \u00B7 Adjacent',               COL.blue,    oWx.align, COL.blueTint,    sPPx);
+      drawLabelPill(ctx3d, oWt.x,  oWt.y,      'Wt \u00B7 Opposite',               COL.violet,  oWt.align, COL.violetTint,  sWtLeg);
+      drawLabelPill(ctx3d, oWn.x,  oWn.y,      'Wn \u00B7 Normal',                 COL.orange,  oWn.align, COL.orangeTint,  sPPn);
+      drawLabelPill(ctx3d, oLam.x, oLam.y,     `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, oLam.align, COL.emeraldTint, pLamMid);
     } else if (pId === 'normalPressureAngle') {
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
@@ -3802,9 +3802,33 @@
         const oLam = { x: sPPx.x + 12, y: sPPx.y - 26, align: 'left' };
         drawLabelPill(ctx3d, oLam.x, oLam.y, `\u03BB = ${wormLeadDeg.toFixed(0)}\u00B0 \u00B7 \u03C6x = ${wormAxialPhiDeg.toFixed(0)}\u00B0`, COL.blue, oLam.align, COL.blueTint, pLamMid);
       }
+    } else if (pId === 'wormRadialForce') {
+      const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
+      const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
+      const oWr = { x: sWrMid.x + 26, y: sWrMid.y, align: 'left' };
+      const oWp = pushWOut(sWpMid, 26, 0, -1);
+      const oWn = pushWOut(sPPn, 20, 0.7, 0.7);
+      const oPhin = { x: sPO.x - 16, y: sPO.y + 32, align: 'right' };
+      drawLabelPill(ctx3d, oWr.x,   oWr.y,      'Wr \u00B7 Radial Force', COL.orange,  oWr.align,   COL.orangeTint,  sWrMid);
+      drawLabelPill(ctx3d, oWp.x,   oWp.y - 12, 'Wp \u00B7 Pitch-Plane',  COL.emerald, oWp.align,   COL.emeraldTint, sWpMid);
+      drawLabelPill(ctx3d, oWn.x,   oWn.y + 8,  'Wn \u00B7 Normal Force', COL.violet,  oWn.align,   COL.violetTint,  sPPn);
+      drawLabelPill(ctx3d, oPhin.x, oPhin.y,    `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, COL.orange, oPhin.align, COL.orangeTint, pPhinMid);
+    } else if (pId === 'normalForce') {
+      const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
+      const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
+      const oWn = pushWOut(sPPn, 22, 0.7, 0.7);
+      const oWp = pushWOut(sWpMid, 28, 0, -1);
+      const oWr = { x: sWrMid.x + 26, y: sWrMid.y, align: 'left' };
+      const oWx = pushWOut(sPPx, 22, 1, -0.5);
+      const oWt = pushWOut(sPPt, 22, -0.7, 0.5);
+      drawLabelPill(ctx3d, oWn.x, oWn.y + 8,  'Wn \u00B7 Total Normal Force', COL.violet,  oWn.align, COL.violetTint,  sPPn);
+      drawLabelPill(ctx3d, oWp.x, oWp.y - 12, 'Wp \u00B7 Pitch-Plane',        COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
+      drawLabelPill(ctx3d, oWr.x, oWr.y,      'Wr \u00B7 Radial',             COL.orange,  oWr.align, COL.orangeTint,  sWrMid);
+      drawLabelPill(ctx3d, oWx.x, oWx.y - 8,  'Wx',                           COL.blue,    oWx.align, COL.blueTint,    sPPx);
+      drawLabelPill(ctx3d, oWt.x, oWt.y,      'Wt',                           COL.violet,  oWt.align, COL.violetTint,  sPPt);
     } else if (pId === 'axialPressureAngle') {
       const sWrMid = { x: (sPPx.x + sPPxr.x) * 0.5, y: (sPPx.y + sPPxr.y) * 0.5 };
-      const oWx = pushWOut(sPPx, 24);
+      const oWx = pushWOut(sPPx, 24, 1, -0.4);
       const oWr = { x: sWrMid.x + 24, y: sWrMid.y, align: 'left' };
       const oPhiX = { x: sPO.x - 16, y: sPO.y + 30, align: 'right' };
       drawLabelPill(ctx3d, oWx.x,   oWx.y - 8, 'Wx \u00B7 Adjacent', COL.blue,   oWx.align,   COL.blueTint,   sPPx);
@@ -3817,7 +3841,6 @@
       drawLabelPill(ctx3d, oWr.x, oWr.y, 'Wr \u00B7 Radial', COL.orange, oWr.align, COL.orangeTint, sPPr);
       drawLabelPill(ctx3d, oWn.x, oWn.y, 'Wn \u00B7 Normal', COL.ink, oWn.align, '#FFFFFF', sPPn);
     }
-    
     return;
   }
 
