@@ -198,7 +198,7 @@
       terms: [
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
-        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant (adjacent leg)' },
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant (adjacent leg)', ref: 'pitchPlaneForce' },
         { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
         { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
       ],
@@ -399,17 +399,36 @@
       preset3d: 'threeQuarter',
     },
     {
+      id: 'pitchPlaneForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
+      sym: 'W<sub>p</sub>', name: 'Pitch-Plane Force',
+      takeaway: 'The horizontal resultant of tangential force W<sub>t</sub> and axial thrust W<sub>a</sub> lying flat on the pitch cylinder tangent plane perpendicular to the slanted helical tooth. It bridges the top helix-angle right triangle and the diagonal normal-plane right triangle.',
+      terms: [
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant perpendicular to helical tooth' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust force (opposite leg)', ref: 'axialForce' },
+        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
+        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+      ],
+      formula: fstack([
+        { tag: 'Top Pitch Triangle (&psi;)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>`)}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}` },
+        { tag: 'Normal Plane (&phi;<sub>n</sub>)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}` },
+      ]),
+      preset3d: 'threeQuarter',
+    },
+    {
       id: 'radialForce', cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Separating Force',
       takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both transverse pressure angle &phi;<sub>t</sub> and normal pressure angle &phi;<sub>n</sub>.',
       terms: [
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force', ref: 'tangentialForce' },
         { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
         { sym: 'W<sub>n</sub>', def: 'Total normal force', ref: 'normalForce' },
         { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
-      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,
+      formula: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -479,7 +498,7 @@
   const RF2 = RP2 - HF_2D;
 
   const PRISM_IDS = [
-    'normalPressureAngle',
+    'normalPressureAngle', 'pitchPlaneForce',
     'transversePressureAngle',
     'tangentialForce',
     'radialForce',
@@ -3342,6 +3361,7 @@
     const sPr = projectOrtho(Pr), sPtr = projectOrtho(Ptr), sPar = projectOrtho(Par), sPn = projectOrtho(Pn);
 
     const PRISM_FOCUS = {
+      pitchPlaneForce:         { Wt: 0.90, Wa: 0.90, Wr: 0.35, Wp: 1.00, Wtr: 0.20, Wn: 0.68, psi: 1.00, phit: 0.20, phin: 0.65 },
       normalPressureAngle:     { Wt: 0.24, Wa: 0.24, Wr: 1.00, Wp: 1.00, Wtr: 0.22, Wn: 1.00, psi: 0.24, phit: 0.24, phin: 1.00 },
       transversePressureAngle: { Wt: 1.00, Wa: 0.24, Wr: 1.00, Wp: 0.24, Wtr: 1.00, Wn: 0.24, psi: 0.24, phit: 1.00, phin: 0.24 },
       tangentialForce:         { Wt: 1.00, Wa: 0.28, Wr: 0.28, Wp: 0.42, Wtr: 0.24, Wn: 0.45, psi: 0.34, phit: 0.24, phin: 0.34 },
@@ -3449,7 +3469,7 @@
     'transverseDiametralPitch',
     'normalCircularPitch',
     'axialPitch',
-    'normalPressureAngle',
+    'normalPressureAngle', 'pitchPlaneForce',
     'transversePressureAngle',
     'addendum',
     'dedendum',
