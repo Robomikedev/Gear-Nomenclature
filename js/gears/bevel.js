@@ -1587,10 +1587,16 @@
       drawDot(ctx3d, sM.x, sM.y, COL.ink, 5.0);
 
       // Push pills outward away from M so they never sit on top of the gamma/phi triangle!
-      const pushOut = (pt, dist) => {
+      const pushOut = (pt, dist, fallX = 0, fallY = 1) => {
         const dx = pt.x - sM.x, dy = pt.y - sM.y;
-        const m = Math.hypot(dx, dy) || 1;
-        return { x: pt.x + (dx / m) * dist, y: pt.y + (dy / m) * dist, align: dx >= 0 ? 'left' : 'right' };
+        const m = Math.hypot(dx, dy);
+        const ux = m > 4 ? dx / m : fallX;
+        const uy = m > 4 ? dy / m : fallY;
+        return {
+          x: pt.x + ux * (dist + 34),
+          y: pt.y + uy * (dist + 10),
+          align: 'center',
+        };
       };
 
       if (id === 'pressureAngle') {

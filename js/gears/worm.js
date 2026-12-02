@@ -3709,18 +3709,24 @@
 
     drawDot(ctx3d, sPO.x, sPO.y, COL.ink, 5.0);
 
-    const pushWOut = (pt, dist) => {
+    const pushWOut = (pt, dist, fallX = 0, fallY = -1) => {
       const dx = pt.x - sPCtr.x, dy = pt.y - sPCtr.y;
-      const m = Math.hypot(dx, dy) || 1;
-      return { x: pt.x + (dx / m) * dist, y: pt.y + (dy / m) * dist, align: dx >= 0 ? 'left' : 'right' };
+      const m = Math.hypot(dx, dy);
+      const ux = m > 4 ? dx / m : fallX;
+      const uy = m > 4 ? dy / m : fallY;
+      return {
+        x: pt.x + ux * (dist + 38),
+        y: pt.y + uy * (dist + 12),
+        align: 'center',
+      };
     };
 
     if (pId === 'normalPressureAngle') {
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
-      const oWp = pushWOut(sWpMid, 34);
+      const oWp = pushWOut(sWpMid, 24, 0, -1);
       const oWr = { x: sWrMid.x + 24, y: sWrMid.y, align: 'left' };
-      const oWn = pushWOut(sPPn, 24);
+      const oWn = pushWOut(sPPn, 18, 0.7, 0.7);
       const oPhin = { x: sPO.x - 16, y: sPO.y + 34, align: 'right' };
       drawLabelPill(ctx3d, oWp.x,   oWp.y - 10, 'Wp \u00B7 Adjacent', COL.emerald, oWp.align, COL.emeraldTint, sWpMid);
       drawLabelPill(ctx3d, oWr.x,   oWr.y,      'Wr \u00B7 Opposite', COL.orange,  oWr.align, COL.orangeTint,  sWrMid);
