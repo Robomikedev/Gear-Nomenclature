@@ -785,6 +785,39 @@ window.GEAR_REGISTRY = (() => {
     ctx.restore();
   }
 
+  // Finds exact corresponding tooth-flank pitch arc [rot + (k - 0.25)*step, rot + (k + 0.75)*step] nearest to targetA
+  function nearestFlankPitchArc(rot, step, targetA) {
+    const k = Math.round((targetA - rot) / step - 0.25);
+    const aStart = rot + (k - 0.25) * step;
+    const aEnd = aStart + step;
+    return { aStart, aEnd, aMid: (aStart + aEnd) * 0.5 };
+  }
+
+  function drawFlankPitchArc(ctx, gx, gy, gr, rot, step, targetA, mod) {
+    const { aStart, aEnd, aMid } = nearestFlankPitchArc(rot, step, targetA);
+    ctx.save();
+    ctx.strokeStyle = C.emerald;
+    ctx.lineWidth = 4.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, aStart, aEnd);
+    ctx.stroke();
+    // Short radial flank guides + crisp pitch-circle intersection dots on corresponding tooth flanks
+    for (const a of [aStart, aEnd]) {
+      const ca = Math.cos(a), sa = Math.sin(a);
+      T.seg(ctx, gx + (gr - mod * 0.9) * ca, gy + (gr - mod * 0.9) * sa, gx + (gr + mod * 1.1) * ca, gy + (gr + mod * 1.1) * sa, C.emerald, 1.5);
+      ctx.fillStyle = C.emerald;
+      ctx.beginPath();
+      ctx.arc(gx + gr * ca, gy + gr * sa, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    return {
+      mid: { x: gx + gr * Math.cos(aMid), y: gy + gr * Math.sin(aMid) },
+      outer: { x: gx + (gr + mod * 1.1) * Math.cos(aMid), y: gy + (gr + mod * 1.1) * Math.sin(aMid) },
+    };
+  }
+
   T.drawMatingRelations2D = function (ctx, w, h) {
     ctx.save();
     T.clear(ctx, w, h);
@@ -839,11 +872,8 @@ window.GEAR_REGISTRY = (() => {
 
     const step1 = (Math.PI * 2) / T1;
     const step2 = (Math.PI * 2) / T2;
-    ctx.save();
-    ctx.strokeStyle = C.emerald; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(x1, cy, r1, -Math.PI * 0.5 - step1 * 0.5, -Math.PI * 0.5 + step1 * 0.5); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x2, cy, r2, -Math.PI * 0.5 - step2 * 0.5, -Math.PI * 0.5 + step2 * 0.5); ctx.stroke();
-    ctx.restore();
+    const mArc1 = drawFlankPitchArc(ctx, x1, cy, r1, rot1, step1, -Math.PI * 0.5, mod);
+    const mArc2 = drawFlankPitchArc(ctx, x2, cy, r2, rot2, step2, -Math.PI * 0.5, mod);
 
     const wtLen = Math.max(24, mod * 2.4);
     T.vec(ctx, px, cy - wtLen * 0.45, px, cy + wtLen, C.orange, 2.2, false);
@@ -854,7 +884,7 @@ window.GEAR_REGISTRY = (() => {
     T.seg(ctx, x2, cy + bore2 + 4, x2, dimY + 5, '#CBD5E1', 1.0, [3, 2.5]);
     drawDimArrow(ctx, x1, dimY, x2, dimY, C.ink);
 
-    const p1Crown = { x: x1, y: cy - r1 };
+    const p1Crown = mArc1.mid;
     placeCleanPill(ctx, x1 - r1 * 0.72, cy - r1 - 24, 'Pinion (T1, d1, N1)', C.blue, C.blueTint, 'center', { x: x1 - r1 * 0.55, y: cy - r1 * 0.84 }, w, h, placed);
     placeCleanPill(ctx, x2 + r2 * 0.48, cy - r2 - 20, 'Gear (T2, d2, N2)', C.violet, C.violetTint, 'center', { x: x2 + r2 * 0.35, y: cy - r2 * 0.94 }, w, h, placed);
     placeCleanPill(ctx, px, cy - r2 - 18, 'Pc1 = Pc2', C.emerald, C.emeraldTint, 'center', p1Crown, w, h, placed);
@@ -917,31 +947,17 @@ window.GEAR_REGISTRY = (() => {
 
       const step1 = (Math.PI * 2) / T1;
       const step2 = (Math.PI * 2) / T2;
-      const snapA1 = -Math.PI * 0.5 + (((rot1 % step1) + step1) % step1) - step1 * 0.5;
-      const snapA2 = -Math.PI * 0.5 + (((rot2 % step2) + step2) % step2) - step2 * 0.5;
 
-      const drawPitchArc = (gx, gy, gr, aStart, stepA) => {
-        const aEnd = aStart + stepA;
-        ctx.save();
-        ctx.strokeStyle = C.emerald; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(gx, gy, gr, aStart, aEnd); ctx.stroke();
-        for (const a of [aStart, aEnd]) {
-          T.seg(ctx, gx + (gr - mod * 1.25) * Math.cos(a), gy + (gr - mod * 1.25) * Math.sin(a), gx + (gr + mod * 1.45) * Math.cos(a), gy + (gr + mod * 1.45) * Math.sin(a), C.emerald, 1.7);
-        }
-        ctx.restore();
-        const mid = (aStart + aEnd) * 0.5;
-        return { x: gx + gr * Math.cos(mid), y: gy + gr * Math.sin(mid) };
-      };
-
-      const p1Mid = drawPitchArc(x1, cy, r1, snapA1, step1);
-      const p2Mid = drawPitchArc(x2, cy, r2, snapA2, step2);
+      // Lock Pc1 & Pc2 strictly onto corresponding tooth flanks right across the mesh zone (just above & below P)
+      const p1Arc = drawFlankPitchArc(ctx, x1, cy, r1, rot1, step1, -step1 * 1.15, mod);
+      const p2Arc = drawFlankPitchArc(ctx, x2, cy, r2, rot2, step2, Math.PI - step2 * 1.35, mod);
 
       ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(px, cy, 4.0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
-      placeCleanPill(ctx, x1, cy - r1 - 26, 'Pc1 (Pinion Pitch)', C.emerald, C.emeraldTint, 'center', p1Mid, w, h, placed);
-      placeCleanPill(ctx, x2, cy - r2 - 22, 'Pc2 (Gear Pitch)', C.emerald, C.emeraldTint, 'center', p2Mid, w, h, placed);
-      placeCleanPill(ctx, x1 - r1 * 0.55, cy + r1 + 24, 'Pinion (Pd1)', C.blue, C.blueTint, 'center', { x: x1 - r1 * 0.4, y: cy + r1 * 0.9 }, w, h, placed);
-      placeCleanPill(ctx, x2 + r2 * 0.45, cy + r2 + 20, 'Gear (Pd2)', C.violet, C.violetTint, 'center', { x: x2 + r2 * 0.35, y: cy + r2 * 0.92 }, w, h, placed);
+      placeCleanPill(ctx, px - 14, cy - r2 * 0.88, 'Pc1 (Pinion Pitch)', C.emerald, C.emeraldTint, 'center', p1Arc.outer, w, h, placed);
+      placeCleanPill(ctx, px - 10, cy + r2 * 0.88, 'Pc2 (Gear Pitch)', C.emerald, C.emeraldTint, 'center', p2Arc.outer, w, h, placed);
+      placeCleanPill(ctx, x1 - r1 * 0.72, cy - r1 - 24, 'Pinion (Pd1)', C.blue, C.blueTint, 'center', { x: x1 - r1 * 0.5, y: cy - r1 * 0.86 }, w, h, placed);
+      placeCleanPill(ctx, x2 + r2 * 0.48, cy - r2 - 20, 'Gear (Pd2)', C.violet, C.violetTint, 'center', { x: x2 + r2 * 0.35, y: cy - r2 * 0.94 }, w, h, placed);
 
       drawHudStrip(ctx, w, h, [
         { text: 'Pd1 = Pd2', col: C.blue },
