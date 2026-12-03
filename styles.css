@@ -2311,3 +2311,129 @@ html, body {
 .is-hidden { display: none !important; }
 .formula-box:empty, .formula-card:empty, #formulaBox:empty, [data-concept-formula-box]:empty { display: none !important; }
 /* === IS_HIDDEN_FORCE_END === */
+
+/* === INLINE_MATH_CSS_START === */
+.math-inline {
+  font-family: var(--font-math);
+  font-size: 1.07em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.math-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0;
+  padding: 8px 12px;
+  font-family: var(--font-math);
+  font-size: 1.24em;
+  line-height: 1.25;
+  color: var(--ink);
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.03));
+  border: var(--line);
+  border-radius: var(--radius);
+}
+
+.math-inline .mi-v,
+.math-block .mi-v {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.math-inline .mi-sym,
+.math-block .mi-sym {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.math-inline .mi-fn,
+.math-block .mi-fn,
+.math-inline .mi-num,
+.math-block .mi-num,
+.math-inline .mi-text,
+.math-block .mi-text {
+  font-style: normal;
+  font-weight: 500;
+}
+
+.math-inline .mi-fn,
+.math-block .mi-fn {
+  margin-right: 0.14em;
+}
+
+.math-inline .mi-op,
+.math-block .mi-op {
+  font-style: normal;
+  font-weight: 500;
+  margin: 0 0.22em;
+}
+
+.math-inline sub,
+.math-block sub {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: -0.22em;
+  margin-left: 0.03em;
+}
+
+.math-inline sup,
+.math-block sup {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.70em;
+  line-height: 0;
+  vertical-align: 0.34em;
+  margin-left: 0.03em;
+}
+
+.math-inline .mi-frac,
+.math-block .mi-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  font-size: 0.86em;
+  line-height: 1.05;
+  margin: 0 0.12em;
+}
+
+.math-inline .mi-frac > span:first-child,
+.math-block .mi-frac > span:first-child {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.16em 0.08em;
+}
+
+.math-inline .mi-frac > span:last-child,
+.math-block .mi-frac > span:last-child {
+  padding: 0.08em 0.16em 0;
+}
+
+.math-inline .mi-sqrt,
+.math-block .mi-sqrt {
+  display: inline-flex;
+  align-items: baseline;
+  margin: 0 0.08em;
+}
+
+.math-inline .mi-sqrt > span,
+.math-block .mi-sqrt > span {
+  border-top: 1px solid currentColor;
+  padding: 0.04em 0.12em 0;
+}
+
+@media screen {
+  html[data-theme="dark"] .math-inline,
+  html[data-theme="dark"] .math-block {
+    color: #f2f2f2 !important;
+  }
+
+  html[data-theme="dark"] .math-block {
+    background-color: #1b1b1b !important;
+    border-color: #343434 !important;
+  }
+}
+/* === INLINE_MATH_CSS_END === */

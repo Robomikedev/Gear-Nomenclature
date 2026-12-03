@@ -96,7 +96,7 @@
       core: true,
       spin: true,
       formula: '',
-      takeaway: 'Any gear system where at least one gear orbits around another instead of spinning in a fixed spot. A planetary gearset (Sun + orbiting Planets + Carrier + Ring/Annular Wheel) is the most common epicyclic train, so both terms are widely used interchangeably. Because all meshing gears share the same pitch, pitch diameter is directly proportional to tooth count (D \u221D T, interchangeable as D = T in the span equation), giving T_ring = T_sun + 2 T_planet (or T_sun = T_ring \u2212 2 T_planet).',
+      takeaway: 'Any gear system where at least one gear orbits around another instead of spinning in a fixed spot. A planetary gearset (Sun + orbiting Planets + Carrier + Ring/Annular Wheel) is the most common epicyclic train, so both terms are widely used interchangeably. Because all meshing gears share the same pitch, pitch diameter is directly proportional to tooth count ($D \\propto T$, interchangeable as $D = T$ in the span equation), giving $T_{ring} = T_{sun} + 2T_{planet}$ (or $T_{sun} = T_{ring} - 2T_{planet}$).',
       terms: [],
     },
     {
@@ -161,9 +161,9 @@
     {
       id: 'coaxialCondition', cat: 'geometry', mode: '2d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: 'Coax', name: 'Coaxial Center Condition',
-      takeaway: 'Because the sun, planets, and annular ring gear share the exact same pitch (module m or diametral pitch Pd), pitch diameter is directly proportional to tooth count (D \u221D T). Across the diameter span of the ring (D_ring = D_sun + 2 D_planet), you can swap D = T directly to get T_ring = T_sun + 2 T_planet (or T_sun = T_ring \u2212 2 T_planet).',
+      takeaway: 'Because the sun, planets, and annular ring gear share the exact same pitch (module $m$ or diametral pitch $P_d$), pitch diameter is directly proportional to tooth count ($D \\propto T$). Across the diameter span of the ring ($D_{ring} = D_{sun} + 2D_{planet}$), you can swap $D = T$ directly to get $T_{ring} = T_{sun} + 2T_{planet}$ (or $T_{sun} = T_{ring} - 2T_{planet}$).',
       terms: [
-        { sym: 'D &propto; T', def: 'Shared pitch makes pitch diameter directly proportional to tooth count (interchangeable as D = T in coaxial span)', ref: 'equalPitch' },
+        { sym: 'D &propto; T', def: 'Shared pitch makes pitch diameter directly proportional to tooth count (interchangeable as $D = T$ in coaxial span)', ref: 'equalPitch' },
         { sym: 'T<sub>ring</sub> (T<sub>r</sub>)', def: 'Number of internal teeth on outer ring gear / annular wheel', ref: 'ringGear' },
         { sym: 'T<sub>sun</sub> (T<sub>s</sub>)', def: 'Number of teeth on central sun gear', ref: 'sunGear' },
         { sym: 'T<sub>planet</sub> (T<sub>p</sub>)', def: 'Number of teeth on each orbiting planet gear', ref: 'planetGear' },

@@ -534,7 +534,7 @@
           `<span class="ps-card-title">${part.name}${badge}</span>` +
           `<span class="ps-card-sym">${part.sym}</span>` +
         `</div>` +
-        `<div class="ps-formula">${part.formula}</div>` +
+        (part.formula && String(part.formula).trim() ? `<div class="ps-formula">${part.formula}</div>` : `<div class="ps-key">${window.formatInlineMath ? window.formatInlineMath(part.takeaway || '') : (part.takeaway || '')}</div>`) +
         (keyLine ? `<div class="ps-key">${keyLine}</div>` : '') +
       `</div>`
     );

@@ -581,7 +581,7 @@ function renderFormulaModal() {
 
   let bodyRows = '';
   if (modalScope === 'core') {
-    bodyRows = coreParts.map(makeRow).join('');
+    bodyRows = coreParts.filter((p) => Boolean(p.formula && String(p.formula).trim())).map(makeRow).join('');
   } else {
     gear.categories.forEach((cat) => {
       const catParts = gear.parts
@@ -877,9 +877,234 @@ function layoutModalFormulas() {
   });
 }
 
+// === INLINE_MATH_RENDERER_START ===
+const INLINE_MATH_CMDS = {
+  propto: ['op', '&propto;'],
+  cdot: ['op', '&middot;'],
+  times: ['op', '&times;'],
+  pm: ['op', '&plusmn;'],
+  mp: ['op', '&#x2213;'],
+  le: ['op', '&le;'],
+  leq: ['op', '&le;'],
+  ge: ['op', '&ge;'],
+  geq: ['op', '&ge;'],
+  ne: ['op', '&ne;'],
+  neq: ['op', '&ne;'],
+  approx: ['op', '&approx;'],
+  to: ['op', '&rarr;'],
+  rightarrow: ['op', '&rarr;'],
+  theta: ['sym', '&theta;'],
+  omega: ['sym', '&omega;'],
+  alpha: ['sym', '&alpha;'],
+  beta: ['sym', '&beta;'],
+  gamma: ['sym', '&gamma;'],
+  delta: ['sym', '&delta;'],
+  epsilon: ['sym', '&epsilon;'],
+  phi: ['sym', '&phi;'],
+  psi: ['sym', '&psi;'],
+  lambda: ['sym', '&lambda;'],
+  mu: ['sym', '&mu;'],
+  rho: ['sym', '&rho;'],
+  tau: ['sym', '&tau;'],
+  pi: ['sym', '&pi;'],
+  sigma: ['sym', '&sigma;'],
+  Sigma: ['sym', '&Sigma;'],
+  Delta: ['sym', '&Delta;'],
+  Omega: ['sym', '&Omega;'],
+  deg: ['raw', '&deg;'],
+  circ: ['raw', '&deg;'],
+  infty: ['raw', '&infin;'],
+};
+
+const INLINE_MATH_FUNCS = new Set([
+  'sin', 'cos', 'tan', 'cot', 'sec', 'csc',
+  'arcsin', 'arccos', 'arctan', 'log', 'ln', 'max', 'min', 'inv',
+]);
+
+function _readMathBraceGroup(s, pos) {
+  if (pos >= s.length || s[pos] !== '{') return ['', pos];
+  let depth = 0;
+  const start = pos + 1;
+  for (let i = pos; i < s.length; i++) {
+    if (s[i] === '{') depth++;
+    else if (s[i] === '}') {
+      depth--;
+      if (depth === 0) return [s.slice(start, i), i + 1];
+    }
+  }
+  return [s.slice(start), s.length];
+}
+
+function _readMathScriptArg(s, pos) {
+  if (pos >= s.length) return ['', pos];
+  if (s[pos] === '{') return _readMathBraceGroup(s, pos);
+  if (s[pos] === '\\') {
+    const m = s.slice(pos).match(/^\\([A-Za-z]+)/);
+    if (m) {
+      const cmd = INLINE_MATH_CMDS[m[1]];
+      return [cmd ? cmd[1] : m[1], pos + m[0].length];
+    }
+  }
+  const m = s.slice(pos).match(/^[A-Za-z0-9]+/);
+  if (m) return [m[0], pos + m[0].length];
+  return [s[pos], pos + 1];
+}
+
+function _renderInlineMathExpr(expr) {
+  const s = String(expr || '').trim();
+  const out = [];
+  let i = 0;
+  const n = s.length;
+
+  while (i < n) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+
+    if (ch === '\\') {
+      const m = s.slice(i).match(/^\\([A-Za-z]+)/);
+      if (m) {
+        const cmd = m[1];
+        i += m[0].length;
+        if (cmd === 'frac') {
+          let num, den;
+          [num, i] = _readMathBraceGroup(s, i);
+          [den, i] = _readMathBraceGroup(s, i);
+          out.push(`<span class="mi-frac"><span>${_renderInlineMathExpr(num)}</span><span>${_renderInlineMathExpr(den)}</span></span>`);
+          continue;
+        }
+        if (cmd === 'sqrt') {
+          let inner;
+          [inner, i] = _readMathBraceGroup(s, i);
+          out.push(`<span class="mi-sqrt">&radic;<span>${_renderInlineMathExpr(inner)}</span></span>`);
+          continue;
+        }
+        if (cmd === 'text') {
+          let inner;
+          [inner, i] = _readMathBraceGroup(s, i);
+          out.push(`<span class="mi-text">${inner}</span>`);
+          continue;
+        }
+        if (Object.prototype.hasOwnProperty.call(INLINE_MATH_CMDS, cmd)) {
+          const [kind, ent] = INLINE_MATH_CMDS[cmd];
+          if (kind === 'op') out.push(`<span class="mi-op">${ent}</span>`);
+          else if (kind === 'sym') out.push(`<span class="mi-sym">${ent}</span>`);
+          else out.push(ent);
+          continue;
+        }
+        if (INLINE_MATH_FUNCS.has(cmd)) {
+          out.push(`<span class="mi-fn">${cmd}</span>`);
+          continue;
+        }
+        out.push(cmd);
+        continue;
+      }
+      i++;
+      continue;
+    }
+
+    if (ch === '_' || ch === '^') {
+      const tag = ch === '_' ? 'sub' : 'sup';
+      let arg;
+      [arg, i] = _readMathScriptArg(s, i + 1);
+      const argHtml = arg.replace(/\\([A-Za-z]+)/g, (_, c) => (INLINE_MATH_CMDS[c] ? INLINE_MATH_CMDS[c][1] : c));
+      out.push(`<${tag}>${argHtml}</${tag}>`);
+      continue;
+    }
+
+    if (/[0-9]/.test(ch)) {
+      const m = s.slice(i).match(/^\d+(?:\.\d+)?/);
+      out.push(`<span class="mi-num">${m[0]}</span>`);
+      i += m[0].length;
+      continue;
+    }
+
+    if ('=+-?\u2212?\u221D?\u00D7?\u00B7<>????'.includes(ch)) {
+      const opMap = {
+        '-': '&minus;', '?': '&minus;', '\u2212': '&minus;',
+        '?': '&propto;', '\u221D': '&propto;',
+        '?': '&times;', '\u00D7': '&times;',
+        '?': '&middot;', '\u00B7': '&middot;',
+        '<': '&lt;', '>': '&gt;',
+        '?': '&le;', '?': '&ge;', '?': '&approx;', '?': '&rarr;',
+      };
+      out.push(`<span class="mi-op">${opMap[ch] || ch}</span>`);
+      i++;
+      continue;
+    }
+
+    if (ch === '&') {
+      const m = s.slice(i).match(/^&[A-Za-z0-9#]+;/);
+      if (m) {
+        const ent = m[0];
+        if (/^&(?:propto|middot|times|plusmn|minus|le|ge|ne|approx|rarr);$/.test(ent)) {
+          out.push(`<span class="mi-op">${ent}</span>`);
+        } else {
+          out.push(`<span class="mi-sym">${ent}</span>`);
+        }
+        i += ent.length;
+        continue;
+      }
+    }
+
+    if (/[A-Za-z]/.test(ch)) {
+      const mw = s.slice(i).match(/^[A-Za-z]+/);
+      const word = mw[0];
+      if (INLINE_MATH_FUNCS.has(word) && (i + word.length >= n || (s[i + word.length] !== '_' && s[i + word.length] !== '^'))) {
+        out.push(`<span class="mi-fn">${word}</span>`);
+        i += word.length;
+      } else {
+        out.push(`<var class="mi-v">${ch}</var>`);
+        i++;
+      }
+      continue;
+    }
+
+    out.push(ch === ',' ? ',&thinsp;' : ch);
+    i++;
+  }
+
+  return out.join('');
+}
+
+function formatInlineMath(text) {
+  if (!text || typeof text !== 'string') return text || '';
+
+  // 1. Block display math: $$...$$
+  let out = text.replace(/\$\$([^$]+?)\$\$/g, (_, expr) =>
+    `<span class="math-block">${_renderInlineMathExpr(expr)}</span>`
+  );
+
+  // 2. Inline math: $...$
+  out = out.replace(/\$([^$\n]+?)\$/g, (_, expr) =>
+    `<span class="math-inline">${_renderInlineMathExpr(expr)}</span>`
+  );
+
+  // 3. Automatic safety net outside HTML tags for raw X_sub / X_{sub} (e.g., T_ring -> T<sub>ring</sub>)
+  const parts = out.split(/(<[^>]+>)/);
+  let mathDepth = 0;
+  for (let idx = 0; idx < parts.length; idx++) {
+    let tok = parts[idx];
+    if (idx % 2 === 1) {
+      if (/^<span\s+class="math-(?:inline|block)"/.test(tok)) mathDepth++;
+      else if (tok === '</span>' && mathDepth > 0) mathDepth--;
+      continue;
+    }
+    if (mathDepth > 0) continue;
+    if (tok.includes('_')) {
+      tok = tok.replace(
+        /\b([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))\b/g,
+        (_, base, braced, plain) => `<span class="math-inline"><var class="mi-v">${base}</var><sub>${braced || plain}</sub></span>`
+      );
+    }
+    parts[idx] = tok;
+  }
+  return parts.join('');
+}
+
+window.formatInlineMath = formatInlineMath;
+// === INLINE_MATH_RENDERER_END ===
+
 function renderFormulaPane(part, triggerPulse = false) {
-  const __cArgs = arguments;
-  try { /* __CONCEPT_TRY__ */
 
   const gear = getActiveGear();
   const overview = gear ? gear.overview : { badge: 'OVERVIEW', title: 'Gear Ratio', formula: '', takeaway: '', terms: [] };
@@ -913,13 +1138,13 @@ function renderFormulaPane(part, triggerPulse = false) {
               if (targetPart) {
                 return `<button type="button" class="term-row is-link" data-ref="${targetPart.id}" title="Go to ${targetPart.name}">
                   <span class="term-sym">${t.sym}</span>
-                  <span class="term-def">${t.def}</span>
+                  <span class="term-def">${formatInlineMath(t.def)}</span>
                   <span class="term-arrow" aria-hidden="true">&rarr;</span>
                 </button>`;
               }
               return `<div class="term-row is-static">
                 <span class="term-sym">${t.sym}</span>
-                <span class="term-def">${t.def}</span>
+                <span class="term-def">${formatInlineMath(t.def)}</span>
               </div>`;
             })
             .join('')}
@@ -935,19 +1160,26 @@ function renderFormulaPane(part, triggerPulse = false) {
       </button>`
     : '';
 
+  const hasFormula = Boolean(typeof formulaHtml === 'string' && formulaHtml.trim());
+  const isConcept = Boolean(part && (part.badge === 'CONCEPT' || !hasFormula));
+  const badgeText = (part && part.badge) ? part.badge : (isConcept ? 'CONCEPT' : 'FORMULA');
+  const formulaCardHtml = hasFormula
+    ? `<div class="formula-card" id="formulaCard" style="--accent:${accent}">
+        <span class="math-expr">${formulaHtml}</span>
+      </div>`
+    : '';
+
   formulaPane.innerHTML = `
     ${backBtnHtml}
     <div class="fp-header">
       <div class="fp-header-top">
-        <span class="fp-tag" style="background:${accent}">FORMULA</span>
+        <span class="fp-tag" style="background:${accent}">${badgeText}</span>
         ${stdToggleHtml}
       </div>
       <h2 class="fp-title">${titleText}</h2>
     </div>
-    <div class="formula-card" id="formulaCard" style="--accent:${accent}">
-      <span class="math-expr">${formulaHtml}</span>
-    </div>
-    <p class="fp-desc">${descText}</p>
+    ${formulaCardHtml}
+    <p class="fp-desc">${formatInlineMath(descText)}</p>
     ${termsHtml}
   `;
 
@@ -989,7 +1221,6 @@ function renderFormulaPane(part, triggerPulse = false) {
     }
   }
 
-  } finally { __syncConceptCard(__cArgs); }
 }
 // =============================================================================
 // 3. CONTEXTUAL INLINE SLIDERS & PART SELECTION
@@ -1405,142 +1636,3 @@ function updateDimModeToggle(explicitPart) {
     });
   });
 })();
-
-// === CONCEPT_MODE_SYNC_START ===
-function __syncConceptCard(callArgs) {
-  try {
-    const allNodes = Array.prototype.slice.call(document.querySelectorAll('*'));
-    const inIgnored = (n) => Boolean(n && n.closest && (n.closest('#formulaModal') || n.closest('#printSheetRoot') || n.closest('button')));
-
-    let part = null;
-    if (callArgs) {
-      for (let i = 0; i < callArgs.length; i++) {
-        const a = callArgs[i];
-        if (a && typeof a === 'object' && typeof a.id === 'string' && typeof a.name === 'string') {
-          part = a;
-          break;
-        }
-      }
-    }
-    const gear = (typeof getActiveGear === 'function') ? getActiveGear() : null;
-    if (!part && typeof getActivePart === 'function') {
-      part = getActivePart();
-    }
-    if (!part && gear && Array.isArray(gear.parts)) {
-      const sid = (typeof selectedId !== 'undefined' && selectedId)
-        || (typeof selectedPartId !== 'undefined' && selectedPartId)
-        || (typeof activePartId !== 'undefined' && activePartId)
-        || (typeof currentPartId !== 'undefined' && currentPartId)
-        || null;
-      if (sid) part = gear.parts.find((p) => p.id === sid) || null;
-    }
-
-    const findTitleEl = (name) => {
-      if (!name) return null;
-      const target = String(name).trim();
-      for (let i = 0; i < allNodes.length; i++) {
-        const n = allNodes[i];
-        if (inIgnored(n) || (n.children && n.children.length > 0)) continue;
-        if (String(n.textContent || '').trim() === target) return n;
-      }
-      return null;
-    };
-
-    let titleEl = part ? findTitleEl(part.name) : null;
-    if (!part && window.GEAR_REGISTRY) {
-      const gears = gear ? [gear] : window.GEAR_REGISTRY.list();
-      for (let g = 0; g < gears.length && !part; g++) {
-        const parts = gears[g].parts || [];
-        for (let p = 0; p < parts.length; p++) {
-          const hit = findTitleEl(parts[p].name);
-          if (hit) { part = parts[p]; titleEl = hit; break; }
-        }
-      }
-    }
-
-    const item = part || (gear && gear.overview) || null;
-    if (!titleEl && item && (item.title || item.name)) {
-      titleEl = findTitleEl(item.title || item.name);
-    }
-
-    const hasFormula = Boolean(item && typeof item.formula === 'string' && item.formula.trim());
-    const hasTerms = Boolean(item && Array.isArray(item.terms) && item.terms.length > 0);
-    const isConcept = Boolean(part && (part.badge === 'CONCEPT' || !hasFormula));
-    const badgeTxt = (item && item.badge) ? item.badge : (isConcept ? 'CONCEPT' : 'FORMULA');
-
-    const setVis = (el, show) => {
-      if (!el) return;
-      if (el.classList) el.classList.toggle('is-hidden', !show);
-      if (el.style) {
-        if (show) {
-          if (typeof el.style.removeProperty === 'function') el.style.removeProperty('display');
-          el.style.display = '';
-        } else {
-          if (typeof el.style.setProperty === 'function') el.style.setProperty('display', 'none', 'important');
-          else el.style.display = 'none';
-        }
-      }
-    };
-
-    // 1. Update badge (FORMULA <-> CONCEPT)
-    let badgeEl = document.querySelector('[data-concept-badge]') || document.getElementById('detailKindBadge') || null;
-    if (!badgeEl && titleEl && titleEl.previousElementSibling && !inIgnored(titleEl.previousElementSibling)) {
-      badgeEl = titleEl.previousElementSibling;
-    }
-    if (!badgeEl) {
-      for (let i = 0; i < allNodes.length; i++) {
-        const n = allNodes[i];
-        if (inIgnored(n) || (n.children && n.children.length > 0)) continue;
-        const tx = String(n.textContent || '').trim().toUpperCase();
-        if (tx === 'FORMULA' || tx === 'CONCEPT') {
-          badgeEl = n;
-          break;
-        }
-      }
-    }
-    if (badgeEl) {
-      badgeEl.setAttribute('data-concept-badge', '1');
-      badgeEl.textContent = badgeTxt;
-    }
-
-    // 2. Non-destructively hide/show the outer formula box (preserves any cached child DOM refs)
-    const panel = (titleEl && titleEl.parentElement) || (badgeEl && badgeEl.parentElement) || null;
-    let fBox = document.querySelector('[data-concept-formula-box]') || null;
-    if (!fBox && titleEl && titleEl.nextElementSibling) {
-      const nextSib = titleEl.nextElementSibling;
-      const takeHead = (item && item.takeaway) ? String(item.takeaway).slice(0, 24) : '';
-      if (!takeHead || !String(nextSib.textContent || '').includes(takeHead)) {
-        fBox = nextSib;
-      }
-    }
-    if (!fBox && panel) {
-      const kids = panel.children || [];
-      for (let i = 0; i < kids.length; i++) {
-        const k = kids[i];
-        if (k === badgeEl || k === titleEl) continue;
-        if (/formula|math|eq/i.test(`${k.id || ''} ${k.className || ''}`)) {
-          fBox = k;
-          break;
-        }
-      }
-    }
-    if (fBox) {
-      fBox.setAttribute('data-concept-formula-box', '1');
-      setVis(fBox, !isConcept);
-    }
-
-    // 3. Hide/show WHERE heading & terms box
-    if (panel) {
-      const kids = panel.children || [];
-      for (let i = 0; i < kids.length; i++) {
-        const k = kids[i];
-        if (k === badgeEl || k === titleEl || k === fBox) continue;
-        const tx = String(k.textContent || '').trim().toUpperCase();
-        if (tx === 'WHERE' || /where|terms/i.test(`${k.id || ''} ${k.className || ''}`)) {
-          setVis(k, hasTerms);
-        }
-      }
-    }
-  } catch (e) {}
-}
-// === CONCEPT_MODE_SYNC_END ===
