@@ -73,7 +73,7 @@
     },
     {
       id: 'planetCarrier', cat: 'components', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
-      sym: 'C', name: 'Planet Carrier (Arm)',
+      sym: 'Cr', name: 'Planet Carrier (Arm)',
       takeaway: 'The structural spider or cage that holds the planet gear pins at an exact center distance radius from the main axis. As the planets orbit, the carrier collects their combined pin forces into a single high-torque coaxial output shaft.',
       terms: [
         { sym: 'r<sub>c</sub>', def: 'Carrier pin orbit radius equal to center distance a', ref: 'centerDistance' },
@@ -132,7 +132,7 @@
     },
     {
       id: 'coaxialCondition', cat: 'geometry', mode: '2d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: 'T<sub>r</sub>', name: 'Coaxial Center Condition',
+      sym: 'Coax', name: 'Coaxial Center Condition',
       takeaway: 'The geometric requirement that the sun and ring gears share the exact same centerline while both meshing with the planet gear. The internal ring pitch diameter must exactly span the central sun plus two opposite planet pitch diameters.',
       terms: [
         { sym: 'T<sub>r</sub>', def: 'Ring gear teeth', ref: 'ringGear' },

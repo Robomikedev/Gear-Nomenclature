@@ -15,13 +15,13 @@
   const BEVEL_OVERVIEW = {
     badge: 'OVERVIEW \u00B7 BEVEL GEAR',
     title: 'Straight Bevel Gearset',
-    formula: `${mv('VR')}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}`, `${mfn('sin')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}`)}`,
+    formula: `${mv('VR')}${mop('=')}${frac(mv('&omega;<sub>1</sub>'), mv('&omega;<sub>2</sub>'))}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(mv('d<sub>2</sub>'), mv('d<sub>1</sub>'))}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&theta;<sub>c2</sub>')}${mu(')')}`, `${mfn('sin')}${mu('(')}${mv('&theta;<sub>c1</sub>')}${mu(')')}`)}`,
     takeaway: 'Conical gears mounted on intersecting shafts whose pitch cones roll together along a common apex. Most industrial drives use a 90&deg; shaft angle (where equal-tooth miter gears have 45&deg; pitch cones and pinions typically use at least 16 teeth to avoid undercutting), while angular bevel pairs handle acute or obtuse shaft angles.',
     terms: [
-      { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles of pinion and gear', ref: 'pitchConeAngle' },
+      { sym: '&theta;<sub>c1</sub>, &theta;<sub>c2</sub>', def: 'Pitch cone angles of pinion and gear', ref: 'pitchConeAngle' },
       { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Tooth counts of pinion and gear', ref: 'pitchDia' },
       { sym: 'A<sub>o</sub>', def: 'Outer cone distance from apex to pitch circle', ref: 'coneDistance' },
-      { sym: '&Sigma;', def: 'Shaft angle between intersecting axes (commonly 90&deg;)', ref: 'shaftAngle' },
+      { sym: '&theta;<sub>s</sub>', def: 'Shaft angle between intersecting axes (commonly 90&deg;)', ref: 'shaftAngle' },
     ],
     defaultCam: { x: 0, y: 0, z: 0.94 },
     preset3d: 'threeQuarter',
@@ -32,30 +32,30 @@
   const FORMULA_CONE_90 = fstack([
     {
       tag: 'Pinion (90&deg; Shafts)',
-      expr: `${mfn('tan')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}${mop('=')}${frac(mv('T<sub>1</sub>'), mv('T<sub>2</sub>'))}`,
+      expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>c1</sub>')}${mu(')')}${mop('=')}${frac(mv('T<sub>1</sub>'), mv('T<sub>2</sub>'))}`,
     },
     {
       tag: 'Gear (90&deg; Shafts)',
-      expr: `${mfn('tan')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mu(',&nbsp;&nbsp;')}${mv('&gamma;<sub>2</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&gamma;<sub>1</sub>')}`,
+      expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>c2</sub>')}${mu(')')}${mop('=')}${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mu(',&nbsp;&nbsp;')}${mv('&theta;<sub>c2</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&theta;<sub>c1</sub>')}`,
     },
     {
       tag: 'Force Prism (Straight Bevel)',
-      expr: `${mfn('tan')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>r</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>s</sub>'))}`,
+      expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>r</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>s</sub>'))}`,
     },
   ]);
 
   const FORMULA_CONE_OBLIQUE = fstack([
     {
-      tag: 'Pinion (Any Shaft Angle &Sigma;)',
-      expr: `${mfn('tan')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mu('&Sigma;')}${mu(')')}`, `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('+')}${mfn('cos')}${mu('(')}${mu('&Sigma;')}${mu(')')}`)}`,
+      tag: 'Pinion (Any Shaft Angle &theta;<sub>s</sub>)',
+      expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>c1</sub>')}${mu(')')}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mu('&theta;<sub>s</sub>')}${mu(')')}`, `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('+')}${mfn('cos')}${mu('(')}${mu('&theta;<sub>s</sub>')}${mu(')')}`)}`,
     },
     {
-      tag: 'Gear (Any Shaft Angle &Sigma;)',
-      expr: `${mv('&gamma;<sub>2</sub>')}${mop('=')}${mu('&Sigma;')}${mop('&minus;')}${mv('&gamma;<sub>1</sub>')}`,
+      tag: 'Gear (Any Shaft Angle &theta;<sub>s</sub>)',
+      expr: `${mv('&theta;<sub>c2</sub>')}${mop('=')}${mu('&theta;<sub>s</sub>')}${mop('&minus;')}${mv('&theta;<sub>c1</sub>')}`,
     },
     {
       tag: 'Force Prism (Straight Bevel)',
-      expr: `${mfn('tan')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>r</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>s</sub>'))}`,
+      expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>r</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>s</sub>'))}`,
     },
   ]);
 
@@ -65,12 +65,12 @@
     // -------------------------------------------------------------------------
     {
       id: 'pitchConeAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: '&gamma;', name: 'Pitch Cone Angle',
+      sym: '&theta;<sub>c</sub>', name: 'Pitch Cone Angle',
       takeaway: 'The half-apex angle of a bevel gear pitch cone measured from its shaft centerline to the shared pitch contact line. Switch between 90&deg; and oblique shaft angles above to compare the right-angle and general equations.',
       terms: [
-        { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles of pinion and gear' },
+        { sym: '&theta;<sub>c1</sub>, &theta;<sub>c2</sub>', def: 'Pitch cone angles of pinion and gear' },
         { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on pinion and gear', ref: 'pitchDia' },
-        { sym: '&Sigma;', def: 'Shaft angle between intersecting axes', ref: 'shaftAngle' },
+        { sym: '&theta;<sub>s</sub>', def: 'Shaft angle between intersecting axes', ref: 'shaftAngle' },
         { sym: 'W<sub>a</sub>, W<sub>r</sub>', def: 'Axial thrust and radial force components', ref: 'axialThrustForce' },
         { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
       ],
@@ -79,15 +79,15 @@
     },
     {
       id: 'shaftAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
-      sym: '&Sigma;', name: 'Shaft Angle',
+      sym: '&theta;<sub>s</sub>', name: 'Shaft Angle',
       takeaway: 'The angle between the intersecting axes of the pinion and gear shafts measured in the plane containing both centerlines. It equals the sum of both pitch cone angles and is commonly 90&deg; for right-angle drives.',
       terms: [
-        { sym: '&Sigma;', def: 'Angle between intersecting shaft centerlines (commonly 90&deg;)' },
-        { sym: '&gamma;<sub>1</sub>', def: 'Pinion pitch cone angle', ref: 'pitchConeAngle' },
-        { sym: '&gamma;<sub>2</sub>', def: 'Gear pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>s</sub>', def: 'Angle between intersecting shaft centerlines (commonly 90&deg;)' },
+        { sym: '&theta;<sub>c1</sub>', def: 'Pinion pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c2</sub>', def: 'Gear pitch cone angle', ref: 'pitchConeAngle' },
       ],
       formula: fstack([
-        { tag: 'Any Intersecting Pair', expr: `${mu('&Sigma;')}${mop('=')}${mv('&gamma;<sub>1</sub>')}${mop('+')}${mv('&gamma;<sub>2</sub>')}` },
+        { tag: 'Any Intersecting Pair', expr: `${mu('&theta;<sub>s</sub>')}${mop('=')}${mv('&theta;<sub>c1</sub>')}${mop('+')}${mv('&theta;<sub>c2</sub>')}` },
       ]),
       preset3d: 'front',
     },
@@ -98,10 +98,10 @@
       terms: [
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance (pitch cone hypotenuse)' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Outer pitch diameters of pinion and gear', ref: 'pitchDia' },
-        { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pitch cone angles', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c1</sub>, &theta;<sub>c2</sub>', def: 'Pitch cone angles', ref: 'pitchConeAngle' },
       ],
       formula: fstack([
-        { tag: 'From Pitch Cone Angle', expr: `${mv('A<sub>o</sub>')}${mop('=')}${frac(mv('d<sub>1</sub>'), `${mu('2')}${mfn('sin')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('d<sub>2</sub>'), `${mu('2')}${mfn('sin')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}`)}` },
+        { tag: 'From Pitch Cone Angle', expr: `${mv('A<sub>o</sub>')}${mop('=')}${frac(mv('d<sub>1</sub>'), `${mu('2')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c1</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('d<sub>2</sub>'), `${mu('2')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c2</sub>')}${mu(')')}`)}` },
         { tag: 'Right-Angle (90&deg; Shafts)', expr: `${mv('A<sub>o</sub>')}${mop('=')}${frac(msqrt(`${mv('d<sub>1</sub>')}<sup>2</sup>${mop('+')}${mv('d<sub>2</sub>')}<sup>2</sup>`), mu('2'))}` },
       ]),
       preset3d: 'front',
@@ -120,32 +120,32 @@
     },
     {
       id: 'faceAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: '&gamma;<sub>o</sub>', name: 'Face Angle',
+      sym: '&theta;<sub>f</sub>', name: 'Face Angle',
       takeaway: 'The angle between the gear shaft axis and the outer tip cone of the bevel teeth. At the outer back cone, the addendum rises perpendicular to the pitch cone, forming a narrow right triangle at the apex.',
       terms: [
-        { sym: '&gamma;<sub>o</sub>', def: 'Face (tip) cone angle from shaft axis' },
-        { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
-        { sym: '&alpha;<sub>a</sub>', def: 'Addendum angle (opposite outer addendum)' },
+        { sym: '&theta;<sub>f</sub>', def: 'Face (tip) cone angle from shaft axis' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>a</sub>', def: 'Addendum angle (opposite outer addendum)' },
         { sym: 'a, A<sub>o</sub>', def: 'Outer addendum and outer cone distance', ref: 'addendum' },
       ],
       formula: fstack([
-        { tag: 'Tip Cone Angle', expr: `${mv('&gamma;<sub>o</sub>')}${mop('=')}${mv('&gamma;')}${mop('+')}${mv('&alpha;<sub>a</sub>')}` },
-        { tag: 'Addendum Angle', expr: `${mfn('tan')}${mu('(')}${mv('&alpha;<sub>a</sub>')}${mu(')')}${mop('=')}${frac(mv('a'), mv('A<sub>o</sub>'))}` },
+        { tag: 'Tip Cone Angle', expr: `${mv('&theta;<sub>f</sub>')}${mop('=')}${mv('&theta;<sub>c</sub>')}${mop('+')}${mv('&theta;<sub>a</sub>')}` },
+        { tag: 'Addendum Angle', expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>a</sub>')}${mu(')')}${mop('=')}${frac(mv('a'), mv('A<sub>o</sub>'))}` },
       ]),
       preset3d: 'front',
     },
     {
       id: 'rootAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: '&gamma;<sub>r</sub>', name: 'Root Angle',
+      sym: '&theta;<sub>r</sub>', name: 'Root Angle',
       takeaway: 'The angle between the gear shaft axis and the bottom root cone of the tooth spaces. At the outer back cone, the dedendum drops perpendicular to the pitch cone, forming a narrow right triangle below the pitch line.',
       terms: [
-        { sym: '&gamma;<sub>r</sub>', def: 'Root cone angle from shaft axis' },
-        { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>r</sub>', def: 'Root cone angle from shaft axis' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
         { sym: '&alpha;<sub>f</sub>', def: 'Dedendum angle (opposite outer dedendum)' },
         { sym: 'b, A<sub>o</sub>', def: 'Outer dedendum and outer cone distance', ref: 'dedendum' },
       ],
       formula: fstack([
-        { tag: 'Root Cone Angle', expr: `${mv('&gamma;<sub>r</sub>')}${mop('=')}${mv('&gamma;')}${mop('&minus;')}${mv('&alpha;<sub>f</sub>')}` },
+        { tag: 'Root Cone Angle', expr: `${mv('&theta;<sub>r</sub>')}${mop('=')}${mv('&theta;<sub>c</sub>')}${mop('&minus;')}${mv('&alpha;<sub>f</sub>')}` },
         { tag: 'Dedendum Angle',  expr: `${mfn('tan')}${mu('(')}${mv('&alpha;<sub>f</sub>')}${mu(')')}${mop('=')}${frac(mv('b'), mv('A<sub>o</sub>'))}` },
       ]),
       preset3d: 'front',
@@ -162,9 +162,9 @@
         { sym: 'd', def: 'Outer pitch diameter at large end' },
         { sym: 'T', def: 'Number of teeth on the bevel gear' },
         { sym: 'm, P<sub>d</sub>', def: 'Outer module and outer diametral pitch' },
-        { sym: 'A<sub>o</sub>, &gamma;', def: 'Outer cone distance and pitch cone angle', ref: 'coneDistance' },
+        { sym: 'A<sub>o</sub>, &theta;<sub>c</sub>', def: 'Outer cone distance and pitch cone angle', ref: 'coneDistance' },
       ],
-      formula: `${mv('d')}${mop('=')}${mv('m')}${mop('&middot;')}${mv('T')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}${mop('=')}${mu('2')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('d')}${mop('=')}${mv('m')}${mop('&middot;')}${mv('T')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}${mop('=')}${mu('2')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -177,7 +177,7 @@
         { sym: 'P<sub>c1</sub>, P<sub>c2</sub>', def: 'Circular pitch along the matching back-cone pitch circles' },
         { sym: 'A<sub>o1</sub>, A<sub>o2</sub>', def: 'Equal outer cone distance from apex to heel' },
         { sym: 'd<sub>1</sub>, d<sub>2</sub>, T<sub>1</sub>, T<sub>2</sub>', def: 'Outer pitch diameters and tooth counts', ref: 'pitchDia' },
-        { sym: '&phi;<sub>1</sub>, &phi;<sub>2</sub>', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&theta;<sub>p1</sub>, &theta;<sub>p2</sub>', def: 'Matching tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
         { tag: 'Back-Cone Pitch Match', expr: `${mv('P<sub>d1</sub>')}${mop('=')}${mv('P<sub>d2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>1</sub>')}${mop('=')}${mv('m<sub>2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}` },
@@ -192,10 +192,10 @@
         { sym: 'd<sub>m</sub>', def: 'Mean pitch diameter at mid-face' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
         { sym: 'F', def: 'Face width', ref: 'faceWidth' },
-        { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
         { sym: 'A<sub>m</sub>', def: 'Mean cone distance', ref: 'meanConeDistance' },
       ],
-      formula: `${mv('d<sub>m</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mv('F')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('=')}${mu('2')}${mv('A<sub>m</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('d<sub>m</sub>')}${mop('=')}${mv('d')}${mop('&minus;')}${mv('F')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}${mop('=')}${mu('2')}${mv('A<sub>m</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -219,9 +219,9 @@
         { sym: 'd<sub>a</sub>', def: 'Outside diameter at the tooth crown' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
         { sym: 'a', def: 'Outer addendum', ref: 'addendum' },
-        { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('a')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('d<sub>a</sub>')}${mop('=')}${mv('d')}${mop('+')}${mu('2')}${mv('a')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}`,
       preset3d: 'front',
     },
     {
@@ -232,9 +232,9 @@
         { sym: 'X<sub>o</sub>', def: 'Axial distance from apex crossing to crown plane' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
         { sym: 'a', def: 'Outer addendum', ref: 'addendum' },
-        { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
       ],
-      formula: `${mv('X<sub>o</sub>')}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}${mop('&minus;')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('X<sub>o</sub>')}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}${mop('&minus;')}${mv('a')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}`,
       preset3d: 'front',
     },
     {
@@ -244,10 +244,10 @@
       terms: [
         { sym: 'r<sub>v</sub>', def: 'Back-cone radius (equivalent spur pitch radius)' },
         { sym: 'd', def: 'Outer pitch diameter', ref: 'pitchDia' },
-        { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
         { sym: 'A<sub>o</sub>', def: 'Outer cone distance', ref: 'coneDistance' },
       ],
-      formula: `${mv('r<sub>v</sub>')}${mop('=')}${frac(mv('d'), `${mu('2')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`)}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&gamma;')}${mu(')')}`,
+      formula: `${mv('r<sub>v</sub>')}${mop('=')}${frac(mv('d'), `${mu('2')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}`)}${mop('=')}${mv('A<sub>o</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}`,
       preset3d: 'front',
     },
     {
@@ -257,10 +257,10 @@
       terms: [
         { sym: 'T<sub>v</sub>', def: 'Formative (virtual) spur tooth count' },
         { sym: 'T', def: 'Actual number of bevel gear teeth', ref: 'pitchDia' },
-        { sym: '&gamma;', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle', ref: 'pitchConeAngle' },
         { sym: 'r<sub>v</sub>', def: 'Back-cone radius', ref: 'backConeRadius' },
       ],
-      formula: `${mv('T<sub>v</sub>')}${mop('=')}${frac(mv('T'), `${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}`)}${mop('=')}${mu('2')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('r<sub>v</sub>')}`,
+      formula: `${mv('T<sub>v</sub>')}${mop('=')}${frac(mv('T'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}`)}${mop('=')}${mu('2')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('r<sub>v</sub>')}`,
       preset3d: 'front',
     },
 
@@ -348,18 +348,18 @@
     // -------------------------------------------------------------------------
     {
       id: 'pressureAngle', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: '&phi;', name: 'Pressure Angle',
+      sym: '&theta;<sub>p</sub>', name: 'Pressure Angle',
       takeaway: 'The tooth flank inclination measured in the transverse plane at the mean pitch point (typically 20&deg; on modern straight bevel gears, with 14.5&deg; on older drives and 25&deg; for heavy loads). On the 3D force prism it sits between tangential load W<sub>t</sub> and normal tooth load W<sub>n</sub>, with the separating resultant W<sub>s</sub> acting perpendicular to the pitch cone.',
       terms: [
-        { sym: '&phi;', def: 'Tooth pressure angle (commonly 20&deg;, 14.5&deg;, or 25&deg;)' },
+        { sym: '&theta;<sub>p</sub>', def: 'Tooth pressure angle (commonly 20&deg;, 14.5&deg;, or 25&deg;)' },
         { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load (hypotenuse)', ref: 'normalForce' },
         { sym: 'W<sub>a</sub>, W<sub>r</sub>', def: 'Axial thrust and radial forces', ref: 'axialThrustForce' },
       ],
       formula: fstack([
-        { tag: 'Tangent', expr: `${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>s</sub>'), mv('W<sub>t</sub>'))}${mop('=')}${frac(msqrt(`${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`), mv('W<sub>t</sub>'))}` },
-        { tag: 'Cosine',  expr: `${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}` },
+        { tag: 'Tangent', expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>s</sub>'), mv('W<sub>t</sub>'))}${mop('=')}${frac(msqrt(`${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`), mv('W<sub>t</sub>'))}` },
+        { tag: 'Cosine',  expr: `${mfn('cos')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>n</sub>'))}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -372,11 +372,11 @@
         { sym: '&tau;', def: 'Transmitted shaft torque' },
         { sym: 'd<sub>m</sub>, r<sub>m</sub>', def: 'Mean pitch diameter and mean pitch radius', ref: 'meanPitchDia' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
-        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&theta;<sub>p</sub>', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
         { tag: 'From Torque', expr: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d<sub>m</sub>'))}${mop('=')}${frac(mv('&tau;'), mv('r<sub>m</sub>'))}` },
-        { tag: 'Force Triangle (&phi;)', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}` },
+        { tag: 'Force Triangle (&theta;<sub>p</sub>)', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -388,12 +388,12 @@
         { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential transmitted force', ref: 'tangentialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
-        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&theta;<sub>p</sub>', def: 'Tooth pressure angle', ref: 'pressureAngle' },
         { sym: 'W<sub>r</sub>', def: 'Radial force perpendicular to shaft', ref: 'radialSeparatingForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft', ref: 'axialThrustForce' },
       ],
       formula: fstack([
-        { tag: 'Pressure Triangle (&phi;)', expr: `${mv('W<sub>s</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}` },
+        { tag: 'Pressure Triangle (&theta;<sub>p</sub>)', expr: `${mv('W<sub>s</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}` },
         { tag: 'Pitch Cone Components', expr: `${mv('W<sub>s</sub>')}${mop('=')}${msqrt(`${mv('W<sub>r</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>`)}` },
       ]),
       preset3d: 'threeQuarter',
@@ -401,34 +401,34 @@
     {
       id: 'axialThrustForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>a</sub>', name: 'Axial (Thrust) Force',
-      takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. Because separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>a</sub> is the opposite leg of the &gamma; right triangle, and on 90&deg; shafts pinion thrust equals the mating gear radial load.',
+      takeaway: 'The force component pushing the bevel gear axially away from the cone apex along its own shaft centerline. Because separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>a</sub> is the opposite leg of the &theta;<sub>c</sub> right triangle, and on 90&deg; shafts pinion thrust equals the mating gear radial load.',
       terms: [
-        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft axis (opposite leg of &gamma; triangle)' },
+        { sym: 'W<sub>a</sub>', def: 'Axial thrust force along shaft axis (opposite leg of &theta;<sub>c</sub> triangle)' },
         { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
-        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
-        { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>p</sub>', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
       ],
       formula: fstack([
-        { tag: 'Pitch Cone Triangle (&gamma;)', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
-        { tag: 'From Tangential Load', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
+        { tag: 'Pitch Cone Triangle (&theta;<sub>c</sub>)', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}` },
+        { tag: 'From Tangential Load', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
     {
       id: 'radialSeparatingForce', dualView: true, cat: 'forces', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
-      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline. Because total separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>r</sub> is the adjacent leg of the &gamma; right triangle, and on 90&deg; shafts pinion radial load equals the mating gear axial thrust.',
+      takeaway: 'The force component pushing radially inward perpendicular to the gear shaft centerline. Because total separating force W<sub>s</sub> acts perpendicular to the pitch cone, W<sub>r</sub> is the adjacent leg of the &theta;<sub>c</sub> right triangle, and on 90&deg; shafts pinion radial load equals the mating gear axial thrust.',
       terms: [
-        { sym: 'W<sub>r</sub>', def: 'Radial force perpendicular to shaft (adjacent leg of &gamma; triangle)' },
+        { sym: 'W<sub>r</sub>', def: 'Radial force perpendicular to shaft (adjacent leg of &theta;<sub>c</sub> triangle)' },
         { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>t</sub>', def: 'Mean tangential force', ref: 'tangentialForce' },
-        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
-        { sym: '&gamma;', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>p</sub>', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&theta;<sub>c</sub>', def: 'Pitch cone angle of the member', ref: 'pitchConeAngle' },
       ],
       formula: fstack([
-        { tag: 'Pitch Cone Triangle (&gamma;)', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
-        { tag: 'From Tangential Load', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&gamma;')}${mu(')')}` },
+        { tag: 'Pitch Cone Triangle (&theta;<sub>c</sub>)', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>s</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}` },
+        { tag: 'From Tangential Load', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>c</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -442,11 +442,11 @@
         { sym: 'W<sub>s</sub>', def: 'Total separating force perpendicular to pitch cone', ref: 'separatingForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force', ref: 'axialThrustForce' },
         { sym: 'W<sub>r</sub>', def: 'Radial force', ref: 'radialSeparatingForce' },
-        { sym: '&phi;', def: 'Tooth pressure angle', ref: 'pressureAngle' },
+        { sym: '&theta;<sub>p</sub>', def: 'Tooth pressure angle', ref: 'pressureAngle' },
       ],
       formula: fstack([
         { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>s</sub>')}<sup>2</sup>`)}` },
-        { tag: 'Pressure Triangle (&phi;)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>s</sub>'), `${mfn('sin')}${mu('(')}${mv('&phi;')}${mu(')')}`)}` },
+        { tag: 'Pressure Triangle (&theta;<sub>p</sub>)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>s</sub>'), `${mfn('sin')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}`)}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -478,13 +478,13 @@
       terms: [
         { sym: 'T<sub>1</sub>', def: 'Bevel pinion tooth count on input shaft (typically at least 16 teeth)', ref: 'pitchConeAngle' },
         { sym: 'T<sub>2</sub>', def: 'Bevel gear tooth count on intersecting output shaft', ref: 'pitchConeAngle' },
-        { sym: '&gamma;<sub>1</sub>, &gamma;<sub>2</sub>', def: 'Pinion and gear pitch cone angles (45&deg; each for miter gears)', ref: 'pitchConeAngle' },
+        { sym: '&theta;<sub>c1</sub>, &theta;<sub>c2</sub>', def: 'Pinion and gear pitch cone angles (45&deg; each for miter gears)', ref: 'pitchConeAngle' },
         { sym: 'O', def: 'Common cone apex where shaft axes intersect', ref: 'shaftAngle' },
         { sym: 'A<sub>o</sub>', def: 'Shared outer cone distance', ref: 'coneDistance' },
       ],
       formula: fstack([
-        { tag: 'Shaft Angle', expr: `${mu('&Sigma;')}${mop('=')}${mv('&gamma;<sub>1</sub>')}${mop('+')}${mv('&gamma;<sub>2</sub>')}` },
-        { tag: 'Tooth Ratio', expr: `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&gamma;<sub>2</sub>')}${mu(')')}`, `${mfn('sin')}${mu('(')}${mv('&gamma;<sub>1</sub>')}${mu(')')}`)}` },
+        { tag: 'Shaft Angle', expr: `${mu('&theta;<sub>s</sub>')}${mop('=')}${mv('&theta;<sub>c1</sub>')}${mop('+')}${mv('&theta;<sub>c2</sub>')}` },
+        { tag: 'Tooth Ratio', expr: `${frac(mv('T<sub>2</sub>'), mv('T<sub>1</sub>'))}${mop('=')}${frac(`${mfn('sin')}${mu('(')}${mv('&theta;<sub>c2</sub>')}${mu(')')}`, `${mfn('sin')}${mu('(')}${mv('&theta;<sub>c1</sub>')}${mu(')')}`)}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -663,7 +663,7 @@
               <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 25) < 0.1 ? 'active' : ''}" data-bphi="25">25&deg;</button>
             </div>
             <div class="ctx-slider-panel">
-              <span class="ctx-label">&gamma; = <span id="bGamRead">${bevelGammaDeg.toFixed(0)}</span>&deg;</span>
+              <span class="ctx-label">&theta;<sub>c</sub> = <span id="bGamRead">${bevelGammaDeg.toFixed(0)}</span>&deg;</span>
               <input type="range" min="18" max="45" step="1" value="${bevelGammaDeg}" class="flat-range" id="bGamSlider" />
             </div>
           ` : ''}
@@ -694,9 +694,9 @@
     if (!part || id === 'bevel3D') {
       extraHtml = `
         <div class="seg-group" role="group" aria-label="Shaft angle">
-          <button type="button" class="seg-btn ${bevelShaftDeg === 60 ? 'active' : ''}" data-bsigma="60">&Sigma; 60&deg;</button>
-          <button type="button" class="seg-btn ${bevelShaftDeg === 90 ? 'active' : ''}" data-bsigma="90">&Sigma; 90&deg;</button>
-          <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&Sigma; 110&deg;</button>
+          <button type="button" class="seg-btn ${bevelShaftDeg === 60 ? 'active' : ''}" data-bsigma="60">&theta;<sub>s</sub> 60&deg;</button>
+          <button type="button" class="seg-btn ${bevelShaftDeg === 90 ? 'active' : ''}" data-bsigma="90">&theta;<sub>s</sub> 90&deg;</button>
+          <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&theta;<sub>s</sub> 110&deg;</button>
         </div>
         <div class="seg-group" role="group" aria-label="Assembly layout">
           <button type="button" class="seg-btn ${!exploded3D ? 'active' : ''}" data-bexp="0">Assembled</button>
@@ -706,9 +706,9 @@
     } else if (id === 'pitchConeAngle' || id === 'shaftAngle') {
       extraHtml = `
         <div class="seg-group" role="group" aria-label="Shaft angle">
-          <button type="button" class="seg-btn ${bevelShaftDeg === 60 ? 'active' : ''}" data-bsigma="60">&Sigma; 60&deg;</button>
-          <button type="button" class="seg-btn ${bevelShaftDeg === 90 ? 'active' : ''}" data-bsigma="90">&Sigma; 90&deg;</button>
-          <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&Sigma; 110&deg;</button>
+          <button type="button" class="seg-btn ${bevelShaftDeg === 60 ? 'active' : ''}" data-bsigma="60">&theta;<sub>s</sub> 60&deg;</button>
+          <button type="button" class="seg-btn ${bevelShaftDeg === 90 ? 'active' : ''}" data-bsigma="90">&theta;<sub>s</sub> 90&deg;</button>
+          <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&theta;<sub>s</sub> 110&deg;</button>
         </div>
       `;
     }
@@ -1664,26 +1664,26 @@
         drawLabelPill(ctx3d, oPt.x, oPt.y, 'Wt \u00B7 Tangential', COL.blue, oPt.align, COL.blueTint, sPt);
         drawLabelPill(ctx3d, oWs.x, oWs.y, 'Ws \u00B7 Separating', COL.ink, oWs.align, '#FFFFFF', sWsMid);
         drawLabelPill(ctx3d, oPn.x, oPn.y, 'Wn \u00B7 Normal Load', COL.violet, oPn.align, COL.violetTint, sPn);
-        drawLabelPill(ctx3d, phiMid.x + 14, phiMid.y - 18, `\u03C6 = ${bevelPhiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, phiMid);
+        drawLabelPill(ctx3d, phiMid.x + 14, phiMid.y - 18, `\u03B8p = ${bevelPhiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, phiMid);
       } else if (id === 'separatingForce') {
         const oPs = pushOut(sPs, 26), oPt = pushOut(sPt, 18), oPa = pushOut(sPa, 22), oPr = pushOut(sPr, 22);
         drawLabelPill(ctx3d, oPs.x, oPs.y, 'Ws \u00B7 Separating Force', COL.ink, oPs.align, '#FFFFFF', sPs);
         drawLabelPill(ctx3d, oPt.x, oPt.y, 'Wt', COL.blue, oPt.align, COL.blueTint, sPt);
         drawLabelPill(ctx3d, oPa.x, oPa.y, 'Wa', COL.orange, oPa.align, COL.orangeTint, sPa);
         drawLabelPill(ctx3d, oPr.x, oPr.y, 'Wr', COL.emerald, oPr.align, COL.emeraldTint, sPr);
-        drawLabelPill(ctx3d, phiMid.x + 14, phiMid.y - 18, `\u03C6 = ${bevelPhiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, phiMid);
+        drawLabelPill(ctx3d, phiMid.x + 14, phiMid.y - 18, `\u03B8p = ${bevelPhiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, phiMid);
       } else if (id === 'axialThrustForce') {
         const oPa = pushOut(sPa, 26), oPs = pushOut(sPs, 26), oPt = pushOut(sPt, 18);
         drawLabelPill(ctx3d, oPa.x, oPa.y, 'Wa \u00B7 Axial Thrust', COL.orange, oPa.align, COL.orangeTint, sPa);
-        drawLabelPill(ctx3d, oPs.x, oPs.y, 'Ws = Wt tan\u03C6', COL.ink, oPs.align, '#FFFFFF', sPs);
+        drawLabelPill(ctx3d, oPs.x, oPs.y, 'Ws = Wt tan\u03B8p', COL.ink, oPs.align, '#FFFFFF', sPs);
         drawLabelPill(ctx3d, oPt.x, oPt.y, 'Wt', COL.blue, oPt.align, COL.blueTint, sPt);
-        drawLabelPill(ctx3d, sO.x - 14, sO.y + 18, `\u03B3 = ${bevelGammaDeg.toFixed(0)}\u00B0`, COL.emerald, 'right', COL.emeraldTint, sO);
+        drawLabelPill(ctx3d, sO.x - 14, sO.y + 18, `\u03B8c = ${bevelGammaDeg.toFixed(0)}\u00B0`, COL.emerald, 'right', COL.emeraldTint, sO);
       } else if (id === 'radialSeparatingForce') {
         const oPr = pushOut(sPr, 26), oPs = pushOut(sPs, 26), oPt = pushOut(sPt, 18);
         drawLabelPill(ctx3d, oPr.x, oPr.y, 'Wr \u00B7 Radial Force', COL.emerald, oPr.align, COL.emeraldTint, sPr);
-        drawLabelPill(ctx3d, oPs.x, oPs.y, 'Ws = Wt tan\u03C6', COL.ink, oPs.align, '#FFFFFF', sPs);
+        drawLabelPill(ctx3d, oPs.x, oPs.y, 'Ws = Wt tan\u03B8p', COL.ink, oPs.align, '#FFFFFF', sPs);
         drawLabelPill(ctx3d, oPt.x, oPt.y, 'Wt', COL.blue, oPt.align, COL.blueTint, sPt);
-        drawLabelPill(ctx3d, sO.x - 14, sO.y + 18, `\u03B3 = ${bevelGammaDeg.toFixed(0)}\u00B0`, COL.emerald, 'right', COL.emeraldTint, sO);
+        drawLabelPill(ctx3d, sO.x - 14, sO.y + 18, `\u03B8c = ${bevelGammaDeg.toFixed(0)}\u00B0`, COL.emerald, 'right', COL.emeraldTint, sO);
       } else {
         const oPt = pushOut(sPt, 18), oPa = pushOut(sPa, 22), oPr = pushOut(sPr, 22), oPn = pushOut(sPn, 20);
         drawLabelPill(ctx3d, oPt.x, oPt.y, 'Wt', COL.blue, oPt.align, COL.blueTint, sPt);
@@ -1743,8 +1743,8 @@
       if (showSection && expDist === 0) {
         const m1 = draw3DAngleSector(O, uPinAx, { x: cg1, y: sg1, z: 0 }, 42, COL.blue, 'rgba(29, 78, 216, 0.20)');
         const m2 = draw3DAngleSector(O, { x: cg1, y: sg1, z: 0 }, uGearAx, 52, COL.emerald, 'rgba(15, 118, 110, 0.20)');
-        drawLabelPill(ctx3d, m1.x + 14, m1.y + 8, '\u03B3\u2081', COL.blue, 'left', COL.blueTint, m1);
-        drawLabelPill(ctx3d, m2.x - 10, m2.y - 14, '\u03B3\u2082', COL.emerald, 'right', COL.emeraldTint, m2);
+        drawLabelPill(ctx3d, m1.x + 14, m1.y + 8, '\u03B8c\u2081', COL.blue, 'left', COL.blueTint, m1);
+        drawLabelPill(ctx3d, m2.x - 10, m2.y - 14, '\u03B8c\u2082', COL.emerald, 'right', COL.emeraldTint, m2);
       }
       return;
     }
@@ -1757,7 +1757,7 @@
         draw3DRightAngle(O, uPinAx, uGearAx, 11, COL.ink);
       } else {
         const mSig = draw3DAngleSector(O, uPinAx, uGearAx, 70, COL.violet, 'transparent', true);
-        drawLabelPill(ctx3d, mSig.x + 10, mSig.y - 18, '\u03A3', COL.violet, 'left', COL.violetTint, mSig);
+        drawLabelPill(ctx3d, mSig.x + 10, mSig.y - 18, '\u03B8s', COL.violet, 'left', COL.violetTint, mSig);
       }
       const pPinTag = projectOrtho({ x: O.x + AO_3D * cg1 + 20, y: O.y - AO_3D * sg1 * 0.55, z: 0 });
       const pGearTag = projectOrtho({
@@ -1765,8 +1765,8 @@
         y: O.y + uGearAx.y * (AO_3D * Math.cos(gam2) + 18) + uGearAx.x * 44,
         z: 0,
       });
-      drawLabelPill(ctx3d, m1.x + 16, m1.y + 10, '\u03B3\u2081', COL.blue, 'left', COL.blueTint, m1);
-      drawLabelPill(ctx3d, m2.x - 10, m2.y - 18, '\u03B3\u2082', COL.emerald, 'right', COL.emeraldTint, m2);
+      drawLabelPill(ctx3d, m1.x + 16, m1.y + 10, '\u03B8c\u2081', COL.blue, 'left', COL.blueTint, m1);
+      drawLabelPill(ctx3d, m2.x - 10, m2.y - 18, '\u03B8c\u2082', COL.emerald, 'right', COL.emeraldTint, m2);
       drawLabelPill(ctx3d, pPinTag.x + 10, pPinTag.y, 'Pinion (T\u2081)', COL.blue, 'left', COL.blueTint, pPinTag);
       drawLabelPill(ctx3d, pGearTag.x - 10, pGearTag.y, 'Gear (T\u2082)', COL.emerald, 'right', COL.emeraldTint, pGearTag);
       return;
@@ -1778,9 +1778,9 @@
       const m2 = draw3DAngleSector(O, { x: cg1, y: sg1, z: 0 }, uGearAx, 52, COL.emerald, 'rgba(15, 118, 110, 0.20)');
       const mSig = draw3DAngleSector(O, uPinAx, uGearAx, 70, COL.violet, 'transparent', true);
       if (sigmaDeg === 90) draw3DRightAngle(O, uPinAx, uGearAx, 11, COL.violet);
-      drawLabelPill(ctx3d, m1.x + 14, m1.y + 10, '\u03B3\u2081', COL.blue, 'left', COL.blueTint, m1);
-      drawLabelPill(ctx3d, m2.x - 10, m2.y - 16, '\u03B3\u2082', COL.emerald, 'right', COL.emeraldTint, m2);
-      drawLabelPill(ctx3d, mSig.x + 12, mSig.y - 16, '\u03A3 = \u03B3\u2081 + \u03B3\u2082', COL.violet, 'left', COL.violetTint, mSig);
+      drawLabelPill(ctx3d, m1.x + 14, m1.y + 10, '\u03B8c\u2081', COL.blue, 'left', COL.blueTint, m1);
+      drawLabelPill(ctx3d, m2.x - 10, m2.y - 16, '\u03B8c\u2082', COL.emerald, 'right', COL.emeraldTint, m2);
+      drawLabelPill(ctx3d, mSig.x + 12, mSig.y - 16, '\u03B8s = \u03B8c\u2081 + \u03B8c\u2082', COL.violet, 'left', COL.violetTint, mSig);
       return;
     }
 
@@ -1801,7 +1801,7 @@
       drawLabelPill(ctx3d, sOut.x + 12, sOut.y - 16, 'Ao', COL.emerald, 'left', COL.emeraldTint, sOut);
       drawLabelPill(ctx3d, sD1.x + 14, sD1.y, 'd\u2081/2', COL.blue, 'left', COL.blueTint, sD1);
       drawLabelPill(ctx3d, sD2.x, sD2.y + 20, 'd\u2082/2', COL.emerald, 'center', COL.emeraldTint, sD2);
-      drawLabelPill(ctx3d, m1.x - 10, m1.y - 18, '\u03B3\u2081', COL.blue, 'right', COL.blueTint, m1);
+      drawLabelPill(ctx3d, m1.x - 10, m1.y - 18, '\u03B8c\u2081', COL.blue, 'right', COL.blueTint, m1);
       return;
     }
 
@@ -1832,8 +1832,8 @@
       const mOut = draw3DAngleSector(O, uPinAx, { x: targetPt.x - O.x, y: targetPt.y - O.y, z: 0 }, 54, COL.orange, 'transparent', true);
       const sT = projectOrtho(targetPt), sAo = projectOrtho({ x: (O.x + pOutTop.x) * 0.5, y: (O.y + pOutTop.y) * 0.5, z: 0 });
       drawDot(ctx3d, sT.x, sT.y, COL.orange, 4.4);
-      drawLabelPill(ctx3d, mGam.x + 14, mGam.y + 12, '\u03B3', COL.blue, 'left', COL.blueTint, mGam);
-      drawLabelPill(ctx3d, mOut.x + 16, mOut.y - 12, isFace ? '\u03B3o' : '\u03B3r', COL.orange, 'left', COL.orangeTint, mOut);
+      drawLabelPill(ctx3d, mGam.x + 14, mGam.y + 12, '\u03B8c', COL.blue, 'left', COL.blueTint, mGam);
+      drawLabelPill(ctx3d, mOut.x + 16, mOut.y - 12, isFace ? '\u03B8f' : '\u03B8r', COL.orange, 'left', COL.orangeTint, mOut);
       drawLabelPill(ctx3d, sT.x + 14, sT.y - 12, isFace ? 'ha' : 'b', COL.blue, 'left', COL.blueTint, sT);
       drawLabelPill(ctx3d, sAo.x - 10, sAo.y - 18, 'Ao', COL.ink, 'right', '#FFFFFF', sAo);
       return;
@@ -1851,7 +1851,7 @@
         drawLabelPill(ctx3d, sTop.x + 16, sTop.y - 12, 'da', COL.orange, 'left', COL.orangeTint, sTop);
         drawLabelPill(ctx3d, sOut.x + 16, sOut.y + 14, 'd', COL.blue, 'left', COL.blueTint, sOut);
         drawLabelPill(ctx3d, sTop.x - 14, sTop.y - 14, 'a', COL.orange, 'right', COL.orangeTint, sTop);
-        drawLabelPill(ctx3d, mG.x + 12, mG.y + 8, '\u03B3', COL.ink, 'left', '#FFFFFF', mG);
+        drawLabelPill(ctx3d, mG.x + 12, mG.y + 8, '\u03B8c', COL.ink, 'left', '#FFFFFF', mG);
       } else if (id === 'meanPitchDia') {
         draw3DCircleYZ(O.x + am * cg1, O.y, am * sg1, COL.emerald, 2.4, [5, 3]);
         draw3DArrow(pMidBot, pMidTop, COL.emerald, 2.6, true);
@@ -1860,7 +1860,7 @@
         const sMid = projectOrtho(pMidTop), sOut = projectOrtho(pOutTop);
         drawLabelPill(ctx3d, sMid.x + 16, sMid.y - 12, 'dm', COL.emerald, 'left', COL.emeraldTint, sMid);
         drawLabelPill(ctx3d, sOut.x + 14, sOut.y - 14, 'F', COL.amber, 'left', COL.amberTint, sOut);
-        drawLabelPill(ctx3d, mG.x + 12, mG.y + 8, '\u03B3', COL.ink, 'left', '#FFFFFF', mG);
+        drawLabelPill(ctx3d, mG.x + 12, mG.y + 8, '\u03B8c', COL.ink, 'left', '#FFFFFF', mG);
       } else {
         draw3DCircleYZ(O.x + AO_3D * cg1, O.y, AO_3D * sg1, COL.blue, 2.4, [5, 3]);
         draw3DArrow(pOutBot, pOutTop, COL.blue, 2.6, true);
@@ -1869,7 +1869,7 @@
         const sTop = projectOrtho(pOutTop), sAo = projectOrtho({ x: (O.x + pOutTop.x) * 0.5, y: (O.y + pOutTop.y) * 0.5, z: 0 });
         drawLabelPill(ctx3d, sTop.x + 16, sTop.y - 12, 'd', COL.blue, 'left', COL.blueTint, sTop);
         drawLabelPill(ctx3d, sAo.x - 10, sAo.y - 16, 'Ao', COL.emerald, 'right', COL.emeraldTint, sAo);
-        drawLabelPill(ctx3d, mG.x + 12, mG.y + 8, '\u03B3', COL.ink, 'left', '#FFFFFF', mG);
+        drawLabelPill(ctx3d, mG.x + 12, mG.y + 8, '\u03B8c', COL.ink, 'left', '#FFFFFF', mG);
       }
       return;
     }
@@ -1888,7 +1888,7 @@
       drawLabelPill(ctx3d, sMid.x, sMid.y + 22, 'Xo', COL.violet, 'center', COL.violetTint, sMid);
       drawLabelPill(ctx3d, sAo.x - 10, sAo.y - 16, 'Ao', COL.emerald, 'right', COL.emeraldTint, sAo);
       drawLabelPill(ctx3d, sTop.x + 14, sTop.y - 12, 'a', COL.orange, 'left', COL.orangeTint, sTop);
-      drawLabelPill(ctx3d, mG.x + 12, mG.y - 10, '\u03B3', COL.ink, 'left', '#FFFFFF', mG);
+      drawLabelPill(ctx3d, mG.x + 12, mG.y - 10, '\u03B8c', COL.ink, 'left', '#FFFFFF', mG);
       return;
     }
 
@@ -1939,7 +1939,7 @@
       drawDot(ctx3d, sV.x, sV.y, COL.emerald, 4.6);
       drawDot(ctx3d, sOut.x, sOut.y, COL.blue, 4.4);
       drawLabelPill(ctx3d, (sV.x + sOut.x) * 0.5 + 14, (sV.y + sOut.y) * 0.5 - 8, 'rv', COL.emerald, 'left', COL.emeraldTint);
-      drawLabelPill(ctx3d, mG.x + 12, mG.y + 12, '\u03B3', COL.blue, 'left', COL.blueTint, mG);
+      drawLabelPill(ctx3d, mG.x + 12, mG.y + 12, '\u03B8c', COL.blue, 'left', COL.blueTint, mG);
       if (id === 'virtualTeeth') {
         drawLabelPill(ctx3d, sOut.x - 14, sOut.y - 26, 'Tv \u00B7 Virtual Teeth', COL.emerald, 'right', COL.emeraldTint, sOut);
       } else {
@@ -2040,8 +2040,8 @@
     coreIds: BEVEL_CORE_IDS,
     tableSubtitle: '90\u00B0 Intersecting Straight Bevel',
     tableSubtitles: {
-      '20_25': 'Pressure Angle \u03C6 = 20\u00B0/25\u00B0 Full-Depth Straight Bevel',
-      '14_5':  'Pressure Angle \u03C6 = 14.5\u00B0 Full-Depth Straight Bevel',
+      '20_25': 'Pressure Angle \u03B8p = 20\u00B0/25\u00B0 Full-Depth Straight Bevel',
+      '14_5':  'Pressure Angle \u03B8p = 14.5\u00B0 Full-Depth Straight Bevel',
     },
     overview: BEVEL_OVERVIEW,
     getFormula: getBevelFormula,

@@ -403,7 +403,7 @@ window.GEAR_REGISTRY = (() => {
     }
 
     if (cfg.isWorm) {
-      T.drawCardFrame(ctx, b2, '2. 90\u00B0 MESH TOP VIEW (\u03C8g = \u03BB)', C.blue, true);
+      T.drawCardFrame(ctx, b2, '2. 90\u00B0 MESH TOP VIEW (\u03B8hg = \u03B8L)', C.blue, true);
       const cx = b2.x + b2.w * 0.5;
       const cy = b2.y + b2.h * 0.54;
       const R = Math.min(b2.w, b2.h) * 0.33;
@@ -417,8 +417,8 @@ window.GEAR_REGISTRY = (() => {
       T.angleArc(ctx, cx, cy, R * 0.62, -Math.PI / 2, -Math.PI / 2 + angRad, C.emerald, 'rgba(15, 118, 110, 0.24)');
       T.angleArc(ctx, cx, cy, R * 0.44, 0, -Math.PI / 2 + angRad, C.blue, 'rgba(29, 78, 216, 0.16)');
       ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, cy, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      T.pill(ctx, cx + R * 0.45, cy - R * 0.92, '\u03C8g = \u03BB', C.emerald, C.emeraldTint, 'left', w, h, placed);
-      T.pill(ctx, cx + R * 0.88, cy - 16, '\u03C8w', C.blue, C.blueTint, 'center', w, h, placed);
+      T.pill(ctx, cx + R * 0.45, cy - R * 0.92, '\u03B8hg = \u03B8L', C.emerald, C.emeraldTint, 'left', w, h, placed);
+      T.pill(ctx, cx + R * 0.88, cy - 16, '\u03B8hw', C.blue, C.blueTint, 'center', w, h, placed);
       if (w >= 460) {
         T.pill(ctx, cx - R * 0.9, cy + 16, 'Worm Axis', C.blue, C.blueTint, 'center', w, h, placed);
         T.pill(ctx, cx - 10, cy + R * 0.95, 'Gear Axis', C.violet, C.violetTint, 'right', w, h, placed);
@@ -432,7 +432,7 @@ window.GEAR_REGISTRY = (() => {
   T.drawSpur2DForceGeom = function (ctx, w, h, cfg) {
     ctx.save();
     T.clear(ctx, w, h);
-    T.drawHeader(ctx, w, '2D SPUR MESH & FORCE TRIANGLE', '\u03C6');
+    T.drawHeader(ctx, w, '2D SPUR MESH & FORCE TRIANGLE', '\u03B8p');
     const placed = [];
     const pad = w < 460 ? 8 : 14;
     const topY = 34;
@@ -467,9 +467,9 @@ window.GEAR_REGISTRY = (() => {
     T.pill(ctx, cx + R * 0.72, cy - 16, 'Line of Action', C.violet, C.violetTint, 'center', w, h, placed);
 
     T.drawRightTriCard(ctx, b2, {
-      tag: '2. 2D FORCE RIGHT TRIANGLE (\u03C6)',
+      tag: '2. 2D FORCE RIGHT TRIANGLE (\u03B8p)',
       angleDeg: cfg.alphaDeg,
-      angleText: '\u03C6',
+      angleText: '\u03B8p',
       accent: C.orange,
       active: true,
       hi: cfg.hi,
@@ -487,7 +487,7 @@ window.GEAR_REGISTRY = (() => {
     const sigDeg = cfg.sigmaDeg || 90;
     const g1Deg = cfg.gamma1Deg || 30;
     const g2Deg = Math.max(8, sigDeg - g1Deg);
-    T.drawHeader(ctx, w, '2D BEVEL AXIAL CROSS-SECTION', `\u03A3 = ${sigDeg.toFixed(0)}\u00B0 \u00B7 \u03B31 = ${g1Deg.toFixed(1)}\u00B0 \u00B7 \u03B32 = ${g2Deg.toFixed(1)}\u00B0`);
+    T.drawHeader(ctx, w, '2D BEVEL AXIAL CROSS-SECTION', `\u03B8s = ${sigDeg.toFixed(0)}\u00B0 \u00B7 \u03B8c1 = ${g1Deg.toFixed(1)}\u00B0 \u00B7 \u03B8c2 = ${g2Deg.toFixed(1)}\u00B0`);
     const placed = [];
     const pad = w < 460 ? 10 : 18;
     const box = { x: pad, y: 34, w: w - pad * 2, h: h - 34 - pad };
@@ -538,14 +538,14 @@ window.GEAR_REGISTRY = (() => {
     T.pill(ctx, ox - 8, oy + 14, 'Cone Apex O', C.ink, C.white, 'center', w, h, placed);
     T.pill(ctx, pPinAx.x - 10, pPinAx.y + 14, 'Pinion Axis', C.ink, C.white, 'right', w, h, placed);
     T.pill(ctx, pGearAx.x + 12, pGearAx.y + 8, 'Gear Axis', C.violet, C.violetTint, 'left', w, h, placed);
-    T.pill(ctx, pPitchM.x + 14, pPitchM.y - 16, '\u03B31', C.emerald, C.emeraldTint, 'left', w, h, placed);
-    T.pill(ctx, ox + Ao * 0.18, oy - Ao * 0.44, '\u03B32', C.violet, C.violetTint, 'left', w, h, placed);
+    T.pill(ctx, pPitchM.x + 14, pPitchM.y - 16, '\u03B8c1', C.emerald, C.emeraldTint, 'left', w, h, placed);
+    T.pill(ctx, ox + Ao * 0.18, oy - Ao * 0.44, '\u03B8c2', C.violet, C.violetTint, 'left', w, h, placed);
     if (cfg.focus === 'shaftAngle') {
-      T.pill(ctx, box.x + box.w - 10, box.y + 18, '\u03A3 = \u03B31 + \u03B32', C.blue, C.blueTint, 'right', w, h, placed);
+      T.pill(ctx, box.x + box.w - 10, box.y + 18, '\u03B8s = \u03B8c1 + \u03B8c2', C.blue, C.blueTint, 'right', w, h, placed);
     } else if (cfg.focus === 'addendumAngle' || cfg.focus === 'faceAngle') {
-      T.pill(ctx, pFaceO.x + 8, pFaceO.y - 8, cfg.focus === 'faceAngle' ? '\u03B3o = \u03B31 + \u03B1a' : '\u03B1a \u00B7 Addendum Angle', C.orange, C.orangeTint, 'left', w, h, placed);
+      T.pill(ctx, pFaceO.x + 8, pFaceO.y - 8, cfg.focus === 'faceAngle' ? '\u03B8f = \u03B8c1 + \u03B8a' : '\u03B8a \u00B7 Addendum Angle', C.orange, C.orangeTint, 'left', w, h, placed);
     } else if (cfg.focus === 'dedendumAngle' || cfg.focus === 'rootAngle') {
-      T.pill(ctx, pRootO.x + 8, pRootO.y + 10, cfg.focus === 'rootAngle' ? '\u03B3r = \u03B31 \u2212 \u03B1d' : '\u03B1d \u00B7 Dedendum Angle', C.violet, C.violetTint, 'left', w, h, placed);
+      T.pill(ctx, pRootO.x + 8, pRootO.y + 10, cfg.focus === 'rootAngle' ? '\u03B8r = \u03B8c1 \u2212 \u03B8d' : '\u03B8d \u00B7 Dedendum Angle', C.violet, C.violetTint, 'left', w, h, placed);
     }
     ctx.restore();
   };
@@ -1020,15 +1020,15 @@ window.GEAR_REGISTRY = (() => {
       const b1 = { x: b0.x + nx * pcn, y: b0.y + ny * pcn };
       drawDimArrow(ctx, b0.x, b0.y, b1.x, b1.y, C.emerald);
 
-      placeCleanPill(ctx, cx - gearW * 0.34, cy - gearH - 22, 'Gear 1 (+\u03C8)', C.blue, C.blueTint, 'center', { x: cx - gearW * 0.3, y: cy - gearH }, w, h, placed);
-      placeCleanPill(ctx, cx - gearW * 0.34, cy + gearH + 22, 'Gear 2 (\u2212\u03C8)', C.violet, C.violetTint, 'center', { x: cx - gearW * 0.3, y: cy + gearH }, w, h, placed);
+      placeCleanPill(ctx, cx - gearW * 0.34, cy - gearH - 22, 'Gear 1 (+\u03B8h)', C.blue, C.blueTint, 'center', { x: cx - gearW * 0.3, y: cy - gearH }, w, h, placed);
+      placeCleanPill(ctx, cx - gearW * 0.34, cy + gearH + 22, 'Gear 2 (\u2212\u03B8h)', C.violet, C.violetTint, 'center', { x: cx - gearW * 0.3, y: cy + gearH }, w, h, placed);
       placeCleanPill(ctx, cx + gearW * 0.24, cy - gearH - 22, 'Pcn1', C.emerald, C.emeraldTint, 'center', { x: (a0.x + a1.x) * 0.5, y: (a0.y + a1.y) * 0.5 }, w, h, placed);
       placeCleanPill(ctx, cx + gearW * 0.24, cy + gearH + 22, 'Pcn2', C.emerald, C.emeraldTint, 'center', { x: (b0.x + b1.x) * 0.5, y: (b0.y + b1.y) * 0.5 }, w, h, placed);
 
       drawHudStrip(ctx, w, h, [
         { text: 'Pcn1 = Pcn2', col: C.emerald },
         { text: 'Parallel: Pc1 = Pc2', col: C.blue },
-        { text: '|\u03C81| = |\u03C82|', col: C.violet },
+        { text: '|\u03B8h1| = |\u03B8h2|', col: C.violet },
       ]);
       ctx.restore();
       return;
@@ -1086,7 +1086,7 @@ window.GEAR_REGISTRY = (() => {
       drawHudStrip(ctx, w, h, [
         { text: 'Pxw = Pcg', col: C.emerald },
         { text: 'Pcnw = Pcng', col: C.blue },
-        { text: '\u03A3 = 90\u00B0', col: C.soft },
+        { text: '\u03B8s = 90\u00B0', col: C.soft },
       ]);
       ctx.restore();
       return;

@@ -40,9 +40,9 @@
         { sym: 'C', def: 'Center distance between shafts', ref: 'centerDistance' },
         { sym: 'D<sub>g</sub>', def: 'Worm gear pitch diameter', ref: 'gearPitchDia' },
         { sym: 'L', def: 'Lead of the worm', ref: 'lead' },
-        { sym: '&lambda;', def: 'Lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Lead angle', ref: 'leadAngle' },
       ],
-      formula: `${mv('D<sub>w</sub>')}${mop('=')}${mu('2')}${mv('C')}${mop('&minus;')}${mv('D<sub>g</sub>')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}`)}`,
+      formula: `${mv('D<sub>w</sub>')}${mop('=')}${mu('2')}${mv('C')}${mop('&minus;')}${mv('D<sub>g</sub>')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`)}`,
       cam: { x: 24, y: -156, z: 1.16 },
     },
     {
@@ -99,12 +99,12 @@
         { sym: 'P<sub>cg</sub>', def: 'Worm gear transverse circular pitch along its pitch circle' },
         { sym: 'P<sub>cnw</sub>, P<sub>cng</sub>', def: 'Common normal circular pitch perpendicular to threads' },
         { sym: 'D<sub>g</sub>, N<sub>g</sub>', def: 'Worm gear pitch diameter and tooth count', ref: 'gearPitchDia' },
-        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
-        { sym: '&psi;<sub>g</sub>', def: 'Mating worm gear helix angle (equals lead angle on 90&deg; shafts)', ref: 'helixAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>hg</sub>', def: 'Mating worm gear helix angle (equals lead angle on 90&deg; shafts)', ref: 'helixAngle' },
       ],
       formula: fstack([
         { tag: '90&deg; Mesh Pitch Match', expr: `${mv('P<sub>xw</sub>')}${mop('=')}${mv('P<sub>cg</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('D<sub>g</sub>')}`, mv('N<sub>g</sub>'))}` },
-        { tag: 'Normal Pitch Match', expr: `${mv('P<sub>cnw</sub>')}${mop('=')}${mv('P<sub>cng</sub>')}${mop('=')}${mv('P<sub>xw</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${mv('P<sub>cg</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;<sub>g</sub>')}${mu(')')}` },
+        { tag: 'Normal Pitch Match', expr: `${mv('P<sub>cnw</sub>')}${mop('=')}${mv('P<sub>cng</sub>')}${mop('=')}${mv('P<sub>xw</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('=')}${mv('P<sub>cg</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>hg</sub>')}${mu(')')}` },
       ]),
       cam: { x: 0, y: -162, z: 2.05 },
     },
@@ -117,18 +117,18 @@
         { sym: 'N<sub>w</sub>', def: 'Number of worm threads (starts)', ref: 'numStarts' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
         { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
-        { sym: '&lambda;', def: 'Lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Lead angle', ref: 'leadAngle' },
       ],
-      formula: `${mv('L')}${mop('=')}${mv('N<sub>w</sub>')}${mop('&middot;')}${mv('P<sub>x</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}`,
+      formula: `${mv('L')}${mop('=')}${mv('N<sub>w</sub>')}${mop('&middot;')}${mv('P<sub>x</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`,
       cam: { x: 0, y: -158, z: 1.55 },
     },
     {
       id: 'leadAngle', preset3d: 'top', dualView: true, cat: 'wormGeom', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: '&lambda;', name: 'Lead Angle',
-      takeaway: 'The inclination angle between a worm thread helix and a plane perpendicular to the worm shaft axis. On a standard 90&deg; worm gearset, &lambda; equals the mating worm gear helix angle &psi;<sub>g</sub>, and on the 3D force prism it forms the top pitch-plane right triangle.',
+      sym: '&theta;<sub>L</sub>', name: 'Lead Angle',
+      takeaway: 'The inclination angle between a worm thread helix and a plane perpendicular to the worm shaft axis. On a standard 90&deg; worm gearset, &theta;<sub>L</sub> equals the mating worm gear helix angle &theta;<sub>hg</sub>, and on the 3D force prism it forms the top pitch-plane right triangle.',
       terms: [
-        { sym: '&lambda;', def: 'Worm lead angle (equals mating worm gear helix angle on 90&deg; shafts)' },
-        { sym: '&psi;<sub>g</sub>, &psi;<sub>w</sub>', def: 'Mating worm gear helix angle and worm helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle (equals mating worm gear helix angle on 90&deg; shafts)' },
+        { sym: '&theta;<sub>hg</sub>, &theta;<sub>hw</sub>', def: 'Mating worm gear helix angle and worm helix angle', ref: 'helixAngle' },
         { sym: 'L', def: 'Worm axial advance per revolution', ref: 'lead' },
         { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
         { sym: 'W<sub>t</sub>, W<sub>tw</sub>', def: 'Worm tangential force matching gear axial thrust', ref: 'wormTangentialForce' },
@@ -136,10 +136,10 @@
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant perpendicular to worm thread', ref: 'pitchPlaneForce' },
       ],
       formula: fstack([
-        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}` },
-        { tag: '90&deg; Shaft-Angle Match', expr: `${mv('&lambda;')}${mop('=')}${mv('&psi;<sub>g</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&psi;<sub>w</sub>')}` },
-        { tag: 'Ideal Force Prism', expr: `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>x</sub>'))}${mop('=')}${frac(mv('W<sub>tw</sub>'), mv('W<sub>tg</sub>'))}` },
-        { tag: 'Pitch-Plane Ratios', expr: `${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('W<sub>x</sub>'), mv('W<sub>p</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>p</sub>'))}` },
+        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}` },
+        { tag: '90&deg; Shaft-Angle Match', expr: `${mv('&theta;<sub>L</sub>')}${mop('=')}${mv('&theta;<sub>hg</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&theta;<sub>hw</sub>')}` },
+        { tag: 'Ideal Force Prism', expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>x</sub>'))}${mop('=')}${frac(mv('W<sub>tw</sub>'), mv('W<sub>tg</sub>'))}` },
+        { tag: 'Pitch-Plane Ratios', expr: `${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>x</sub>'), mv('W<sub>p</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>p</sub>'))}` },
       ]),
       cam: { x: 0, y: -135, z: 1.25 },
     },
@@ -339,49 +339,49 @@
       terms: [
         { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
-        { sym: '&lambda;', def: 'Lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Lead angle', ref: 'leadAngle' },
       ],
-      formula: `${mv('P<sub>cn</sub>')}${mop('=')}${mv('P<sub>x</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`,
+      formula: `${mv('P<sub>cn</sub>')}${mop('=')}${mv('P<sub>x</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`,
       cam: { x: 0, y: -162, z: 2.0 },
     },
     {
       id: 'normalPressureAngle', dualView: true, cat: 'depths', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
+      sym: '&theta;<sub>n</sub>', name: 'Normal Pressure Angle',
       takeaway: 'The pressure angle measured inside the diagonal normal plane perpendicular to the slanted worm thread. On the 3D force prism it lies between the diagonal pitch-plane resultant W<sub>p</sub> and the total normal load W<sub>n</sub>, opposite the vertical radial load W<sub>r</sub>.',
-      terms: [ { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)', ref: 'pitchPlaneForce' }, { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle on front X-Y face', ref: 'axialPressureAngle' }, { sym: '&lambda;', def: 'Lead angle on top pitch plane', ref: 'leadAngle' } ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>x</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`,
+      terms: [ { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' }, { sym: 'W<sub>p</sub>', def: 'Pitch-plane normal force (adjacent diagonal leg)', ref: 'pitchPlaneForce' }, { sym: '&theta;<sub>p</sub>', def: 'Axial pressure angle on front X-Y face', ref: 'axialPressureAngle' }, { sym: '&theta;<sub>L</sub>', def: 'Lead angle on top pitch plane', ref: 'leadAngle' } ],
+      formula: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'axialPressureAngle', dualView: true, cat: 'depths', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: '&phi;<sub>x</sub>', name: 'Pressure Angle',
+      sym: '&theta;<sub>p</sub>', name: 'Pressure Angle',
       takeaway: 'The worm pressure angle measured in the axial plane along the worm shaft, matching the transverse pressure angle of the mating worm gear. On the 3D force prism it is the front vertical right triangle with worm axial load W<sub>x</sub> as adjacent leg and radial load W<sub>r</sub> as opposite leg.',
       terms: [
-        { sym: '&phi;<sub>x</sub>', def: 'Axial pressure angle (worm axial / gear transverse plane)' },
+        { sym: '&theta;<sub>p</sub>', def: 'Axial pressure angle (worm axial / gear transverse plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite vertical leg)', ref: 'wormRadialForce' },
         { sym: 'W<sub>x</sub>', def: 'Worm axial force (adjacent horizontal leg, ideal gear tangential load)', ref: 'gearTangentialForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)', ref: 'normalPressureAngle' },
-        { sym: '&lambda;', def: 'Worm lead angle on top pitch plane', ref: 'leadAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle on top pitch plane', ref: 'leadAngle' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>x</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>x</sub>'))}${mop('=')}${frac(`${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`, `${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`)}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>x</sub>'))}${mop('=')}${frac(`${mfn('tan')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`, `${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`)}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'helixAngle', preset3d: 'top', dualView: true, cat: 'depths', mode: '3d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
-      sym: '&psi;<sub>w</sub>, &psi;<sub>g</sub>', name: 'Helix Angle',
-      takeaway: 'The helix angle measured from the gear or worm shaft axis. For a standard 90&deg; shaft-angle worm gearset, the mating worm gear helix angle &psi;<sub>g</sub> equals the worm lead angle &lambda;, while the worm helix angle &psi;<sub>w</sub> is its complement.',
+      sym: '&theta;<sub>hw</sub>, &theta;<sub>hg</sub>', name: 'Helix Angle',
+      takeaway: 'The helix angle measured from the gear or worm shaft axis. For a standard 90&deg; shaft-angle worm gearset, the mating worm gear helix angle &theta;<sub>hg</sub> equals the worm lead angle &theta;<sub>L</sub>, while the worm helix angle &theta;<sub>hw</sub> is its complement.',
       terms: [
-        { sym: '&psi;<sub>g</sub>', def: 'Worm gear helix angle (equals worm lead angle on 90&deg; shafts)' },
-        { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle measured from the worm shaft axis' },
-        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
-        { sym: '&Sigma;', def: 'Shaft angle (90&deg; for standard orthogonal worm gearset)', ref: 'shaftAngle' },
+        { sym: '&theta;<sub>hg</sub>', def: 'Worm gear helix angle (equals worm lead angle on 90&deg; shafts)' },
+        { sym: '&theta;<sub>hw</sub>', def: 'Worm helix angle measured from the worm shaft axis' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>s</sub>', def: 'Shaft angle (90&deg; for standard orthogonal worm gearset)', ref: 'shaftAngle' },
         { sym: 'D<sub>w</sub>', def: 'Worm pitch diameter', ref: 'wormPitchDia' },
         { sym: 'L', def: 'Worm axial advance per revolution', ref: 'lead' },
       ],
       formula: fstack([
-        { tag: '90&deg; Shaft-Angle Match', expr: `${mv('&psi;<sub>g</sub>')}${mop('=')}${mv('&lambda;')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&psi;<sub>w</sub>')}` },
-        { tag: 'Worm Helix Complement', expr: `${mv('&psi;<sub>w</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&lambda;')}${mu(',&nbsp;&nbsp;')}${mv('&psi;<sub>w</sub>')}${mop('+')}${mv('&psi;<sub>g</sub>')}${mop('=')}${mu('90&deg;')}` },
-        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&psi;<sub>w</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`, mv('L'))}${mu(',&nbsp;&nbsp;')}${mfn('tan')}${mu('(')}${mv('&psi;<sub>g</sub>')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}` },
+        { tag: '90&deg; Shaft-Angle Match', expr: `${mv('&theta;<sub>hg</sub>')}${mop('=')}${mv('&theta;<sub>L</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&theta;<sub>hw</sub>')}` },
+        { tag: 'Worm Helix Complement', expr: `${mv('&theta;<sub>hw</sub>')}${mop('=')}${mu('90&deg;')}${mop('&minus;')}${mv('&theta;<sub>L</sub>')}${mu(',&nbsp;&nbsp;')}${mv('&theta;<sub>hw</sub>')}${mop('+')}${mv('&theta;<sub>hg</sub>')}${mop('=')}${mu('90&deg;')}` },
+        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>hw</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`, mv('L'))}${mu(',&nbsp;&nbsp;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>hg</sub>')}${mu(')')}${mop('=')}${frac(mv('L'), `${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}`)}` },
       ]),
       cam: { x: 0, y: -158, z: 1.55 },
     },
@@ -419,11 +419,11 @@
         { sym: 'D<sub>g</sub>', def: 'Worm gear pitch diameter', ref: 'gearPitchDia' },
         { sym: 'n<sub>w</sub>, n<sub>g</sub>', def: 'Rotational speeds of worm and gear (revolutions per unit time)' },
         { sym: '&omega;<sub>w</sub>, &omega;<sub>g</sub>', def: 'Angular velocities of worm and gear (radians per unit time)' },
-        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle', ref: 'leadAngle' },
       ],
       formula: fstack([
         { tag: 'Worm', expr: `${mv('V<sub>w</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('D<sub>w</sub>')}${mop('&middot;')}${mv('n<sub>w</sub>')}${mop('=')}${mv('&omega;<sub>w</sub>')}${mop('&middot;')}${frac(mv('D<sub>w</sub>'), mu('2'))}` },
-        { tag: 'Worm Gear', expr: `${mv('V<sub>g</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('D<sub>g</sub>')}${mop('&middot;')}${mv('n<sub>g</sub>')}${mop('=')}${mv('V<sub>w</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}` },
+        { tag: 'Worm Gear', expr: `${mv('V<sub>g</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('D<sub>g</sub>')}${mop('&middot;')}${mv('n<sub>g</sub>')}${mop('=')}${mv('V<sub>w</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}` },
       ]),
       cam: { x: 0, y: -158, z: 1.45 },
     },
@@ -434,21 +434,21 @@
       terms: [
         { sym: 'V<sub>s</sub>', def: 'Rubbing (sliding) velocity along thread' },
         { sym: 'V<sub>w</sub>', def: 'Pitch-line velocity of the worm' },
-        { sym: '&lambda;', def: 'Lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Lead angle', ref: 'leadAngle' },
       ],
-      formula: `${mv('V<sub>s</sub>')}${mop('=')}${frac(mv('V<sub>w</sub>'), `${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`)}`,
+      formula: `${mv('V<sub>s</sub>')}${mop('=')}${frac(mv('V<sub>w</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: -158, z: 1.45 },
     },
     {
       id: 'selfLocking', cat: 'mesh', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: '&lambda;&le;&phi;<sub>f</sub>', name: 'Self-Locking Condition',
+      sym: '&theta;<sub>L</sub>&le;&theta;<sub>p,f</sub>', name: 'Self-Locking Condition',
       takeaway: 'A useful brake-like feature where the worm can drive the gear, but the gear cannot back-drive the worm. This occurs when the lead angle is small enough that thread friction holds the load in place.',
       terms: [
-        { sym: '&lambda;', def: 'Lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Lead angle', ref: 'leadAngle' },
         { sym: 'f', def: 'Coefficient of sliding friction' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('&le;')}${frac(mv('f'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('&le;')}${frac(mv('f'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
@@ -457,11 +457,11 @@
       takeaway: 'The fraction of input power delivered to the output shaft after sliding friction losses. Higher lead angles and smoother lubrication improve efficiency, while self-locking worm sets always stay below 50 percent.',
       terms: [
         { sym: '&eta;', def: 'Mechanical efficiency of the worm mesh' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
         { sym: 'f', def: 'Coefficient of sliding friction' },
-        { sym: '&lambda;', def: 'Lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Lead angle', ref: 'leadAngle' },
       ],
-      formula: `${mv('&eta;')}${mop('=')}${frac(`${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&minus;')}${mv('f')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}`, `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('+')}${mv('f')}${mop('&middot;')}${mfn('cot')}${mu('(')}${mv('&lambda;')}${mu(')')}`)}`,
+      formula: `${mv('&eta;')}${mop('=')}${frac(`${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('&minus;')}${mv('f')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`, `${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('+')}${mv('f')}${mop('&middot;')}${mfn('cot')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
 
@@ -493,14 +493,14 @@
     },
     {
       id: 'shaftAngle', dualView: true, cat: 'worm3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: '&Sigma;', name: 'Shaft Angle',
-      takeaway: 'The crossed-axis angle between the non-intersecting worm shaft and worm gear shaft, equal to the sum of the worm and gear helix angles. At the standard 90&deg; shaft angle, the gear helix angle &psi;<sub>g</sub> equals the worm lead angle &lambda; directly.',
+      sym: '&theta;<sub>s</sub>', name: 'Shaft Angle',
+      takeaway: 'The crossed-axis angle between the non-intersecting worm shaft and worm gear shaft, equal to the sum of the worm and gear helix angles. At the standard 90&deg; shaft angle, the gear helix angle &theta;<sub>hg</sub> equals the worm lead angle &theta;<sub>L</sub> directly.',
       terms: [
-        { sym: '&Sigma;', def: 'Shaft angle between axes' },
-        { sym: '&psi;<sub>w</sub>', def: 'Worm helix angle', ref: 'helixAngle' },
-        { sym: '&psi;<sub>g</sub>', def: 'Gear helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>s</sub>', def: 'Shaft angle between axes' },
+        { sym: '&theta;<sub>hw</sub>', def: 'Worm helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>hg</sub>', def: 'Gear helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mu('&Sigma;')}${mop('=')}${mv('&psi;<sub>w</sub>')}${mop('+')}${mv('&psi;<sub>g</sub>')}${mop('=')}${mu('90&deg;')}`,
+      formula: `${mu('&theta;<sub>s</sub>')}${mop('=')}${mv('&theta;<sub>hw</sub>')}${mop('+')}${mv('&theta;<sub>hg</sub>')}${mop('=')}${mu('90&deg;')}`,
       preset3d: 'threeQuarter',
     },
 
@@ -518,14 +518,14 @@
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
         { sym: 'W<sub>tg</sub>', def: 'Gear tangential force matching worm axial thrust', ref: 'gearTangentialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to thread flank', ref: 'normalForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
-        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle', ref: 'leadAngle' },
         { sym: 'f', def: 'Coefficient of sliding friction at the mesh', ref: 'efficiency' },
       ],
       formula: fstack([
         { tag: 'From Torque', expr: `${mv('W<sub>tw</sub>')}${mop('=')}${mv('W<sub>ag</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>w</sub>')}`, mv('D<sub>w</sub>'))}` },
-        { tag: 'Ideal (Frictionless)', expr: `${mv('W<sub>tw</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${mv('W<sub>tg</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}` },
-        { tag: 'With Sliding Friction', expr: `${mv('W<sub>tw</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mu('(')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('+')}${mv('f')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}${mu(')')}` },
+        { tag: 'Ideal (Frictionless)', expr: `${mv('W<sub>tw</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('=')}${mv('W<sub>tg</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}` },
+        { tag: 'With Sliding Friction', expr: `${mv('W<sub>tw</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mu('(')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('+')}${mv('f')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -540,14 +540,14 @@
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
         { sym: 'W<sub>tw</sub>', def: 'Worm tangential force matching gear axial thrust', ref: 'wormTangentialForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to thread flank', ref: 'normalForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
-        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle', ref: 'leadAngle' },
         { sym: 'f', def: 'Coefficient of sliding friction at the mesh', ref: 'efficiency' },
       ],
       formula: fstack([
         { tag: 'From Torque', expr: `${mv('W<sub>tg</sub>')}${mop('=')}${mv('W<sub>aw</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;<sub>g</sub>')}`, mv('D<sub>g</sub>'))}` },
-        { tag: 'Ideal (Frictionless)', expr: `${mv('W<sub>tg</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('=')}${frac(mv('W<sub>tw</sub>'), `${mfn('tan')}${mu('(')}${mv('&lambda;')}${mu(')')}`)}` },
-        { tag: 'With Sliding Friction', expr: `${mv('W<sub>tg</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mu('(')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}${mop('&minus;')}${mv('f')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&lambda;')}${mu(')')}${mu(')')}` },
+        { tag: 'Ideal (Frictionless)', expr: `${mv('W<sub>tg</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>tw</sub>'), `${mfn('tan')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`)}` },
+        { tag: 'With Sliding Friction', expr: `${mv('W<sub>tg</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mu('(')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mop('&minus;')}${mv('f')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -559,13 +559,13 @@
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant perpendicular to worm thread' },
         { sym: 'W<sub>x</sub>', def: 'Worm axial force matching gear tangential load', ref: 'gearTangentialForce' },
         { sym: 'W<sub>t</sub>', def: 'Worm tangential force matching gear axial thrust', ref: 'wormTangentialForce' },
-        { sym: '&lambda;', def: 'Worm lead angle', ref: 'leadAngle' },
+        { sym: '&theta;<sub>L</sub>', def: 'Worm lead angle', ref: 'leadAngle' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load perpendicular to thread flank', ref: 'normalForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
-        { tag: 'Top Pitch Triangle (&lambda;)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${msqrt(`${mv('W<sub>x</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>t</sub>')}<sup>2</sup>`)}${mop('=')}${frac(mv('W<sub>x</sub>'), `${mfn('cos')}${mu('(')}${mv('&lambda;')}${mu(')')}`)}` },
-        { tag: 'Normal Plane (&phi;<sub>n</sub>)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}` },
+        { tag: 'Top Pitch Triangle (&theta;<sub>L</sub>)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${msqrt(`${mv('W<sub>x</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>t</sub>')}<sup>2</sup>`)}${mop('=')}${frac(mv('W<sub>x</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>L</sub>')}${mu(')')}`)}` },
+        { tag: 'Normal Plane (&theta;<sub>n</sub>)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -574,8 +574,8 @@
       sym: 'W<sub>r</sub>', name: 'Radial Force',
       takeaway: 'The separating force pushing straight outward along the center line trying to push both shafts apart. It as the exact same magnitude on both the worm and the worm gear.',
       terms: [
-        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (equal on worm and gear)' }, { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank', ref: 'normalForce' }, { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' } ],
-      formula: `${mv('W<sub>rw</sub>')}${mop('=')}${mv('W<sub>rg</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`,
+        { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' }, { sym: 'W<sub>r</sub>', def: 'Radial separating force (equal on worm and gear)' }, { sym: 'W<sub>n</sub>', def: 'Normal contact force on thread flank', ref: 'normalForce' }, { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' } ],
+      formula: `${mv('W<sub>rw</sub>')}${mop('=')}${mv('W<sub>rg</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -588,11 +588,11 @@
         { sym: 'W<sub>x</sub>', def: 'Worm axial force matching gear tangential load', ref: 'gearTangentialForce' },
         { sym: 'W<sub>t</sub>', def: 'Worm tangential force matching gear axial thrust', ref: 'wormTangentialForce' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force', ref: 'wormRadialForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
         { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>x</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}${mop('=')}${msqrt(`${mv('W<sub>p</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}` },
-        { tag: 'Normal Plane (&phi;<sub>n</sub>)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>p</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}` },
+        { tag: 'Normal Plane (&theta;<sub>n</sub>)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>p</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`)}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -676,7 +676,7 @@
         <div class="ctx-cluster">
           ${viewBtnsHtml}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; = &psi;<sub>g</sub> = <span id="wAngLamReadout">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>L</sub> = &theta;<sub>hg</sub> = <span id="wAngLamReadout">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="5" max="40" step="0.5" value="${wormLeadDeg}" class="flat-range" id="wAngLamSlider" style="width:92px" />
           </div>
           <div class="seg-group">
@@ -772,11 +772,11 @@
         <div class="ctx-cluster">
           ${presetButtonsHtml()}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&phi;<sub>x</sub> <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>p</sub> <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" style="width:76px" />
           </div>
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>L</sub> <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="5" max="35" step="0.5" value="${wormLeadDeg}" class="flat-range" id="wNpaLamSlider" />
           </div>
         </div>
@@ -805,7 +805,7 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; = <span id="wormLamRead">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>L</sub> = <span id="wormLamRead">${wormLeadDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="0" max="35" step="0.5" value="${wormLeadDeg}" class="flat-range" id="wormLamSlider" />
           </div>
           <div class="seg-group">
@@ -837,7 +837,7 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; = <span id="wormLamRead">${curLam.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>L</sub> = <span id="wormLamRead">${curLam.toFixed(1)}</span>&deg;</span>
             <input type="range" min="4" max="35" step="0.5" value="${curLam}" class="flat-range" id="wormLamSlider" />
           </div>
           <div class="seg-group">
@@ -868,7 +868,7 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; = <span id="wEffLamRead">${curLam.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>L</sub> = <span id="wEffLamRead">${curLam.toFixed(1)}</span>&deg;</span>
             <input type="range" min="2" max="35" step="0.5" value="${curLam}" class="flat-range" id="wEffLamSlider" />
           </div>
           <div class="ctx-slider-panel">
@@ -1599,7 +1599,7 @@
     drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 34, '\u03C0Dw \u00B7 Pitch Circ.', COL.blue, 'center', COL.blueTint);
     drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, 'L \u00B7 Lead', COL.emerald, 'left', COL.emeraldTint);
     drawLabelPill(ctx2d, (xL + xR) * 0.5 - 8, (yBot + yTop) * 0.5 - 22, 'Thread Helix', COL.orange, 'right', COL.orangeTint);
-    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
     if (triH > 52) {
       
     }
@@ -1698,8 +1698,8 @@
     drawDot(ctx2d, xR, yTop, COL.violet, 4.4);
 
     drawLabelPill(ctx2d, cylCx, yTop - (isNarrow ? 26 : 32), 'Worm Cyl.', COL.gray600, 'center', '#FFFFFF');
-    drawLabelPill(ctx2d, xR - 12, yTop - 18, `\u03C8w = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
-    drawLabelPill(ctx2d, xL + lamR + 6, yBot - Math.max(15, lamR * Math.sin(lamRad * 0.5)), `\u03C8g = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'left', COL.emeraldTint);
+    drawLabelPill(ctx2d, xR - 12, yTop - 18, `\u03B8hw = ${psiDeg.toFixed(1)}\u00B0`, COL.violet, 'right', COL.violetTint);
+    drawLabelPill(ctx2d, xL + lamR + 6, yBot - Math.max(15, lamR * Math.sin(lamRad * 0.5)), `\u03B8hg = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'left', COL.emeraldTint);
     drawLabelPill(ctx2d, xR + 22, (yBot + yTop) * 0.5, 'L \u00B7 Worm Axis', COL.violet, 'left', COL.violetTint);
     drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 38, '\u03C0Dw \u00B7 Gear Axis', COL.blue, 'center', COL.blueTint);
   }
@@ -1853,7 +1853,7 @@
 
     drawLabelPill(ctx2d, (A.x + Foot.x) * 0.5, (A.y + Foot.y) * 0.5 + 22, 'Pcn \u00B7 Normal Pitch', COL.emerald, 'center', COL.emeraldTint);
     if (wormLeadDeg >= 0.3) {
-      drawLabelPill(ctx2d, A.x - 12, A.y + 18, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint);
+      drawLabelPill(ctx2d, A.x - 12, A.y + 18, `\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint);
     }
     ctx2d.save(); ctx2d.globalAlpha = 0.55;
     drawLabelPill(ctx2d, cx - cylHalfW - shaftW * 0.5, cy + shaftHalfH + 18, 'Worm Shaft', COL.gray600, 'center', '#FFFFFF');
@@ -1959,14 +1959,14 @@
 
     drawToothTrianglePanel(
       leftCx, yUpperTop, wxPx, phiXRad,
-      `Axial Cut (\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0)`,
-      'tan(\u03C6x) = wx / h',
+      `Axial Cut (\u03B8p = ${wormAxialPhiDeg.toFixed(1)}\u00B0)`,
+      'tan(\u03B8p) = wx / h',
       COL.blue, COL.blueTint, 'Opp = wx'
     );
     drawToothTrianglePanel(
       rightCx, yUpperTop, wnPx, phiNRad,
-      `Normal Cut (\u03C6n = ${phiNDeg.toFixed(1)}\u00B0)`,
-      'tan(\u03C6n) = wn / h',
+      `Normal Cut (\u03B8n = ${phiNDeg.toFixed(1)}\u00B0)`,
+      'tan(\u03B8n) = wn / h',
       COL.orange, COL.orangeTint, 'Opp = wn'
     );
 
@@ -2008,9 +2008,9 @@
     drawVector(ctx2d, fpA.x, fpA.y, fpB.x, fpB.y, COL.blue, 2.2, true);
     drawVector(ctx2d, fpA.x, fpA.y, fpFoot.x, fpFoot.y, COL.orange, 2.4, true);
 
-    drawLabelPill(ctx2d, fpA.x - 10, fpA.y + 8, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'right', COL.emeraldTint);
+    drawLabelPill(ctx2d, fpA.x - 10, fpA.y + 8, `\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.emerald, 'right', COL.emeraldTint);
     drawLabelPill(ctx2d, fpB.x + 12, fpB.y + 4, 'wx (Hyp)', COL.blue, 'left', COL.blueTint);
-    drawLabelPill(ctx2d, (fpA.x + fpFoot.x) * 0.5, fpFoot.y + 16, 'wn = wx cos(\u03BB) (Top-Down Footprint)', COL.orange, 'center', COL.orangeTint);
+    drawLabelPill(ctx2d, (fpA.x + fpFoot.x) * 0.5, fpFoot.y + 16, 'wn = wx cos(\u03B8L) (Top-Down Footprint)', COL.orange, 'center', COL.orangeTint);
   }
 
   function renderRubbingVelocity2D() {
@@ -2135,7 +2135,7 @@
     drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 24, 'Vw \u00B7 Worm Velocity', COL.blue, 'center', COL.blueTint);
     drawLabelPill(ctx2d, xR + 12, (yBot + yTop) * 0.5, 'Vg \u00B7 Gear Velocity', COL.emerald, 'left', COL.emeraldTint);
     drawLabelPill(ctx2d, (xL + xR) * 0.5 - 10, (yBot + yTop) * 0.5 - 24, 'Vs \u00B7 Rubbing Velocity', COL.amber, 'right', COL.amberTint);
-    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
+    drawLabelPill(ctx2d, xL + arcR + 8, yBot - Math.max(15, arcR * Math.sin(lamRad * 0.5)), `\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
   }
   function renderSelfLockOrEff2D(part) {
     const phiN = (20 * Math.PI) / 180;
@@ -2228,11 +2228,11 @@
       const statusCol = isLocked ? COL.orange : COL.emerald;
       const statusTint = isLocked ? COL.orangeTint : COL.emeraldTint;
       const statusTxt = isLocked
-        ? `Self-Locking (\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0 \u2264 ${lockLimitDeg.toFixed(1)}\u00B0)`
-        : `Back-Drivable (\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0 > ${lockLimitDeg.toFixed(1)}\u00B0)`;
+        ? `Self-Locking (\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0 \u2264 ${lockLimitDeg.toFixed(1)}\u00B0)`
+        : `Back-Drivable (\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0 > ${lockLimitDeg.toFixed(1)}\u00B0)`;
 
       drawLabelPill(ctx2d, cx, Math.max(topSafe + 12, Math.min(yTop, y0 - lockH) - 24), statusTxt, statusCol, 'center', statusTint);
-      drawLabelPill(ctx2d, x0 + arcR + 10, y0 - 14, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint);
+      drawLabelPill(ctx2d, x0 + arcR + 10, y0 - 14, `\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint);
       drawLabelPill(ctx2d, x1 + 10, y0 - lockH, `Limit ${lockLimitDeg.toFixed(1)}\u00B0`, COL.amber, 'left', COL.amberTint);
       drawLabelPill(ctx2d, (x0 + x1) * 0.5, y0 + 24, '\u03C0Dw \u00B7 Pitch Circ.', COL.ink, 'center');
       return;
@@ -2308,7 +2308,7 @@
     drawDot(ctx2d, curX, curY, COL.emerald, 5.4);
     drawLabelPill(ctx2d, curX + 12, curY - 16, `\u03B7 = ${effPct.toFixed(1)}%`, COL.emerald, curX > viewW * 0.58 ? 'right' : 'left', COL.emeraldTint);
     drawLabelPill(ctx2d, padL + gW - 4, y50 - 12, '50% Self-Lock Limit', COL.orange, 'right', COL.orangeTint);
-    drawLabelPill(ctx2d, padL + gW * 0.5, padT + gH + 34, 'Lead Angle (\u03BB)', COL.ink, 'center');
+    drawLabelPill(ctx2d, padL + gW * 0.5, padT + gH + 34, 'Lead Angle (\u03B8L)', COL.ink, 'center');
   }
 
   // ===========================================================================  // 7. MAIN 2D WORM GEAR RENDERER
@@ -2330,13 +2330,13 @@
         T.drawUnwrappedHelix2D(c2, viewW, viewH, {
           isWorm: true,
           title: '2D WORM LEAD & GEAR HELIX GEOMETRY',
-          sub: `\u03A3 = 90\u00B0 \u00B7 \u03C8g = \u03BB = ${lamD.toFixed(1)}\u00B0 \u00B7 \u03C8w = ${(90 - lamD).toFixed(1)}\u00B0`,
+          sub: `\u03B8s = 90\u00B0 \u00B7 \u03B8hg = \u03B8L = ${lamD.toFixed(1)}\u00B0 \u00B7 \u03B8hw = ${(90 - lamD).toFixed(1)}\u00B0`,
           leftTag: '1. UNWRAPPED WORM PITCH CYLINDER',
           angleDeg: lamD,
           baseLabel: '\u03C0 Dw',
           riseLabel: 'Lead L',
-          anglePill: '\u03BB',
-          compPill: '\u03C8w',
+          anglePill: '\u03B8L',
+          compPill: '\u03B8hw',
           accent: '#0F766E',
         });
         return;
@@ -2352,9 +2352,9 @@
       };
       if (wForceMap[part.id]) {
         const fm = wForceMap[part.id];
-        T.drawTriSheet(c2, viewW, viewH, '2D WORM 3-RIGHT-TRIANGLE FORCE DECOMPOSITION', `\u03BB = ${lamD.toFixed(1)}\u00B0 \u00B7 \u03C6x = ${phiXD.toFixed(1)}\u00B0 \u00B7 \u03C6n = ${phiND.toFixed(1)}\u00B0`, [
+        T.drawTriSheet(c2, viewW, viewH, '2D WORM 3-RIGHT-TRIANGLE FORCE DECOMPOSITION', `\u03B8L = ${lamD.toFixed(1)}\u00B0 \u00B7 \u03B8p = ${phiXD.toFixed(1)}\u00B0 \u00B7 \u03B8n = ${phiND.toFixed(1)}\u00B0`, [
           {
-            tag: '1. PITCH PLANE (\u03BB)', angleDeg: lamD, angleText: '\u03BB',
+            tag: '1. PITCH PLANE (\u03B8L)', angleDeg: lamD, angleText: '\u03B8L',
             accent: '#0F766E', active: fm.c === 0 || part.id === 'normalForce', hi: fm.c === 0 ? fm.hi : '',
             adjLabel: 'Wx = Wtg', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
             oppLabel: 'Wt = Wtw', oppCol: '#6D28D9', oppBg: '#F5F3FF',
@@ -2362,7 +2362,7 @@
             fillActive: 'rgba(15, 118, 110, 0.14)',
           },
           {
-            tag: '2. AXIAL PLANE (\u03C6x)', angleDeg: phiXD, angleText: '\u03C6x',
+            tag: '2. AXIAL PLANE (\u03B8p)', angleDeg: phiXD, angleText: '\u03B8p',
             accent: '#1D4ED8', active: fm.c === 1, hi: fm.c === 1 ? fm.hi : '',
             adjLabel: 'Wx', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
             oppLabel: 'Wr', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -2370,7 +2370,7 @@
             fillActive: 'rgba(29, 78, 216, 0.13)',
           },
           {
-            tag: '3. NORMAL PLANE (\u03C6n)', angleDeg: phiND, angleText: '\u03C6n',
+            tag: '3. NORMAL PLANE (\u03B8n)', angleDeg: phiND, angleText: '\u03B8n',
             accent: '#C2410C', active: fm.c === 2 || part.id === 'pitchPlaneForce', hi: fm.c === 2 ? fm.hi : '',
             adjLabel: 'Wp \u00B7 Pitch-Plane', adjCol: '#0F766E', adjBg: '#F0FDFA',
             oppLabel: 'Wr \u00B7 Radial', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -2605,11 +2605,11 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&phi;<sub>x</sub> = <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>p</sub> = <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" style="width:76px" />
           </div>
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; = <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg; (&phi;<sub>n</sub> = <span id="wPhiNRead">${phiNNow.toFixed(1)}</span>&deg;)</span>
+            <span class="ctx-label">&theta;<sub>L</sub> = <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg; (&theta;<sub>n</sub> = <span id="wPhiNRead">${phiNNow.toFixed(1)}</span>&deg;)</span>
             <input type="range" min="5" max="35" step="0.5" value="${wormLeadDeg}" class="flat-range" id="wNpaLamSlider" />
           </div>
         </div>
@@ -2657,11 +2657,11 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&phi;<sub>x</sub> = <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>p</sub> = <span id="wPhiXRead">${wormAxialPhiDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="14.5" max="30" step="0.5" value="${wormAxialPhiDeg}" class="flat-range" id="wPhiXSlider" style="width:76px" />
           </div>
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&lambda; = <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg; (&phi;<sub>n</sub> = <span id="wPhiNRead">${phiNNow.toFixed(1)}</span>&deg;)</span>
+            <span class="ctx-label">&theta;<sub>L</sub> = <span id="wNpaLamRead">${wormLeadDeg.toFixed(1)}</span>&deg; (&theta;<sub>n</sub> = <span id="wPhiNRead">${phiNNow.toFixed(1)}</span>&deg;)</span>
             <input type="range" min="5" max="35" step="0.5" value="${wormLeadDeg}" class="flat-range" id="wNpaLamSlider" />
           </div>
         </div>
@@ -2685,9 +2685,9 @@
     }
 
     if (part.id === 'leadAngle' || part.id === 'helixAngle' || part.id === 'normalPitch' || part.id === 'rubbingVelocity') {
-          drawLabelPill(ctx2d, pHelix.x + 12, pHelix.y - 10, `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0 \u00B7 Lead Angle`, COL.orange, 'left', COL.orangeTint);
+          drawLabelPill(ctx2d, pHelix.x + 12, pHelix.y - 10, `\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0 \u00B7 Lead Angle`, COL.orange, 'left', COL.orangeTint);
         } else {
-          drawLabelPill(ctx2d, pAxis.x + 10, pAxis.y - 16, '\u03C8w = 90\u00B0 - \u03BB \u00B7 Worm Helix Angle', COL.violet, 'left', COL.violetTint);
+          drawLabelPill(ctx2d, pAxis.x + 10, pAxis.y - 16, '\u03B8hw = 90\u00B0 - \u03B8L \u00B7 Worm Helix Angle', COL.violet, 'left', COL.violetTint);
         }
         break;
       }
@@ -2855,7 +2855,7 @@
         ctx2d.restore();
         drawVector(ctx2d, pBase.x, pBase.y, pFlank.x, pFlank.y, COL.orange, 2.4);
         drawDot(ctx2d, pBase.x, pBase.y, COL.ink, 4.0);
-        drawLabelPill(ctx2d, pFlank.x + 10, pFlank.y + 8, '\u03C6n \u00B7 Normal Pressure Angle', COL.orange, 'left', COL.orangeTint);
+        drawLabelPill(ctx2d, pFlank.x + 10, pFlank.y + 8, '\u03B8n \u00B7 Normal Pressure Angle', COL.orange, 'left', COL.orangeTint);
         break;
       }
 
@@ -3977,7 +3977,7 @@
         const sTr = projectOrtho(pGearD), sTh = projectOrtho(pThU), sWA = projectOrtho(pWormL);
         const oLam = pushRad(sLamArc, 26, -0.3, 1);
         const oTh  = pushRad(sTh, 16, 0.6, -0.8);
-        placePill(oLam.x, oLam.y, '\u03BB', COL.emerald, COL.emeraldTint, sLamArc);
+        placePill(oLam.x, oLam.y, '\u03B8L', COL.emerald, COL.emeraldTint, sLamArc);
         placePill(oTh.x,  oTh.y,  'Thread', COL.ink, '#FFFFFF', sTh);
         if (viewW >= 440) {
           const oTr = pushRad(sTr, 18, 0.3, 1), oWA = pushRad(sWA, 16, -1, 0);
@@ -3985,8 +3985,8 @@
           placePill(oWA.x, oWA.y, 'Worm Axis', '#52525B', '#FFFFFF', sWA);
         }
         drawReadoutStrip([
-          { text: `\u03BB = ${lamD.toFixed(1)}\u00B0`, col: COL.emerald },
-          { text: `\u03C8g = \u03BB = ${lamD.toFixed(1)}\u00B0`, col: COL.orange },
+          { text: `\u03B8L = ${lamD.toFixed(1)}\u00B0`, col: COL.emerald },
+          { text: `\u03B8hg = \u03B8L = ${lamD.toFixed(1)}\u00B0`, col: COL.orange },
         ]);
       } else {
         draw3DRightAngle(pO, uXNeg, uZNeg, 13, COL.ink);
@@ -4005,8 +4005,8 @@
         const oPsiG = pushRad(sPsiG, 24, 0.5, -0.8);
         const oTh   = pushRad(sTh, 16, -0.3, 1);
 
-        placePill(oPsiW.x, oPsiW.y, '\u03C8w', COL.blue, COL.blueTint, sPsiW);
-        placePill(oPsiG.x, oPsiG.y, '\u03C8g', COL.orange, COL.orangeTint, sPsiG);
+        placePill(oPsiW.x, oPsiW.y, '\u03B8hw', COL.blue, COL.blueTint, sPsiW);
+        placePill(oPsiG.x, oPsiG.y, '\u03B8hg', COL.orange, COL.orangeTint, sPsiG);
         placePill(oTh.x,   oTh.y,   'Thread', COL.ink, '#FFFFFF', sTh);
         if (viewW >= 440) {
           const oWA = pushRad(sWA, 18, -1, 0), oGA = pushRad(sGA, 18, 0, -1);
@@ -4014,9 +4014,9 @@
           placePill(oGA.x, oGA.y, 'Gear Axis', COL.orange, COL.orangeTint, sGA);
         }
         drawReadoutStrip([
-          { text: `\u03C8w = ${psiWD.toFixed(1)}\u00B0`, col: COL.blue },
-          { text: `\u03C8g = \u03BB = ${lamD.toFixed(1)}\u00B0`, col: COL.orange },
-          { text: '\u03A3 = 90\u00B0', col: '#52525B' },
+          { text: `\u03B8hw = ${psiWD.toFixed(1)}\u00B0`, col: COL.blue },
+          { text: `\u03B8hg = \u03B8L = ${lamD.toFixed(1)}\u00B0`, col: COL.orange },
+          { text: '\u03B8s = 90\u00B0', col: '#52525B' },
         ]);
       }
 
@@ -4132,7 +4132,7 @@
       drawLabelPill(ctx3d, oWp.x,   oWp.y - 12, 'Wp \u00B7 Pitch-Plane',        COL.emerald, oWp.align,   COL.emeraldTint, sWpMid);
       drawLabelPill(ctx3d, oWr.x,   oWr.y,      'Wr \u00B7 Radial',             COL.orange,  oWr.align,   COL.orangeTint,  sWrMid);
       drawLabelPill(ctx3d, oWx.x,   oWx.y - 8,  'Wx',                            COL.blue,    oWx.align,   COL.blueTint,    sPPx);
-      drawLabelPill(ctx3d, oPhin.x, oPhin.y,    `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, COL.orange, oPhin.align, COL.orangeTint, pPhinMid);
+      drawLabelPill(ctx3d, oPhin.x, oPhin.y,    `\u03B8n = ${pPhiNDeg.toFixed(1)}\u00B0`, COL.orange, oPhin.align, COL.orangeTint, pPhinMid);
     } else if (pId === 'axialPressureAngle') {
       drawWVec(pPx, pPxr, COL.orange, 1.00, false);
       drawWVec(pO,  pPr,  COL.orange, 0.26, true);
@@ -4212,7 +4212,7 @@
       placePrismPill(oWx.x, oWx.y,      'Wx \u00B7 Adjacent',    COL.blue,    COL.blueTint,    'center', sPPx);
       placePrismPill(oWt.x, oWt.y,      'Wt \u00B7 Opposite',    COL.violet,  COL.violetTint,  'center', sWtLeg);
       placePrismPill(oWn.x, oWn.y,      'Wn \u00B7 Normal',      COL.orange,  COL.orangeTint,  'center', sPPn);
-      placePrismPill(sPO.x - 16, sPO.y - 24, '\u03BB',           COL.emerald, COL.emeraldTint, 'right',  pLamMid);
+      placePrismPill(sPO.x - 16, sPO.y - 24, '\u03B8L',           COL.emerald, COL.emeraldTint, 'right',  pLamMid);
     } else if (pId === 'normalPressureAngle') {
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
@@ -4220,7 +4220,7 @@
       placePrismPill(oWp.x, oWp.y - 10, 'Wp \u00B7 Adjacent', COL.emerald, COL.emeraldTint, 'center', sWpMid);
       placePrismPill(sWrMid.x + 24, sWrMid.y, 'Wr \u00B7 Opposite', COL.orange, COL.orangeTint, 'left', sWrMid);
       placePrismPill(oWn.x, oWn.y + 8,  'Wn \u00B7 Normal',   COL.violet,  COL.violetTint,  'center', sPPn);
-      placePrismPill(sPO.x - 16, sPO.y + 34, '\u03C6n',       COL.orange,  COL.orangeTint,  'right',  pPhinMid);
+      placePrismPill(sPO.x - 16, sPO.y + 34, '\u03B8n',       COL.orange,  COL.orangeTint,  'right',  pPhinMid);
     } else if (pId === 'wormRadialForce') {
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5,  y: (sPO.y + sPPp.y) * 0.5 };
@@ -4228,7 +4228,7 @@
       placePrismPill(sWrMid.x + 26, sWrMid.y, 'Wr \u00B7 Radial',      COL.orange,  COL.orangeTint,  'left',   sWrMid);
       placePrismPill(oWp.x, oWp.y - 12,       'Wp \u00B7 Pitch-Plane', COL.emerald, COL.emeraldTint, 'center', sWpMid);
       placePrismPill(oWn.x, oWn.y + 8,        'Wn \u00B7 Normal',      COL.violet,  COL.violetTint,  'center', sPPn);
-      placePrismPill(sPO.x - 16, sPO.y + 32,  '\u03C6n',               COL.orange,  COL.orangeTint,  'right',  pPhinMid);
+      placePrismPill(sPO.x - 16, sPO.y + 32,  '\u03B8n',               COL.orange,  COL.orangeTint,  'right',  pPhinMid);
     } else if (pId === 'normalForce') {
       const sWpMid = { x: (sPO.x + sPPp.x) * 0.5, y: (sPO.y + sPPp.y) * 0.5 };
       const sWrMid = { x: (sPPp.x + sPPn.x) * 0.5, y: (sPPp.y + sPPn.y) * 0.5 };
@@ -4245,13 +4245,13 @@
       placePrismPill(oWt.x, oWt.y,      'Wtw = Wag',             COL.violet,  COL.violetTint,  'center', sWtLeg);
       placePrismPill(oWx.x, oWx.y,      'Wtg = Waw',             COL.blue,    COL.blueTint,    'center', sPPx);
       placePrismPill(oWp.x, oWp.y - 12, 'Wp \u00B7 Pitch-Plane', COL.emerald, COL.emeraldTint, 'center', sWpMid);
-      placePrismPill(sPO.x - 16, sPO.y - 24, '\u03BB',           COL.emerald, COL.emeraldTint, 'right',  pLamMid);
+      placePrismPill(sPO.x - 16, sPO.y - 24, '\u03B8L',           COL.emerald, COL.emeraldTint, 'right',  pLamMid);
     } else if (pId === 'axialPressureAngle') {
       const sWrMid = { x: (sPPx.x + sPPxr.x) * 0.5, y: (sPPx.y + sPPxr.y) * 0.5 };
       const oWx = pushWOut(sPPx, 24, 1, -0.4);
       placePrismPill(oWx.x, oWx.y - 8,        'Wx \u00B7 Adjacent', COL.blue,   COL.blueTint,   'center', sPPx);
       placePrismPill(sWrMid.x + 24, sWrMid.y, 'Wr \u00B7 Opposite', COL.orange, COL.orangeTint, 'left',   sWrMid);
-      placePrismPill(sPO.x - 16, sPO.y + 30,  '\u03C6x',            COL.blue,   COL.blueTint,   'right',  pPhixMid);
+      placePrismPill(sPO.x - 16, sPO.y + 30,  '\u03B8p',            COL.blue,   COL.blueTint,   'right',  pPhixMid);
     } else {
       const oWx = pushWOut(sPPx, 22), oWt = pushWOut(sPPt, 22), oWr = pushWOut(sPPr, 22), oWn = pushWOut(sPPn, 22);
       placePrismPill(oWx.x, oWx.y, 'Wtg = Waw',       COL.blue,   COL.blueTint,   'center', sPPx);
@@ -4264,9 +4264,9 @@
     const rFs = viewW < 460 ? 10 : 11;
     ctx3d.font = `600 ${rFs}px "JetBrains Mono", ui-monospace, monospace`;
     const rParts = [
-      { text: `\u03C6x = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, col: COL.blue },
-      { text: `\u03BB = ${wormLeadDeg.toFixed(1)}\u00B0`, col: COL.emerald },
-      { text: `\u03C6n = ${pPhiNDeg.toFixed(1)}\u00B0`, col: COL.orange },
+      { text: `\u03B8p = ${wormAxialPhiDeg.toFixed(1)}\u00B0`, col: COL.blue },
+      { text: `\u03B8L = ${wormLeadDeg.toFixed(1)}\u00B0`, col: COL.emerald },
+      { text: `\u03B8n = ${pPhiNDeg.toFixed(1)}\u00B0`, col: COL.orange },
     ];
     const rSep = '   \u00B7   ';
     const rTw = ctx3d.measureText(rParts.map((r) => r.text).join(rSep)).width;
@@ -4396,7 +4396,7 @@
       drawDot(ctx3d, pG.x, pG.y, COL.emerald, 4.2);
       drawLabelPill(ctx3d, wA2.x - 10, wA2.y - 16, 'Worm Axis (X)', COL.blue, 'right', COL.blueTint);
       drawLabelPill(ctx3d, gA2.x + 10, gA2.y + 12, 'Gear Axis (Z)', COL.emerald, 'left', COL.emeraldTint);
-      drawLabelPill(ctx3d, (pW.x + pG.x) / 2 + 16, (pW.y + pG.y) / 2, '\u03A3 = 90\u00B0 Skew Shafts', COL.emerald, 'left', COL.emeraldTint);
+      drawLabelPill(ctx3d, (pW.x + pG.x) / 2 + 16, (pW.y + pG.y) / 2, '\u03B8s = 90\u00B0 Skew Shafts', COL.emerald, 'left', COL.emeraldTint);
       return;
     }
 

@@ -499,7 +499,7 @@
       <div class="top-bar">
         <div class="spec-pill" aria-label="Gear Specifications">
           <span class="spec-dot"></span>
-          <span>z = 14 teeth &middot; m = 10 mm &middot; &phi; = 20&deg; &middot; d = 140 mm</span>
+          <span>z = 14 teeth &middot; m = 10 mm &middot; &theta;<sub>p</sub> = 20&deg; &middot; d = 140 mm</span>
         </div>
         <div class="control-group">
           <button id="btnRotate" class="nb-btn active-btn" type="button" title="Toggle Rotation (Space)">
@@ -637,7 +637,7 @@
         {
           id: 'base_circle', num: 4, cat: 'circles', color: COL.mint,
           name: 'Base Circle & Base Diameter', sym: 'd_b',
-          formulaHtml: 'd<sub>b</sub> = d &middot; cos(&phi;)',
+          formulaHtml: 'd<sub>b</sub> = d &middot; cos(&theta;<sub>p</sub>)',
           altHtml: 'r<sub>b</sub> = r<sub>p</sub> &middot; cos(20&deg;)',
           computed: 'd_b = 140 &times; cos(20&deg;) = 131.56 mm',
           desc: 'The fundamental circle from which the involute tooth profile is generated—imagine unwinding a taut string from this circle to trace the tooth curve.',
@@ -740,7 +740,7 @@
         {
           id: 'base_pitch', num: 15, cat: 'spacing', color: COL.mint,
           name: 'Base Pitch', sym: 'p_b',
-          formulaHtml: 'p<sub>b</sub> = p &middot; cos(&phi;) = &pi;m cos(&phi;)',
+          formulaHtml: 'p<sub>b</sub> = p &middot; cos(&theta;<sub>p</sub>) = &pi;m cos(&theta;<sub>p</sub>)',
           altHtml: 'p<sub>b</sub> = (&pi; &middot; d<sub>b</sub>) / z',
           computed: 'p_b = 31.42 &times; cos(20&deg;) = 29.52 mm',
           desc: 'The distance between adjacent corresponding involute flanks measured along the base circle (or along the normal line of action).',
@@ -842,10 +842,10 @@
         },
         {
           id: 'pressure_angle', num: 26, cat: 'kinematics', color: COL.coral,
-          name: 'Pressure Angle', sym: '&phi;',
-          formulaHtml: 'cos(&phi;) = d<sub>b</sub> / d',
+          name: 'Pressure Angle', sym: '&theta;<sub>p</sub>',
+          formulaHtml: 'cos(&theta;<sub>p</sub>) = d<sub>b</sub> / d',
           altHtml: 'Standard: 20&deg; or 14.5&deg;',
-          computed: '&phi; = arccos(131.56 / 140) = 20.0&deg;',
+          computed: '&theta;<sub>p</sub> = arccos(131.56 / 140) = 20.0&deg;',
           desc: 'The angle between the common tangent to the pitch circles and the Line of Action (force transmission path tangent to the base circle through Pitch Point P).',
           zoom: 1.75, focus: 'top', align: 'space', mating: true,
         },
@@ -2183,7 +2183,7 @@
 
             ctx.restore();
             const lbl = toScreen(38, py + 12);
-            drawTag(lbl.x, lbl.y, 'φ = 20° (Line of Action)', COL.coral, 'left');
+            drawTag(lbl.x, lbl.y, 'θp = 20° (Line of Action)', COL.coral, 'left');
             return;
           }
 

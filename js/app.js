@@ -564,7 +564,7 @@ function renderFormulaModal() {
 
   const makeRow = (part) => {
     const isDiff145 = formulaStd !== '14_5' && Boolean(part.formula145);
-    const badge = isDiff145 ? '<span class="ft-diff-badge">&phi; = 20&deg;/25&deg;</span>' : '';
+    const badge = isDiff145 ? '<span class="ft-diff-badge">&theta;<sub>p</sub> = 20&deg;/25&deg;</span>' : '';
     return `
       <tr class="ft-row ${part.id === selectedId ? 'is-current' : ''} ${isDiff145 ? 'is-diff' : ''}" data-part-id="${part.id}" tabindex="0" role="button" title="Inspect ${part.name}">
         <td class="ft-name-cell">
@@ -892,7 +892,7 @@ function renderFormulaPane(part, triggerPulse = false) {
 
   const stdToggleHtml = hasStdVariant
     ? `<div class="seg-group fp-std-toggle" role="group" aria-label="Pressure angle standard">
-        <span class="pa-toggle-label" title="Tooth Pressure Angle">PRESSURE ANGLE (<span class="sym-keep">&phi;</span>)</span><button type="button" class="seg-btn ${formulaStd === '14_5' ? 'active' : ''}" data-fp-std="14_5">14.5&deg;</button>
+        <span class="pa-toggle-label" title="Tooth Pressure Angle">PRESSURE ANGLE (<span class="sym-keep">&theta;<sub>p</sub></span>)</span><button type="button" class="seg-btn ${formulaStd === '14_5' ? 'active' : ''}" data-fp-std="14_5">14.5&deg;</button>
         <button type="button" class="seg-btn ${formulaStd === '20_25' ? 'active' : ''}" data-fp-std="20_25">20&deg;/25&deg;</button>
       </div>`
     : '';

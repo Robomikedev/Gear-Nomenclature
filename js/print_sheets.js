@@ -65,7 +65,8 @@
   function svgPill(x, y, text, col, bg, anchorPt = null) {
     const w = +(text.length * 4.7 + 7.5).toFixed(1);
     const h = 11.2;
-    const rx = +(x - w * 0.5).toFixed(1);
+    const rx = +Math.max(2, Math.min(378 - w, x - w * 0.5)).toFixed(1);
+    const cx = +(rx + w * 0.5).toFixed(1);
     const ry = +(y - h * 0.5).toFixed(1);
     let leader = '';
     if (anchorPt) {
@@ -83,7 +84,7 @@
     return (
       leader +
       `<rect data-pill="${text}" x="${rx}" y="${ry}" width="${w}" height="${h}" fill="${bg}" stroke="${col}" stroke-width="0.9"/>` +
-      `<text x="${x}" y="${+(y + 2.4).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" font-weight="700" fill="${col}">${text}</text>`
+      `<text x="${cx}" y="${+(y + 2.4).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.9" font-weight="700" fill="${col}">${text}</text>`
     );
   }
 
@@ -137,10 +138,10 @@
           `<circle cx="${P.x}" cy="${P.y}" r="2.8" fill="${C.ink}"/>` +
           svgPill(52, 16, 'Pinion (T1, d1)', C.blue, C.blueTint, { x: 118, y: 38 }) +
           svgPill(324, 16, 'Gear (T2, d2)', C.violet, C.violetTint, { x: 224, y: 28 }) +
-          svgPill(320, 42, 'Line of Action (\u03C6)', C.orange, C.orangeTint, loaB) +
+          svgPill(320, 42, 'Line of Action (\u03B8p)', C.orange, C.orangeTint, loaB) +
           svgPill(52, 88, 'Base Circle db', C.emerald, C.emeraldTint, { x: 124, y: 68 }) +
           svgPill(320, 88, 'C = (d1 + d2)/2', C.ink, C.white, { x: 176, y: 92 }) +
-          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">SPUR MESH: Pitch Point P, Pitch Circles d1/d2, Base Circle db = d cos\u03C6</text>` +
+          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">SPUR MESH: Pitch Point P, Pitch Circles d1/d2, Base Circle db = d cos\u03B8p</text>` +
         `</svg>`
       );
     }
@@ -164,12 +165,12 @@
           svgLine({ x: 108, y: 40 }, { x: 272, y: 40 }, C.emerald, 1.2, '3.5,2') +
           `<polygon points="158,92 214,92 214,69" fill="rgba(15,118,110,0.12)" stroke="${C.emerald}" stroke-width="1.15"/>` +
           svgRightSq({ x: 214, y: 92 }, { x: 158, y: 92 }, { x: 214, y: 69 }, 5, C.emerald) +
-          svgPill(54, 15, 'Gear 1 (+\u03C8)', C.blue, C.blueTint, { x: 124, y: 21 }) +
-          svgPill(326, 15, 'Gear 2 (\u2212\u03C8)', C.violet, C.violetTint, { x: 256, y: 40 }) +
+          svgPill(54, 15, 'Gear 1 (+\u03B8h)', C.blue, C.blueTint, { x: 124, y: 21 }) +
+          svgPill(326, 15, 'Gear 2 (\u2212\u03B8h)', C.violet, C.violetTint, { x: 256, y: 40 }) +
           svgPill(322, 66, 'Pcn1 = Pcn2', C.emerald, C.emeraldTint, { x: 258, y: 40 }) +
-          svgPill(66, 90, 'Pcn = Pc cos\u03C8', C.emerald, C.emeraldTint, { x: 158, y: 92 }) +
-          svgPill(314, 90, 'Px = Pc / tan\u03C8', C.orange, C.orangeTint, { x: 214, y: 80 }) +
-          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">HELICAL MESH: Opposite Hands (\u03C81+\u03C82=0), Normal Plane \u22A5 Helix</text>` +
+          svgPill(66, 90, 'Pcn = Pc cos\u03B8h', C.emerald, C.emeraldTint, { x: 158, y: 92 }) +
+          svgPill(314, 90, 'Px = Pc / tan\u03B8h', C.orange, C.orangeTint, { x: 214, y: 80 }) +
+          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">HELICAL MESH: Opposite Hands (\u03B8h1+\u03B8h2=0), Normal Plane \u22A5 Helix</text>` +
         `</svg>`
       );
     }
@@ -196,12 +197,12 @@
           `<circle cx="${gcx}" cy="${gcy}" r="5" fill="${C.white}" stroke="${C.orange}" stroke-width="1.05"/>` +
           svgLine({ x: gcx, y: 12 }, { x: gcx, y: 98 }, C.emerald, 0.85, '3.5,2') +
           `<circle cx="185" cy="44" r="2.6" fill="${C.ink}"/>` +
-          svgPill(62, 15, 'Worm (Nw, Dw, \u03BB)', C.blue, C.blueTint, { x: 146, y: 20 }) +
-          svgPill(316, 15, '90\u00B0 Shafts (\u03C8g = \u03BB)', C.emerald, C.emeraldTint, { x: 185, y: 44 }) +
+          svgPill(62, 15, 'Worm (Nw, Dw, \u03B8L)', C.blue, C.blueTint, { x: 146, y: 20 }) +
+          svgPill(316, 15, '90\u00B0 Shafts (\u03B8hg = \u03B8L)', C.emerald, C.emeraldTint, { x: 185, y: 44 }) +
           svgPill(326, 48, 'Pxw = Pcg', C.violet, C.violetTint, { x: 204, y: 44 }) +
           svgPill(318, 88, 'Gear (Ng, Dg)', C.orange, C.orangeTint, { x: 224, y: 80 }) +
           svgPill(58, 88, 'C = (Dw+Dg)/2', C.ink, C.white, { x: 185, y: 94 }) +
-          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">90\u00B0 WORM GEARSET: Lead L = Nw\u00B7Pxw,  tan\u03BB = L/(\u03C0Dw),  \u03C8w = 90\u00B0\u2212\u03BB</text>` +
+          `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">90\u00B0 WORM GEARSET: Lead L = Nw\u00B7Pxw,  tan\u03B8L = L/(\u03C0Dw),  \u03B8hw = 90\u00B0\u2212\u03B8L</text>` +
         `</svg>`
       );
     }
@@ -263,11 +264,11 @@
         `<circle cx="${O.x}" cy="${O.y}" r="2.8" fill="${C.ink}"/>` +
         `<circle cx="${pPitchO.x}" cy="${pPitchO.y}" r="2.6" fill="${C.orange}"/>` +
         svgPill(46, 90, 'Apex O', C.ink, C.white, O) +
-        svgPill(320, 90, 'Pinion (\u03B31, T1)', C.blue, C.blueTint, { x: 174, y: 84 }) +
-        svgPill(320, 14, 'Gear (\u03B32, T2)', C.violet, C.violetTint, { x: 134, y: 20 }) +
+        svgPill(320, 90, 'Pinion (\u03B8c1, T1)', C.blue, C.blueTint, { x: 174, y: 84 }) +
+        svgPill(320, 14, 'Gear (\u03B8c2, T2)', C.violet, C.violetTint, { x: 134, y: 20 }) +
         svgPill(320, 40, 'Pitch Cone (Ao)', C.emerald, C.emeraldTint, { x: 142, y: 62 }) +
         svgPill(320, 65, 'Heel (Pd1 = Pd2)', C.orange, C.orangeTint, pPitchO) +
-        `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">STRAIGHT BEVEL: Common Cone Apex O,  \u03A3 = \u03B31 + \u03B32,  Mean Dia dm</text>` +
+        `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">STRAIGHT BEVEL: Common Cone Apex O,  \u03B8s = \u03B8c1 + \u03B8c2,  Mean Dia dm</text>` +
       `</svg>`
     );
   }
@@ -287,7 +288,7 @@
 
       const xLbl = isWorm ? 'Wx = Wtg' : 'Wt';
       const zLbl = isWorm ? 'Wt = Wtw' : 'Wa';
-      const angSummary = isWorm ? '\u03BB \u00B7 \u03C6x \u00B7 \u03C6n' : '\u03C8 \u00B7 \u03C6t \u00B7 \u03C6n';
+      const angSummary = isWorm ? '\u03B8L \u00B7 \u03B8p \u00B7 \u03B8n' : '\u03B8h \u00B7 \u03B8p \u00B7 \u03B8n';
 
       const tris =
         `<polygon points="${O.x},${O.y} ${Px.x},${Px.y} ${Pp.x},${Pp.y}" fill="rgba(15,118,110,0.14)"/>` +
@@ -367,7 +368,7 @@
         svgPill(322, 88, 'Wn (Normal)', C.ink, C.white, Pn);
 
       const dot = `<circle cx="${O.x}" cy="${O.y}" r="3.0" fill="${C.ink}"/>`;
-      const legend = `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">3/4 BEVEL PRISM: Ws = Wt tan\u03C6,  Wa = Ws sin\u03B3,  Wr = Ws cos\u03B3,  Wn = \u221A(Wt\u00B2+Wa\u00B2+Wr\u00B2)</text>`;
+      const legend = `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">3/4 BEVEL PRISM: Ws = Wt tan\u03B8p,  Wa = Ws sin\u03B8c,  Wr = Ws cos\u03B8c,  Wn = \u221A(Wt\u00B2+Wa\u00B2+Wr\u00B2)</text>`;
       return `<svg class="ps-hero-svg" viewBox="0 0 380 112" xmlns="http://www.w3.org/2000/svg">${tris}${edges}${sqs}${vecs}${dot}${pills}${legend}</svg>`;
     }
 
@@ -397,7 +398,7 @@
         svgPill(52, 74, 'Wr (Radial)', C.orange, C.orangeTint, Pr) +
         svgPill(322, 86, 'Wn (Normal)', C.violet, C.violetTint, Pn);
       const dot = `<circle cx="${O.x}" cy="${O.y}" r="3.0" fill="${C.ink}"/>`;
-      const legend = `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">3/4 SPUR FORCE TRIANGLE (\u03C6): Wt = Wn cos\u03C6,  Wr = Wt tan\u03C6 = Wn sin\u03C6</text>`;
+      const legend = `<text x="6" y="108" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" fill="${C.soft}">3/4 SPUR FORCE TRIANGLE (\u03B8p): Wt = Wn cos\u03B8p,  Wr = Wt tan\u03B8p = Wn sin\u03B8p</text>`;
       return `<svg class="ps-hero-svg" viewBox="0 0 380 112" xmlns="http://www.w3.org/2000/svg">${tri}${box}${sq}${vecs}${dot}${pills}${legend}</svg>`;
     }
 
@@ -427,43 +428,43 @@
     spur: {
       kicker: 'TOPIC 01 \u00B7 PARALLEL SHAFTS \u00B7 STRAIGHT TEETH',
       conditions: [
-        ['Shafts', 'Parallel (\u03A3 = 0\u00B0)'],
+        ['Shafts', 'Parallel (\u03B8s = 0\u00B0)'],
         ['Mating Law', 'Pd1=Pd2, m1=m2, VR = T2/T1 = d2/d1 = N1/N2 = τ2/τ1'],
-        ['Pressure', '\u03C61 = \u03C62 (std 20\u00B0 / 25\u00B0)'],
+        ['Pressure', '\u03B8p1 = \u03B8p2 (std 20\u00B0 / 25\u00B0)'],
         ['Thrust', 'Wa = 0'],
       ],
       triangles: [
-        ['Force (\u03C6)', 'Wt = Wn cos\u03C6', 'Wr = Wt tan\u03C6', 'Wn = \u221A(Wt\u00B2+Wr\u00B2)'],
-        ['Base (\u03C6)', 'db = d cos\u03C6', 'rb = r cos\u03C6', 'LOA tangent to db'],
-        ['Mesh', 'C = (d1+d2)/2', 'VR = T2/T1', 'T \u2265 2/sin\u00B2\u03C6 (no undercut)'],
+        ['Force (\u03B8p)', 'Wt = Wn cos\u03B8p', 'Wr = Wt tan\u03B8p', 'Wn = \u221A(Wt\u00B2+Wr\u00B2)'],
+        ['Base (\u03B8p)', 'db = d cos\u03B8p', 'rb = r cos\u03B8p', 'LOA tangent to db'],
+        ['Mesh', 'C = (d1+d2)/2', 'VR = T2/T1', 'T \u2265 2/sin\u00B2\u03B8p (no undercut)'],
       ],
     },
     helical: {
       kicker: 'TOPIC 02 \u00B7 PARALLEL / CROSSED SHAFTS \u00B7 HELICAL TEETH',
       conditions: [
-        ['Parallel Hands', '\u03C81 + \u03C82 = 0\u00B0'],
+        ['Parallel Hands', '\u03B8h1 + \u03B8h2 = 0\u00B0'],
         ['Equal Pitch', 'Pcn1 = Pcn2; Parallel: Pc1 = Pc2, Px1 = Px2'],
-        ['Pressure', '\u03C6n1 = \u03C6n2'],
-        ['Thrust', 'Wa = Wt tan\u03C8'],
+        ['Pressure', '\u03B8n1 = \u03B8n2'],
+        ['Thrust', 'Wa = Wt tan\u03B8h'],
       ],
       triangles: [
-        ['1. Pitch (\u03C8)', 'Adj: Wt', 'Opp: Wa = Wt tan\u03C8', 'Hyp: Wp = Wt/cos\u03C8'],
-        ['2. Trans (\u03C6t)', 'Adj: Wt', 'Opp: Wr = Wt tan\u03C6t', 'tan\u03C6t = tan\u03C6n/cos\u03C8'],
-        ['3. Normal (\u03C6n)', 'Adj: Wp', 'Opp: Wr = Wp tan\u03C6n', 'Hyp: Wn = Wp/cos\u03C6n'],
+        ['1. Pitch (\u03B8h)', 'Adj: Wt', 'Opp: Wa = Wt tan\u03B8h', 'Hyp: Wp = Wt/cos\u03B8h'],
+        ['2. Trans (\u03B8p)', 'Adj: Wt', 'Opp: Wr = Wt tan\u03B8p', 'tan\u03B8p = tan\u03B8n/cos\u03B8h'],
+        ['3. Normal (\u03B8n)', 'Adj: Wp', 'Opp: Wr = Wp tan\u03B8n', 'Hyp: Wn = Wp/cos\u03B8n'],
       ],
     },
     worm: {
       kicker: 'TOPIC 03 \u00B7 90\u00B0 NON-INTERSECTING SHAFTS \u00B7 WORM & WHEEL',
       conditions: [
-        ['90\u00B0 Match', '\u03C8g = \u03BB = 90\u00B0 \u2212 \u03C8w'],
+        ['90\u00B0 Match', '\u03B8hg = \u03B8L = 90\u00B0 \u2212 \u03B8hw'],
         ['Equal Pitch', 'Pxw = Pcg = \u03C0Dg/Ng; Pcnw = Pcng'],
         ['Coupling', 'Wtw = Wag, Waw = Wtg, Wrw = Wrg'],
-        ['Self-Lock', 'tan\u03BB \u2264 f / cos\u03C6n'],
+        ['Self-Lock', 'tan\u03B8L \u2264 f / cos\u03B8n'],
       ],
       triangles: [
-        ['1. Pitch (\u03BB)', 'Adj: Wx = Wtg', 'Opp: Wt = Wtw = Wx tan\u03BB', 'Hyp: Wp = Wx/cos\u03BB'],
-        ['2. Axial (\u03C6x)', 'Adj: Wx', 'Opp: Wr = Wx tan\u03C6x', 'tan\u03C6x = tan\u03C6n/cos\u03BB'],
-        ['3. Normal (\u03C6n)', 'Adj: Wp', 'Opp: Wr = Wp tan\u03C6n', 'Hyp: Wn = Wp/cos\u03C6n'],
+        ['1. Pitch (\u03B8L)', 'Adj: Wx = Wtg', 'Opp: Wt = Wtw = Wx tan\u03B8L', 'Hyp: Wp = Wx/cos\u03B8L'],
+        ['2. Axial (\u03B8p)', 'Adj: Wx', 'Opp: Wr = Wx tan\u03B8p', 'tan\u03B8p = tan\u03B8n/cos\u03B8L'],
+        ['3. Normal (\u03B8n)', 'Adj: Wp', 'Opp: Wr = Wp tan\u03B8n', 'Hyp: Wn = Wp/cos\u03B8n'],
       ],
     },
     planetary: {
@@ -485,13 +486,13 @@
       conditions: [
         ['Common Apex', 'Ao1 = Ao2 (meet at apex O)'],
         ['Equal Pitch', 'Pd1 = Pd2, m1 = m2, Pc1 = Pc2 (heel)'],
-        ['90\u00B0 Cones', '\u03B31 + \u03B32 = 90\u00B0, tan\u03B31 = T1/T2'],
-        ['Mean Dia', 'dm = d \u2212 b sin\u03B3 (mid-face forces)'],
+        ['90\u00B0 Cones', '\u03B8c1 + \u03B8c2 = 90\u00B0, tan\u03B8c1 = T1/T2'],
+        ['Mean Dia', 'dm = d \u2212 b sin\u03B8c (mid-face forces)'],
       ],
       triangles: [
-        ['1. Flank (\u03C6)', 'Adj: Wt = 2\u03C4/dm', 'Opp: Ws = Wt tan\u03C6', 'Hyp: Wn = Wt/cos\u03C6'],
-        ['2. Cone (\u03B3)', 'Adj: Wr = Ws cos\u03B3', 'Opp: Wa = Ws sin\u03B3', 'Hyp: Ws = \u221A(Wr\u00B2+Wa\u00B2)'],
-        ['Angles', '\u03B3o = \u03B3 + \u03B1a', '\u03B3r = \u03B3 \u2212 \u03B1d', 'tan\u03B31 = sin\u03A3/(T2/T1+cos\u03A3)'],
+        ['1. Flank (\u03B8p)', 'Adj: Wt = 2\u03C4/dm', 'Opp: Ws = Wt tan\u03B8p', 'Hyp: Wn = Wt/cos\u03B8p'],
+        ['2. Cone (\u03B8c)', 'Adj: Wr = Ws cos\u03B8c', 'Opp: Wa = Ws sin\u03B8c', 'Hyp: Ws = \u221A(Wr\u00B2+Wa\u00B2)'],
+        ['Angles', '\u03B8f = \u03B8c + \u03B8a', '\u03B8r = \u03B8c \u2212 \u03B8d', 'tan\u03B8c1 = sin\u03B8s/(T2/T1+cos\u03B8s)'],
       ],
     },
   };

@@ -39,9 +39,9 @@
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse plane)', ref: 'transverseDiametralPitch' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}${mop('=')}${frac(mv('T'), `${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('d')}${mop('=')}${frac(mv('T'), mv('P<sub>d</sub>'))}${mop('=')}${frac(mv('T'), `${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.05 },
     },
     {
@@ -79,9 +79,9 @@
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (transverse plane)', ref: 'transverseDiametralPitch' },
         { sym: 'd', def: 'Pitch diameter in inches', ref: 'pitchDia' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('T')}${mop('=')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('d')}${mop('=')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mv('d')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`,
+      formula: `${mv('T')}${mop('=')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('d')}${mop('=')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mv('d')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`,
       cam: { x: 0, y: 0, z: 1.02 },
     },
     {
@@ -91,16 +91,16 @@
       terms: [
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch (tooth density in normal plane)' },
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (tooth density in transverse plane)', ref: 'transverseDiametralPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
         { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch (arc length in normal plane)', ref: 'normalCircularPitch' },
       ],
-      formula: `${mv('P<sub>dn</sub>')}${mop('=')}${frac(mv('P<sub>d</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${frac(mu('&pi;'), mv('P<sub>cn</sub>'))}`,
+      formula: `${mv('P<sub>dn</sub>')}${mop('=')}${frac(mv('P<sub>d</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}${mop('=')}${frac(mu('&pi;'), mv('P<sub>cn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
       preset3d: 'threeQuarter',
     },
     {
       id: 'equalPitch', cat: 'geom2d', mode: '2d', spin: true, color: COL.emerald, tint: COL.emeraldTint,
-      sym: 'P<sub>cn</sub>', name: 'Equal Pitch Condition',
+      sym: 'P<sub>cn1</sub>=P<sub>cn2</sub>', name: 'Equal Pitch Condition',
       takeaway: 'Meshing helical gears must share identical normal pitch and normal pressure angle. On parallel shafts with equal opposite-hand helix angles, their transverse pitch and axial pitch are also identical.',
       terms: [
         { sym: 'P<sub>cn1</sub>, P<sub>cn2</sub>', def: 'Normal circular pitch measured perpendicular to teeth', ref: 'normalCircularPitch' },
@@ -108,12 +108,12 @@
         { sym: 'm<sub>n1</sub>, m<sub>n2</sub>', def: 'Normal metric module of mating helical gears' },
         { sym: 'P<sub>c1</sub>, P<sub>c2</sub>', def: 'Transverse circular pitch (equal on parallel shafts)', ref: 'transverseCircularPitch' },
         { sym: 'P<sub>x1</sub>, P<sub>x2</sub>', def: 'Axial pitch along the shaft (equal on parallel shafts)', ref: 'axialPitch' },
-        { sym: '&psi;<sub>1</sub>, &psi;<sub>2</sub>', def: 'Opposite-hand helix angles on parallel shafts', ref: 'handOfHelix' },
-        { sym: '&phi;<sub>n1</sub>, &phi;<sub>n2</sub>', def: 'Matching normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>h1</sub>, &theta;<sub>h2</sub>', def: 'Opposite-hand helix angles on parallel shafts', ref: 'handOfHelix' },
+        { sym: '&theta;<sub>n1</sub>, &theta;<sub>n2</sub>', def: 'Matching normal pressure angle', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
         { tag: 'All Meshes (Normal Plane)', expr: `${mv('P<sub>cn1</sub>')}${mop('=')}${mv('P<sub>cn2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>dn1</sub>')}${mop('=')}${mv('P<sub>dn2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('m<sub>n1</sub>')}${mop('=')}${mv('m<sub>n2</sub>')}` },
-        { tag: 'Parallel Shafts (Opposite Hands)', expr: `${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>x1</sub>')}${mop('=')}${mv('P<sub>x2</sub>')}${mu(',&nbsp;&nbsp;')}${mu('|')}${mv('&psi;<sub>1</sub>')}${mu('|')}${mop('=')}${mu('|')}${mv('&psi;<sub>2</sub>')}${mu('|')}` },
+        { tag: 'Parallel Shafts (Opposite Hands)', expr: `${mv('P<sub>c1</sub>')}${mop('=')}${mv('P<sub>c2</sub>')}${mu(',&nbsp;&nbsp;')}${mv('P<sub>x1</sub>')}${mop('=')}${mv('P<sub>x2</sub>')}${mu(',&nbsp;&nbsp;')}${mu('|')}${mv('&theta;<sub>h1</sub>')}${mu('|')}${mop('=')}${mu('|')}${mv('&theta;<sub>h2</sub>')}${mu('|')}` },
       ]),
       cam: { x: 0, y: 0, z: 1.0 },
     },
@@ -124,12 +124,12 @@
       terms: [
         { sym: 'P<sub>d</sub>', def: 'Diametral pitch (teeth per inch of pitch diameter in transverse plane)' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
         { sym: 'd', def: 'Pitch diameter in inches', ref: 'pitchDia' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
       ],
-      formula: `${mv('P<sub>d</sub>')}${mop('=')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('T'), mv('d'))}${mop('=')}${frac(mu('&pi;'), mv('P<sub>c</sub>'))}`,
+      formula: `${mv('P<sub>d</sub>')}${mop('=')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${frac(mv('T'), mv('d'))}${mop('=')}${frac(mu('&pi;'), mv('P<sub>c</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
       preset3d: 'threeQuarter',
     },
@@ -140,10 +140,10 @@
       terms: [
         { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch (90 deg shortest gap across slanted teeth)' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch along the pitch circle', ref: 'transverseCircularPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
       ],
-      formula: `${mv('P<sub>cn</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mu('&pi;'), mv('P<sub>dn</sub>'))}`,
+      formula: `${mv('P<sub>cn</sub>')}${mop('=')}${mv('P<sub>c</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${frac(mu('&pi;'), mv('P<sub>dn</sub>'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
       preset3d: 'threeQuarter',
     },
@@ -156,9 +156,9 @@
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
         { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('P<sub>c</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}${mop('=')}${frac(mv('P<sub>cn</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('P<sub>c</sub>')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('T'))}${mop('=')}${frac(mv('P<sub>cn</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.0 },
       preset3d: 'threeQuarter',
     },
@@ -170,9 +170,9 @@
         { sym: 'P<sub>x</sub>', def: 'Axial pitch along shaft axis' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
         { sym: 'P<sub>cn</sub>', def: 'Normal circular pitch', ref: 'normalCircularPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('P<sub>x</sub>')}${mop('=')}${frac(mv('P<sub>c</sub>'), `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${frac(mv('P<sub>cn</sub>'), `${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('P<sub>x</sub>')}${mop('=')}${frac(mv('P<sub>c</sub>'), `${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('P<sub>cn</sub>'), `${mfn('sin')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
@@ -182,11 +182,11 @@
       terms: [
         { sym: 'L', def: 'Axial lead for one complete turn' },
         { sym: 'd', def: 'Pitch diameter', ref: 'pitchDia' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
         { sym: 'T', def: 'Number of teeth', ref: 'numTeeth' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
       ],
-      formula: `${mv('L')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}${mop('=')}${mv('T')}${mop('&middot;')}${mv('P<sub>x</sub>')}`,
+      formula: `${mv('L')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, `${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}${mop('=')}${mv('T')}${mop('&middot;')}${mv('P<sub>x</sub>')}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
 
@@ -195,10 +195,10 @@
     // -------------------------------------------------------------------------
     {
       id: 'helixAngle', dualView: true, cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
-      sym: '&psi;', name: 'Helix Angle',
+      sym: '&theta;<sub>h</sub>', name: 'Helix Angle',
       takeaway: 'The inclination angle between a helical tooth trace and the gear shaft axis. On the 3D force prism it is also the angle of the top pitch-plane right triangle relating tangential load W<sub>t</sub>, axial thrust W<sub>a</sub>, and pitch-plane resultant W<sub>p</sub>.',
       terms: [
-        { sym: '&psi;', def: 'Helix angle measured from the shaft axis' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle measured from the shaft axis' },
         { sym: 'd', def: 'Transverse pitch diameter', ref: 'pitchDia' },
         { sym: 'L', def: 'Helical lead advance per full turn', ref: 'lead' },
         { sym: 'P<sub>c</sub>, P<sub>x</sub>', def: 'Transverse circular pitch and axial pitch', ref: 'transverseCircularPitch' },
@@ -207,52 +207,52 @@
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant (hypotenuse)', ref: 'pitchPlaneForce' },
       ],
       formula: fstack([
-        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}` },
-        { tag: 'Force Prism', expr: `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>t</sub>'))}` },
-        { tag: 'Pitch-Plane Ratios', expr: `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>p</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>p</sub>'))}` },
+        { tag: 'Geometry', expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${frac(`${mu('&pi;')}${mop('&middot;')}${mv('d')}`, mv('L'))}${mop('=')}${frac(mv('P<sub>c</sub>'), mv('P<sub>x</sub>'))}` },
+        { tag: 'Force Prism', expr: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>t</sub>'))}` },
+        { tag: 'Pitch-Plane Ratios', expr: `${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>t</sub>'), mv('W<sub>p</sub>'))}${mu(',&nbsp;&nbsp;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>a</sub>'), mv('W<sub>p</sub>'))}` },
       ]),
       cam: { x: 0, y: 0, z: 1.0 },
       preset3d: 'threeQuarter',
     },
     {
       id: 'normalPressureAngle', dualView: true, cat: 'angles', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
-      sym: '&phi;<sub>n</sub>', name: 'Normal Pressure Angle',
+      sym: '&theta;<sub>n</sub>', name: 'Normal Pressure Angle',
       takeaway: 'The tooth flank pressure angle measured inside the diagonal normal plane perpendicular to the slanted tooth. On the 3D rectangular force prism it lies between the pitch-plane resultant W<sub>p</sub> and the total normal load W<sub>n</sub>.',
       terms: [
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle (diagonal normal plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant (adjacent leg)', ref: 'pitchPlaneForce' },
-        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>p</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>p</sub>'))}${mop('=')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'transversePressureAngle', dualView: true, cat: 'angles', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
-      sym: '&phi;<sub>t</sub>', name: 'Pressure Angle',
+      sym: '&theta;<sub>p</sub>', name: 'Pressure Angle',
       takeaway: 'The gear pressure angle measured in the transverse plane on the flat front face perpendicular to the shaft. On the 3D rectangular force prism it lies on the front face between tangential load W<sub>t</sub> and the transverse resultant.',
       terms: [
-        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse front face plane)' },
+        { sym: '&theta;<sub>p</sub>', def: 'Pressure angle (transverse front face plane)' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force (opposite leg)', ref: 'radialForce' },
         { sym: 'W<sub>t</sub>', def: 'Tangential force (adjacent leg)', ref: 'tangentialForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}${mop('=')}${frac(`${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`, `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('=')}${frac(mv('W<sub>r</sub>'), mv('W<sub>t</sub>'))}${mop('=')}${frac(`${mfn('tan')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`, `${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}`,
       preset3d: 'threeQuarter',
     },
     {
       id: 'baseHelixAngle', preset3d: 'threeQuarter', dualView: true, cat: 'angles', mode: '3d', spin: false, fixedPhase: 0, color: COL.violet, tint: COL.violetTint,
-      sym: '&psi;<sub>b</sub>', name: 'Base Helix Angle',
+      sym: '&theta;<sub>hb</sub>', name: 'Base Helix Angle',
       takeaway: 'The helix angle measured on the smaller base cylinder rather than the pitch cylinder. Because both cylinders share the same axial lead while the base circumference is smaller, the base helix angle is always slightly gentler than the pitch helix angle.',
       terms: [
-        { sym: '&psi;<sub>b</sub>', def: 'Base cylinder helix angle' },
-        { sym: '&psi;', def: 'Pitch cylinder helix angle', ref: 'helixAngle' },
-        { sym: '&phi;<sub>t</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>hb</sub>', def: 'Base cylinder helix angle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Pitch cylinder helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>p</sub>', def: 'Pressure angle (transverse plane)', ref: 'transversePressureAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
-      formula: `${mfn('tan')}${mu('(')}${mv('&psi;<sub>b</sub>')}${mu(')')}${mop('=')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}`,
+      formula: `${mfn('tan')}${mu('(')}${mv('&theta;<sub>hb</sub>')}${mu(')')}${mop('=')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
 
@@ -326,9 +326,9 @@
       terms: [
         { sym: 'T<sub>v</sub>', def: 'Virtual (formative) number of teeth' },
         { sym: 'T', def: 'Actual number of helical teeth', ref: 'numTeeth' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('T<sub>v</sub>')}${mop('=')}${frac(mv('T'), `${mfn('cos')}<sup>3</sup>${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('T<sub>v</sub>')}${mop('=')}${frac(mv('T'), `${mfn('cos')}<sup>3</sup>${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
 
@@ -344,9 +344,9 @@
         { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch diameters of mating gears', ref: 'pitchDia' },
         { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Tooth counts of mating gears', ref: 'numTeeth' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>dn</sub>')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('C')}${mop('=')}${frac(`${mv('d<sub>1</sub>')}${mop('+')}${mv('d<sub>2</sub>')}`, mu('2'))}${mop('=')}${frac(`${mv('T<sub>1</sub>')}${mop('+')}${mv('T<sub>2</sub>')}`, `${mu('2')}${mv('P<sub>dn</sub>')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: -116, z: 0.88 },
     },
     {
@@ -386,9 +386,9 @@
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch (transverse plane)', ref: 'transverseCircularPitch' },
         { sym: 'P<sub>dn</sub>', def: 'Normal diametral pitch', ref: 'normalDiametralPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('m<sub>F</sub>')}${mop('=')}${frac(mv('F'), mv('P<sub>x</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`, mv('P<sub>c</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}`, mu('&pi;'))}`,
+      formula: `${mv('m<sub>F</sub>')}${mop('=')}${frac(mv('F'), mv('P<sub>x</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`, mv('P<sub>c</sub>'))}${mop('=')}${frac(`${mv('F')}${mop('&middot;')}${mv('P<sub>dn</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`, mu('&pi;'))}`,
       cam: { x: 0, y: 0, z: 1.0 },
     },
     {
@@ -396,13 +396,13 @@
       sym: 'RH / LH', name: 'Hand of Helix',
       takeaway: 'The slant direction of the helical teeth viewed looking along the shaft axis. External helical gears mounted on parallel shafts must have equal helix angles of opposite hand, pairing one right-hand gear with one left-hand gear.',
       terms: [
-        { sym: '&psi;<sub>1</sub>, &psi;<sub>2</sub>', def: 'Helix angles of mating parallel gears (opposite signs)', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h1</sub>, &theta;<sub>h2</sub>', def: 'Helix angles of mating parallel gears (opposite signs)', ref: 'helixAngle' },
         { sym: 'RH', def: 'Right-hand helix (slants up and to the right)' },
         { sym: 'LH', def: 'Left-hand helix (slants up and to the left)' },
       ],
       formula: fstack([
-        { tag: 'Opposite Hands (Parallel Shafts)', expr: `${mv('&psi;<sub>1</sub>')}${mop('+')}${mv('&psi;<sub>2</sub>')}${mop('=')}${mu('0&deg;')}` },
-        { tag: 'Equal Magnitude', expr: `${mu('|')}${mv('&psi;<sub>1</sub>')}${mu('|')}${mop('=')}${mu('|')}${mv('&psi;<sub>2</sub>')}${mu('|')}` },
+        { tag: 'Opposite Hands (Parallel Shafts)', expr: `${mv('&theta;<sub>h1</sub>')}${mop('+')}${mv('&theta;<sub>h2</sub>')}${mop('=')}${mu('0&deg;')}` },
+        { tag: 'Equal Magnitude', expr: `${mu('|')}${mv('&theta;<sub>h1</sub>')}${mu('|')}${mop('=')}${mu('|')}${mv('&theta;<sub>h2</sub>')}${mu('|')}` },
       ]),
       cam: { x: 0, y: 0, z: 1.0 },
     },
@@ -418,9 +418,9 @@
         { sym: 'F', def: 'Face width parallel to shaft axis' },
         { sym: 'P<sub>x</sub>', def: 'Axial pitch', ref: 'axialPitch' },
         { sym: 'P<sub>c</sub>', def: 'Circular pitch', ref: 'transverseCircularPitch' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
-      formula: `${mv('F')}${mop('&ge;')}${mu('1.15')}${mop('&middot;')}${mv('P<sub>x</sub>')}${mop('=')}${frac(`${mu('1.15')}${mop('&middot;')}${mv('P<sub>c</sub>')}`, `${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}`)}`,
+      formula: `${mv('F')}${mop('&ge;')}${mu('1.15')}${mop('&middot;')}${mv('P<sub>x</sub>')}${mop('=')}${frac(`${mu('1.15')}${mop('&middot;')}${mv('P<sub>c</sub>')}`, `${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}`,
       preset3d: 'threeQuarter',
     },
     {
@@ -433,12 +433,12 @@
         { sym: 'd, r', def: 'Transverse pitch diameter and radius', ref: 'pitchDia' },
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
       ],
       formula: fstack([
         { tag: 'From Torque', expr: `${mv('W<sub>t</sub>')}${mop('=')}${frac(`${mu('2')}${mop('&middot;')}${mv('&tau;')}`, mv('d'))}${mop('=')}${frac(mv('&tau;'), mv('r'))}` },
-        { tag: 'Force Prism', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}` },
+        { tag: 'Force Prism', expr: `${mv('W<sub>t</sub>')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -450,48 +450,48 @@
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant perpendicular to helical tooth' },
         { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force (adjacent leg)', ref: 'tangentialForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force (opposite leg)', ref: 'axialForce' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
-        { tag: 'Top Pitch Triangle (&psi;)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>`)}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}` },
-        { tag: 'Normal Plane (&phi;<sub>n</sub>)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}` },
+        { tag: 'Top Pitch Triangle (&theta;<sub>h</sub>)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>`)}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}` },
+        { tag: 'Normal Plane (&theta;<sub>n</sub>)', expr: `${mv('W<sub>p</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
     {
       id: 'radialForce', dualView: true, cat: 'helical3d', mode: '3d', spin: false, color: COL.orange, tint: COL.orangeTint,
       sym: 'W<sub>r</sub>', name: 'Radial Force',
-      takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both transverse pressure angle &phi;<sub>t</sub> and normal pressure angle &phi;<sub>n</sub>.',
+      takeaway: 'The inward force acting along the line of centers trying to push the two gear shafts apart. On the 3D rectangular prism it is the vertical leg opposite both transverse pressure angle &theta;<sub>p</sub> and normal pressure angle &theta;<sub>n</sub>.',
       terms: [
         { sym: 'W<sub>r</sub>', def: 'Radial separating load pushing shafts apart' },
         { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force', ref: 'tangentialForce' },
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
-        { sym: '&phi;<sub>t</sub>, &phi;<sub>n</sub>', def: 'Transverse and normal pressure angles', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>p</sub>, &theta;<sub>n</sub>', def: 'Transverse and normal pressure angles', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
-        { tag: 'Transverse & Normal Planes', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>t</sub>')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}` },
-        { tag: 'From Normal Load', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}` },
+        { tag: 'Transverse & Normal Planes', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}` },
+        { tag: 'From Normal Load', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
     {
       id: 'axialForce', dualView: true, cat: 'helical3d', mode: '3d', spin: false, color: COL.violet, tint: COL.violetTint,
       sym: 'W<sub>a</sub>', name: 'Axial Thrust Force',
-      takeaway: 'The sideways force pushing along the gear shaft axis caused by the slanted helical teeth. On the top pitch plane of the 3D prism it is the leg opposite the helix angle &psi;, requiring thrust bearings unless canceled by a herringbone gear.',
+      takeaway: 'The sideways force pushing along the gear shaft axis caused by the slanted helical teeth. On the top pitch plane of the 3D prism it is the leg opposite the helix angle &theta;<sub>h</sub>, requiring thrust bearings unless canceled by a herringbone gear.',
       terms: [
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force along the gear shaft' },
         { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force', ref: 'tangentialForce' },
         { sym: 'W<sub>p</sub>', def: 'Pitch-plane force resultant', ref: 'pitchPlaneForce' },
         { sym: 'W<sub>n</sub>', def: 'Total normal tooth load', ref: 'normalForce' },
-        { sym: '&psi;', def: 'Helix angle', ref: 'helixAngle' },
-        { sym: '&phi;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Helix angle', ref: 'helixAngle' },
+        { sym: '&theta;<sub>n</sub>', def: 'Normal pressure angle', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
-        { tag: 'Pitch Plane (&psi;)', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&psi;')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}` },
-        { tag: 'From Normal Load', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&psi;')}${mu(')')}` },
+        { tag: 'Pitch Plane (&theta;<sub>h</sub>)', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}${mop('=')}${mv('W<sub>p</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}` },
+        { tag: 'From Normal Load', expr: `${mv('W<sub>a</sub>')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}` },
       ]),
       preset3d: 'threeQuarter',
     },
@@ -505,22 +505,22 @@
         { sym: 'W<sub>t</sub>', def: 'Tangential transmitted force', ref: 'tangentialForce' },
         { sym: 'W<sub>a</sub>', def: 'Axial thrust force', ref: 'axialForce' },
         { sym: 'W<sub>r</sub>', def: 'Radial separating force', ref: 'radialForce' },
-        { sym: '&phi;<sub>n</sub>, &psi;', def: 'Normal pressure angle and helix angle', ref: 'normalPressureAngle' },
+        { sym: '&theta;<sub>n</sub>, &theta;<sub>h</sub>', def: 'Normal pressure angle and helix angle', ref: 'normalPressureAngle' },
       ],
       formula: fstack([
         { tag: 'Orthogonal Components', expr: `${mv('W<sub>n</sub>')}${mop('=')}${msqrt(`${mv('W<sub>t</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>a</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}${mop('=')}${msqrt(`${mv('W<sub>p</sub>')}<sup>2</sup>${mop('+')}${mv('W<sub>r</sub>')}<sup>2</sup>`)}` },
-        { tag: 'Normal Plane (&phi;<sub>n</sub>)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>p</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&phi;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&psi;')}${mu(')')}`)}` },
+        { tag: 'Normal Plane (&theta;<sub>n</sub>)', expr: `${mv('W<sub>n</sub>')}${mop('=')}${frac(mv('W<sub>p</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>r</sub>'), `${mfn('sin')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}`)}${mop('=')}${frac(mv('W<sub>t</sub>'), `${mfn('cos')}${mu('(')}${mv('&theta;<sub>n</sub>')}${mu(')')}${mop('&middot;')}${mfn('cos')}${mu('(')}${mv('&theta;<sub>h</sub>')}${mu(')')}`)}` },
       ]),
       preset3d: 'threeQuarter',
     },
     {
       id: 'herringboneGear', cat: 'helical3d', mode: '3d', spin: false, color: COL.emerald, tint: COL.emeraldTint,
-      sym: '&plusmn;&psi;', name: 'Double Helical (Herringbone)',
+      sym: '&plusmn;&theta;<sub>h</sub>', name: 'Double Helical (Herringbone)',
       takeaway: 'Two opposite-hand helical gear halves joined back to back in a V-shaped chevron pattern on one shaft. The left and right axial thrust forces push equally in opposite directions so the net thrust load on the bearings drops to zero.',
       terms: [
         { sym: 'W<sub>a,net</sub>', def: 'Net axial thrust load on shaft bearings' },
         { sym: 'W<sub>a,R</sub>, W<sub>a,L</sub>', def: 'Opposing axial thrust forces on right and left halves', ref: 'axialForce' },
-        { sym: '&psi;', def: 'Matched opposite-hand helix angles', ref: 'helixAngle' },
+        { sym: '&theta;<sub>h</sub>', def: 'Matched opposite-hand helix angles', ref: 'helixAngle' },
       ],
       formula: `${mv('W<sub>a,net</sub>')}${mop('=')}${mv('W<sub>a,R</sub>')}${mop('&minus;')}${mv('W<sub>a,L</sub>')}${mop('=')}${mu('0')}`,
       preset3d: 'threeQuarter',
@@ -632,7 +632,7 @@
           ${in3D ? presetButtonsHtml() : ''}
           ${showPsi ? `
             <div class="ctx-slider-panel">
-              <span class="ctx-label">&psi; = <span id="hPdPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+              <span class="ctx-label">&theta;<sub>h</sub> = <span id="hPdPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
               <input type="range" min="0" max="42" step="0.5" value="${helicalPsiDeg}" class="flat-range" id="hPdPsiSlider" />
             </div>
           ` : ''}
@@ -674,7 +674,7 @@
           </div>
           ${in3D ? presetButtonsHtml() : ''}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&psi; = <span id="hPdnPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>h</sub> = <span id="hPdnPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="0" max="42" step="0.5" value="${helicalPsiDeg}" class="flat-range" id="hPdnPsiSlider" />
           </div>
           ${!in3D ? `
@@ -722,7 +722,7 @@
           </div>
           ${in3D ? presetButtonsHtml() : ''}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&psi; = <span id="hPitchPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>h</sub> = <span id="hPitchPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="0" max="42" step="0.5" value="${helicalPsiDeg}" class="flat-range" id="hPitchPsiSlider" />
           </div>
         </div>
@@ -756,11 +756,11 @@
         <div class="ctx-cluster">
           ${presetButtonsHtml()}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&psi; = <span id="hPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>h</sub> = <span id="hPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="8" max="42" step="0.5" value="${helicalPsiDeg}" class="flat-range" id="hPsiSlider" />
           </div>
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&phi;<sub>n</sub> = <span id="hPhiNRead">${helicalPhiNDeg.toFixed(1)}</span>&deg; (&phi;<sub>t</sub> = <span id="hPhiTRead">${phiTNow.toFixed(1)}</span>&deg;)</span>
+            <span class="ctx-label">&theta;<sub>n</sub> = <span id="hPhiNRead">${helicalPhiNDeg.toFixed(1)}</span>&deg; (&theta;<sub>p</sub> = <span id="hPhiTRead">${phiTNow.toFixed(1)}</span>&deg;)</span>
             <input type="range" min="14.5" max="25" step="0.5" value="${helicalPhiNDeg}" class="flat-range" id="hPhiNSlider" />
           </div>
         </div>
@@ -796,7 +796,7 @@
         <div class="ctx-cluster">
           ${presetButtonsHtml()}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&psi; = <span id="h3dPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>h</sub> = <span id="h3dPsiRead">${helicalPsiDeg.toFixed(1)}</span>&deg;</span>
             <input type="range" min="8" max="40" step="1" value="${helicalPsiDeg}" class="flat-range" id="h3dPsiSlider" />
           </div>
         </div>
@@ -827,7 +827,7 @@
           </div>
           ${in3D ? presetButtonsHtml() : ''}
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&psi; = <span id="hHaPsiRead">${curPsi.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>h</sub> = <span id="hHaPsiRead">${curPsi.toFixed(1)}</span>&deg;</span>
             <input type="range" min="8" max="45" step="0.5" value="${curPsi}" class="flat-range" id="hHaPsiSlider" />
           </div>
           ${!in3D ? `
@@ -872,7 +872,7 @@
       bar.innerHTML = `
         <div class="ctx-cluster">
           <div class="ctx-slider-panel">
-            <span class="ctx-label">&psi; = <span id="h2dPsiRead">${curPsi.toFixed(1)}</span>&deg;</span>
+            <span class="ctx-label">&theta;<sub>h</sub> = <span id="h2dPsiRead">${curPsi.toFixed(1)}</span>&deg;</span>
             <input type="range" min="${minPsi}" max="45" step="0.5" value="${curPsi}" class="flat-range" id="h2dPsiSlider" />
           </div>
           <div class="seg-group">
@@ -1325,7 +1325,7 @@
     drawDot(ctx2d, B.x, B.y, COL.blue, 3.8);
 
     drawLabelPill(ctx2d, xA - 12, cy, 'Px \u00B7 Axial Pitch', COL.violet, 'right', COL.violetTint, { x: xA, y: cy });
-    drawLabelPill(ctx2d, C.x + Math.max(16, pcPx * 0.45), C.y - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, C);
+    drawLabelPill(ctx2d, C.x + Math.max(16, pcPx * 0.45), C.y - 16, `\u03B8h = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint, C);
     drawFadedLabel(ctx2d, 0.48, (A.x + B.x) * 0.5, A.y - 16, 'Pc \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, { x: (A.x + B.x) * 0.5, y: A.y });
     drawFadedLabel(ctx2d, 0.55, cx, cy - cylHalfH - shaftH - 12, 'Shaft Axis', COL.gray600, 'center', '#FFFFFF');
   }
@@ -1482,7 +1482,7 @@
       drawFadedLabel(ctx2d, aPc, pcMid.x, pcMid.y - 18, 'Pc \u00B7 Circular Pitch', COL.blue, 'center', COL.blueTint, pcMid);
     }
     if (helicalPsiDeg >= 0.3) {
-      drawLabelPill(ctx2d, A.x - 12, A.y + 18, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint, A);
+      drawLabelPill(ctx2d, A.x - 12, A.y + 18, `\u03B8h = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'right', COL.orangeTint, A);
     }
   }
 
@@ -1946,7 +1946,7 @@
         ctx2d,
         cylCx + angR + 10,
         cylCy + Math.max(12, angR * Math.sin(midA)),
-        `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`,
+        `\u03B8h = ${helicalPsiDeg.toFixed(1)}\u00B0`,
         COL.orange,
         'left',
         COL.orangeTint,
@@ -2041,10 +2041,10 @@
 
     if (isLead) {
       drawLabelPill(ctx2d, xL - 10, midL.y, 'L \u00B7 Lead', COL.emerald, 'right', COL.emeraldTint, midL);
-      drawFadedLabel(ctx2d, 0.42, xL + 12, yTop - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+      drawFadedLabel(ctx2d, 0.42, xL + 12, yTop - 16, `\u03B8h = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
       drawFadedLabel(ctx2d, 0.42, midC.x, yBot + 20, '\u03C0d \u00B7 Pitch Circ.', COL.blue, 'center', COL.blueTint, midC);
     } else {
-      drawLabelPill(ctx2d, xL + 12, yTop - 16, `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+      drawLabelPill(ctx2d, xL + 12, yTop - 16, `\u03B8h = ${helicalPsiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
       drawLabelPill(ctx2d, midH.x + 12, midH.y - 10, 'Tooth Helix', COL.orange, 'left', COL.orangeTint, midH);
       drawFadedLabel(ctx2d, 0.62, xL - 10, midL.y, 'L \u00B7 Lead', COL.emerald, 'right', COL.emeraldTint, midL);
       drawFadedLabel(ctx2d, 0.62, midC.x, yBot + 20, '\u03C0d \u00B7 Pitch Circ.', COL.blue, 'center', COL.blueTint, midC);
@@ -2156,7 +2156,7 @@
     drawDot(ctx2d, xBase, yBot, COL.violet, 4.5);
     drawDot(ctx2d, xPitch, yBot, COL.orange, 3.6);
 
-    drawLabelPill(ctx2d, xL + 10, yTop - 16, `\u03C8b = ${psiBDeg.toFixed(1)}\u00B0`, COL.violet, 'left', COL.violetTint);
+    drawLabelPill(ctx2d, xL + 10, yTop - 16, `\u03B8hb = ${psiBDeg.toFixed(1)}\u00B0`, COL.violet, 'left', COL.violetTint);
     drawLabelPill(ctx2d, (xL + xBase) * 0.5, yBot - 16, '\u03C0db \u00B7 Base Circ.', COL.violet, 'center', COL.violetTint);
     drawFadedLabel(ctx2d, 0.45, (xL + xPitch) * 0.5, yBot + 34, '\u03C0d \u00B7 Pitch Circ.', COL.orange, 'center', COL.orangeTint);
     drawFadedLabel(ctx2d, 0.55, xL - 10, (yTop + yBot) * 0.5, 'L \u00B7 Lead', COL.emerald, 'right', COL.emeraldTint, { x: xL, y: (yTop + yBot) * 0.5 });
@@ -2424,7 +2424,7 @@
     const pcLbl = isNarrow ? 'Pc' : 'Pc \u00B7 Circular Pitch';
 
     drawLabelPill(ctx2d, cx, yStatus, statusText, statusCol, 'center', statusTint);
-    drawLabelPill(ctx2d, xAdvMid, yAdvPill, 'F tan(\u03C8)', COL.amber, 'center', COL.amberTint, { x: (x0 + xAdvClamp) * 0.5, y: yAdvArrow });
+    drawLabelPill(ctx2d, xAdvMid, yAdvPill, 'F tan(\u03B8h)', COL.amber, 'center', COL.amberTint, { x: (x0 + xAdvClamp) * 0.5, y: yAdvArrow });
     drawLabelPill(ctx2d, xDimL - 8, cy, fLbl, COL.blue, 'right', COL.blueTint, { x: xDimL, y: cy });
     drawLabelPill(ctx2d, xDimR + 8, (yBot + yCVis) * 0.5, pxLbl, COL.violet, 'left', COL.violetTint, { x: xDimR, y: (yBot + yCVis) * 0.5 });
     drawLabelPill(ctx2d, (x0 + xNext) * 0.5, yPcPill, pcLbl, COL.ink, 'center', '#FFFFFF', { x: (x0 + xNext) * 0.5, y: yPcArrow });
@@ -2490,8 +2490,8 @@
       drawLabelPill(ctx2d, midX, yT - 48, title, accent, 'center', tint);
     };
 
-    drawCyl(xL,  1, COL.blue,    COL.blueTint,    'Right-Hand (+\u03C8)');
-    drawCyl(xR, -1, COL.emerald, COL.emeraldTint, 'Left-Hand (-\u03C8)');
+    drawCyl(xL,  1, COL.blue,    COL.blueTint,    'Right-Hand (+\u03B8h)');
+    drawCyl(xR, -1, COL.emerald, COL.emeraldTint, 'Left-Hand (-\u03B8h)');
 
     drawDot(ctx2d, cx, cy, COL.orange, 4.8);
     drawLabelPill(ctx2d, cx, yB + 48, 'Opposite Hands Required on Parallel Shafts', COL.amber, 'center', COL.amberTint);
@@ -2522,16 +2522,16 @@
         T.drawUnwrappedHelix2D(c2, viewW, viewH, {
           isWorm: false,
           title: isBase ? '2D BASE HELIX GEOMETRY & FORCE TRIANGLE' : '2D HELICAL CYLINDER & PITCH-PLANE FORCES',
-          sub: `\u03C8 = ${psiD.toFixed(1)}\u00B0 \u00B7 \u03C8b = ${psiBD.toFixed(1)}\u00B0`,
-          leftTag: isBase ? '1. DEVELOPED BASE CYLINDER (\u03C8b)' : '1. DEVELOPED PITCH CYLINDER (\u03C8)',
+          sub: `\u03B8h = ${psiD.toFixed(1)}\u00B0 \u00B7 \u03B8hb = ${psiBD.toFixed(1)}\u00B0`,
+          leftTag: isBase ? '1. DEVELOPED BASE CYLINDER (\u03B8hb)' : '1. DEVELOPED PITCH CYLINDER (\u03B8h)',
           angleDeg: aD,
           baseLabel: 'Lead L',
           riseLabel: isBase ? '\u03C0 db' : '\u03C0 d',
-          anglePill: isBase ? `\u03C8b = ${psiBD.toFixed(1)}\u00B0` : `\u03C8 = ${psiD.toFixed(1)}\u00B0`,
+          anglePill: isBase ? `\u03B8hb = ${psiBD.toFixed(1)}\u00B0` : `\u03B8h = ${psiD.toFixed(1)}\u00B0`,
           accent: '#0F766E',
           rightTri: {
-            tag: '2. PITCH-PLANE FORCE TRIANGLE (\u03C8)',
-            angleDeg: psiD, angleText: `\u03C8 = ${psiD.toFixed(1)}\u00B0`,
+            tag: '2. PITCH-PLANE FORCE TRIANGLE (\u03B8h)',
+            angleDeg: psiD, angleText: `\u03B8h = ${psiD.toFixed(1)}\u00B0`,
             accent: '#0F766E', active: true, hi: 'hyp',
             adjLabel: 'Wt \u00B7 Tangential', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
             oppLabel: 'Wa \u00B7 Axial', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -2553,9 +2553,9 @@
       };
       if (hForceMap[part.id]) {
         const fm = hForceMap[part.id];
-        T.drawTriSheet(c2, viewW, viewH, '2D HELICAL 3-RIGHT-TRIANGLE FORCE DECOMPOSITION', `\u03C8 = ${psiD.toFixed(1)}\u00B0 \u00B7 \u03C6t = ${phiTD.toFixed(1)}\u00B0 \u00B7 \u03C6n = ${phiND.toFixed(1)}\u00B0`, [
+        T.drawTriSheet(c2, viewW, viewH, '2D HELICAL 3-RIGHT-TRIANGLE FORCE DECOMPOSITION', `\u03B8h = ${psiD.toFixed(1)}\u00B0 \u00B7 \u03B8p = ${phiTD.toFixed(1)}\u00B0 \u00B7 \u03B8n = ${phiND.toFixed(1)}\u00B0`, [
           {
-            tag: '1. PITCH PLANE (\u03C8)', angleDeg: psiD, angleText: `\u03C8 = ${psiD.toFixed(1)}\u00B0`,
+            tag: '1. PITCH PLANE (\u03B8h)', angleDeg: psiD, angleText: `\u03B8h = ${psiD.toFixed(1)}\u00B0`,
             accent: '#0F766E', active: fm.c === 0 || part.id === 'normalForce', hi: fm.c === 0 ? fm.hi : '',
             adjLabel: 'Wt', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
             oppLabel: 'Wa', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -2563,7 +2563,7 @@
             fillActive: 'rgba(15, 118, 110, 0.14)',
           },
           {
-            tag: '2. TRANSVERSE PLANE (\u03C6t)', angleDeg: phiTD, angleText: `\u03C6t = ${phiTD.toFixed(1)}\u00B0`,
+            tag: '2. TRANSVERSE PLANE (\u03B8p)', angleDeg: phiTD, angleText: `\u03B8p = ${phiTD.toFixed(1)}\u00B0`,
             accent: '#1D4ED8', active: fm.c === 1 || part.id === 'radialForce', hi: fm.c === 1 ? fm.hi : '',
             adjLabel: 'Wt', adjCol: '#1D4ED8', adjBg: '#EFF6FF',
             oppLabel: 'Wr', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -2571,7 +2571,7 @@
             fillActive: 'rgba(29, 78, 216, 0.13)',
           },
           {
-            tag: '3. NORMAL PLANE (\u03C6n)', angleDeg: phiND, angleText: `\u03C6n = ${phiND.toFixed(1)}\u00B0`,
+            tag: '3. NORMAL PLANE (\u03B8n)', angleDeg: phiND, angleText: `\u03B8n = ${phiND.toFixed(1)}\u00B0`,
             accent: '#6D28D9', active: fm.c === 2 || part.id === 'pitchPlaneForce', hi: fm.c === 2 ? fm.hi : '',
             adjLabel: 'Wp \u00B7 Pitch-Plane', adjCol: '#0F766E', adjBg: '#F0FDFA',
             oppLabel: 'Wr \u00B7 Radial', oppCol: '#C2410C', oppBg: '#FFF7ED',
@@ -3588,9 +3588,9 @@
       { a: F.Wr,   x: mPr.x - 12,     y: mPr.y,          t: 'Wr \u00B7 Radial',          c: COL.orange,  al: 'right',  bg: COL.orangeTint,  an: mPr },
       { a: F.Wp,   x: sPp.x + 10,     y: sPp.y - 6,      t: 'Wp \u00B7 Pitch Plane',     c: COL.emerald, al: 'left',   bg: COL.emeraldTint, an: sPp },
       { a: F.Wn,   x: sPn.x + 10,     y: sPn.y + 12,     t: 'Wn \u00B7 Normal Force',    c: COL.orange,  al: 'left',   bg: COL.orangeTint,  an: mPn },
-      { a: F.psi,  x: psiMid.x - 8,   y: psiMid.y - 16,  t: `\u03C8 = ${helicalPsiDeg.toFixed(1)}\u00B0`,  c: COL.violet, al: 'right',  bg: COL.violetTint, an: psiMid },
-      { a: F.phit, x: phitMid.x + 10, y: phitMid.y - 14, t: `\u03C6t = ${phiTDeg.toFixed(1)}\u00B0`,       c: COL.blue,   al: 'left',   bg: COL.blueTint,   an: phitMid },
-      { a: F.phin, x: phinMid.x,      y: phinMid.y + 20, t: `\u03C6n = ${helicalPhiNDeg.toFixed(1)}\u00B0`,c: COL.orange, al: 'center', bg: COL.orangeTint, an: phinMid },
+      { a: F.psi,  x: psiMid.x - 8,   y: psiMid.y - 16,  t: `\u03B8h = ${helicalPsiDeg.toFixed(1)}\u00B0`,  c: COL.violet, al: 'right',  bg: COL.violetTint, an: psiMid },
+      { a: F.phit, x: phitMid.x + 10, y: phitMid.y - 14, t: `\u03B8p = ${phiTDeg.toFixed(1)}\u00B0`,       c: COL.blue,   al: 'left',   bg: COL.blueTint,   an: phitMid },
+      { a: F.phin, x: phinMid.x,      y: phinMid.y + 20, t: `\u03B8n = ${helicalPhiNDeg.toFixed(1)}\u00B0`,c: COL.orange, al: 'center', bg: COL.orangeTint, an: phinMid },
     ];
     labels.sort((p, q) => q.a - p.a);
     labels.forEach((l) => drawFadedLabel(ctx3d, l.a, l.x, l.y, l.t, l.c, l.al, l.bg, l.an));
