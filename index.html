@@ -16,6 +16,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <script>(function(){try{if(localStorage.getItem("gearNomenclatureTheme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})();</script>
 </head>
 <body>
   <div class="app-shell">
@@ -28,6 +29,7 @@
       <div class="seg-group gear-switcher" id="gearTypeGroup" role="group" aria-label="Gear type"></div>
 
       <div class="header-actions">
+        <button id="themeToggleBtn" class="flat-btn" type="button" title="Toggle Charcoal Dark Mode" aria-pressed="false">Dark</button>
         <button id="btnFormulaTable" class="flat-btn" type="button" title="Open summary formula table">Formulas</button>
         <button id="btnToggleNames" class="flat-btn is-active" type="button" title="Toggle diagram callout labels">Labels</button>
       </div>
@@ -116,6 +118,7 @@
   <!-- Register future gears below (e.g. js/gears/helical.js, js/gears/bevel.js) -->
   <script src="js/version.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/print_sheets.js"></script>
   <div id="printSheetRoot" class="print-sheet-root" aria-hidden="true"></div>
 </body>
