@@ -73,6 +73,7 @@
     },
     {
       id: 'annularWheel',
+      cam: { x: 0, y: 0, z: 0.90 },
       name: 'Annular Wheel',
       sym: 'Ann',
       cat: 'components',
@@ -89,6 +90,7 @@
     },
     {
       id: 'epicyclicTrain',
+      cam: { x: 0, y: 0, z: 0.92 },
       badge: 'CONCEPT',
       name: 'Epicyclic Gear Train',
       sym: 'Epi',
@@ -613,7 +615,7 @@
 
   function renderPlanetaryContextBar(part, bar, refreshView) {
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'willisEquation' });
-    if (!part || part.id === 'willisEquation' || part.id === 'planetSpinSpeed' || part.id === 'torqueEquilibrium') {
+    if (!part || part.id === 'epicyclicTrain' || part.id === 'willisEquation' || part.id === 'planetSpinSpeed' || part.id === 'torqueEquilibrium') {
       bar.classList.remove('is-hidden');
       bar.innerHTML = `<div class="ctx-cluster">${modeButtonsHtml()}${planetCountButtonsHtml()}</div>`;
       bindCommonPlanetaryControls(bar, part, refreshView);

@@ -33,10 +33,11 @@ function syncPartViewport(part, resetPreset = false) {
     activePreset3D = preset;
     targetYaw3D = PRESETS_3D[preset].yaw;
     targetPitch3D = PRESETS_3D[preset].pitch;
-  } else if (!is3D && part && part.cam) {
-    targetCam.x = part.cam.x;
-    targetCam.y = part.cam.y;
-    targetCam.z = part.cam.z;
+  } else if (!is3D) {
+    const nextCam = (part && part.cam) || (gear && gear.overview && gear.overview.defaultCam) || { x: 0, y: -64, z: 0.90 };
+    targetCam.x = nextCam.x;
+    targetCam.y = nextCam.y;
+    targetCam.z = nextCam.z;
   }
   renderFormulaPane(part, false);
   renderContextBar(part);
@@ -1419,16 +1420,12 @@ function selectPart(id, opts = {}) {
     }
   });
 
-  if (!part && !is3D) {
-    const defCam = (gear && gear.overview && gear.overview.defaultCam) || { x: 0, y: -64, z: 0.90 };
-    targetCam.x = defCam.x;
-    targetCam.y = defCam.y;
-    targetCam.z = defCam.z;
-  } else if (!is3D && part && part.cam) {
-    targetCam.x = part.cam.x;
-    targetCam.y = part.cam.y;
-    targetCam.z = part.cam.z;
-  } else if (is3D) {
+  if (!is3D) {
+    const nextCam = (part && part.cam) || (gear && gear.overview && gear.overview.defaultCam) || { x: 0, y: -64, z: 0.90 };
+    targetCam.x = nextCam.x;
+    targetCam.y = nextCam.y;
+    targetCam.z = nextCam.z;
+  } else {
     const preset = (part && part.preset3d) || (gear && gear.overview && gear.overview.preset3d) || 'threeQuarter';
     activePreset3D = preset;
     targetYaw3D = PRESETS_3D[preset].yaw;

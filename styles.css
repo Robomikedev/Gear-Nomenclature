@@ -2340,6 +2340,7 @@ html, body {
 .math-block .mi-v {
   font-style: italic;
   font-weight: 600;
+  padding-right: 0.08em;
 }
 
 .math-inline .mi-sym,
