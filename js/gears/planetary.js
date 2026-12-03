@@ -697,20 +697,7 @@
     ctx.restore();
   }
 
-  function drawGroundHatch(ctx, sx, sy, color = COL.ink) {
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(sx - 12, sy);
-    ctx.lineTo(sx + 12, sy);
-    for (let x = -10; x <= 10; x += 5) {
-      ctx.moveTo(sx + x, sy);
-      ctx.lineTo(sx + x - 4, sy + 6);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
+  function drawGroundHatch(ctx, sx, sy, color = COL.ink) { return; }
 
   function pillCollides(rx, ry, w, h, pad = 3) {
     for (let i = 0; i < placedPills.length; i++) {
@@ -1418,13 +1405,13 @@
     }
 
     if (kin.held === 'ring') {
-      drawGroundHatch(ctx2d, o.x, o.y + (R_OUTER + 4) * sc, COL.orange);
+/* removed ground symbol */
       drawLabelPill(ctx2d, o.x, o.y + (R_OUTER + 24) * sc, 'Ring Fixed (\u03C9r = 0)', COL.orange, 'center', COL.orangeTint);
     } else if (kin.held === 'carrier') {
-      drawGroundHatch(ctx2d, pinPts[0].x, pinPts[0].y + 18, COL.violet);
+/* removed ground symbol */
       drawLabelPill(ctx2d, o.x, o.y + (R_OUTER + 20) * sc, 'Carrier Fixed (\u03C9c = 0)', COL.violet, 'center', COL.violetTint);
     } else if (kin.held === 'sun') {
-      drawGroundHatch(ctx2d, o.x, o.y + 20, COL.blue);
+/* removed ground symbol */
       drawLabelPill(ctx2d, o.x, o.y + (R_OUTER + 20) * sc, 'Sun Fixed (\u03C9s = 0)', COL.blue, 'center', COL.blueTint);
     } else if (kin.held === 'locked') {
       drawLabelPill(ctx2d, o.x, o.y + (R_OUTER + 20) * sc, 'Sun + Carrier Locked (1:1)', COL.violet, 'center', COL.violetTint);
@@ -1782,3 +1769,356 @@
     _stats3d: PLANETARY_STATS,
   });
 })();
+
+// === PLANETARY_CARRIER_CLARITY_START ===
+(function () {
+  'use strict';
+  if (!window.GEAR_REGISTRY) return;
+  const gear = window.GEAR_REGISTRY.get('planetary');
+  if (!gear || typeof gear.render2D !== 'function' || gear.__carrierClarityWrapped) return;
+  gear.__carrierClarityWrapped = true;
+
+  const origRender2D = gear.render2D.bind(gear);
+
+  function mulMat(m, a, b, c, d, e, f) {
+    return [
+      m[0] * a + m[2] * b,
+      m[1] * a + m[3] * b,
+      m[0] * c + m[2] * d,
+      m[1] * c + m[3] * d,
+      m[0] * e + m[2] * f + m[4],
+      m[1] * e + m[3] * f + m[5],
+    ];
+  }
+
+  function applyMat(m, x, y) {
+    return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  }
+
+  function drawCarrierSpiderAndPill(ctx, w, h, geom, texts, boxes) {
+    const { cx, cy, rRingOuter, rCarrier, rSunBore, planets } = geom;
+
+    // 1. Cleanly mask out any residual bottom ground-hatch mark outside the outer ring
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(cx - 34, cy + rRingOuter + 1.5, 68, Math.min(26, Math.max(0, h - (cy + rRingOuter + 1.5))));
+    ctx.restore();
+
+    const COL_STROKE = '#C2410C';
+    const COL_FILL = 'rgba(217, 119, 6, 0.14)';
+    const COL_PILL_BG = '#FFF7ED';
+
+    const rHub = Math.max(12, Math.min(rCarrier * 0.38, rSunBore * 1.24));
+    const armWHub = Math.max(5.5, Math.min(9.5, rCarrier * 0.085));
+    const armWPin = Math.max(4.5, Math.min(7.5, rCarrier * 0.068));
+
+    // 2. Draw visible spoked Carrier Spider linking central axis collar to every planet shaft pin
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Subtle amber-orange dashed carrier orbit ring connecting all planet pins
+    ctx.strokeStyle = COL_STROKE;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rCarrier, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    // Tapered radial spider arms from central carrier collar to each planet pin boss
+    const armAnchors = [];
+    for (let i = 0; i < planets.length; i++) {
+      const p = planets[i];
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const nx = -uy;
+      const ny = ux;
+      const rCollar = Math.max(7, Math.min(15, p.r * 1.32));
+      const x0 = cx + ux * rHub;
+      const y0 = cy + uy * rHub;
+      const x1 = p.x - ux * rCollar;
+      const y1 = p.y - uy * rCollar;
+
+      if (dist > rHub + rCollar + 4) {
+        ctx.fillStyle = COL_FILL;
+        ctx.strokeStyle = COL_STROKE;
+        ctx.lineWidth = 1.65;
+        ctx.beginPath();
+        ctx.moveTo(x0 + nx * armWHub, y0 + ny * armWHub);
+        ctx.lineTo(x1 + nx * armWPin, y1 + ny * armWPin);
+        ctx.lineTo(x1 - nx * armWPin, y1 - ny * armWPin);
+        ctx.lineTo(x0 - nx * armWHub, y0 - ny * armWHub);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Planet shaft pin collar + center pin dot (anchored to the carrier arm)
+      ctx.fillStyle = COL_FILL;
+      ctx.strokeStyle = COL_STROKE;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, rCollar, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = COL_STROKE;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      armAnchors.push({
+        x: cx + dx * 0.62,
+        y: cy + dy * 0.62,
+      });
+    }
+
+    // Central carrier hub collar around sun shaft
+    ctx.strokeStyle = COL_STROKE;
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rHub, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Draw crisp Carrier callout pill if labels are on and no dedicated Carrier pill exists yet
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+    const hasCarrierPill = texts.some((t) => /carrier/i.test(t) && !/fixed|reverse|reduction|overdrive|direct/i.test(t));
+    if (hasCarrierPill) return;
+
+    const isCarrierHeld = texts.some((t) => /carrier\s+fixed/i.test(t));
+    const labelText = isCarrierHeld
+      ? 'Carrier (Held)'
+      : (w < 440 ? 'Carrier (Arm)' : 'Carrier (Arm, \u03C9c)');
+
+    ctx.save();
+    const fs = w < 460 ? 10 : 11.5;
+    ctx.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+    const pw = ctx.measureText(labelText).width + 14;
+    const ph = fs + 9;
+
+    // Candidate outer perimeter positions (prefer upper-left open quadrant, fallback lower-left / upper-right)
+    const pad = 10;
+    const clampX = (x) => Math.max(pad + pw * 0.5, Math.min(w - pad - pw * 0.5, x));
+    const clampY = (y) => Math.max(42 + ph * 0.5, Math.min(h - 14 - ph * 0.5, y));
+    const cands = [
+      { x: clampX(cx - rRingOuter - pw * 0.42), y: clampY(cy - rRingOuter * 0.58) },
+      { x: clampX(cx - rRingOuter * 0.72),      y: clampY(cy - rRingOuter - 16) },
+      { x: clampX(cx - rRingOuter - pw * 0.42), y: clampY(cy + rRingOuter * 0.62) },
+      { x: clampX(cx + rRingOuter + pw * 0.42), y: clampY(cy - rRingOuter * 0.62) },
+    ];
+
+    const isFree = (px, py) => {
+      const x0 = px - pw * 0.5, y0 = py - ph * 0.5;
+      for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        if (x0 < b.x + b.w + 6 && x0 + pw + 6 > b.x && y0 < b.y + b.h + 6 && y0 + ph + 6 > b.y) return false;
+      }
+      return true;
+    };
+
+    let chosen = cands[0];
+    for (let i = 0; i < cands.length; i++) {
+      if (isFree(cands[i].x, cands[i].y)) { chosen = cands[i]; break; }
+    }
+
+    // Connect leader line cleanly from pill edge to the nearest Carrier Spider arm midpoint
+    let bestAnchor = armAnchors[0] || { x: cx - rCarrier * 0.7, y: cy - rCarrier * 0.7 };
+    let bestD = Infinity;
+    for (let i = 0; i < armAnchors.length; i++) {
+      const d = Math.hypot(armAnchors[i].x - chosen.x, armAnchors[i].y - chosen.y);
+      if (d < bestD) { bestD = d; bestAnchor = armAnchors[i]; }
+    }
+
+    const dx = chosen.x - bestAnchor.x;
+    const dy = chosen.y - bestAnchor.y;
+    const tx = Math.abs(dx) > 0.01 ? (pw * 0.5) / Math.abs(dx) : Infinity;
+    const ty = Math.abs(dy) > 0.01 ? (ph * 0.5) / Math.abs(dy) : Infinity;
+    const tClip = Math.min(1, Math.min(tx, ty));
+    const ex = chosen.x - dx * tClip;
+    const ey = chosen.y - dy * tClip;
+
+    ctx.strokeStyle = COL_STROKE;
+    ctx.globalAlpha = 0.8;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(bestAnchor.x, bestAnchor.y);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = COL_STROKE;
+    ctx.beginPath();
+    ctx.arc(bestAnchor.x, bestAnchor.y, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = COL_PILL_BG;
+    ctx.strokeStyle = COL_STROKE;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.rect(chosen.x - pw * 0.5, chosen.y - ph * 0.5, pw, ph);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = COL_STROKE;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labelText, chosen.x, chosen.y + 0.5);
+    ctx.restore();
+  }
+
+  gear.render2D = function (part) {
+    // Skip separate schematic diagrams like Equal Pitch Condition (which draws its own planetary diagram)
+    if (part && part.id === 'equalPitch') {
+      return origRender2D(part);
+    }
+
+    const ctx = typeof ctx2d !== 'undefined' ? ctx2d : (typeof window !== 'undefined' && document.getElementById('canvas2d') ? document.getElementById('canvas2d').getContext('2d') : null);
+    if (!ctx) return origRender2D(part);
+
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
+    let mat = [1, 0, 0, 1, 0, 0];
+    const matStack = [];
+    const arcs = [];
+    const texts = [];
+    const boxes = [];
+
+    const origSave = ctx.save;
+    const origRestore = ctx.restore;
+    const origSetTransform = ctx.setTransform;
+    const origTransform = ctx.transform;
+    const origTranslate = ctx.translate;
+    const origRotate = ctx.rotate;
+    const origScale = ctx.scale;
+    const origArc = ctx.arc;
+    const origFillText = ctx.fillText;
+
+    ctx.save = function () { matStack.push(mat.slice()); return origSave.apply(this, arguments); };
+    ctx.restore = function () { if (matStack.length) mat = matStack.pop(); return origRestore.apply(this, arguments); };
+    ctx.setTransform = function (a, b, c, d, e, f) {
+      if (typeof a === 'number') {
+        if (b === 0 && c === 0 && e === 0 && f === 0 && Math.abs(a - d) < 1e-3) {
+          mat = [1, 0, 0, 1, 0, 0];
+        } else {
+          mat = [a / dpr, b / dpr, c / dpr, d / dpr, e / dpr, f / dpr];
+        }
+      }
+      return origSetTransform.apply(this, arguments);
+    };
+    ctx.transform = function (a, b, c, d, e, f) {
+      mat = mulMat(mat, a, b, c, d, e, f);
+      return origTransform.apply(this, arguments);
+    };
+    ctx.translate = function (x, y) { mat = mulMat(mat, 1, 0, 0, 1, x, y); return origTranslate.apply(this, arguments); };
+    ctx.rotate = function (ang) {
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      mat = mulMat(mat, ca, sa, -sa, ca, 0, 0);
+      return origRotate.apply(this, arguments);
+    };
+    ctx.scale = function (sx, sy) { mat = mulMat(mat, sx, 0, 0, sy, 0, 0); return origScale.apply(this, arguments); };
+    ctx.arc = function (x, y, r, sa, ea) {
+      if (Math.abs(ea - sa) >= Math.PI * 1.95 && r > 2) {
+        const sc = Math.hypot(mat[0], mat[1]) || 1;
+        const pt = applyMat(mat, x, y);
+        arcs.push({ x: pt[0], y: pt[1], r: r * sc });
+      }
+      return origArc.apply(this, arguments);
+    };
+    ctx.fillText = function (txt, x, y) {
+      const str = String(txt || '');
+      texts.push(str);
+      const pt = applyMat(mat, x, y);
+      const tw = (typeof ctx.measureText === 'function' ? ctx.measureText(str).width : str.length * 6.5) + 16;
+      boxes.push({ x: pt[0] - tw * 0.5, y: pt[1] - 12, w: tw, h: 24 });
+      return origFillText.apply(this, arguments);
+    };
+
+    let ret;
+    try {
+      ret = origRender2D(part);
+    } finally {
+      ctx.save = origSave;
+      ctx.restore = origRestore;
+      ctx.setTransform = origSetTransform;
+      ctx.transform = origTransform;
+      ctx.translate = origTranslate;
+      ctx.rotate = origRotate;
+      ctx.scale = origScale;
+      ctx.arc = origArc;
+      ctx.fillText = origFillText;
+    }
+
+    // Identify outer ring circle, central sun bore, and the 3..5 orbiting planet centers
+    if (arcs.length >= 4) {
+      let outer = arcs[0];
+      for (let i = 1; i < arcs.length; i++) {
+        if (arcs[i].r > outer.r) outer = arcs[i];
+      }
+      const cx = outer.x;
+      const cy = outer.y;
+      const rRingOuter = outer.r;
+
+      if (rRingOuter > 40) {
+        let rSunBore = rRingOuter * 0.12;
+        let minCenterR = Infinity;
+        const offCenter = [];
+        for (let i = 0; i < arcs.length; i++) {
+          const a = arcs[i];
+          const d = Math.hypot(a.x - cx, a.y - cy);
+          if (d < 2.5) {
+            if (a.r >= 6 && a.r < rRingOuter * 0.28 && a.r < minCenterR) {
+              minCenterR = a.r;
+              rSunBore = a.r;
+            }
+          } else if (d > rRingOuter * 0.25 && d < rRingOuter * 0.85 && a.r >= 3 && a.r < rRingOuter * 0.35) {
+            offCenter.push({ x: a.x, y: a.y, r: a.r, d });
+          }
+        }
+
+        // Deduplicate concentric planet circles (pin circle, pitch circle, root circle) into unique planet centers
+        const uniquePins = [];
+        for (let i = 0; i < offCenter.length; i++) {
+          const c = offCenter[i];
+          const existing = uniquePins.find((u) => Math.hypot(u.x - c.x, u.y - c.y) < 4);
+          if (existing) {
+            if (c.r < existing.r) existing.r = c.r;
+          } else {
+            uniquePins.push({ x: c.x, y: c.y, r: c.r, d: c.d });
+          }
+        }
+
+        // Group unique pins sharing the same orbital radius rCarrier (within 3px) and keep the 3..5 planet set
+        let bestGroup = [];
+        for (let i = 0; i < uniquePins.length; i++) {
+          const grp = uniquePins.filter((u) => Math.abs(u.d - uniquePins[i].d) < 3.5);
+          if (grp.length >= 3 && grp.length <= 6 && grp.length > bestGroup.length) {
+            bestGroup = grp;
+          }
+        }
+
+        if (bestGroup.length >= 3 && bestGroup.length <= 6) {
+          const rCarrier = bestGroup.reduce((s, p) => s + p.d, 0) / bestGroup.length;
+          const w = typeof viewW === 'number' ? viewW : 800;
+          const h = typeof viewH === 'number' ? viewH : 500;
+          drawCarrierSpiderAndPill(ctx, w, h, {
+            cx,
+            cy,
+            rRingOuter,
+            rCarrier,
+            rSunBore,
+            planets: bestGroup,
+          }, texts, boxes);
+        }
+      }
+    }
+
+    return ret;
+  };
+})();
+// === PLANETARY_CARRIER_CLARITY_END ===
