@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta id="metaThemeColor" name="theme-color" content="#FFFFFF" />
+  <!-- PWA_META_START -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gear Terms" />
+  <!-- PWA_META_END -->
   <title>Gear Nomenclature</title>
   <meta name="description" content="Interactive 2D and 3D spur gear nomenclature, formulas, and visual guide for mechanical engineering." />
   <meta property="og:type" content="website" />
@@ -16,7 +26,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
-  <script>(function(){try{if(localStorage.getItem("gearNomenclatureTheme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})();</script>
+  <script>(function(){try{if(localStorage.getItem("gearNomenclatureTheme")==="dark"){document.documentElement.dataset.theme="dark";var m=document.getElementById("metaThemeColor");if(m)m.setAttribute("content","#141414");}}catch(e){}})();</script>
 </head>
 <body>
   <div class="app-shell">
@@ -29,6 +39,8 @@
       <div class="seg-group gear-switcher" id="gearTypeGroup" role="group" aria-label="Gear type"></div>
 
       <div class="header-actions">
+        <span id="offlinePill" class="offline-pill is-hidden" role="status" aria-live="polite" title="Running offline from local cache">Offline</span>
+        <button id="btnInstallApp" class="flat-btn btn-install is-hidden" type="button" title="Install app for offline use">Install</button>
         <button id="themeToggleBtn" class="flat-btn" type="button" title="Toggle Charcoal Dark Mode" aria-pressed="false">Dark</button>
         <button id="btnFormulaTable" class="flat-btn" type="button" title="Open summary formula table">Formulas</button>
         <button id="btnToggleNames" class="flat-btn is-active" type="button" title="Toggle diagram callout labels">Labels</button>
@@ -120,6 +132,7 @@
   <script src="js/app.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/print_sheets.js"></script>
+  <script src="js/pwa.js"></script>
   <div id="printSheetRoot" class="print-sheet-root" aria-hidden="true"></div>
 </body>
 </html>
