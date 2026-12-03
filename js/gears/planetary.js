@@ -61,7 +61,7 @@
     {
       id: 'ringGear', cat: 'components', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'T<sub>r</sub>', name: 'Ring (Annulus) Gear',
-      takeaway: 'The outer internal gear whose teeth point radially inward to enclose and mesh with all planet gears. Because it as the largest pitch diameter, holding the ring fixed provides high torque multiplication at the carrier.',
+      takeaway: 'The outer internal gear whose teeth point radially inward to enclose and mesh with all planet gears. Because it as the largest pitch diameter, holding the ring fixed provides high torque multiplication at the carrier. Also known as the annular wheel (annulus).',
       terms: [
         { sym: 'T<sub>r</sub>', def: 'Number of internal teeth on the ring gear' },
         { sym: 'T<sub>s</sub>', def: 'Sun gear tooth count', ref: 'sunGear' },
@@ -70,6 +70,38 @@
       ],
       formula: `${mv('T<sub>r</sub>')}${mop('=')}${mv('T<sub>s</sub>')}${mop('+')}${mu('2')}${mv('T<sub>p</sub>')}${mop('=')}${mv('P<sub>d</sub>')}${mop('&middot;')}${mv('d<sub>r</sub>')}`,
       cam: { x: 0, y: 0, z: 0.90 },
+    },
+    {
+      id: 'annularWheel',
+      name: 'Annular Wheel',
+      sym: 'Ann',
+      cat: 'components',
+      core: true,
+      spin: true,
+      formula: null,
+      takeaway: 'Another name for the internal ring gear (also called the annulus)\u2014the outermost gear with inward-facing teeth that meshes with the orbiting planet gears.',
+      terms: [
+        { sym: 'T<sub>r</sub>', def: 'Ring gear / annular wheel internal tooth count', ref: 'ringGear' },
+        { sym: 'T<sub>p</sub>', def: 'Orbiting planet gears meshing inside the annular wheel', ref: 'planetGear' },
+        { sym: 'Coax', def: 'Coaxial fit requiring T_r = T_s + 2 T_p', ref: 'coaxialCondition' },
+      ],
+    },
+    {
+      id: 'epicyclicTrain',
+      name: 'Epicyclic Gear Train',
+      sym: 'Epi',
+      cat: 'components',
+      core: true,
+      spin: true,
+      formula: null,
+      takeaway: 'Any gear system where at least one gear orbits around another instead of spinning in a fixed spot. A planetary gearset (Sun + orbiting Planets + Carrier + Ring/Annular Wheel) is the most common epicyclic train, so both terms are widely used interchangeably.',
+      terms: [
+        { sym: 'T<sub>s</sub>', def: 'Central sun gear around which planets orbit', ref: 'sunGear' },
+        { sym: 'T<sub>p</sub>', def: 'Planet gears spinning on their own axes while orbiting', ref: 'planetGear' },
+        { sym: 'Cr', def: 'Rotating carrier (arm) carrying the orbiting planet axes', ref: 'planetCarrier' },
+        { sym: 'T<sub>r</sub>', def: 'Outer internal ring gear (annular wheel)', ref: 'ringGear' },
+        { sym: 'W', def: 'Willis equation governing epicyclic gear train speeds', ref: 'willisEquation' },
+      ],
     },
     {
       id: 'planetCarrier', cat: 'components', mode: '2d', spin: true, color: COL.violet, tint: COL.violetTint,
@@ -2122,3 +2154,38 @@
   };
 })();
 // === PLANETARY_CARRIER_CLARITY_END ===
+
+// === PLANETARY_EPICYCLIC_TERMS_START ===
+(function () {
+  'use strict';
+  if (!window.GEAR_REGISTRY) return;
+  const gear = window.GEAR_REGISTRY.get('planetary');
+  if (!gear || gear.__epicyclicTermsWrapped) return;
+  gear.__epicyclicTermsWrapped = true;
+
+  function mapDelegatePart(part) {
+    if (!part) return part;
+    if (part.id === 'annularWheel') {
+      return gear.parts.find((p) => p.id === 'ringGear') || part;
+    }
+    if (part.id === 'epicyclicTrain') {
+      return null;
+    }
+    return part;
+  }
+
+  if (typeof gear.render2D === 'function') {
+    const prev2D = gear.render2D.bind(gear);
+    gear.render2D = function (part) {
+      return prev2D(mapDelegatePart(part));
+    };
+  }
+
+  if (typeof gear.render3D === 'function') {
+    const prev3D = gear.render3D.bind(gear);
+    gear.render3D = function (part) {
+      return prev3D(mapDelegatePart(part));
+    };
+  }
+})();
+// === PLANETARY_EPICYCLIC_TERMS_END ===
