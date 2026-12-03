@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'gear-nomenclature-v26.12.3.11-pwa3';
+const CACHE_NAME = 'gear-nomenclature-v26.12.3.11-pwa4';
 const FONT_CACHE = 'gear-nomenclature-fonts-v1';
 
 const PRECACHE_ASSETS = [
