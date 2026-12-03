@@ -1,6 +1,6 @@
 {
   "name": "Gear Nomenclature",
-  "short_name": "Gear Terms",
+  "short_name": "Gear Nomenclature",
   "description": "Offline interactive 2D and 3D mechanical gear nomenclature, formulas, and visual engineering reference.",
   "start_url": "./index.html",
   "scope": "./",
@@ -8,7 +8,11 @@
   "orientation": "any",
   "background_color": "#141414",
   "theme_color": "#141414",
-  "categories": ["education", "utilities", "productivity"],
+  "categories": [
+    "education",
+    "utilities",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
