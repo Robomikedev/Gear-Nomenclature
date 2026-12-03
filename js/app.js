@@ -585,7 +585,7 @@ function renderFormulaModal() {
   } else {
     gear.categories.forEach((cat) => {
       const catParts = gear.parts
-        .filter((p) => p.cat === cat.id)
+        .filter((p) => (p.cat === cat.id) && Boolean(p.formula && String(p.formula).trim()))
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name));
       if (!catParts.length) return;
@@ -878,6 +878,9 @@ function layoutModalFormulas() {
 }
 
 function renderFormulaPane(part, triggerPulse = false) {
+  const __cArgs = arguments;
+  try { /* __CONCEPT_TRY__ */
+
   const gear = getActiveGear();
   const overview = gear ? gear.overview : { badge: 'OVERVIEW', title: 'Gear Ratio', formula: '', takeaway: '', terms: [] };
   const catObj = part && gear ? gear.categories.find((c) => c.id === part.cat) : null;
@@ -985,6 +988,8 @@ function renderFormulaPane(part, triggerPulse = false) {
       card.classList.add('is-pulsing');
     }
   }
+
+  } finally { __syncConceptCard(__cArgs); }
 }
 // =============================================================================
 // 3. CONTEXTUAL INLINE SLIDERS & PART SELECTION
@@ -1400,3 +1405,142 @@ function updateDimModeToggle(explicitPart) {
     });
   });
 })();
+
+// === CONCEPT_MODE_SYNC_START ===
+function __syncConceptCard(callArgs) {
+  try {
+    const allNodes = Array.prototype.slice.call(document.querySelectorAll('*'));
+    const inIgnored = (n) => Boolean(n && n.closest && (n.closest('#formulaModal') || n.closest('#printSheetRoot') || n.closest('button')));
+
+    let part = null;
+    if (callArgs) {
+      for (let i = 0; i < callArgs.length; i++) {
+        const a = callArgs[i];
+        if (a && typeof a === 'object' && typeof a.id === 'string' && typeof a.name === 'string') {
+          part = a;
+          break;
+        }
+      }
+    }
+    const gear = (typeof getActiveGear === 'function') ? getActiveGear() : null;
+    if (!part && typeof getActivePart === 'function') {
+      part = getActivePart();
+    }
+    if (!part && gear && Array.isArray(gear.parts)) {
+      const sid = (typeof selectedId !== 'undefined' && selectedId)
+        || (typeof selectedPartId !== 'undefined' && selectedPartId)
+        || (typeof activePartId !== 'undefined' && activePartId)
+        || (typeof currentPartId !== 'undefined' && currentPartId)
+        || null;
+      if (sid) part = gear.parts.find((p) => p.id === sid) || null;
+    }
+
+    const findTitleEl = (name) => {
+      if (!name) return null;
+      const target = String(name).trim();
+      for (let i = 0; i < allNodes.length; i++) {
+        const n = allNodes[i];
+        if (inIgnored(n) || (n.children && n.children.length > 0)) continue;
+        if (String(n.textContent || '').trim() === target) return n;
+      }
+      return null;
+    };
+
+    let titleEl = part ? findTitleEl(part.name) : null;
+    if (!part && window.GEAR_REGISTRY) {
+      const gears = gear ? [gear] : window.GEAR_REGISTRY.list();
+      for (let g = 0; g < gears.length && !part; g++) {
+        const parts = gears[g].parts || [];
+        for (let p = 0; p < parts.length; p++) {
+          const hit = findTitleEl(parts[p].name);
+          if (hit) { part = parts[p]; titleEl = hit; break; }
+        }
+      }
+    }
+
+    const item = part || (gear && gear.overview) || null;
+    if (!titleEl && item && (item.title || item.name)) {
+      titleEl = findTitleEl(item.title || item.name);
+    }
+
+    const hasFormula = Boolean(item && typeof item.formula === 'string' && item.formula.trim());
+    const hasTerms = Boolean(item && Array.isArray(item.terms) && item.terms.length > 0);
+    const isConcept = Boolean(part && (part.badge === 'CONCEPT' || !hasFormula));
+    const badgeTxt = (item && item.badge) ? item.badge : (isConcept ? 'CONCEPT' : 'FORMULA');
+
+    const setVis = (el, show) => {
+      if (!el) return;
+      if (el.classList) el.classList.toggle('is-hidden', !show);
+      if (el.style) {
+        if (show) {
+          if (typeof el.style.removeProperty === 'function') el.style.removeProperty('display');
+          el.style.display = '';
+        } else {
+          if (typeof el.style.setProperty === 'function') el.style.setProperty('display', 'none', 'important');
+          else el.style.display = 'none';
+        }
+      }
+    };
+
+    // 1. Update badge (FORMULA <-> CONCEPT)
+    let badgeEl = document.querySelector('[data-concept-badge]') || document.getElementById('detailKindBadge') || null;
+    if (!badgeEl && titleEl && titleEl.previousElementSibling && !inIgnored(titleEl.previousElementSibling)) {
+      badgeEl = titleEl.previousElementSibling;
+    }
+    if (!badgeEl) {
+      for (let i = 0; i < allNodes.length; i++) {
+        const n = allNodes[i];
+        if (inIgnored(n) || (n.children && n.children.length > 0)) continue;
+        const tx = String(n.textContent || '').trim().toUpperCase();
+        if (tx === 'FORMULA' || tx === 'CONCEPT') {
+          badgeEl = n;
+          break;
+        }
+      }
+    }
+    if (badgeEl) {
+      badgeEl.setAttribute('data-concept-badge', '1');
+      badgeEl.textContent = badgeTxt;
+    }
+
+    // 2. Non-destructively hide/show the outer formula box (preserves any cached child DOM refs)
+    const panel = (titleEl && titleEl.parentElement) || (badgeEl && badgeEl.parentElement) || null;
+    let fBox = document.querySelector('[data-concept-formula-box]') || null;
+    if (!fBox && titleEl && titleEl.nextElementSibling) {
+      const nextSib = titleEl.nextElementSibling;
+      const takeHead = (item && item.takeaway) ? String(item.takeaway).slice(0, 24) : '';
+      if (!takeHead || !String(nextSib.textContent || '').includes(takeHead)) {
+        fBox = nextSib;
+      }
+    }
+    if (!fBox && panel) {
+      const kids = panel.children || [];
+      for (let i = 0; i < kids.length; i++) {
+        const k = kids[i];
+        if (k === badgeEl || k === titleEl) continue;
+        if (/formula|math|eq/i.test(`${k.id || ''} ${k.className || ''}`)) {
+          fBox = k;
+          break;
+        }
+      }
+    }
+    if (fBox) {
+      fBox.setAttribute('data-concept-formula-box', '1');
+      setVis(fBox, !isConcept);
+    }
+
+    // 3. Hide/show WHERE heading & terms box
+    if (panel) {
+      const kids = panel.children || [];
+      for (let i = 0; i < kids.length; i++) {
+        const k = kids[i];
+        if (k === badgeEl || k === titleEl || k === fBox) continue;
+        const tx = String(k.textContent || '').trim().toUpperCase();
+        if (tx === 'WHERE' || /where|terms/i.test(`${k.id || ''} ${k.className || ''}`)) {
+          setVis(k, hasTerms);
+        }
+      }
+    }
+  } catch (e) {}
+}
+// === CONCEPT_MODE_SYNC_END ===

@@ -2306,3 +2306,8 @@ html, body {
   }
 }
 /* === DARK_MODE_BLACK_END === */
+
+/* === IS_HIDDEN_FORCE_START === */
+.is-hidden { display: none !important; }
+.formula-box:empty, .formula-card:empty, #formulaBox:empty, [data-concept-formula-box]:empty { display: none !important; }
+/* === IS_HIDDEN_FORCE_END === */
