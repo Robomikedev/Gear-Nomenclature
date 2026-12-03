@@ -564,7 +564,7 @@ function renderFormulaModal() {
 
   const makeRow = (part) => {
     const isDiff145 = formulaStd !== '14_5' && Boolean(part.formula145);
-    const badge = isDiff145 ? '<span class="ft-diff-badge">&alpha; = 20&deg;/25&deg;</span>' : '';
+    const badge = isDiff145 ? '<span class="ft-diff-badge">&phi; = 20&deg;/25&deg;</span>' : '';
     return `
       <tr class="ft-row ${part.id === selectedId ? 'is-current' : ''} ${isDiff145 ? 'is-diff' : ''}" data-part-id="${part.id}" tabindex="0" role="button" title="Inspect ${part.name}">
         <td class="ft-name-cell">

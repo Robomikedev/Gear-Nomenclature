@@ -2040,8 +2040,8 @@
     coreIds: BEVEL_CORE_IDS,
     tableSubtitle: '90\u00B0 Intersecting Straight Bevel',
     tableSubtitles: {
-      '20_25': 'Pressure Angle \u03B1 = 20\u00B0/25\u00B0 Full-Depth Straight Bevel',
-      '14_5':  'Pressure Angle \u03B1 = 14.5\u00B0 Full-Depth Straight Bevel',
+      '20_25': 'Pressure Angle \u03C6 = 20\u00B0/25\u00B0 Full-Depth Straight Bevel',
+      '14_5':  'Pressure Angle \u03C6 = 14.5\u00B0 Full-Depth Straight Bevel',
     },
     overview: BEVEL_OVERVIEW,
     getFormula: getBevelFormula,
