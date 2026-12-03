@@ -658,11 +658,58 @@
 
   function getOrbitTurnTotals(pr) {
     if (orbitMeshMode === 'int') {
-      const signed = 1 - pr.ratio; // e.g. 1 - 4 = -3 (opposite to arm)
+      const signed = 1 - pr.ratio; // e.g. 1 - 4 = -3 (3 turns opposite to arm)
       return { signed, abs: Math.max(1, Math.abs(signed)), dir: -1 };
     }
-    const signed = 1 + pr.ratio; // e.g. 1 + 4 = +5 (same as arm)
+    const signed = 1 + pr.ratio; // e.g. 1 + 4 = +5 (5 turns same as arm)
     return { signed, abs: Math.max(1, signed), dir: 1 };
+  }
+
+  function getPlanetaryFormula(part) {
+    if (!part || part.id !== 'orbitingGearTurns') return null;
+    const pr = getOrbitPreset();
+    const t1 = pr.t1;
+    const t2 = pr.t2;
+    const extTurns = 1 + pr.ratio;
+    const extUnit = extTurns === 1 ? 'turn' : 'turns';
+
+    const extRows = [
+      { tag: 'External Fixed Gear', expr: `${mv('N<sub>2</sub>')}${mop('=')}${mu('1')}${mop('+')}${frac(mv('T<sub>1</sub>'), mv('T<sub>2</sub>'))}` },
+      { tag: `External (${t1} &amp; ${t2}T)`, expr: `${mv('N<sub>2</sub>')}${mop('=')}${mu('1')}${mop('+')}${frac(mu(String(t1)), mu(String(t2)))}${mop('=')}${mu(`${extTurns} ${extUnit}`)}` },
+    ];
+
+    const intRows = [
+      { tag: 'Internal Fixed Ring', expr: `${mv('N<sub>2</sub>')}${mop('=')}${mu('1')}${mop('&minus;')}${frac(mv('T<sub>r</sub>'), mv('T<sub>2</sub>'))}` },
+    ];
+    if (pr.ratio >= 2) {
+      const intAbs = pr.ratio - 1;
+      const intUnit = intAbs === 1 ? 'turn' : 'turns';
+      intRows.push({
+        tag: `Internal (${t1} &amp; ${t2}T)`,
+        expr: `${mv('N<sub>2</sub>')}${mop('=')}${mu('1')}${mop('&minus;')}${frac(mu(String(t1)), mu(String(t2)))}${mop('=')}${mop('&minus;')}${mu(`${intAbs}`)}${mu(` (${intAbs} ${intUnit}, opp.)`)}`,
+      });
+    }
+
+    return fstack(orbitMeshMode === 'int' ? [...intRows, ...extRows] : [...extRows, ...intRows]);
+  }
+
+  function getPlanetaryTakeaway(part) {
+    if (!part || part.id !== 'orbitingGearTurns') return null;
+    const pr = getOrbitPreset();
+    const t1 = pr.t1;
+    const t2 = pr.t2;
+    const R = pr.ratio;
+    const extTurns = 1 + R;
+    const intAbs = R - 1;
+    const intUnit = intAbs === 1 ? 'turn' : 'turns';
+
+    if (orbitMeshMode === 'int') {
+      return `Inside a fixed internal ring gear ($T_r = ${t1}$) with a $${t2}$-tooth orbiting gear, rolling along the ring produces $${R}$ turns opposite to the arm while the rotating arm adds $+1$ turn in its own direction: $N_2 = 1 - ${t1}/${t2} = -${intAbs}$. The minus sign strictly indicates opposite rotation (CCW when the arm moves CW) ? physically the smaller gear completes **${intAbs} ${intUnit}** per arm revolution ($|N_2| = T_r/T_2 - 1 = ${intAbs}$).`;
+    }
+    const intClause = R >= 2
+      ? `Inside an internal fixed ring of the same ratio ($${t1}:${t2}$), mesh spin opposes the arm: $N_2 = 1 - ${t1}/${t2} = -${intAbs}$ (${intAbs} ${intUnit} opposite to the arm).`
+      : `Inside an internal fixed ring ($T_r > T_2$), mesh spin opposes the arm: $N_2 = 1 - T_r/T_2$ (negative sign = opposite direction to the arm).`;
+    return `Around an external fixed gear ($T_1 = ${t1}$) with a $${t2}$-tooth orbiting gear, mesh rolling produces $${t1}/${t2} = ${R}$ turns plus $+1$ extra full turn from the rotating arm in the same direction (coin-rotation effect): $N_2 = 1 + ${t1}/${t2} = ${extTurns}$ turns per arm revolution. ${intClause}`;
   }
 
   function evalOrbitStepProgress(phaseDeg, absTurns, stepMode) {
@@ -743,21 +790,14 @@
     };
   }
 
-  function fmtSignedTurn(val, dir, isInt) {
-    if (val < 0.05) return isInt ? '0' : '0.0';
-    const prefix = dir < 0 ? '-' : '';
-    return prefix + (isInt ? String(Math.round(val)) : val.toFixed(1));
-  }
-
   function syncOrbitStepBadge() {
     const el = document.getElementById('orbitStepReadout');
     if (!el) return;
     const pr = getOrbitPreset();
-    const { signed, abs: absTurns, dir } = getOrbitTurnTotals(pr);
+    const { abs: absTurns } = getOrbitTurnTotals(pr);
     const st = evalOrbitStepProgress(animPhase, absTurns, orbitStepMode);
-    const curStr = st.isDwell ? fmtSignedTurn(st.completedCount, dir, true) : fmtSignedTurn(st.turns, dir, false);
-    const totStr = dir < 0 ? String(signed) : String(absTurns);
-    const label = `Turn ${curStr}/${totStr}`;
+    const curStr = st.isDwell ? String(st.completedCount) : st.turns.toFixed(1);
+    const label = `Turn ${curStr}/${absTurns}`;
     if (el.textContent !== label) el.textContent = label;
   }
 
@@ -767,8 +807,7 @@
       orbitPresetKey = presets[presets.length - 1].key;
     }
     const pr = getOrbitPreset();
-    const { signed, abs: absTurns, dir } = getOrbitTurnTotals(pr);
-    const totStr = dir < 0 ? String(signed) : String(absTurns);
+    const { abs: absTurns } = getOrbitTurnTotals(pr);
 
     bar.classList.remove('is-hidden');
     bar.innerHTML = `
@@ -783,7 +822,7 @@
         </div>
         <div class="seg-group" role="group" aria-label="Step one turn at a time">
           <button type="button" class="seg-btn" data-orbit-step="-1" title="Previous turn">&#9664; Prev</button>
-          <button type="button" class="seg-btn" id="orbitStepReadout" data-orbit-step="0" title="Reset to Turn 0">Turn 0/${totStr}</button>
+          <button type="button" class="seg-btn" id="orbitStepReadout" data-orbit-step="0" title="Reset to Turn 0">Turn 0/${absTurns}</button>
           <button type="button" class="seg-btn" data-orbit-step="1" title="Advance 1 full turn">Next &#9654;</button>
         </div>
         <div class="seg-group" role="group" aria-label="Gear tooth ratio">
@@ -848,7 +887,6 @@
     resetLabelLayout();
     ctx2d.clearRect(0, 0, viewW, viewH);
 
-    // Advance smooth single-turn tween if user clicked Prev/Next
     if (orbitTween) {
       if (typeof isPlaying !== 'undefined' && isPlaying) {
         orbitTween = null;
@@ -868,7 +906,7 @@
     const pr = getOrbitPreset();
     const R = pr.ratio;
     const isInt = orbitMeshMode === 'int';
-    const { signed: signedTurns, abs: absTurns, dir } = getOrbitTurnTotals(pr);
+    const { signed: signedTurns, abs: absTurns } = getOrbitTurnTotals(pr);
     const st = evalOrbitStepProgress(animPhase, absTurns, orbitStepMode);
     syncOrbitStepBadge();
 
@@ -885,7 +923,7 @@
     const availR = Math.min((viewW - sidePad * 2) * 0.5, (viewH - topHud - botPad) * 0.5) * zoomK;
 
     // -------------------------------------------------------------------------
-    // BRANCH A: INTERNAL FIXED RING GEAR (N2 = 1 - Tr/T2, opposite CCW spin)
+    // BRANCH A: INTERNAL FIXED RING GEAR (|N2| = Tr/T2 - 1 turns, opposite CCW)
     // -------------------------------------------------------------------------
     if (isInt) {
       const rimT = Math.max(7, Math.min(14, availR * 0.068));
@@ -902,14 +940,12 @@
       const p2x = cx + rOrbit * Math.cos(thArm);
       const p2y = cy + rOrbit * Math.sin(thArm);
 
-      // Exact internal tooth-meshing orientations:
-      // Ring valley at -pi/2; planet tooth crest at -pi/2; planet rotates by (1 - R)*alpha (CCW)
       const rotR = -Math.PI * 0.5 + Math.PI / pr.z1;
       const rot2 = -Math.PI * 0.5 + signedTurns * alpha;
 
       ctx2d.save();
 
-      // 1. Fixed Outer Internal Ring Gear (Annulus, omega_r = 0)
+      // 1. Fixed Outer Internal Ring Gear (Annulus)
       traceInternalRing(ctx2d, cx, cy, pr.z1, rR, rTip, rRoot, rOuter, rotR);
       ctx2d.fillStyle = COL.orangeTint;
       ctx2d.fill('evenodd');
@@ -917,7 +953,6 @@
       ctx2d.lineWidth = 1.3;
       ctx2d.stroke();
 
-      // Fixed reference tick on outer ring at 12 o'clock
       ctx2d.strokeStyle = COL.orange;
       ctx2d.lineWidth = 2.0;
       ctx2d.beginPath();
@@ -925,7 +960,6 @@
       ctx2d.lineTo(cx, cy - rOuter + 1.5);
       ctx2d.stroke();
 
-      // Internal ring pitch circle
       ctx2d.strokeStyle = COL.orange;
       ctx2d.lineWidth = 1.1;
       ctx2d.setLineDash([5, 3]);
@@ -934,7 +968,7 @@
       ctx2d.stroke();
       ctx2d.setLineDash([]);
 
-      // 2. Orbit path dashed circle + CW arm sweep arc
+      // 2. Orbit path + CW arm sweep arc
       ctx2d.strokeStyle = COL.gray400;
       ctx2d.lineWidth = 1.15;
       ctx2d.setLineDash([5, 4]);
@@ -953,7 +987,7 @@
         ctx2d.globalAlpha = 1;
       }
 
-      // 3. Numbered Turn Milestones (-1, -2, ..., -absTurns) along orbit circle
+      // 3. Positive Numbered Turn Milestones (1, 2, ..., absTurns)
       for (let k = 1; k <= absTurns; k++) {
         const mAng = -Math.PI * 0.5 + (k / absTurns) * Math.PI * 2;
         const mx = cx + rOrbit * Math.cos(mAng);
@@ -970,7 +1004,7 @@
 
         const bx = k === absTurns ? mx + (compact ? 14 : 18) : mx;
         const by = k === absTurns ? my - (compact ? 10 : 12) : my;
-        const badgeRad = (compact ? 9 : 10.5) + (isJustHit ? st.pulse * 3 : 0);
+        const badgeRad = (compact ? 8.5 : 9.5) + (isJustHit ? st.pulse * 3 : 0);
 
         if (Math.hypot(bx - p2x, by - p2y) > r2A * 0.85 || isJustHit) {
           if (isJustHit && st.pulse > 0.05) {
@@ -991,14 +1025,14 @@
           ctx2d.stroke();
 
           ctx2d.fillStyle = reached ? '#FFFFFF' : COL.gray500;
-          ctx2d.font = `700 ${compact ? 8.5 : 9.5}px "JetBrains Mono", ui-monospace, monospace`;
+          ctx2d.font = `700 ${compact ? 9 : 10}px "JetBrains Mono", ui-monospace, monospace`;
           ctx2d.textAlign = 'center';
           ctx2d.textBaseline = 'middle';
-          ctx2d.fillText(`-${k}`, bx, by + 0.5);
+          ctx2d.fillText(String(k), bx, by + 0.5);
         }
       }
 
-      // 4. Center Pivot Hub & CW Arm Direction Arrow + Connecting Carrier Arm
+      // 4. Center Pivot Hub & CW Arm Link
       const rPivot = Math.max(9, Math.min(16, rR * 0.11));
       const ux = Math.cos(thArm), uy = Math.sin(thArm);
       const nx = -uy, ny = ux;
@@ -1019,7 +1053,6 @@
       ctx2d.fill();
       ctx2d.stroke();
 
-      // Center pivot collar
       ctx2d.fillStyle = '#FFFFFF';
       ctx2d.strokeStyle = COL.violet;
       ctx2d.lineWidth = 1.6;
@@ -1033,12 +1066,11 @@
       ctx2d.arc(cx, cy, 3.4, 0, Math.PI * 2);
       ctx2d.fill();
 
-      // Curved CW arrow around center hub showing Arm (+1 CW) rotation
       if (rOrbit - r2A > rPivot + 14) {
         drawCurvedDirArrow(ctx2d, cx, cy, rPivot + 11, -Math.PI * 0.28, Math.PI * 0.16, false, COL.violet, 2.0);
       }
 
-      // 5. Orbiting Smaller Gear (T2) spinning CCW (opposite to arm!)
+      // 5. Orbiting Smaller Gear (T2) spinning CCW (opposite to arm)
       traceExternalGear(ctx2d, p2x, p2y, pr.z2, r2, r2A, r2F, rot2);
       ctx2d.fillStyle = st.isDwell ? 'rgba(15, 118, 110, 0.22)' : COL.emeraldTint;
       ctx2d.fill();
@@ -1046,7 +1078,6 @@
       ctx2d.lineWidth = st.isDwell ? 1.85 : 1.45;
       ctx2d.stroke();
 
-      // Small gear pitch circle
       ctx2d.strokeStyle = COL.emerald;
       ctx2d.lineWidth = 1.05;
       ctx2d.setLineDash([3.5, 2.5]);
@@ -1055,7 +1086,6 @@
       ctx2d.stroke();
       ctx2d.setLineDash([]);
 
-      // Faint upright 12 o'clock reference guide on the orbiting gear
       ctx2d.strokeStyle = COL.gray400;
       ctx2d.globalAlpha = 0.65;
       ctx2d.lineWidth = 1.0;
@@ -1067,12 +1097,10 @@
       ctx2d.setLineDash([]);
       ctx2d.globalAlpha = 1;
 
-      // Subtle CCW spin indicator arc inside small gear (opposite to CW arm!)
       if (r2 >= 24) {
         drawCurvedDirArrow(ctx2d, p2x, p2y, r2 * 0.54, Math.PI * 0.32, -Math.PI * 0.12, true, COL.emerald, 1.6);
       }
 
-      // Bold spinning reference arrow (starts UP at -pi/2; spins CCW by (1 - R)*alpha; aligns straight UP every 1 CCW turn!)
       const ptrAng = -Math.PI * 0.5 + signedTurns * alpha;
       const ptrLen = Math.max(10, r2 * 0.82);
       const tipX = p2x + ptrLen * Math.cos(ptrAng);
@@ -1088,65 +1116,62 @@
       ctx2d.stroke();
       drawArrowHead(ctx2d, tipX, tipY, ptrAng, ptrCol, Math.max(6.5, Math.min(9.5, r2 * 0.24)));
 
-      // Pin collar on orbiting gear
       ctx2d.fillStyle = COL.violet;
       ctx2d.beginPath();
       ctx2d.arc(p2x, p2y, Math.max(3, Math.min(5, r2 * 0.12)), 0, Math.PI * 2);
       ctx2d.fill();
 
-      // Active internal mesh contact dot (at radius rR along thArm)
       drawDot(ctx2d, cx + rR * Math.cos(thArm), cy + rR * Math.sin(thArm), COL.red, 3.8);
-
       ctx2d.restore();
 
-      // 6. Top HUD & Callout Pills
-      const turnStr = st.isDwell ? fmtSignedTurn(st.completedCount, dir, true) : fmtSignedTurn(st.turns, dir, false);
+      // 6. Top HUD & Non-Overlapping Callout Pills
+      const turnStr = st.isDwell ? String(st.completedCount) : st.turns.toFixed(1);
       const hudText = compact
-        ? `Turn ${turnStr}/${signedTurns} \u00B7 1 \u2212 ${pr.t1}/${pr.t2} = ${signedTurns} (CCW)`
-        : `Small Gear Turns: ${turnStr} / ${signedTurns} (CCW)   \u00B7   Arm (+1) \u2212 Mesh (${pr.t1}/${pr.t2} = ${R})   \u00B7   Arm ${Math.round(st.armDeg)}\u00B0 CW`;
+        ? `Turn ${turnStr}/${absTurns} (CCW) \u00B7 1 \u2212 ${pr.t1}/${pr.t2} = ${signedTurns}`
+        : `Small Gear Turns: ${turnStr} / ${absTurns} (CCW, opposite)   \u00B7   1 \u2212 ${pr.t1}/${pr.t2} = ${signedTurns}   \u00B7   Arm ${Math.round(st.armDeg)}\u00B0 CW`;
       drawLabelPill(ctx2d, cx, 18, hudText, st.isDwell ? COL.emerald : COL.ink, 'center', st.isDwell ? COL.emeraldTint : '#FFFFFF');
 
       if (typeof showLabels !== 'undefined' && !showLabels) return;
 
-      // Fixed Ring label on right outer rim
-      const ringAnchor = { x: cx + rOuter * Math.cos(Math.PI * 0.16), y: cy + rOuter * Math.sin(Math.PI * 0.16) };
+      // Place Fixed Ring label on opposite horizontal side from orbiting gear to prevent crowding
+      const ringOnLeft = Math.cos(thArm) >= 0;
+      const ringAng = ringOnLeft ? Math.PI * 0.80 : Math.PI * 0.20;
+      const ringAnchor = { x: cx + rOuter * Math.cos(ringAng), y: cy + rOuter * Math.sin(ringAng) };
       drawLabelPill(
         ctx2d,
-        Math.min(viewW - 10, cx + rOuter + (compact ? 6 : 14)),
+        ringOnLeft ? Math.max(10, cx - rOuter - (compact ? 0 : 12)) : Math.min(viewW - 10, cx + rOuter + (compact ? 0 : 12)),
         Math.min(viewH - 22, ringAnchor.y + 8),
         `Fixed Ring (Tr = ${pr.t1})`,
         COL.orange,
-        compact ? 'right' : 'left',
+        ringOnLeft ? (compact ? 'left' : 'right') : (compact ? 'right' : 'left'),
         COL.orangeTint,
         ringAnchor
       );
 
-      // Arm label on open opposite side from orbiting gear
       if (!compact) {
         const armMidX = cx + rOrbit * 0.45 * Math.cos(thArm);
         const armMidY = cy + rOrbit * 0.45 * Math.sin(thArm);
-        const leftSide = Math.cos(thArm) < 0;
+        const armLeft = Math.cos(thArm) < 0;
         drawLabelPill(
           ctx2d,
-          leftSide ? Math.max(12, cx - rOuter - 12) : Math.min(viewW - 12, cx + rOuter + 12),
-          Math.max(topHud + 26, Math.min(viewH - 28, cy - 26)),
+          armLeft ? Math.max(12, cx - rOuter - 12) : Math.min(viewW - 12, cx + rOuter + 12),
+          Math.max(topHud + 26, Math.min(viewH - 28, cy - 34)),
           'Arm (+1 CW)',
           COL.violet,
-          leftSide ? 'right' : 'left',
+          armLeft ? 'right' : 'left',
           COL.violetTint,
           { x: armMidX, y: armMidY }
         );
       }
 
-      // Orbiting gear label anchored to pin
       const gearLeft = Math.cos(thArm) < 0;
       const orbLbl = st.isDwell
-        ? `Turn -${st.completedCount} Complete!`
+        ? `Turn ${st.completedCount} Complete! (CCW)`
         : `Orbiting (T2 = ${pr.t2}, CCW)`;
       drawLabelPill(
         ctx2d,
         gearLeft ? Math.max(12, cx - rOuter - (compact ? 0 : 10)) : Math.min(viewW - 12, cx + rOuter + (compact ? 0 : 10)),
-        Math.max(topHud + 22, Math.min(viewH - 24, p2y - (Math.sin(thArm) > 0.3 ? -14 : 16))),
+        Math.max(topHud + 22, Math.min(viewH - 24, p2y + (Math.sin(thArm) > 0.3 ? 14 : -16))),
         orbLbl,
         st.isDwell ? COL.red : COL.emerald,
         gearLeft ? (compact ? 'left' : 'right') : (compact ? 'right' : 'left'),
@@ -1157,7 +1182,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // BRANCH B: EXTERNAL FIXED GEAR (N2 = 1 + T1/T2, same CW spin as arm)
+    // BRANCH B: EXTERNAL FIXED GEAR (N2 = 1 + T1/T2 turns, same CW spin)
     // -------------------------------------------------------------------------
     const factor = R + 2 + 2 / pr.z2;
     const r2 = Math.max(12, (availR - 14) / factor);
@@ -1350,7 +1375,7 @@
     const turnStr = st.isDwell ? `${st.completedCount}` : st.turns.toFixed(1);
     const hudText = compact
       ? `Turn ${turnStr}/${absTurns} \u00B7 1 + ${pr.t1}/${pr.t2} = ${absTurns}`
-      : `Small Gear Turns: ${turnStr} / ${absTurns}   \u00B7   Mesh (${pr.t1}/${pr.t2} = ${R}) + Arm (+1)   \u00B7   Arm ${Math.round(st.armDeg)}\u00B0`;
+      : `Small Gear Turns: ${turnStr} / ${absTurns} (CW)   \u00B7   Mesh (${pr.t1}/${pr.t2} = ${R}) + Arm (+1)   \u00B7   Arm ${Math.round(st.armDeg)}\u00B0`;
     drawLabelPill(ctx2d, cx, 18, hudText, st.isDwell ? COL.emerald : COL.ink, 'center', st.isDwell ? COL.emeraldTint : '#FFFFFF');
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
@@ -1370,7 +1395,7 @@
         ctx2d,
         armSideRight ? Math.min(viewW - 14, cx + rOrbit + r2A + 16) : Math.max(14, cx - rOrbit - r2A - 16),
         Math.max(topHud + 24, Math.min(viewH - 26, armMidY + 26)),
-        'Arm (+1 rev)',
+        'Arm (+1 CW)',
         COL.orange,
         armSideRight ? 'left' : 'right',
         COL.orangeTint,
@@ -2581,6 +2606,8 @@
     coreIds: PLANETARY_CORE_IDS,
     tableSubtitle: 'Coaxial Epicyclic (Simple Planetary)',
     overview: PLANETARY_OVERVIEW,
+    getFormula: getPlanetaryFormula,
+    getTakeaway: getPlanetaryTakeaway,
     render2D: renderPlanetary2D,
     render3D: renderPlanetary3D,
     renderContextBar: renderPlanetaryContextBar,

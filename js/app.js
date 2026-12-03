@@ -385,6 +385,11 @@ function getPartFormula(part) {
 
 function getPartTakeaway(part) {
   if (!part) return '';
+  const gear = getActiveGear();
+  if (gear && typeof gear.getTakeaway === 'function') {
+    const dyn = gear.getTakeaway(part);
+    if (dyn) return dyn;
+  }
   if (formulaStd === '14_5' && part.takeaway145) return part.takeaway145;
   return part.takeaway;
 }
