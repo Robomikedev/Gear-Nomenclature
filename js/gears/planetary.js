@@ -734,7 +734,7 @@
     if (el.textContent !== label) el.textContent = label;
   }
 
-  function renderOrbitingTurnsContextBar(bar, refreshView) {
+  function renderOrbitingTurnsContextBar(part, bar, refreshView) {
     const pr = getOrbitPreset();
     const totalTurns = 1 + pr.ratio;
     bar.classList.remove('is-hidden');
@@ -759,8 +759,9 @@
       btn.addEventListener('click', () => {
         orbitStepMode = btn.dataset.orbitMode === 'step';
         orbitTween = null;
-        renderOrbitingTurnsContextBar(bar, refreshView);
-        if (typeof refreshView === 'function') refreshView();
+        if (typeof refreshView === 'function') refreshView(part, false);
+        else renderOrbitingTurnsContextBar(part, bar, refreshView);
+        renderOrbitingGearTurns2D();
       });
     });
 
@@ -778,8 +779,9 @@
         orbitTween = null;
         animPhase = 0;
         if (typeof updateScrubberUI === 'function') updateScrubberUI();
-        renderOrbitingTurnsContextBar(bar, refreshView);
-        if (typeof refreshView === 'function') refreshView();
+        if (typeof refreshView === 'function') refreshView(part, false);
+        else renderOrbitingTurnsContextBar(part, bar, refreshView);
+        renderOrbitingGearTurns2D();
       });
     });
 
@@ -1097,7 +1099,7 @@
   /* === ORBITING_TURNS_HELPER_END === */
 
   function renderPlanetaryContextBar(part, bar, refreshView) {
-    /* === ORBITING_TURNS_CTX_HOOK === */ if (part && part.id === 'orbitingGearTurns') return renderOrbitingTurnsContextBar(bar, refreshView);
+    /* === ORBITING_TURNS_CTX_HOOK === */ if (part && part.id === 'orbitingGearTurns') return renderOrbitingTurnsContextBar(part, bar, refreshView);
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'willisEquation' });
     if (!part || part.id === 'epicyclicTrain' || part.id === 'willisEquation' || part.id === 'planetSpinSpeed' || part.id === 'torqueEquilibrium') {
       bar.classList.remove('is-hidden');
