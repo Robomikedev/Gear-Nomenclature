@@ -61,7 +61,7 @@
     {
       id: 'ringGear', cat: 'components', mode: '2d', spin: true, color: COL.orange, tint: COL.orangeTint,
       sym: 'T<sub>r</sub>', name: 'Ring (Annulus) Gear',
-      takeaway: 'The outer internal gear whose teeth point radially inward to enclose and mesh with all planet gears. Because it as the largest pitch diameter, holding the ring fixed provides high torque multiplication at the carrier. Also known as the annular wheel (annulus).',
+      takeaway: 'The outer internal gear whose teeth point radially inward to enclose and mesh with all planet gears. Because it has the largest pitch diameter, holding the ring fixed provides high torque multiplication at the carrier. Also known as the annular wheel (annulus).',
       terms: [
         { sym: 'T<sub>r</sub>', def: 'Number of internal teeth on the ring gear' },
         { sym: 'T<sub>s</sub>', def: 'Sun gear tooth count', ref: 'sunGear' },
@@ -704,7 +704,7 @@
     const intUnit = intAbs === 1 ? 'turn' : 'turns';
 
     if (orbitMeshMode === 'int') {
-      return `Inside a fixed internal ring gear ($T_r = ${t1}$) with a $${t2}$-tooth orbiting gear, rolling along the ring produces $${R}$ turns opposite to the arm while the rotating arm adds $+1$ turn in its own direction: $N_2 = 1 - ${t1}/${t2} = -${intAbs}$. The minus sign strictly indicates opposite rotation (CCW when the arm moves CW) ? physically the smaller gear completes **${intAbs} ${intUnit}** per arm revolution ($|N_2| = T_r/T_2 - 1 = ${intAbs}$).`;
+      return `Inside a fixed internal ring gear ($T_r = ${t1}$) with a $${t2}$-tooth orbiting gear, rolling along the ring produces $${R}$ turns opposite to the arm while the rotating arm adds $+1$ turn in its own direction: $N_2 = 1 - ${t1}/${t2} = -${intAbs}$. The minus sign strictly indicates opposite rotation (CCW when the arm moves CW) &mdash; physically the smaller gear completes <strong>${intAbs} ${intUnit}</strong> per arm revolution ($|N_2| = T_r/T_2 - 1 = ${intAbs}$).`;
     }
     const intClause = R >= 2
       ? `Inside an internal fixed ring of the same ratio ($${t1}:${t2}$), mesh spin opposes the arm: $N_2 = 1 - ${t1}/${t2} = -${intAbs}$ (${intAbs} ${intUnit} opposite to the arm).`

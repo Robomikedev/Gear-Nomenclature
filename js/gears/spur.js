@@ -334,7 +334,7 @@
     {
       id: 'undercut', cat: 'profile', mode: '2d', spin: false, fixedPhase: 0, color: COL.orange, tint: COL.orangeTint,
       sym: 'T<sub>min</sub>', name: 'Undercut',
-      takeaway: 'An unwanted notch accidentally cut out of the base of a tooth when a small pinion as fewer teeth than T<sub>min</sub>. This narrows and weakens the tooth root.',
+      takeaway: 'An unwanted notch accidentally cut out of the base of a tooth when a small pinion has fewer teeth than T<sub>min</sub>. This narrows and weakens the tooth root.',
       terms: [ { sym: 'T<sub>min</sub>', def: 'Minimum teeth to avoid undercutting' }, { sym: '&theta;<sub>p</sub>', def: 'Pressure angle', ref: 'pressureAngle' } ],
       formula: `${mv('T<sub>min</sub>')}${mop('=')}${frac(mu('2'), `${mfn('sin')}<sup>2</sup>${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}`)}`,
       cam: { x: 0, y: -118, z: 3.55 },

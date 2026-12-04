@@ -803,7 +803,7 @@ function layoutFormulaExpr(expr, avail, opts = {}) {
     }
   };
 
-  // Case A: Explicit fstack() formula ? keep its labeled rows, auto-align any overflowing row, and fit cleanly
+  // Case A: Explicit fstack() formula -- keep its labeled rows, auto-align any overflowing row, and fit cleanly
   if (expr.querySelector && expr.querySelector('.formula-stack')) {
     const rowEqs = expr.querySelectorAll ? Array.from(expr.querySelectorAll('.formula-row-eq')) : [];
     rowEqs.forEach((row) => {
@@ -822,7 +822,7 @@ function layoutFormulaExpr(expr, avail, opts = {}) {
     return;
   }
 
-  // Case B: Standard formula across any gear ? split independent clauses & auto-align overflowing '=' chains
+  // Case B: Standard formula across any gear -- split independent clauses & auto-align overflowing '=' chains
   const topNodes = Array.from(expr.childNodes || []).filter((n) => !(n.nodeType === 3 && !n.textContent.trim()));
   if (!topNodes.length) return;
 
