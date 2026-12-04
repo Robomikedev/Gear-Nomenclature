@@ -24,6 +24,8 @@
       { sym: 'N<sub>p</sub>', def: 'Number of load-sharing planet gears', ref: 'numPlanets' },
     ],
     defaultCam: { x: 0, y: 0, z: 0.92 },
+    preset3d: 'threeQuarter',
+    spin3d: true,
   };
 
   const PLANETARY_PARTS = [
@@ -1427,6 +1429,24 @@
   function renderPlanetaryContextBar(part, bar, refreshView) {
     /* === ORBITING_TURNS_CTX_HOOK === */ if (part && part.id === 'orbitingGearTurns') return renderOrbitingTurnsContextBar(part, bar, refreshView);
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'willisEquation' });
+    /* PLANETARY_OVERVIEW_3D_CTX */
+    if (!part && typeof isPart3D === 'function' && isPart3D(getActiveGear(), null)) {
+      bar.classList.remove('is-hidden');
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          ${presetButtonsHtml()}
+          <div class="seg-group" role="group" aria-label="Assembly layout">
+            <button type="button" class="seg-btn ${!exploded3D ? 'active' : ''}" data-explode="0">Assembled</button>
+            <button type="button" class="seg-btn ${exploded3D ? 'active' : ''}" data-explode="1">Exploded</button>
+          </div>
+          ${modeButtonsHtml()}
+          ${planetCountButtonsHtml()}
+        </div>
+        <span class="hint-chip">Drag to orbit 3D solid</span>
+      `;
+      bindCommonPlanetaryControls(bar, part, refreshView);
+      return true;
+    }
     if (!part || part.id === 'epicyclicTrain' || part.id === 'willisEquation' || part.id === 'planetSpinSpeed' || part.id === 'torqueEquilibrium') {
       bar.classList.remove('is-hidden');
       bar.innerHTML = `<div class="ctx-cluster">${modeButtonsHtml()}${planetCountButtonsHtml()}</div>`;

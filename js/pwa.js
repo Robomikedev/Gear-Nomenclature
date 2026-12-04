@@ -204,7 +204,7 @@
     syncOfflinePill();
     initInstallFlow();
     registerServiceWorker();
-    initTouchGestures();
+    // Canvas pinch-zoom & double-tap reset are handled by initDiagramZoom() in js/app.js
 
     window.addEventListener('online', syncOfflinePill);
     window.addEventListener('offline', syncOfflinePill);

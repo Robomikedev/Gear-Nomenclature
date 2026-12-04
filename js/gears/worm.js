@@ -3605,6 +3605,7 @@
   }
 
   function renderWorm3D(part) {
+    /* WORM_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
@@ -4400,7 +4401,16 @@
       return;
     }
 
-    const O = { x: 0, y: Y_WORM_ASM - RW_3D, z: 0 };
+    if (isOverview3D) {
+      if (typeof showLabels === 'undefined' || showLabels) {
+        drawLabelPill(ctx3d, wA2.x - 10, wA2.y - 16, 'Worm (Tw)', COL.blue, 'right', COL.blueTint);
+        drawLabelPill(ctx3d, gA2.x + 10, gA2.y + 12, 'Worm Gear (Tg)', COL.emerald, 'left', COL.emeraldTint);
+        const pMesh = projectOrtho({ x: 0, y: Y_WORM_ASM - RW_3D, z: 0 });
+        drawLabelPill(ctx3d, pMesh.x + 14, pMesh.y - 16, '90\u00B0 Crossed-Axis Mesh', COL.ink, 'left', '#FFFFFF', pMesh);
+      }
+      return;
+    }
+        const O = { x: 0, y: Y_WORM_ASM - RW_3D, z: 0 };
     const pulse = 1 + Math.sin((animPhase * Math.PI) / 90) * 0.03;
     const lenWtw = 74 * pulse;
     const lenWtg = 88 * pulse;

@@ -64,6 +64,24 @@
     // 1. PITCH & CONE GEOMETRY
     // -------------------------------------------------------------------------
     {
+      id: 'pitchSurfaceCone', cat: 'cones', mode: '3d', spin: true, color: COL.blue, tint: COL.blueTint,
+      sym: 'PC', name: 'Pitch Surface & Pitch Cone',
+      takeaway: 'Imagine two smooth, toothless friction cones placed tip-to-tip at one shared apex ($O$) on intersecting shafts so their slanted sides touch and roll without slipping. Those two imaginary cones are the <strong>pitch cones</strong>, and their conical outer skins across the face width ($F$) are the <strong>pitch surfaces</strong>. Real bevel gear teeth are machined half outward above the pitch surface (addendum $a$) and half inward below it (dedendum $b$). Switch between <strong>Surface + Teeth</strong>, <strong>Friction Cones</strong>, and <strong>Cutaway</strong> above to inspect how the teeth straddle the conical surface.',
+      terms: [
+        { sym: '&theta;<sub>c1</sub>, &theta;<sub>c2</sub>', def: 'Half-apex angles defining each pitch cone from its shaft axis', ref: 'pitchConeAngle' },
+        { sym: 'A<sub>o</sub>, A<sub>m</sub>', def: 'Outer and mean cone distances measured from common apex $O$', ref: 'coneDistance' },
+        { sym: 'd<sub>m</sub>', def: 'Mean pitch circle diameter on the pitch surface ($d_m = 2 A_m \\sin\\theta_c$)', ref: 'meanPitchDia' },
+        { sym: 'F', def: 'Face width band of the conical pitch surface carrying the teeth', ref: 'faceWidth' },
+        { sym: 'a, b', def: 'Tooth addendum (above pitch surface) and dedendum (below pitch surface)', ref: 'addendum' },
+      ],
+      formula: fstack([
+        { tag: 'Pitch Cone Radius', expr: `${mv('r')}${mu('(')}${mv('L')}${mu(')')}${mop('=')}${mv('L')}${mop('&middot;')}${mfn('sin')}${mv('&theta;<sub>c</sub>')}` },
+        { tag: 'Pitch Surface Area', expr: `${mv('A<sub>p</sub>')}${mop('=')}${mu('&pi;')}${mop('&middot;')}${mv('d<sub>m</sub>')}${mop('&middot;')}${mv('F')}` },
+        { tag: 'Zero-Slip Rolling', expr: `${mv('&omega;<sub>1</sub>')}${mfn('sin')}${mv('&theta;<sub>c1</sub>')}${mop('=')}${mv('&omega;<sub>2</sub>')}${mfn('sin')}${mv('&theta;<sub>c2</sub>')}` },
+      ]),
+      preset3d: 'threeQuarter',
+    },
+    {
       id: 'pitchConeAngle', dualView: true, cat: 'cones', mode: '3d', spin: false, color: COL.blue, tint: COL.blueTint,
       sym: '&theta;<sub>c</sub>', name: 'Pitch Cone Angle',
       takeaway: 'The half-apex angle of a bevel gear pitch cone measured from its shaft centerline to the shared pitch contact line. Switch between 90&deg; and oblique shaft angles above to compare the right-angle and general equations.',
@@ -524,6 +542,7 @@
   let solidAlpha = 1.0;
   let showSection = false;
   let lastAutoPartKey = '__init__';
+  /* === BEVEL_PITCH_SURFACE_STATE === */ let pitchConeViewMode = 'overlay';
 
   const FORCE_3D_IDS = ['pressureAngle', 'tangentialForce', 'separatingForce', 'axialThrustForce', 'radialSeparatingForce', 'normalForce'];
   const DEPTH_IDS = ['addendum', 'dedendum', 'wholeDepth', 'workingDepth', 'faceWidth', 'meanModule', 'lewisBendingStrength'];
@@ -648,6 +667,63 @@
 
   function renderBevelContextBar(part, bar, refreshView) {
     syncDefaultFadeForPart(part);
+    /* === BEVEL_PITCH_SURFACE_CTX_START === */
+    if (part && part.id === 'pitchSurfaceCone') {
+      bar.classList.remove('is-hidden');
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          ${presetButtonsHtml()}
+          <div class="seg-group" role="group" aria-label="Pitch surface view">
+            <button type="button" class="seg-btn ${pitchConeViewMode === 'overlay' ? 'active' : ''}" data-psmode="overlay">Surface + Teeth</button>
+            <button type="button" class="seg-btn ${pitchConeViewMode === 'cones' ? 'active' : ''}" data-psmode="cones">Friction Cones</button>
+            <button type="button" class="seg-btn ${pitchConeViewMode === 'cutaway' ? 'active' : ''}" data-psmode="cutaway">Cutaway</button>
+          </div>
+          <div class="seg-group" role="group" aria-label="Shaft angle">
+            <button type="button" class="seg-btn ${bevelShaftDeg === 60 ? 'active' : ''}" data-bsigma="60">&theta;<sub>s</sub> 60&deg;</button>
+            <button type="button" class="seg-btn ${bevelShaftDeg === 90 ? 'active' : ''}" data-bsigma="90">&theta;<sub>s</sub> 90&deg;</button>
+            <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&theta;<sub>s</sub> 110&deg;</button>
+          </div>
+        </div>
+      `;
+      bindCommonBevelControls(bar, part, refreshView);
+      bar.querySelectorAll('[data-psmode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          pitchConeViewMode = b.dataset.psmode || 'overlay';
+          if (typeof refreshView === 'function') refreshView(part, false);
+          else renderBevelContextBar(part, bar, refreshView);
+        });
+      });
+      bar.querySelectorAll('[data-bsigma]').forEach((b) => {
+        b.addEventListener('click', () => {
+          bevelShaftDeg = parseInt(b.dataset.bsigma, 10) || 90;
+          if (typeof refreshView === 'function') refreshView(part, false);
+          else renderBevelContextBar(part, bar, refreshView);
+        });
+      });
+      return true;
+    }
+    /* === BEVEL_PITCH_SURFACE_CTX_END === */
+    /* BEVEL_OVERVIEW_2D_CTX */
+    if (!part && typeof isPart3D === 'function' && !isPart3D(getActiveGear(), null)) {
+      bar.classList.remove('is-hidden');
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          <div class="seg-group" role="group" aria-label="Shaft angle">
+            <button type="button" class="seg-btn ${bevelShaftDeg === 60 ? 'active' : ''}" data-bsigma="60">&theta;<sub>s</sub> 60&deg;</button>
+            <button type="button" class="seg-btn ${bevelShaftDeg === 90 ? 'active' : ''}" data-bsigma="90">&theta;<sub>s</sub> 90&deg;</button>
+            <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&theta;<sub>s</sub> 110&deg;</button>
+          </div>
+        </div>
+      `;
+      bar.querySelectorAll('[data-bsigma]').forEach((b) => {
+        b.addEventListener('click', () => {
+          bevelShaftDeg = parseInt(b.dataset.bsigma, 10) || 90;
+          if (typeof refreshView === 'function') refreshView(part, false);
+          else renderBevelContextBar(part, bar, refreshView);
+        });
+      });
+      return true;
+    }
     bar.classList.remove('is-hidden');
     const id = part ? part.id : null;
 
@@ -1384,6 +1460,183 @@
     normalForce:           { Wt: 0.80, Ws: 0.35, Wn: 1.00, Wa: 0.80, Wr: 0.80, phi: 0.85, gam: 0.00 },
   };
 
+  /* === BEVEL_PITCH_SURFACE_HELPER_START === */
+  function buildPitchConeSurfaceFaces(O, axisAng, gam, l0, l1, segs, spinPhase, baseRgb, surfaceAlpha, keyLight, isBand) {
+    const ca = Math.cos(axisAng), sa = Math.sin(axisAng);
+    const uAx = { x: ca, y: sa, z: 0 };
+    const uN1 = { x: -sa, y: ca, z: 0 };
+    const cg = Math.cos(gam), sg = Math.sin(gam);
+
+    const conePt = (L, phi) => {
+      const r = L * sg;
+      const ax = L * cg;
+      const cp = Math.cos(phi), sp = Math.sin(phi);
+      return {
+        x: O.x + ax * uAx.x + r * cp * uN1.x,
+        y: O.y + ax * uAx.y + r * cp * uN1.y,
+        z: O.z + r * sp,
+      };
+    };
+
+    const coneNorm = (phi) => {
+      const cp = Math.cos(phi), sp = Math.sin(phi);
+      return {
+        x: cg * cp * uN1.x - sg * uAx.x,
+        y: cg * cp * uN1.y - sg * uAx.y,
+        z: cg * sp,
+      };
+    };
+
+    const faces = [];
+    for (let i = 0; i < segs; i++) {
+      const phi0 = spinPhase + (i / segs) * Math.PI * 2;
+      const phi1 = spinPhase + ((i + 1) / segs) * Math.PI * 2;
+      const phiMid = (phi0 + phi1) * 0.5;
+      const nWorld = coneNorm(phiMid);
+      const nCam = rotateOrtho(nWorld, yaw3D, pitch3D);
+      const front = nCam.z >= -0.02;
+
+      const pts3 = l0 <= 0.01
+        ? [O, conePt(l1, phi0), conePt(l1, phi1)]
+        : [conePt(l0, phi0), conePt(l1, phi0), conePt(l1, phi1), conePt(l0, phi1)];
+
+      const proj = pts3.map(projectOrtho);
+      let avgZ = 0;
+      for (let k = 0; k < proj.length; k++) avgZ += proj[k].z;
+      avgZ /= proj.length;
+
+      const ndl = Math.max(0.15, Math.abs(vDot(nCam, keyLight)));
+      const shade = 0.68 + 0.36 * ndl;
+      const stripe = isBand && (i % 4 === 0) ? 0.86 : 1.0;
+      const rC = Math.min(255, Math.round(baseRgb[0] * shade * stripe));
+      const gC = Math.min(255, Math.round(baseRgb[1] * shade * stripe));
+      const bC = Math.min(255, Math.round(baseRgb[2] * shade * stripe));
+
+      faces.push({
+        proj,
+        avgZ,
+        fill: `rgba(${rC},${gC},${bC},${(front ? surfaceAlpha : surfaceAlpha * 0.42).toFixed(3)})`,
+        stroke: isBand && (i % 4 === 0) ? `rgba(${baseRgb[0]},${baseRgb[1]},${baseRgb[2]},${front ? '0.45' : '0.16'})` : null,
+      });
+    }
+    return faces;
+  }
+
+  function drawPitchConeRing3D(O, axisAng, gam, L, strokeCol, lw, dash) {
+    const ca = Math.cos(axisAng), sa = Math.sin(axisAng);
+    const cg = Math.cos(gam), sg = Math.sin(gam);
+    const r = L * sg;
+    const ax = L * cg;
+    const segs = 40;
+    ctx3d.save();
+    ctx3d.strokeStyle = strokeCol;
+    ctx3d.lineWidth = lw;
+    ctx3d.setLineDash(dash || []);
+    ctx3d.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const phi = (i / segs) * Math.PI * 2;
+      const cp = Math.cos(phi), sp = Math.sin(phi);
+      const pt = projectOrtho({
+        x: O.x + ax * ca - r * cp * sa,
+        y: O.y + ax * sa + r * cp * ca,
+        z: O.z + r * sp,
+      });
+      if (i === 0) ctx3d.moveTo(pt.x, pt.y);
+      else ctx3d.lineTo(pt.x, pt.y);
+    }
+    ctx3d.stroke();
+    ctx3d.restore();
+  }
+
+  function renderPitchSurfaceAndCone3D(O, sigRad, gam1, gam2, ai, am, rBore1, rBore2, thP, thG, keyLight, isNarrow) {
+    const isConesOnly = pitchConeViewMode === 'cones';
+    const isCutaway = pitchConeViewMode === 'cutaway';
+
+    if (isCutaway) {
+      drawAxialCrossSection3D(O, sigRad, gam2, rBore2, 'rgba(15,118,110,0.08)', 'rgba(15,118,110,0.22)', 'rgba(15,118,110,0.75)', false);
+      drawAxialCrossSection3D(O, 0, gam1, rBore1, 'rgba(29,78,216,0.08)', 'rgba(29,78,216,0.22)', 'rgba(29,78,216,0.75)', true);
+    }
+
+    const coneAlpha = isConesOnly ? 0.30 : (isCutaway ? 0.08 : 0.14);
+    const bandAlpha = isConesOnly ? 0.54 : (isCutaway ? 0.24 : 0.42);
+    const pinSpin = thP;
+    const gearSpin = -thG;
+
+    const coneFaces = [
+      ...buildPitchConeSurfaceFaces(O, 0, gam1, 0, ai, 32, pinSpin, [37, 99, 235], coneAlpha, keyLight, false),
+      ...buildPitchConeSurfaceFaces(O, sigRad, gam2, 0, ai, 36, gearSpin, [13, 148, 136], coneAlpha, keyLight, false),
+      ...buildPitchConeSurfaceFaces(O, 0, gam1, ai, AO_3D, 32, pinSpin, [37, 99, 235], bandAlpha, keyLight, true),
+      ...buildPitchConeSurfaceFaces(O, sigRad, gam2, ai, AO_3D, 36, gearSpin, [13, 148, 136], bandAlpha, keyLight, true),
+    ];
+    coneFaces.sort((a, b) => a.avgZ - b.avgZ);
+
+    for (let i = 0; i < coneFaces.length; i++) {
+      const f = coneFaces[i];
+      ctx3d.save();
+      ctx3d.beginPath();
+      ctx3d.moveTo(f.proj[0].x, f.proj[0].y);
+      for (let k = 1; k < f.proj.length; k++) ctx3d.lineTo(f.proj[k].x, f.proj[k].y);
+      ctx3d.closePath();
+      ctx3d.fillStyle = f.fill;
+      ctx3d.fill();
+      if (f.stroke) {
+        ctx3d.strokeStyle = f.stroke;
+        ctx3d.lineWidth = 0.9;
+        ctx3d.stroke();
+      }
+      ctx3d.restore();
+    }
+
+    drawPitchConeRing3D(O, 0, gam1, ai, COL.blue, 1.35, [4, 3]);
+    drawPitchConeRing3D(O, 0, gam1, AO_3D, COL.blue, 2.0, []);
+    drawPitchConeRing3D(O, sigRad, gam2, ai, COL.emerald, 1.35, [4, 3]);
+    drawPitchConeRing3D(O, sigRad, gam2, AO_3D, COL.emerald, 2.0, []);
+
+    const pContactOut = { x: O.x + AO_3D * Math.cos(gam1), y: O.y + AO_3D * Math.sin(gam1), z: O.z };
+    const pContactIn = { x: O.x + ai * Math.cos(gam1), y: O.y + ai * Math.sin(gam1), z: O.z };
+    const pPinBot = { x: O.x + AO_3D * Math.cos(gam1), y: O.y - AO_3D * Math.sin(gam1), z: O.z };
+    const pGearOuter = { x: O.x + AO_3D * Math.cos(sigRad + gam2), y: O.y + AO_3D * Math.sin(sigRad + gam2), z: O.z };
+
+    draw3DLine(O, pPinBot, COL.blue, 1.2, [4, 3]);
+    draw3DLine(O, pGearOuter, COL.emerald, 1.2, [4, 3]);
+
+    draw3DLine(O, pContactIn, COL.orange, 1.8, [5, 3]);
+    draw3DLine(pContactIn, pContactOut, COL.orange, 3.2, []);
+
+    const uPin = { x: 1, y: 0, z: 0 };
+    const uContact = { x: Math.cos(gam1), y: Math.sin(gam1), z: 0 };
+    const uGear = { x: Math.cos(sigRad), y: Math.sin(sigRad), z: 0 };
+    draw3DAngleSector(O, uPin, uContact, 34, COL.blue, 'rgba(37, 99, 235, 0.16)');
+    draw3DAngleSector(O, uContact, uGear, 28, COL.emerald, 'rgba(13, 148, 136, 0.16)');
+
+    const sO = projectOrtho(O);
+    const sContactMid = projectOrtho({ x: O.x + am * Math.cos(gam1), y: O.y + am * Math.sin(gam1), z: O.z });
+    drawDot(ctx3d, sO.x, sO.y, COL.red, 4.6);
+    drawDot(ctx3d, sContactMid.x, sContactMid.y, COL.orange, 4.2);
+
+    const modeTitle = isConesOnly
+      ? 'Pure Rolling Friction Cones (Toothless)'
+      : isCutaway
+      ? 'Cutaway: Teeth Cut Half Above & Half Below Pitch Surface'
+      : 'Pitch Surface Slicing Mid-Tooth (Addendum Above, Dedendum Below)';
+    drawLabelPill(ctx3d, viewW * 0.5, 18, isNarrow ? modeTitle.split(':')[0] : modeTitle, COL.ink, 'center', '#FFFFFF');
+
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+
+    drawLabelPill(ctx3d, sO.x - 14, sO.y + 18, 'Common Apex (O)', COL.red, 'right', COL.orangeTint, sO);
+    drawLabelPill(ctx3d, sContactMid.x + 14, sContactMid.y - 16, 'Shared Rolling Contact Line', COL.orange, 'left', COL.orangeTint, sContactMid);
+
+    const pConePin = projectOrtho({ x: O.x + ai * 0.52 * Math.cos(gam1), y: O.y - ai * 0.52 * Math.sin(gam1), z: 0 });
+    drawLabelPill(ctx3d, pConePin.x - 10, pConePin.y + 22, 'Pinion Pitch Cone', COL.blue, 'right', COL.blueTint, pConePin);
+
+    const pSurfPin = projectOrtho({ x: O.x + am * Math.cos(gam1), y: O.y - am * Math.sin(gam1), z: 0 });
+    drawLabelPill(ctx3d, pSurfPin.x + 14, pSurfPin.y + 24, 'Pitch Surface (Face Band F)', COL.blue, 'left', COL.blueTint, pSurfPin);
+
+    const pSurfGear = projectOrtho({ x: O.x + am * Math.cos(sigRad + gam2), y: O.y + am * Math.sin(sigRad + gam2), z: 0 });
+    drawLabelPill(ctx3d, pSurfGear.x - 12, Math.max(38, pSurfGear.y - 12), 'Gear Pitch Cone & Surface', COL.emerald, 'right', COL.emeraldTint, pSurfGear);
+  }
+  /* === BEVEL_PITCH_SURFACE_HELPER_END === */
+
   function renderBevel3D(part) {
     resetLabelLayout();
     ctx3d.clearRect(0, 0, viewW, viewH);
@@ -1392,7 +1645,7 @@
     const id = part ? part.id : null;
     const isForceView = Boolean(id && FORCE_3D_IDS.includes(id));
     const isPinionFocus = Boolean(id && PINION_FOCUS_IDS.includes(id));
-    const isAngleView = !part || id === 'bevel3D' || id === 'pitchConeAngle' || id === 'shaftAngle';
+    const isAngleView = !part || id === 'bevel3D' || id === 'pitchConeAngle' || id === 'shaftAngle' || id === 'pitchSurfaceCone';
     const sigmaDeg = isAngleView ? bevelShaftDeg : 90;
 
     const allowExplode = !part || id === 'bevel3D';
@@ -1472,9 +1725,13 @@
       O_pin  = { x: O.x + expDist * uPinAx.x,  y: O.y + expDist * uPinAx.y,  z: O.z };
       O_gear = { x: O.x + expDist * uGearAx.x, y: O.y + expDist * uGearAx.y, z: O.z };
 
-      const useNeutralGray = Boolean(part) && id !== 'bevel3D' && showSection;
-      transformBevelFaces(pair.gearMesh, thG, sigRad - Math.PI / 2, O_gear.x, O_gear.y, O_gear.z, visible, keyLight, solidAlpha, useNeutralGray);
-      transformBevelFaces(pair.pinionMesh, thP, -Math.PI / 2, O_pin.x, O_pin.y, O_pin.z, visible, keyLight, solidAlpha, useNeutralGray);
+      const isPitchSurf = id === 'pitchSurfaceCone';
+      const pairAlpha = isPitchSurf
+        ? (pitchConeViewMode === 'cones' ? 0.0 : (pitchConeViewMode === 'cutaway' ? 0.08 : 0.24))
+        : solidAlpha;
+      const useNeutralGray = isPitchSurf ? (pitchConeViewMode === 'cutaway') : (Boolean(part) && id !== 'bevel3D' && showSection);
+      transformBevelFaces(pair.gearMesh, thG, sigRad - Math.PI / 2, O_gear.x, O_gear.y, O_gear.z, visible, keyLight, pairAlpha, useNeutralGray);
+      transformBevelFaces(pair.pinionMesh, thP, -Math.PI / 2, O_pin.x, O_pin.y, O_pin.z, visible, keyLight, pairAlpha, useNeutralGray);
     }
 
     visible.sort((a, b) => a.avgZ - b.avgZ);
@@ -1546,6 +1803,13 @@
     const pRootOut = ptPinCone(AO_3D, -HF_3D, 1);
     const pWorkOut = ptPinCone(AO_3D, -HA_3D, 1);
     const pWorkIn  = ptPinCone(ai, -HA_3D, 1);
+
+    /* === BEVEL_PITCH_SURFACE_3D_START === */
+    if (id === 'pitchSurfaceCone') {
+      renderPitchSurfaceAndCone3D(O, sigRad, gam1, gam2, ai, am, rBore1, rBore2, thP, thG, keyLight, isNarrow);
+      return;
+    }
+    /* === BEVEL_PITCH_SURFACE_3D_END === */
 
     // -------------------------------------------------------------------------
     // A. 3D FORCE VIEWS ? STRICTLY HIGHLIGHTING ONLY FORMULA VARIABLES
@@ -2007,10 +2271,210 @@
     }
   }
 
+  function renderBevelOverview2D() {
+    resetLabelLayout();
+    ctx2d.clearRect(0, 0, viewW, viewH);
+
+    const sigRad = (bevelShaftDeg * Math.PI) / 180;
+    const g1 = Math.atan2(Math.sin(sigRad), (T2_3D / T1_3D) + Math.cos(sigRad));
+    const g2 = sigRad - g1;
+    const g1Deg = (g1 * 180) / Math.PI;
+    const g2Deg = (g2 * 180) / Math.PI;
+
+    const aGear = 0;
+    const aPin = -sigRad;
+    const aContact = -g2;
+    const aPinOuter = -sigRad - g1;
+    const aGearOuter = g2;
+
+    const Ao = AO_3D;
+    const Ai = AO_3D - FW_3D;
+    const rAddOut = HA_3D;
+    const rDedOut = HF_3D;
+
+    const ptRay = (L, ang, perp = 0) => ({
+      x: L * Math.cos(ang) - perp * Math.sin(ang),
+      y: L * Math.sin(ang) + perp * Math.cos(ang),
+    });
+
+    const samplePts = [{ x: 0, y: 0 }];
+    [aPinOuter, aPin, aContact, aGear, aGearOuter].forEach((a) => {
+      samplePts.push(ptRay(Ao + 22, a, 0));
+      samplePts.push(ptRay(Ao + 12, a, rAddOut + 8));
+      samplePts.push(ptRay(Ao + 12, a, -(rAddOut + 8)));
+    });
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of samplePts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+
+    const compact = viewW < 460;
+    const topHud = compact ? 38 : 44;
+    const padX = compact ? 22 : 52;
+    const padY = compact ? 22 : 34;
+    const sc = Math.min((viewW - padX * 2) / Math.max(40, maxX - minX), (viewH - topHud - padY * 2) / Math.max(40, maxY - minY));
+    const ox = viewW * 0.5 - ((minX + maxX) * 0.5) * sc;
+    const oy = topHud + (viewH - topHud) * 0.5 - ((minY + maxY) * 0.5) * sc;
+    const toS = (p) => ({ x: ox + p.x * sc, y: oy + p.y * sc });
+
+    const sO = toS({ x: 0, y: 0 });
+    const sContact = toS(ptRay(Ao, aContact));
+    const sPinOut = toS(ptRay(Ao, aPinOuter));
+    const sGearOut = toS(ptRay(Ao, aGearOuter));
+
+    ctx2d.save();
+
+    ctx2d.fillStyle = 'rgba(29, 78, 216, 0.08)';
+    ctx2d.beginPath();
+    ctx2d.moveTo(sO.x, sO.y);
+    ctx2d.lineTo(sContact.x, sContact.y);
+    ctx2d.lineTo(sPinOut.x, sPinOut.y);
+    ctx2d.closePath();
+    ctx2d.fill();
+
+    ctx2d.fillStyle = 'rgba(15, 118, 110, 0.08)';
+    ctx2d.beginPath();
+    ctx2d.moveTo(sO.x, sO.y);
+    ctx2d.lineTo(sContact.x, sContact.y);
+    ctx2d.lineTo(sGearOut.x, sGearOut.y);
+    ctx2d.closePath();
+    ctx2d.fill();
+
+    const drawToothSection = (rayAng, inwardSign, fillCol, strokeCol) => {
+      const kIn = Ai / Ao;
+      const p1 = toS(ptRay(Ai, rayAng, inwardSign * rDedOut * kIn));
+      const p2 = toS(ptRay(Ao, rayAng, inwardSign * rDedOut));
+      const p3 = toS(ptRay(Ao, rayAng, -inwardSign * rAddOut));
+      const p4 = toS(ptRay(Ai, rayAng, -inwardSign * rAddOut * kIn));
+      ctx2d.fillStyle = fillCol;
+      ctx2d.strokeStyle = strokeCol;
+      ctx2d.lineWidth = 1.4;
+      ctx2d.beginPath();
+      ctx2d.moveTo(p1.x, p1.y);
+      ctx2d.lineTo(p2.x, p2.y);
+      ctx2d.lineTo(p3.x, p3.y);
+      ctx2d.lineTo(p4.x, p4.y);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.stroke();
+    };
+
+    drawToothSection(aContact, -1, COL.blueTint, COL.blue);
+    drawToothSection(aPinOuter, 1, COL.blueTint, COL.blue);
+    drawToothSection(aContact, 1, COL.emeraldTint, COL.emerald);
+    drawToothSection(aGearOuter, -1, COL.emeraldTint, COL.emerald);
+
+    const drawBackWeb = (a1, s1, a2, s2, fillCol, strokeCol) => {
+      const kIn = Ai / Ao;
+      const q1 = toS(ptRay(Ai, a1, s1 * rDedOut * kIn));
+      const q2 = toS(ptRay(Ao, a1, s1 * rDedOut));
+      const q3 = toS(ptRay(Ao, a2, s2 * rDedOut));
+      const q4 = toS(ptRay(Ai, a2, s2 * rDedOut * kIn));
+      ctx2d.fillStyle = fillCol;
+      ctx2d.strokeStyle = strokeCol;
+      ctx2d.lineWidth = 1.1;
+      ctx2d.beginPath();
+      ctx2d.moveTo(q1.x, q1.y);
+      ctx2d.lineTo(q2.x, q2.y);
+      ctx2d.lineTo(q3.x, q3.y);
+      ctx2d.lineTo(q4.x, q4.y);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.stroke();
+    };
+    drawBackWeb(aContact, -1, aPinOuter, 1, 'rgba(29, 78, 216, 0.14)', COL.blue);
+    drawBackWeb(aContact, 1, aGearOuter, -1, 'rgba(15, 118, 110, 0.14)', COL.emerald);
+
+    const drawCenterline = (ang, col) => {
+      const a0 = toS(ptRay(-14, ang));
+      const a1 = toS(ptRay(Ao + 24, ang));
+      ctx2d.strokeStyle = col;
+      ctx2d.lineWidth = 1.25;
+      ctx2d.setLineDash([8, 4, 2, 4]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(a0.x, a0.y);
+      ctx2d.lineTo(a1.x, a1.y);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+    };
+    drawCenterline(aPin, COL.blue);
+    drawCenterline(aGear, COL.emerald);
+
+    ctx2d.strokeStyle = COL.blue;
+    ctx2d.lineWidth = 1.3;
+    ctx2d.setLineDash([5, 3]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(sO.x, sO.y); ctx2d.lineTo(sPinOut.x, sPinOut.y);
+    ctx2d.stroke();
+
+    ctx2d.strokeStyle = COL.emerald;
+    ctx2d.beginPath();
+    ctx2d.moveTo(sO.x, sO.y); ctx2d.lineTo(sGearOut.x, sGearOut.y);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+
+    ctx2d.strokeStyle = COL.orange;
+    ctx2d.lineWidth = 2.4;
+    ctx2d.beginPath();
+    ctx2d.moveTo(sO.x, sO.y); ctx2d.lineTo(sContact.x, sContact.y);
+    ctx2d.stroke();
+
+    const rArc1 = Math.max(24, Ai * 0.44 * sc);
+    const rArc2 = Math.max(20, Ai * 0.36 * sc);
+    const rArcS = Math.max(32, Ai * 0.60 * sc);
+
+    ctx2d.strokeStyle = COL.blue;
+    ctx2d.lineWidth = 1.7;
+    ctx2d.beginPath();
+    ctx2d.arc(sO.x, sO.y, rArc1, aPin, aContact, false);
+    ctx2d.stroke();
+
+    ctx2d.strokeStyle = COL.emerald;
+    ctx2d.lineWidth = 1.7;
+    ctx2d.beginPath();
+    ctx2d.arc(sO.x, sO.y, rArc2, aContact, aGear, false);
+    ctx2d.stroke();
+
+    ctx2d.strokeStyle = COL.amber;
+    ctx2d.lineWidth = 1.4;
+    ctx2d.setLineDash([3, 3]);
+    ctx2d.beginPath();
+    ctx2d.arc(sO.x, sO.y, rArcS, aPin, aGear, false);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+
+    drawDot(ctx2d, sO.x, sO.y, COL.red, 4.4);
+    ctx2d.restore();
+
+    const hud = compact
+      ? `2D Axial Section \u00B7 \u03B8s = ${bevelShaftDeg}\u00B0`
+      : `2D Axial Cross-Section   \u00B7   \u03B8s = ${bevelShaftDeg}\u00B0   \u00B7   \u03B8c1 = ${g1Deg.toFixed(1)}\u00B0   \u00B7   \u03B8c2 = ${g2Deg.toFixed(1)}\u00B0`;
+    drawLabelPill(ctx2d, viewW * 0.5, 18, hud, COL.ink, 'center', '#FFFFFF');
+
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+
+    drawLabelPill(ctx2d, sO.x - 12, sO.y + 18, 'Common Apex (O)', COL.red, 'right', COL.orangeTint, sO);
+    const pMidC = toS(ptRay(Ao * 0.56, aContact));
+    drawLabelPill(ctx2d, pMidC.x + 14, pMidC.y - 16, 'Pitch Contact Line (Ao)', COL.orange, 'left', COL.orangeTint, pMidC);
+
+    const pPinLbl = toS(ptRay(Ao * 0.85, aPin));
+    drawLabelPill(ctx2d, pPinLbl.x - 10, Math.max(topHud + 16, pPinLbl.y - 18), `Pinion (\u03B8c1 = ${g1Deg.toFixed(1)}\u00B0)`, COL.blue, 'right', COL.blueTint, pPinLbl);
+
+    const pGearLbl = toS(ptRay(Ao * 0.84, aGear + g2 * 0.48));
+    drawLabelPill(ctx2d, Math.min(viewW - 12, pGearLbl.x + 10), Math.min(viewH - 22, pGearLbl.y + 16), `Gear (\u03B8c2 = ${g2Deg.toFixed(1)}\u00B0)`, COL.emerald, 'left', COL.emeraldTint, pGearLbl);
+  }
+
   function renderBevel2D(part) {
     /* EQUAL_PITCH_2D */
     if (part && part.id === 'equalPitch' && window.DRAW_2D_TECH && window.DRAW_2D_TECH.drawEqualPitch2D) {
       window.DRAW_2D_TECH.drawEqualPitch2D(ctx2d, viewW, viewH, 'bevel');
+      return;
+    }
+    if (!part) {
+      renderBevelOverview2D();
       return;
     }
     renderBevel3D(part);

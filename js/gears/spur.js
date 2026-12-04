@@ -13,6 +13,7 @@
     { id: 'trains',  title: '6. Kinematics & Gear Trains', color: COL.blue },
     { id: 'spur3d',  title: '7. 3D Geometry & Flank Modifications', color: COL.violet },
     { id: 'forces',  title: '8. Tooth Forces (3D)', color: COL.orange },
+    { id: 'failures', title: '9. Gear Failure Modes (3D)', color: COL.red },
   ];
 
   const SPUR_OVERVIEW = {
@@ -596,6 +597,89 @@
       ],
       formula: fstack([
         { tag: 'Force Triangle (&theta;<sub>p</sub>)', expr: `${mv('W<sub>r</sub>')}${mop('=')}${mv('W<sub>t</sub>')}${mop('&middot;')}${mfn('tan')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}${mop('=')}${mv('W<sub>n</sub>')}${mop('&middot;')}${mfn('sin')}${mu('(')}${mv('&theta;<sub>p</sub>')}${mu(')')}` },
+      ]),
+    },
+    // -------------------------------------------------------------------------
+    // 9. GEAR FAILURE MODES (3D)
+    // -------------------------------------------------------------------------
+    {
+      id: 'pitting', cat: 'failures', mode: '3d', spin: true, preset3d: 'threeQuarter', color: COL.red, tint: COL.orangeTint,
+      sym: 'Pit', name: 'Pitting (Contact Fatigue)',
+      takeaway: 'Surface contact fatigue caused by repeated high Hertzian compressive stress between mating flanks. Subsurface shear cracks propagate to the surface and pop tiny flakes of steel out of the tooth face, leaving rough craters clustered right along the pitch line and upper dedendum. Switch severity above (Early / Moderate / Severe) to watch initial micro-pits grow into destructive spalling.',
+      terms: [
+        { sym: '&sigma;<sub>c</sub>', def: 'Hertzian contact (surface) compressive stress along the pitch line' },
+        { sym: 'C<sub>p</sub>', def: 'Elastic coefficient based on gear and pinion modulus and Poisson ratio' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential transmitted tooth load', ref: 'tangentialForce' },
+        { sym: 'F', def: 'Active tooth face width sharing the contact line', ref: 'faceWidth' },
+        { sym: 'd', def: 'Pinion pitch circle diameter', ref: 'pitchDia' },
+        { sym: 'I', def: 'AGMA pitting resistance geometry factor' },
+      ],
+      formula: fstack([
+        { tag: 'AGMA Contact Stress', expr: `${mv('&sigma;<sub>c</sub>')}${mop('=')}${mv('C<sub>p</sub>')}${msqrt(frac(mv('W<sub>t</sub>'), `${mv('F')}${mop('&middot;')}${mv('d')}${mop('&middot;')}${mv('I')}`))}` },
+        { tag: 'Critical Zone', expr: `${mu('Pitch Line &amp; Upper Dedendum (Max Hertzian Stress)')}` },
+      ]),
+    },
+    {
+      id: 'scoringScuffing', cat: 'failures', mode: '3d', spin: true, preset3d: 'threeQuarter', color: COL.orange, tint: COL.orangeTint,
+      sym: 'Scf', name: 'Scoring / Scuffing (Adhesive Wear)',
+      takeaway: 'Severe adhesive welding and tearing when high load and fast tooth sliding collapse the lubricant film, raising flash temperature above the oil breakdown limit. Notice in 3D that radial tear marks slash up and down the addendum (tip) and dedendum (root) where sliding velocity $v_s$ peaks, while a smooth zero-sliding band remains untouched right along the pitch line ($v_s = 0$).',
+      terms: [
+        { sym: 'T<sub>f</sub>', def: 'Total contact flash temperature triggering oil-film breakdown' },
+        { sym: 'T<sub>b</sub>', def: 'Bulk gear tooth temperature prior to mesh entry' },
+        { sym: '&Delta;T<sub>flash</sub>', def: 'Instantaneous frictional temperature rise from high-speed sliding' },
+        { sym: 'v<sub>s</sub>', def: 'Sliding velocity between flanks ($v_s = 0$ at pitch point, maximum at tip and root)', ref: 'pitchPoint' },
+        { sym: 'Surf', def: 'Active involute tooth surface where welding and radial tearing occur', ref: 'toothSurface' },
+      ],
+      formula: fstack([
+        { tag: 'Flash Temperature', expr: `${mv('T<sub>f</sub>')}${mop('=')}${mv('T<sub>b</sub>')}${mop('+')}${mv('&Delta;T<sub>flash</sub>')}${mop('&ge;')}${mv('T<sub>crit</sub>')}` },
+        { tag: 'Sliding Velocity', expr: `${mv('v<sub>s</sub>')}${mop('=')}${mu('|')}${mv('&omega;<sub>1</sub>')}${mop('+')}${mv('&omega;<sub>2</sub>')}${mu('|')}${mop('&middot;')}${mv('s<sub>p</sub>')}` },
+      ]),
+    },
+    {
+      id: 'abrasiveWear', cat: 'failures', mode: '3d', spin: true, preset3d: 'threeQuarter', color: COL.amber, tint: COL.orangeTint,
+      sym: 'Abr', name: 'Abrasive Wear (Profile Erosion)',
+      takeaway: 'Progressive metal removal caused by hard grit, rust, or wear debris trapped in the lubricant scratching across the mating flanks. Because sliding is fastest above and below the pitch line, abrasive wear scoops out a double-hollowed step in the 3D involute profile while leaving a narrow raised ridge along the pitch line (compare the eroded tooth against the dashed original involute outline).',
+      terms: [
+        { sym: 'V<sub>w</sub>', def: 'Total volume of tooth metal removed by abrasive sliding' },
+        { sym: 'K', def: 'Dimensionless abrasive wear coefficient (rises sharply with contaminated oil)' },
+        { sym: 'W<sub>n</sub>', def: 'Normal contact load pressing abrasive particles into the flank', ref: 'normalForce' },
+        { sym: 'L<sub>s</sub>', def: 'Cumulative sliding distance across the addendum and dedendum' },
+        { sym: 'H', def: 'Surface hardness of the gear tooth flank' },
+      ],
+      formula: fstack([
+        { tag: 'Archard Wear Law', expr: `${mv('V<sub>w</sub>')}${mop('=')}${mv('K')}${mop('&middot;')}${frac(`${mv('W<sub>n</sub>')}${mop('&middot;')}${mv('L<sub>s</sub>')}`, mv('H'))}` },
+        { tag: 'Profile Signature', expr: `${mu('Scooped Addendum/Dedendum + Pitch-Line Ridge')}` },
+      ]),
+    },
+    {
+      id: 'bendingFatigue', cat: 'failures', mode: '3d', spin: true, preset3d: 'threeQuarter', color: COL.red, tint: COL.orangeTint,
+      sym: 'Fat', name: 'Bending Fatigue (Root Fracture)',
+      takeaway: 'Catastrophic tooth breakage caused by cyclic cantilever bending loads pushing on the tooth flank every revolution. A fatigue crack initiates at the high-stress tension root fillet ($\\rho_f$), propagates stepwise across the tooth base leaving curved progression striations (beach marks), and finally snaps off the remaining cross-section.',
+      terms: [
+        { sym: '&sigma;<sub>b</sub>', def: 'Root fillet tensile bending stress (Lewis equation)' },
+        { sym: 'W<sub>t</sub>', def: 'Tangential cyclic load acting near the tooth tip', ref: 'tangentialForce' },
+        { sym: 'P<sub>d</sub>', def: 'Diametral pitch (smaller teeth carry higher bending stress)', ref: 'diametralPitch' },
+        { sym: 'F', def: 'Tooth face width resisting cantilever bending', ref: 'faceWidth' },
+        { sym: 'Y', def: 'Lewis form factor governed by tooth count and root fillet radius', ref: 'filletRadius' },
+      ],
+      formula: fstack([
+        { tag: 'Lewis Bending Stress', expr: `${mv('&sigma;<sub>b</sub>')}${mop('=')}${frac(`${mv('W<sub>t</sub>')}${mop('&middot;')}${mv('P<sub>d</sub>')}`, `${mv('F')}${mop('&middot;')}${mv('Y')}`)}` },
+        { tag: 'Fracture Origin', expr: `${mu('Tension Root Fillet (')}${mv('&rho;<sub>f</sub>')}${mu(') &rarr; Cross-Root Crack')}` },
+      ]),
+    },
+    {
+      id: 'plasticDeformation', cat: 'failures', mode: '3d', spin: true, preset3d: 'threeQuarter', color: COL.violet, tint: COL.violetTint,
+      sym: 'Plf', name: 'Plastic Deformation (Cold Flow / Rippling)',
+      takeaway: 'Permanent non-elastic smearing of ductile gear steel when heavy shock overloads or low-speed high-torque rolling push subsurface shear stress past yield strength $S_y$. Material cold-flows radially toward the tooth tip, rolling a sharp overhanging burr (fin) past the dashed original tip profile and forming wavy fish-scale ripples across the active flank.',
+      terms: [
+        { sym: '&sigma;<sub>eq</sub>', def: 'Equivalent von Mises combined contact and shear stress' },
+        { sym: 'S<sub>y</sub>', def: 'Material tensile yield strength (exceeded under heavy shock loads)' },
+        { sym: 'a', def: 'Addendum tip zone where cold-flow metal mushrooms into a rolled burr', ref: 'addendum' },
+        { sym: 'b', def: 'Dedendum flank where wavy rippling ridges form perpendicular to sliding', ref: 'dedendum' },
+      ],
+      formula: fstack([
+        { tag: 'Yield Onset Criterion', expr: `${mv('&sigma;<sub>eq</sub>')}${mop('&ge;')}${mv('S<sub>y</sub>')}` },
+        { tag: '3D Deformation', expr: `${mu('Rolled Tip Burr (Fin) + Wavy Flank Rippling')}` },
       ]),
     },
   ];
@@ -2249,6 +2333,7 @@
     const zSlices =
       modType === 'crowning'
         ? [-48, -36, -24, -12, 0, 12, 24, 36, 48]
+        /* === SPUR_FAILURE_ZSLICES === */ : (modType === 'worn' || modType === 'plastic') ? [-48, -36, -24, -12, 0, 12, 24, 36, 48]
         : modType === 'endRelief'
         ? [-Z_HALF_3D, -zTrans, zTrans, Z_HALF_3D]
         : [-Z_HALF_3D, Z_HALF_3D];
@@ -2260,6 +2345,19 @@
       const sign = ptObj.alpha < cA ? 1 : -1;
       const u = Math.abs(z) / Z_HALF_3D;
       if (modType === 'crowning') return ptObj.alpha + sign * 0.036 * u * u;
+      /* === SPUR_FAILURE_FLANKADJ_START === */
+      if (modType === 'worn' && ptObj.toothIdx === 0) {
+        const distP = Math.abs(ptObj.r - RP1) / 16;
+        const scoop = Math.min(1, distP * distP) * 0.022;
+        return ptObj.alpha + sign * scoop;
+      }
+      if (modType === 'plastic' && ptObj.toothIdx === 0) {
+        const tipU = Math.max(0, (ptObj.r - (RA1 - 6)) / 6);
+        const burrOut = -0.022 * tipU * tipU;
+        const ripple = Math.sin((ptObj.r - RF1) * 0.65) * 0.0045 * (1 - tipU * 0.5);
+        return ptObj.alpha + sign * (burrOut + ripple);
+      }
+      /* === SPUR_FAILURE_FLANKADJ_END === */
       if (modType === 'endRelief') {
         const endU = Math.max(0, (Math.abs(z) - zTrans) / LE_3D);
         return ptObj.alpha + sign * RELIEF_ANG_3D * endU;
@@ -2346,6 +2444,499 @@
   const MESH_STD = buildSpur3DMesh('standard');
   const MESH_CROWN = buildSpur3DMesh('crowning');
   const MESH_RELIEF = buildSpur3DMesh('endRelief');
+
+  /* === SPUR_FAILURE_HELPERS_START === */
+  const MESH_WORN = buildSpur3DMesh('worn');
+  const MESH_PLASTIC = buildSpur3DMesh('plastic');
+  const FAILURE_3D_IDS = ['pitting', 'scoringScuffing', 'abrasiveWear', 'bendingFatigue', 'plasticDeformation'];
+  let failureSeverity = 'moderate'; // 'early' | 'moderate' | 'severe'
+
+  function renderSpurContextBar(part, bar, refreshView) {
+    if (!part || !FAILURE_3D_IDS.includes(part.id)) return false;
+    bar.classList.remove('is-hidden');
+    bar.innerHTML = `
+      <div class="ctx-cluster">
+        <div class="seg-group" role="group" aria-label="Orthographic 3D Views">
+          <button type="button" class="seg-btn ${activePreset3D === 'threeQuarter' ? 'active' : ''}" data-preset="threeQuarter">3/4 View</button>
+          <button type="button" class="seg-btn ${activePreset3D === 'front' ? 'active' : ''}" data-preset="front">Front</button>
+          <button type="button" class="seg-btn ${activePreset3D === 'side' ? 'active' : ''}" data-preset="side">Side</button>
+          <button type="button" class="seg-btn ${activePreset3D === 'top' ? 'active' : ''}" data-preset="top">Top</button>
+        </div>
+        <div class="seg-group" role="group" aria-label="Damage severity">
+          <button type="button" class="seg-btn ${failureSeverity === 'early' ? 'active' : ''}" data-fsev="early">Early</button>
+          <button type="button" class="seg-btn ${failureSeverity === 'moderate' ? 'active' : ''}" data-fsev="moderate">Moderate</button>
+          <button type="button" class="seg-btn ${failureSeverity === 'severe' ? 'active' : ''}" data-fsev="severe">Severe</button>
+        </div>
+      </div>
+      <span class="hint-chip">Drag to orbit &bull; Scroll/Pinch to zoom</span>
+    `;
+    bar.querySelectorAll('[data-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const key = b.dataset.preset;
+        if (!PRESETS_3D[key]) return;
+        activePreset3D = key;
+        targetYaw3D = PRESETS_3D[key].yaw;
+        targetPitch3D = PRESETS_3D[key].pitch;
+        if (typeof refreshView === 'function') refreshView(part, false);
+        else renderSpurContextBar(part, bar, refreshView);
+      });
+    });
+    bar.querySelectorAll('[data-fsev]').forEach((b) => {
+      b.addEventListener('click', () => {
+        failureSeverity = b.dataset.fsev || 'moderate';
+        if (typeof refreshView === 'function') refreshView(part, false);
+        else renderSpurContextBar(part, bar, refreshView);
+      });
+    });
+    return true;
+  }
+
+  function flankRPt3D(uRad, zPos, outOffset = 0.45) {
+    const r = RF1 + (RA1 - RF1) * Math.max(0, Math.min(1, uRad));
+    const aFlankR = Math.PI / 2 - G3D.halfToothB;
+    let a;
+    if (r <= G3D.rb) {
+      const frac = Math.max(0, (G3D.rb - r) / Math.max(1, G3D.rb - RF1));
+      a = aFlankR - 0.028 * frac;
+    } else {
+      const t = Math.sqrt(Math.max(0, (r / G3D.rb) * (r / G3D.rb) - 1));
+      a = aFlankR + (t - Math.atan(t));
+    }
+    return {
+      x: r * Math.cos(a) + outOffset * 0.94,
+      y: r * Math.sin(a) + Y_SHIFT_3D + outOffset * 0.34,
+      z: zPos,
+    };
+  }
+
+  function flankLPt3D(uRad, zPos, outOffset = 0.45) {
+    const p = flankRPt3D(uRad, zPos, outOffset);
+    return { x: -p.x, y: p.y, z: p.z };
+  }
+
+  function drawFlankRLine3D(u0, z0, u1, z1, strokeCol, lw, dash) {
+    const segs = 8;
+    ctx3d.save();
+    ctx3d.strokeStyle = strokeCol;
+    ctx3d.lineWidth = lw;
+    ctx3d.lineCap = 'round';
+    ctx3d.setLineDash(dash || []);
+    ctx3d.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const pt = projectOrtho(flankRPt3D(u0 + (u1 - u0) * t, z0 + (z1 - z0) * t, 0.55));
+      if (i === 0) ctx3d.moveTo(pt.x, pt.y);
+      else ctx3d.lineTo(pt.x, pt.y);
+    }
+    ctx3d.stroke();
+    ctx3d.restore();
+  }
+
+  function drawFlankRPatch3D(uMid, zMid, du, dz, fillCol, strokeCol, lw = 0.9, irregularity = 0.18, seed = 1) {
+    const segs = 12;
+    ctx3d.save();
+    ctx3d.beginPath();
+    for (let i = 0; i < segs; i++) {
+      const ang = (i / segs) * Math.PI * 2;
+      const wob = 1 + irregularity * Math.sin(ang * 3 + seed * 2.1) * Math.cos(ang * 2 - seed);
+      const u = Math.max(0.06, Math.min(0.95, uMid + Math.cos(ang) * du * wob));
+      const z = Math.max(-Z_HALF_3D + 3, Math.min(Z_HALF_3D - 3, zMid + Math.sin(ang) * dz * wob));
+      const s = projectOrtho(flankRPt3D(u, z, 0.6));
+      if (i === 0) ctx3d.moveTo(s.x, s.y);
+      else ctx3d.lineTo(s.x, s.y);
+    }
+    ctx3d.closePath();
+    ctx3d.fillStyle = fillCol;
+    ctx3d.fill();
+    if (strokeCol) {
+      ctx3d.strokeStyle = strokeCol;
+      ctx3d.lineWidth = lw;
+      ctx3d.stroke();
+    }
+    ctx3d.restore();
+  }
+
+  function drawFlankRCallout3D(anchor3, labelX, labelY, text, color, align, bg) {
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+    const sA = projectOrtho(anchor3);
+    ctx3d.save();
+    ctx3d.strokeStyle = color;
+    ctx3d.lineWidth = 1.15;
+    ctx3d.globalAlpha = 0.72;
+    ctx3d.beginPath();
+    ctx3d.moveTo(sA.x, sA.y);
+    ctx3d.lineTo(labelX, labelY);
+    ctx3d.stroke();
+    ctx3d.restore();
+    drawDot(ctx3d, sA.x, sA.y, color, 3.6);
+    drawLabelPill(ctx3d, labelX, labelY, text, color, align, bg);
+  }
+
+  function renderSpurFailure3D(part) {
+    const sevIdx = failureSeverity === 'early' ? 0 : failureSeverity === 'severe' ? 2 : 1;
+    const sevLabel = failureSeverity === 'early' ? 'Early' : failureSeverity === 'severe' ? 'Severe' : 'Moderate';
+    const isNarrow = viewW < 460;
+    const flankVisible = rotateOrtho({ x: 0.94, y: 0.34, z: 0 }, yaw3D, pitch3D).z > -0.04;
+    const frontVisible = rotateOrtho({ x: 0, y: 0, z: 1 }, yaw3D, pitch3D).z > -0.04;
+    const uPitch = (RP1 - RF1) / (RA1 - RF1); // ~0.556
+    const pulse = 0.5 + 0.5 * Math.sin((animPhase * Math.PI) / 90);
+
+    // -------------------------------------------------------------------------
+    // 1. PITTING (Hertzian Contact Fatigue along Pitch Line)
+    // -------------------------------------------------------------------------
+    if (part.id === 'pitting') {
+      if (flankVisible) {
+        // Highlighted pitch-line contact stress band across face width
+        const bandHalfU = sevIdx === 0 ? 0.06 : sevIdx === 1 ? 0.11 : 0.16;
+        const pBL = projectOrtho(flankRPt3D(uPitch - bandHalfU, -Z_HALF_3D + 2, 0.45));
+        const pBR = projectOrtho(flankRPt3D(uPitch - bandHalfU, Z_HALF_3D - 2, 0.45));
+        const pTR = projectOrtho(flankRPt3D(uPitch + bandHalfU * 0.65, Z_HALF_3D - 2, 0.45));
+        const pTL = projectOrtho(flankRPt3D(uPitch + bandHalfU * 0.65, -Z_HALF_3D + 2, 0.45));
+
+        ctx3d.save();
+        ctx3d.fillStyle = sevIdx === 2 ? 'rgba(220, 38, 38, 0.18)' : 'rgba(234, 88, 12, 0.13)';
+        ctx3d.beginPath();
+        ctx3d.moveTo(pBL.x, pBL.y); ctx3d.lineTo(pBR.x, pBR.y);
+        ctx3d.lineTo(pTR.x, pTR.y); ctx3d.lineTo(pTL.x, pTL.y);
+        ctx3d.closePath();
+        ctx3d.fill();
+        ctx3d.restore();
+
+        // Dashed Pitch Line reference along r = RP1
+        drawFlankRLine3D(uPitch, -Z_HALF_3D + 1, uPitch, Z_HALF_3D - 1, COL.blue, 1.5, [5, 3]);
+
+        // Deterministic 3D craters / spalled cavities clustered at & slightly below pitch line
+        const pitSpecs = [
+          // [u, z, du, dz, minSev, seed]
+          [uPitch - 0.02, -18, 0.042, 3.8, 0, 1.1],
+          [uPitch - 0.04,   2, 0.048, 4.4, 0, 2.3],
+          [uPitch + 0.01,  20, 0.038, 3.5, 0, 3.7],
+          [uPitch - 0.06, -30, 0.052, 4.8, 1, 4.2],
+          [uPitch - 0.01,  -8, 0.058, 5.2, 1, 5.5],
+          [uPitch - 0.05,  11, 0.054, 4.8, 1, 6.1],
+          [uPitch + 0.03,  31, 0.044, 4.0, 1, 7.4],
+          [uPitch - 0.08, -14, 0.056, 5.0, 1, 8.2],
+          [uPitch - 0.03, -38, 0.062, 5.6, 2, 9.1],
+          [uPitch - 0.09,   4, 0.078, 7.4, 2, 10.4],
+          [uPitch - 0.02,  24, 0.072, 6.8, 2, 11.7],
+          [uPitch - 0.11, -24, 0.068, 6.4, 2, 12.2],
+          [uPitch + 0.05, -2,  0.060, 5.8, 2, 13.5],
+          [uPitch - 0.07,  36, 0.064, 5.6, 2, 14.8],
+        ];
+
+        const scaleK = sevIdx === 0 ? 0.78 : sevIdx === 1 ? 1.0 : 1.24;
+        for (let i = 0; i < pitSpecs.length; i++) {
+          const [u, z, du, dz, minS, sd] = pitSpecs[i];
+          if (sevIdx < minS) continue;
+          // Outer torn crater rim (bright rust/amber highlight)
+          drawFlankRPatch3D(u, z, du * scaleK * 1.18, dz * scaleK * 1.18, 'rgba(194, 65, 12, 0.45)', '#B45309', 0.8, 0.24, sd);
+          // Deep recessed dark-gray/charcoal fatigue cavity
+          drawFlankRPatch3D(u - 0.008, z + 0.5, du * scaleK * 0.82, dz * scaleK * 0.82, '#27272A', '#18181B', 0.9, 0.26, sd + 0.5);
+          // Inner fractured shadow core
+          drawFlankRPatch3D(u - 0.012, z + 0.9, du * scaleK * 0.42, dz * scaleK * 0.42, '#09090B', null, 0, 0.2, sd + 1.2);
+        }
+
+        // Pulsing Hertzian contact highlight at active pit center
+        const pHertz = projectOrtho(flankRPt3D(uPitch - 0.03, 2, 0.7));
+        ctx3d.save();
+        ctx3d.strokeStyle = COL.red;
+        ctx3d.globalAlpha = 0.25 + pulse * 0.45;
+        ctx3d.lineWidth = 1.6;
+        ctx3d.beginPath();
+        ctx3d.arc(pHertz.x, pHertz.y, 7 + pulse * 5, 0, Math.PI * 2);
+        ctx3d.stroke();
+        ctx3d.restore();
+      }
+
+      drawLabelPill(ctx3d, viewW * 0.5, 18, isNarrow ? `Pitting (${sevLabel})` : `3D Pitting (${sevLabel}) \u00B7 Fatigue Craters Along Pitch Line`, COL.red, 'center', COL.orangeTint);
+      const pPitchLbl = projectOrtho(flankRPt3D(uPitch, Z_HALF_3D - 4, 0.6));
+      const pPitLbl = projectOrtho(flankRPt3D(uPitch - 0.05, -10, 0.6));
+      drawFlankRCallout3D(flankRPt3D(uPitch, Z_HALF_3D - 4, 0.6), Math.min(viewW - 14, pPitchLbl.x + 36), pPitchLbl.y - 20, 'Pitch Line (Max Hertz Stress)', COL.blue, 'left', COL.blueTint);
+      drawFlankRCallout3D(flankRPt3D(uPitch - 0.05, -10, 0.6), Math.min(viewW - 14, pPitLbl.x + 42), pPitLbl.y + 24, sevIdx === 2 ? 'Coalesced Spalling Craters' : 'Surface Fatigue Pits', COL.red, 'left', COL.orangeTint);
+      return;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. SCORING / SCUFFING (Radial Adhesive Tear Streaks in Addendum & Dedendum)
+    // -------------------------------------------------------------------------
+    if (part.id === 'scoringScuffing') {
+      if (flankVisible) {
+        // Warm thermal flash-heat tint bands in high-sliding addendum & dedendum zones (leaving pitch line untouched!)
+        const drawZone = (uLo, uHi, alpha) => {
+          const a = projectOrtho(flankRPt3D(uLo, -Z_HALF_3D + 2, 0.45));
+          const b = projectOrtho(flankRPt3D(uLo, Z_HALF_3D - 2, 0.45));
+          const c = projectOrtho(flankRPt3D(uHi, Z_HALF_3D - 2, 0.45));
+          const d = projectOrtho(flankRPt3D(uHi, -Z_HALF_3D + 2, 0.45));
+          ctx3d.save();
+          ctx3d.fillStyle = `rgba(234, 88, 12, ${alpha.toFixed(2)})`;
+          ctx3d.beginPath();
+          ctx3d.moveTo(a.x, a.y); ctx3d.lineTo(b.x, b.y);
+          ctx3d.lineTo(c.x, c.y); ctx3d.lineTo(d.x, d.y);
+          ctx3d.closePath();
+          ctx3d.fill();
+          ctx3d.restore();
+        };
+        const heatA = sevIdx === 0 ? 0.12 : sevIdx === 1 ? 0.20 : 0.30;
+        drawZone(uPitch + 0.11, 0.98, heatA);
+        drawZone(0.10, uPitch - 0.11, heatA * 0.9);
+
+        // Clean untouched pure-rolling strip along Pitch Line (vs = 0)
+        drawFlankRLine3D(uPitch, -Z_HALF_3D + 1, uPitch, Z_HALF_3D - 1, COL.emerald, 2.0, [5, 3]);
+
+        // Radial adhesive tear streaks oriented strictly UP/DOWN along sliding direction!
+        const streakCount = sevIdx === 0 ? 7 : sevIdx === 1 ? 13 : 20;
+        for (let i = 0; i < streakCount; i++) {
+          const z = -Z_HALF_3D + 6 + ((Z_HALF_3D * 2 - 12) * i) / Math.max(1, streakCount - 1);
+          const jit = Math.sin(i * 4.7) * 0.04;
+          const lw = (sevIdx === 2 ? 1.8 : 1.25) + (i % 3) * 0.35;
+          const col = i % 2 === 0 ? '#9A3412' : '#DC2626';
+          // Upper addendum tear streak
+          drawFlankRLine3D(uPitch + 0.13 + Math.abs(jit), z, 0.96 - Math.abs(jit) * 0.4, z + Math.sin(i) * 0.8, col, lw);
+          // Lower dedendum tear streak
+          drawFlankRLine3D(0.12 + Math.abs(jit), z + 0.6, uPitch - 0.13 - Math.abs(jit) * 0.5, z, col, lw * 0.9);
+        }
+
+        // Animated sliding velocity arrows (pointing away from pitch line toward tip & root)
+        const slideOff = 0.04 * pulse;
+        draw3DArrow(flankRPt3D(uPitch + 0.14, 18, 1.4), flankRPt3D(0.92 + slideOff * 0.5, 18, 1.4), COL.red, 2.4);
+        draw3DArrow(flankRPt3D(uPitch - 0.14, 18, 1.4), flankRPt3D(0.14 - slideOff * 0.5, 18, 1.4), COL.orange, 2.4);
+      }
+
+      drawLabelPill(ctx3d, viewW * 0.5, 18, isNarrow ? `Scuffing (${sevLabel})` : `3D Scoring / Scuffing (${sevLabel}) \u00B7 Radial Tears in High-Sliding Zones`, COL.orange, 'center', COL.orangeTint);
+      const pTopS = projectOrtho(flankRPt3D(0.84, -12, 0.6));
+      const pMidS = projectOrtho(flankRPt3D(uPitch, Z_HALF_3D - 4, 0.6));
+      const pBotS = projectOrtho(flankRPt3D(0.24, -14, 0.6));
+      drawFlankRCallout3D(flankRPt3D(0.84, -12, 0.6), Math.min(viewW - 14, pTopS.x + 38), pTopS.y - 16, 'Addendum Tear Streaks (Max vs)', COL.red, 'left', COL.orangeTint);
+      drawFlankRCallout3D(flankRPt3D(uPitch, Z_HALF_3D - 4, 0.6), Math.min(viewW - 14, pMidS.x + 34), pMidS.y + 4, 'Untouched Pitch Line (vs = 0)', COL.emerald, 'left', COL.emeraldTint);
+      if (!isNarrow) {
+        drawFlankRCallout3D(flankRPt3D(0.24, -14, 0.6), Math.min(viewW - 14, pBotS.x + 38), pBotS.y + 22, 'Dedendum Welding / Tearing', COL.orange, 'left', COL.orangeTint);
+      }
+      return;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. ABRASIVE WEAR (Physically Scooped Tooth Mesh + Original Involute Ghost)
+    // -------------------------------------------------------------------------
+    if (part.id === 'abrasiveWear') {
+      // Draw dashed blue ORIGINAL unworn involute contour on Front (+Z) and Back (-Z) end faces!
+      const drawOrigInvoluteGhost = (zEnd) => {
+        ctx3d.save();
+        ctx3d.strokeStyle = COL.blue;
+        ctx3d.lineWidth = 1.9;
+        ctx3d.setLineDash([4, 3]);
+        ctx3d.beginPath();
+        for (let i = 0; i <= 16; i++) {
+          const u = i / 16;
+          const pt = projectOrtho(flankRPt3D(u, zEnd, 0.15));
+          if (i === 0) ctx3d.moveTo(pt.x, pt.y);
+          else ctx3d.lineTo(pt.x, pt.y);
+        }
+        ctx3d.stroke();
+        ctx3d.beginPath();
+        for (let i = 0; i <= 16; i++) {
+          const u = i / 16;
+          const pt = projectOrtho(flankLPt3D(u, zEnd, 0.15));
+          if (i === 0) ctx3d.moveTo(pt.x, pt.y);
+          else ctx3d.lineTo(pt.x, pt.y);
+        }
+        ctx3d.stroke();
+        ctx3d.restore();
+      };
+      drawOrigInvoluteGhost(Z_HALF_3D + 0.3);
+      drawOrigInvoluteGhost(-Z_HALF_3D - 0.3);
+
+      if (flankVisible) {
+        // Highlight proud pitch-line ridge & fine abrasive scratch lines across eroded hollows
+        drawFlankRLine3D(uPitch, -Z_HALF_3D + 1, uPitch, Z_HALF_3D - 1, COL.amber, 2.2);
+        const gritCount = sevIdx === 0 ? 8 : sevIdx === 1 ? 15 : 24;
+        for (let i = 0; i < gritCount; i++) {
+          const z = -Z_HALF_3D + 5 + ((Z_HALF_3D * 2 - 10) * i) / Math.max(1, gritCount - 1);
+          const col = i % 3 === 0 ? '#92400E' : '#B45309';
+          drawFlankRLine3D(0.14, z, 0.94, z + Math.sin(i * 2.1) * 1.2, col, sevIdx === 2 ? 1.25 : 0.85, [3, 2]);
+        }
+        // Small trapped abrasive grit dots sliding on the flank
+        for (let g = 0; g < (sevIdx + 2) * 2; g++) {
+          const gz = -34 + g * 11;
+          const gu = 0.22 + ((g * 0.29 + pulse * 0.18) % 0.68);
+          const sg = projectOrtho(flankRPt3D(gu, gz, 0.7));
+          drawDot(ctx3d, sg.x, sg.y, '#78350F', 2.4);
+        }
+      }
+
+      drawLabelPill(ctx3d, viewW * 0.5, 18, isNarrow ? `Abrasive Wear (${sevLabel})` : `3D Abrasive Wear (${sevLabel}) \u00B7 Scooped Profile vs. Original Involute`, COL.amber, 'center', COL.orangeTint);
+      const pGhost = projectOrtho(flankRPt3D(0.86, Z_HALF_3D, 0.2));
+      const pRidge = projectOrtho(flankRPt3D(uPitch, -6, 0.5));
+      drawFlankRCallout3D(flankRPt3D(0.86, Z_HALF_3D, 0.2), Math.min(viewW - 14, pGhost.x + 36), pGhost.y - 18, 'Original Involute (Lost Metal)', COL.blue, 'left', COL.blueTint);
+      drawFlankRCallout3D(flankRPt3D(uPitch, -6, 0.5), Math.min(viewW - 14, pRidge.x + 42), pRidge.y + 20, 'Raised Pitch-Line Ridge', COL.amber, 'left', COL.orangeTint);
+      return;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. BENDING FATIGUE (Cyclic Tip Load + Root Fillet Tension Crack)
+    // -------------------------------------------------------------------------
+    if (part.id === 'bendingFatigue') {
+      // Cyclic cantilever tangential load arrow pushing the tooth tip toward -X
+      const tipLoadA = flankRPt3D(0.92, 0, 2.0);
+      const tipLoadStart = { x: tipLoadA.x + 42 + pulse * 5, y: tipLoadA.y + 4, z: 0 };
+      draw3DArrow(tipLoadStart, tipLoadA, COL.blue, 2.8);
+
+      // Tension stress concentration glow at right root fillet (u ~ 0.04)
+      const rootGlowA = projectOrtho(flankRPt3D(0.05, Z_HALF_3D, 0.8));
+      ctx3d.save();
+      ctx3d.fillStyle = `rgba(220, 38, 38, ${(0.22 + pulse * 0.22).toFixed(2)})`;
+      ctx3d.beginPath();
+      ctx3d.arc(rootGlowA.x, rootGlowA.y, 11 + sevIdx * 3 + pulse * 3, 0, Math.PI * 2);
+      ctx3d.fill();
+      ctx3d.restore();
+
+      // 3D Propagating Fatigue Crack across the Front (+Z) face from tension root fillet toward opposite root
+      const crackDepth = sevIdx === 0 ? 0.34 : sevIdx === 1 ? 0.66 : 0.96;
+      const rootR = flankRPt3D(0.04, Z_HALF_3D + 0.4, 0);
+      const rootL = flankLPt3D(0.06, Z_HALF_3D + 0.4, 0);
+      const drawCrackFace = (zFace, lw) => {
+        const pStart = flankRPt3D(0.04, zFace, 0);
+        const pEnd = flankLPt3D(0.06, zFace, 0);
+        const steps = 10;
+        ctx3d.save();
+        ctx3d.strokeStyle = '#DC2626';
+        ctx3d.lineWidth = lw;
+        ctx3d.lineJoin = 'round';
+        ctx3d.lineCap = 'round';
+        ctx3d.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * crackDepth;
+          // Curved downward-then-across fatigue trajectory with realistic micro-jags
+          const jagY = -Math.sin(t * Math.PI) * 5.2 + Math.sin(i * 4.1) * 1.1;
+          const pt3 = {
+            x: pStart.x + (pEnd.x - pStart.x) * t,
+            y: pStart.y + (pEnd.y - pStart.y) * t + jagY,
+            z: zFace,
+          };
+          const s = projectOrtho(pt3);
+          if (i === 0) ctx3d.moveTo(s.x, s.y);
+          else ctx3d.lineTo(s.x, s.y);
+        }
+        ctx3d.stroke();
+
+        // Dark inner fracture cleft in Moderate/Severe
+        if (sevIdx >= 1) {
+          ctx3d.strokeStyle = '#18181B';
+          ctx3d.lineWidth = Math.max(1.1, lw * 0.45);
+          ctx3d.stroke();
+        }
+        ctx3d.restore();
+      };
+
+      if (frontVisible) drawCrackFace(Z_HALF_3D + 0.5, sevIdx === 2 ? 3.2 : 2.3);
+      drawCrackFace(-Z_HALF_3D - 0.5, 1.6);
+
+      // Longitudinal crack seam running along the right tension root fillet across face width Z
+      if (flankVisible) {
+        const zCrackSpan = sevIdx === 0 ? 0.48 : sevIdx === 1 ? 0.78 : 0.98;
+        const z0 = Z_HALF_3D - 1;
+        const z1 = Z_HALF_3D - (Z_HALF_3D * 2 - 2) * zCrackSpan;
+        drawFlankRLine3D(0.04, z0, 0.05, z1, '#DC2626', sevIdx === 2 ? 3.0 : 2.2);
+        drawFlankRLine3D(0.04, z0, 0.05, z1, '#18181B', 1.1);
+      }
+
+      // Beach marks (curved fatigue progression arcs) inside crack zone in Moderate/Severe
+      if (frontVisible && sevIdx >= 1) {
+        ctx3d.save();
+        ctx3d.strokeStyle = COL.amber;
+        ctx3d.lineWidth = 1.15;
+        ctx3d.setLineDash([2, 2]);
+        for (let b = 1; b <= sevIdx + 1; b++) {
+          const frac = (b / (sevIdx + 2)) * crackDepth;
+          const sB = projectOrtho({
+            x: rootR.x + (rootL.x - rootR.x) * frac,
+            y: rootR.y - Math.sin(frac * Math.PI) * 5.2,
+            z: Z_HALF_3D + 0.6,
+          });
+          ctx3d.beginPath();
+          ctx3d.arc(sB.x, sB.y, 4 + b * 2.5, Math.PI * 0.65, Math.PI * 1.35);
+          ctx3d.stroke();
+        }
+        ctx3d.restore();
+      }
+
+      drawLabelPill(ctx3d, viewW * 0.5, 18, isNarrow ? `Bending Fatigue (${sevLabel})` : `3D Bending Fatigue (${sevLabel}) \u00B7 Tension Root Fillet Crack`, COL.red, 'center', COL.orangeTint);
+      const sLoad = projectOrtho(tipLoadStart);
+      drawLabelPill(ctx3d, sLoad.x + 8, sLoad.y - 10, 'Cyclic Load (Wt)', COL.blue, 'left', COL.blueTint);
+      const pFillet = projectOrtho(flankRPt3D(0.04, Z_HALF_3D, 0.5));
+      drawFlankRCallout3D(flankRPt3D(0.04, Z_HALF_3D, 0.5), Math.min(viewW - 14, pFillet.x + 36), pFillet.y + 18, sevIdx === 2 ? 'Through-Root Fracture' : 'Root Fillet Crack Origin', COL.red, 'left', COL.orangeTint);
+      return;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. PLASTIC DEFORMATION (Rolled Tip Burr + Wavy Cold-Flow Rippling)
+    // -------------------------------------------------------------------------
+    if (part.id === 'plasticDeformation') {
+      // Dashed blue original tooth tip reference line so overhanging rolled burr is obvious
+      ctx3d.save();
+      ctx3d.strokeStyle = COL.blue;
+      ctx3d.lineWidth = 1.65;
+      ctx3d.setLineDash([4, 3]);
+      ctx3d.beginPath();
+      const sTipB = projectOrtho(flankRPt3D(1.0, -Z_HALF_3D, 0));
+      const sTipF = projectOrtho(flankRPt3D(1.0, Z_HALF_3D, 0));
+      ctx3d.moveTo(sTipB.x, sTipB.y);
+      ctx3d.lineTo(sTipF.x, sTipF.y);
+      ctx3d.stroke();
+      ctx3d.restore();
+
+      if (flankVisible) {
+        // Highlighted rolled metal burr / fin extruded past the tip edge!
+        const burrOut = sevIdx === 0 ? 1.8 : sevIdx === 1 ? 3.2 : 4.8;
+        const b1 = projectOrtho(flankRPt3D(0.96, -Z_HALF_3D + 2, 0.4));
+        const b2 = projectOrtho(flankRPt3D(0.96, Z_HALF_3D - 2, 0.4));
+        const b3 = projectOrtho(flankRPt3D(1.02, Z_HALF_3D - 2, burrOut));
+        const b4 = projectOrtho(flankRPt3D(1.02, -Z_HALF_3D + 2, burrOut));
+
+        ctx3d.save();
+        ctx3d.fillStyle = 'rgba(124, 58, 237, 0.34)';
+        ctx3d.strokeStyle = COL.violet;
+        ctx3d.lineWidth = 1.7;
+        ctx3d.beginPath();
+        ctx3d.moveTo(b1.x, b1.y); ctx3d.lineTo(b2.x, b2.y);
+        ctx3d.lineTo(b3.x, b3.y); ctx3d.lineTo(b4.x, b4.y);
+        ctx3d.closePath();
+        ctx3d.fill();
+        ctx3d.stroke();
+        ctx3d.restore();
+
+        // Wavy fish-scale rippling ridges running along the face width (perpendicular to sliding!)
+        const rippleRows = sevIdx === 0 ? 3 : sevIdx === 1 ? 5 : 7;
+        for (let r = 0; r < rippleRows; r++) {
+          const uBase = 0.24 + (r / Math.max(1, rippleRows - 1)) * 0.56;
+          ctx3d.save();
+          ctx3d.strokeStyle = r % 2 === 0 ? COL.violet : '#6D28D9';
+          ctx3d.lineWidth = sevIdx === 2 ? 2.0 : 1.45;
+          ctx3d.beginPath();
+          for (let s = 0; s <= 18; s++) {
+            const z = -Z_HALF_3D + 3 + ((Z_HALF_3D * 2 - 6) * s) / 18;
+            const waveU = uBase + Math.sin(s * 0.9 + r * 1.4) * (0.016 + sevIdx * 0.008);
+            const pt = projectOrtho(flankRPt3D(waveU, z, 0.65));
+            if (s === 0) ctx3d.moveTo(pt.x, pt.y);
+            else ctx3d.lineTo(pt.x, pt.y);
+          }
+          ctx3d.stroke();
+          ctx3d.restore();
+        }
+
+        // Cold-flow arrows showing metal being smeared upward toward the tooth tip
+        const flowShift = 0.04 * pulse;
+        draw3DArrow(flankRPt3D(0.56, -16, 1.5), flankRPt3D(0.94 + flowShift, -16, 1.8), COL.violet, 2.3);
+        draw3DArrow(flankRPt3D(0.56,  16, 1.5), flankRPt3D(0.94 + flowShift,  16, 1.8), COL.violet, 2.3);
+      }
+
+      drawLabelPill(ctx3d, viewW * 0.5, 18, isNarrow ? `Plastic Flow (${sevLabel})` : `3D Plastic Deformation (${sevLabel}) \u00B7 Rolled Tip Burr & Flank Rippling`, COL.violet, 'center', COL.violetTint);
+      const pBurr = projectOrtho(flankRPt3D(1.0, 20, 2.4));
+      const pRip = projectOrtho(flankRPt3D(0.50, -4, 0.6));
+      drawFlankRCallout3D(flankRPt3D(1.0, 20, 2.4), Math.min(viewW - 14, pBurr.x + 36), pBurr.y - 18, 'Rolled Tip Burr / Fin', COL.violet, 'left', COL.violetTint);
+      drawFlankRCallout3D(flankRPt3D(0.50, -4, 0.6), Math.min(viewW - 14, pRip.x + 42), pRip.y + 22, 'Wavy Rippling Ridges', COL.violet, 'left', COL.violetTint);
+    }
+  }
+  /* === SPUR_FAILURE_HELPERS_END === */
   const G3D = computeGearMetrics(20, Z1, MOD);
 
   function draw3DArrow(p1, p2, color, width = 2.6, dashed = false) {
@@ -2368,13 +2959,17 @@
   }
 
   function renderSpur3D(part) {
+    /* SPUR_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     /* SPUR_ANGLE_3D */ if (part && (part.id === 'pressureAngle' || part.id === 'operatingPressureAngle')) part = Object.assign({}, part, { id: 'normalForce' });
     const quads = part.id === 'crowning' ? MESH_CROWN : part.id === 'endRelief' ? MESH_RELIEF : MESH_STD;
+    /* === SPUR_FAILURE_QUAD_START === */
+    const activeQuads = part.id === 'abrasiveWear' ? MESH_WORN : part.id === 'plasticDeformation' ? MESH_PLASTIC : quads;
+    /* === SPUR_FAILURE_QUAD_END === */
     const keyLight = vNorm({ x: -0.4, y: 0.7, z: 0.65 });
     const visible = [];
 
-    for (let i = 0; i < quads.length; i++) {
-      const q = quads[i];
+    for (let i = 0; i < activeQuads.length; i++) {
+      const q = activeQuads[i];
       const nRot = rotateOrtho(q.normal, yaw3D, pitch3D);
       if (nRot.z <= 1e-4) continue;
 
@@ -2388,6 +2983,13 @@
       else if (part.id === 'toothSurface' && q.tag === 'flankR') fill = '#E0F2F0';
       else if (part.id === 'crowning' && (q.tag === 'flankR' || q.tag === 'flankL')) fill = '#E6E6FA';
       else if (part.id === 'endRelief' && q.tag === 'endRelief') fill = '#F7EAD9';
+      /* === SPUR_FAILURE_FILL_START === */
+      else if (part.id === 'pitting' && q.tag === 'flankR') fill = '#F7ECE6';
+      else if (part.id === 'scoringScuffing' && q.tag === 'flankR') fill = '#FAEEE3';
+      else if (part.id === 'abrasiveWear' && (q.tag === 'flankR' || q.tag === 'flankL')) fill = '#F6F1E2';
+      else if (part.id === 'bendingFatigue' && q.tag === 'flankR') fill = '#F9EAEA';
+      else if (part.id === 'plasticDeformation' && (q.tag === 'flankR' || q.tag === 'top')) fill = '#EFEAF9';
+      /* === SPUR_FAILURE_FILL_END === */
 
       visible.push({ proj, avgZ, fill, creases: q.creases, isCyl: false });
     }
@@ -2648,7 +3250,41 @@
       drawLabelPill(ctx3d, midF.x, midF.y - 18, 'Le \u00B7 End Relief', COL.amber, 'center', COL.amberTint);
       return;
     }
-    // 3D Spur Gear Forces (NormalForce, TangentialForce, RadialForce)
+    if (isOverview3D) {
+      const nArc = 26;
+      ctx3d.save();
+      ctx3d.strokeStyle = COL.blue;
+      ctx3d.lineWidth = 1.6;
+      ctx3d.setLineDash([5, 4]);
+      for (const zf of [-Z_HALF_3D, Z_HALF_3D]) {
+        ctx3d.beginPath();
+        for (let i = 0; i <= nArc; i++) {
+          const a = -0.34 + (0.68 * i) / nArc;
+          const pt = projectOrtho({ x: RP1 * Math.sin(a), y: RP1 * Math.cos(a) + Y_SHIFT_3D, z: zf });
+          if (i === 0) ctx3d.moveTo(pt.x, pt.y);
+          else ctx3d.lineTo(pt.x, pt.y);
+        }
+        ctx3d.stroke();
+      }
+      ctx3d.restore();
+
+      if (typeof showLabels === 'undefined' || showLabels) {
+        const pTop = projectOrtho({ x: 0, y: RA1 + Y_SHIFT_3D, z: 0 });
+        const pPitch = projectOrtho({ x: RP1 * Math.sin(0.24), y: RP1 * Math.cos(0.24) + Y_SHIFT_3D, z: Z_HALF_3D });
+        const pFace = projectOrtho({ x: -RP1 * Math.sin(0.22), y: RA1 + Y_SHIFT_3D, z: 0 });
+        drawLabelPill(ctx3d, pTop.x, Math.max(20, pTop.y - 26), 'Spur Gear 3D Solid', COL.ink, 'center', '#FFFFFF');
+        drawLabelPill(ctx3d, pPitch.x + 12, pPitch.y + 10, 'Pitch Cylinder (d)', COL.blue, 'left', COL.blueTint, pPitch);
+        drawLabelPill(ctx3d, pFace.x - 10, pFace.y - 12, 'Face Width (F)', COL.emerald, 'right', COL.emeraldTint, pFace);
+      }
+      return;
+    }
+        /* === SPUR_FAILURE_RENDER_START === */
+    if (FAILURE_3D_IDS.includes(part.id)) {
+      renderSpurFailure3D(part);
+      return;
+    }
+    /* === SPUR_FAILURE_RENDER_END === */
+        // 3D Spur Gear Forces (NormalForce, TangentialForce, RadialForce)
     const flankX = RP1 * Math.sin(G3D.halfToothP);
     const flankY = RP1 * Math.cos(G3D.halfToothP) + Y_SHIFT_3D;
     const O = { x: flankX, y: flankY, z: 0 };
@@ -2721,6 +3357,7 @@
     'diametralPitch', 'equalPitch', 'matingRelations',
     'circularPitch',
     'speedRatio', 'pitchLineVelocity',
+    'pitting', 'scoringScuffing', 'abrasiveWear', 'bendingFatigue', 'plasticDeformation',
   ];
 
   // Register Spur Gear into Multi-Gear Catalog
@@ -2734,5 +3371,6 @@
     overview: SPUR_OVERVIEW,
     render2D: renderSpur2D,
     render3D: renderSpur3D,
+    renderContextBar: renderSpurContextBar,
   });
 })();

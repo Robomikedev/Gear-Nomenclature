@@ -54,6 +54,16 @@ let lastTs = 0;
 const cam = { x: 0, y: -64, z: 0.90 };
 const targetCam = { x: 0, y: -64, z: 0.90 };
 
+// Universal Diagram Zoom & Pan (2D + 3D)
+const VIEW_ZOOM_MIN = 0.6;
+const VIEW_ZOOM_MAX = 3.0;
+let viewZoom = 1.0;
+let targetZoom = 1.0;
+let viewPanX = 0;
+let viewPanY = 0;
+let targetPanX = 0;
+let targetPanY = 0;
+
 // Contextual Part Controls State
 let activeAlphaDeg = 14.5;
 let backlashAutoRock = true;

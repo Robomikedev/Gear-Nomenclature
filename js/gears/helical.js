@@ -616,7 +616,35 @@
   }
 
   function renderHelicalContextBar(part, bar, refreshView) {
-    if (!part) return false;
+    if (!part) {
+      if (typeof isPart3D === 'function' && isPart3D(getActiveGear(), null)) {
+        bar.classList.remove('is-hidden');
+        bar.innerHTML = `
+          <div class="ctx-cluster">
+            ${presetButtonsHtml()}
+            <div class="ctx-slider-panel">
+              <span class="ctx-label">&theta;<sub>h</sub> = <span id="hOvPsiReadout">${helicalPsiDeg.toFixed(0)}</span>&deg;</span>
+              <input type="range" min="15" max="40" step="1" value="${helicalPsiDeg}" class="flat-range" id="hOvPsiSlider" aria-label="Helix angle" />
+            </div>
+          </div>
+          <span class="hint-chip">Drag to orbit 3D helical solid</span>
+        `;
+        bindPresetButtons(bar, part, refreshView);
+        const sPsi = document.getElementById('hOvPsiSlider');
+        const rPsi = document.getElementById('hOvPsiReadout');
+        if (sPsi && rPsi) {
+          const upd = (v) => {
+            helicalPsiDeg = Math.max(15, Math.min(40, parseFloat(v) || 25));
+            sPsi.value = String(helicalPsiDeg);
+            rPsi.textContent = helicalPsiDeg.toFixed(0);
+          };
+          sPsi.addEventListener('input', (e) => upd(e.target.value));
+          sPsi.addEventListener('change', (e) => upd(e.target.value));
+        }
+        return true;
+      }
+      return false;
+    }
 
     if (part.id === 'transverseDiametralPitch') {
       bar.classList.remove('is-hidden');
@@ -3117,6 +3145,7 @@
   }
 
   function renderHelical3D(part) {
+    /* HELICAL_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'velocityRatio' });
     resetLabelLayout();
     const isPitch3D = PITCH_3D_IDS.includes(part.id);
@@ -3475,7 +3504,18 @@
       return;
     }
 
-    // 3D Rectangular Force & Angle Prism on Faded Helical Gear (focus/fade per active concept)
+    if (isOverview3D) {
+      if (typeof showLabels === 'undefined' || showLabels) {
+        const pTop = projectOrtho({ x: 0, y: yC + RA_3D, z: 0 });
+        const pFlank = projectOrtho({ x: RP_3D * 0.34, y: yC + RP_3D * 0.94, z: F_HALF_3D * 0.45 });
+        const pBack = projectOrtho({ x: -RP_3D * 0.25, y: yC + RA_3D * 0.96, z: -F_HALF_3D });
+        drawLabelPill(ctx3d, pTop.x, Math.max(20, pTop.y - 24), `Helical Gear 3D Solid (\u03B8h = ${helicalPsiDeg.toFixed(0)}\u00B0)`, COL.ink, 'center', '#FFFFFF');
+        drawLabelPill(ctx3d, pFlank.x + 12, pFlank.y + 8, 'Slanted Helical Teeth', COL.blue, 'left', COL.blueTint, pFlank);
+        drawLabelPill(ctx3d, pBack.x - 10, pBack.y - 10, 'Face Width (F)', COL.emerald, 'right', COL.emeraldTint, pBack);
+      }
+      return;
+    }
+        // 3D Rectangular Force & Angle Prism on Faded Helical Gear (focus/fade per active concept)
     const psiRad = (helicalPsiDeg * Math.PI) / 180;
     const phiNRad = (helicalPhiNDeg * Math.PI) / 180;
     const phiTRad = Math.atan(Math.tan(phiNRad) / Math.cos(psiRad));

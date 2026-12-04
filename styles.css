@@ -2774,3 +2774,59 @@ button,
   }
 }
 /* === MOBILE_TABLET_PWA_END === */
+
+/* === DIAGRAM_ZOOM_CSS_START === */
+.zoom-controls {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  z-index: 28;
+  background: var(--bg, #ffffff);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.zoom-controls .seg-btn {
+  min-width: 28px;
+  padding: 0 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.zoom-controls #btnZoomReset {
+  min-width: 44px;
+}
+
+.zoom-controls .seg-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+#canvas2d.is-zoomed {
+  touch-action: none;
+  cursor: grab;
+}
+
+#canvas2d.is-panning {
+  cursor: grabbing;
+}
+
+@media (max-width: 720px) {
+  .zoom-controls {
+    bottom: 8px;
+    right: 8px;
+  }
+
+  .zoom-controls .seg-btn {
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+  }
+}
+
+@media screen {
+  html[data-theme="dark"] .zoom-controls {
+    background-color: #1c1c1c !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+}
+/* === DIAGRAM_ZOOM_CSS_END === */

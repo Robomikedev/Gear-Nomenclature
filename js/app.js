@@ -7,10 +7,14 @@ let viewModeOverride = null;
 const dimModeToggle = document.getElementById('dimModeToggle');
 
 function isPart3D(gear, part) {
-  if (part && part.dualView && viewModeOverride) return viewModeOverride === '3d';
-  if (part && part.mode === '2d') return false;
+  if (!part) {
+    if (viewModeOverride) return viewModeOverride === '3d';
+    if (gear && typeof gear.isPart3D === 'function') return Boolean(gear.isPart3D(null));
+    return Boolean(gear && gear.overview && gear.overview.default3d);
+  }
+  if (part.dualView && viewModeOverride) return viewModeOverride === '3d';
+  if (part.mode === '2d') return false;
   if (gear && typeof gear.isPart3D === 'function') return Boolean(gear.isPart3D(part));
-  if (!part) return false;
   return part.mode === '3d';
 }
 
@@ -1237,12 +1241,12 @@ function renderContextBar(part) {
   if (activeGear && typeof activeGear.renderContextBar === 'function') {
     if (activeGear.renderContextBar(part, contextBar, syncPartViewport)) return;
   }
-  if (!part) {
+  if (!part && !isPart3D(activeGear, null)) {
     contextBar.classList.add('is-hidden');
     return;
   }
 
-  if (part.id === 'backlash') {
+  if (part && part.id === 'backlash') {
     contextBar.classList.remove('is-hidden');
     contextBar.innerHTML = `
       <div class="ctx-cluster">
@@ -1258,7 +1262,7 @@ function renderContextBar(part) {
     return;
   }
 
-  if (part.id === 'pitchPoint') {
+  if (part && part.id === 'pitchPoint') {
     contextBar.classList.remove('is-hidden');
     contextBar.innerHTML = `
       <div class="ctx-cluster">
@@ -1272,7 +1276,7 @@ function renderContextBar(part) {
     return;
   }
 
-  if (part.id === 'pressureAngle') {
+  if (part && part.id === 'pressureAngle') {
     contextBar.classList.remove('is-hidden');
     contextBar.innerHTML = `
       <div class="ctx-cluster">
@@ -1302,7 +1306,7 @@ function renderContextBar(part) {
     return;
   }
 
-  if (part.id === 'profileShift') {
+  if (part && part.id === 'profileShift') {
     contextBar.classList.remove('is-hidden');
     contextBar.innerHTML = `
       <div class="ctx-cluster">
@@ -1332,7 +1336,7 @@ function renderContextBar(part) {
     return;
   }
 
-  if (part.id === 'operatingPressureAngle') {
+  if (part && part.id === 'operatingPressureAngle') {
     contextBar.classList.remove('is-hidden');
     const alphaW = (Math.acos((1 / (1 + centerSpreadPct / 100)) * Math.cos((20 * Math.PI) / 180)) * 180) / Math.PI;
     contextBar.innerHTML = `
@@ -1357,7 +1361,7 @@ function renderContextBar(part) {
     return;
   }
 
-  if (part.mode === '3d') {
+  if (isPart3D(activeGear, part)) {
     contextBar.classList.remove('is-hidden');
     contextBar.innerHTML = `
       <div class="ctx-cluster">
@@ -1436,6 +1440,8 @@ function selectPart(id, opts = {}) {
     targetYaw3D = PRESETS_3D[preset].yaw;
     targetPitch3D = PRESETS_3D[preset].pitch;
   }
+
+  if (typeof resetDiagramZoom === 'function') resetDiagramZoom(instantCam);
 
   if (instantCam) {
     cam.x = targetCam.x;
@@ -1526,21 +1532,36 @@ function tick(ts) {
   const gear = getActiveGear();
   const part = selectedId && gear ? gear.parts.find((p) => p.id === selectedId) : null;
 
+  if (typeof viewZoom !== 'undefined') {
+    viewZoom += (targetZoom - viewZoom) * k;
+    if (Math.abs(targetZoom - viewZoom) < 0.001) viewZoom = targetZoom;
+    viewPanX += (targetPanX - viewPanX) * k;
+    viewPanY += (targetPanY - viewPanY) * k;
+    if (Math.abs(targetPanX - viewPanX) < 0.1) viewPanX = targetPanX;
+    if (Math.abs(targetPanY - viewPanY) < 0.1) viewPanY = targetPanY;
+  }
+
   if (gear) {
-    if (isPart3D(gear, part)) {
-      ctx3d.save();
-      ctx3d.scale(dpr, dpr);
-      ctx3d.fillStyle = '#FFFFFF';
-      ctx3d.fillRect(0, 0, viewW, viewH);
-      gear.render3D(part);
-      ctx3d.restore();
-    } else {
-      ctx2d.save();
-      ctx2d.scale(dpr, dpr);
-      ctx2d.fillStyle = '#FFFFFF';
-      ctx2d.fillRect(0, 0, viewW, viewH);
-      gear.render2D(part);
-      ctx2d.restore();
+    const use3D = isPart3D(gear, part);
+    const activeCtx = use3D ? ctx3d : ctx2d;
+    const zoomed = typeof viewZoom !== 'undefined' && (Math.abs(viewZoom - 1) > 0.001 || Math.abs(viewPanX) > 0.5 || Math.abs(viewPanY) > 0.5);
+    activeCtx.save();
+    activeCtx.scale(dpr, dpr);
+    activeCtx.fillStyle = '#FFFFFF';
+    activeCtx.fillRect(0, 0, viewW, viewH);
+    if (zoomed) {
+      activeCtx.translate(viewW * 0.5 + viewPanX, viewH * 0.5 + viewPanY);
+      activeCtx.scale(viewZoom, viewZoom);
+      activeCtx.translate(-viewW * 0.5, -viewH * 0.5);
+    }
+    const prevClearRect = activeCtx.clearRect;
+    if (zoomed) activeCtx.clearRect = () => {};
+    try {
+      if (use3D) gear.render3D(part);
+      else gear.render2D(part);
+    } finally {
+      if (zoomed) activeCtx.clearRect = prevClearRect;
+      activeCtx.restore();
     }
   }
 
@@ -1599,7 +1620,8 @@ function updateDimModeToggle(explicitPart) {
   if (!el) return;
   const gear = typeof getActiveGear === 'function' ? getActiveGear() : null;
   const part = explicitPart !== undefined ? explicitPart : (gear && typeof selectedId !== 'undefined' && selectedId ? gear.parts.find((p) => p.id === selectedId) : null);
-  const show = Boolean(part && part.dualView);
+  const isOverviewDual = Boolean(!part && gear && typeof gear.render3D === 'function' && typeof gear.render2D === 'function');
+  const show = Boolean(isOverviewDual || (part && part.dualView));
   el.classList.toggle('is-hidden', !show);
   if (show) {
     const mode = isPart3D(gear, part) ? '3d' : '2d';
@@ -1619,22 +1641,237 @@ function updateDimModeToggle(explicitPart) {
       viewModeOverride = m;
       const gear = typeof getActiveGear === 'function' ? getActiveGear() : null;
       const part = (gear && typeof selectedId !== 'undefined' && selectedId ? gear.parts.find((p) => p.id === selectedId) : null);
-      if (typeof syncPartViewport === 'function') syncPartViewport(part);
-      if (typeof canvas3d !== 'undefined' && typeof canvas2d !== 'undefined' && gear) {
-        const use3d = isPart3D(gear, part);
-        canvas3d.classList.toggle('is-hidden', !use3d);
-        canvas2d.classList.toggle('is-hidden', use3d);
-        const c3 = document.getElementById('controls3d');
-        if (c3) c3.classList.toggle('is-hidden', !use3d);
-        if (typeof gear.renderContextBar === 'function' && typeof contextBar !== 'undefined') {
-          const shown = gear.renderContextBar(part, contextBar, () => {});
-          contextBar.classList.toggle('is-hidden', !shown);
-          if (c3 && shown) c3.classList.add('is-hidden');
-        }
-        if (use3d && typeof gear.render3D === 'function') gear.render3D(part);
-        else if (!use3d && typeof gear.render2D === 'function') gear.render2D(part);
-      }
+      if (typeof resetDiagramZoom === 'function') resetDiagramZoom(false);
+      if (typeof syncPartViewport === 'function') syncPartViewport(part, m === '3d');
       updateDimModeToggle(part);
     });
   });
 })();
+
+// === DIAGRAM_ZOOM_CTRL_START ===
+function clampDiagramPan(px, py, z) {
+  const maxX = Math.max(0, (z - 1) * viewW * 0.55 + (z > 1.02 ? 48 : 0));
+  const maxY = Math.max(0, (z - 1) * viewH * 0.55 + (z > 1.02 ? 48 : 0));
+  return {
+    x: Math.max(-maxX, Math.min(maxX, px)),
+    y: Math.max(-maxY, Math.min(maxY, py)),
+  };
+}
+
+function syncZoomUI() {
+  const btnReset = document.getElementById('btnZoomReset');
+  const btnIn = document.getElementById('btnZoomIn');
+  const btnOut = document.getElementById('btnZoomOut');
+  if (btnReset) btnReset.textContent = `${Math.round(targetZoom * 100)}%`;
+  if (btnIn) btnIn.disabled = targetZoom >= VIEW_ZOOM_MAX - 0.01;
+  if (btnOut) btnOut.disabled = targetZoom <= VIEW_ZOOM_MIN + 0.01;
+  if (typeof canvas2d !== 'undefined' && canvas2d && canvas2d.classList) {
+    canvas2d.classList.toggle('is-zoomed', targetZoom > 1.02);
+  }
+}
+
+function setDiagramZoom(nextZoom, anchorClientX, anchorClientY, targetCanvas) {
+  const clamped = Math.max(VIEW_ZOOM_MIN, Math.min(VIEW_ZOOM_MAX, Math.round(nextZoom * 100) / 100));
+  const prev = targetZoom || 1;
+  if (clamped <= 1.01) {
+    targetZoom = clamped;
+    targetPanX = 0;
+    targetPanY = 0;
+    syncZoomUI();
+    return;
+  }
+
+  let nx = targetPanX;
+  let ny = targetPanY;
+  if (typeof anchorClientX === 'number' && typeof anchorClientY === 'number' && targetCanvas) {
+    const rect = targetCanvas.getBoundingClientRect();
+    const ox = anchorClientX - rect.left - rect.width * 0.5;
+    const oy = anchorClientY - rect.top - rect.height * 0.5;
+    const ratio = clamped / prev;
+    nx = ox - (ox - targetPanX) * ratio;
+    ny = oy - (oy - targetPanY) * ratio;
+  } else {
+    const ratio = clamped / prev;
+    nx = targetPanX * ratio;
+    ny = targetPanY * ratio;
+  }
+  targetZoom = clamped;
+  const c = clampDiagramPan(nx, ny, clamped);
+  targetPanX = c.x;
+  targetPanY = c.y;
+  syncZoomUI();
+}
+
+function resetDiagramZoom(instant = false) {
+  targetZoom = 1.0;
+  targetPanX = 0;
+  targetPanY = 0;
+  if (instant) {
+    viewZoom = 1.0;
+    viewPanX = 0;
+    viewPanY = 0;
+  }
+  syncZoomUI();
+}
+
+function resetActive3DPreset() {
+  const gear = typeof getActiveGear === 'function' ? getActiveGear() : null;
+  const part = gear && typeof selectedId !== 'undefined' && selectedId
+    ? gear.parts.find((p) => p.id === selectedId)
+    : null;
+  const preset = (part && part.preset3d) || (gear && gear.overview && gear.overview.preset3d) || 'threeQuarter';
+  if (typeof PRESETS_3D !== 'undefined' && PRESETS_3D[preset]) {
+    activePreset3D = preset;
+    targetYaw3D = PRESETS_3D[preset].yaw;
+    targetPitch3D = PRESETS_3D[preset].pitch;
+  }
+}
+
+(function initDiagramZoom() {
+  const btnIn = document.getElementById('btnZoomIn');
+  const btnOut = document.getElementById('btnZoomOut');
+  const btnReset = document.getElementById('btnZoomReset');
+
+  if (btnIn) btnIn.addEventListener('click', () => setDiagramZoom(targetZoom + 0.25));
+  if (btnOut) btnOut.addEventListener('click', () => setDiagramZoom(targetZoom - 0.25));
+  if (btnReset) btnReset.addEventListener('click', () => resetDiagramZoom(false));
+
+  // Mouse wheel zoom on both 2D & 3D canvases (anchored at cursor)
+  [canvas2d, canvas3d].forEach((cvs) => {
+    if (!cvs) return;
+    cvs.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 1.14 : (1 / 1.14);
+      setDiagramZoom(targetZoom * step, e.clientX, e.clientY, cvs);
+    }, { passive: false });
+
+    cvs.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      if (Math.abs(targetZoom - 1) > 0.02 || Math.abs(targetPanX) > 2 || Math.abs(targetPanY) > 2) {
+        resetDiagramZoom(false);
+      } else if (cvs === canvas3d) {
+        resetActive3DPreset();
+      }
+    });
+  });
+
+  // 2D Drag-to-Pan when zoomed in (> 102%)
+  if (canvas2d) {
+    let panPointerId = null;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+
+    canvas2d.addEventListener('pointerdown', (e) => {
+      if (targetZoom <= 1.02) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (panPointerId !== null) return;
+      panPointerId = e.pointerId;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panOriginX = targetPanX;
+      panOriginY = targetPanY;
+      canvas2d.classList.add('is-panning');
+      try { canvas2d.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    canvas2d.addEventListener('pointermove', (e) => {
+      if (panPointerId === null || e.pointerId !== panPointerId) return;
+      const c = clampDiagramPan(panOriginX + (e.clientX - panStartX), panOriginY + (e.clientY - panStartY), targetZoom);
+      targetPanX = c.x;
+      targetPanY = c.y;
+    });
+
+    const stopPan = (e) => {
+      if (e && panPointerId !== null && typeof e.pointerId === 'number' && e.pointerId !== panPointerId) return;
+      panPointerId = null;
+      canvas2d.classList.remove('is-panning');
+    };
+    canvas2d.addEventListener('pointerup', stopPan);
+    canvas2d.addEventListener('pointercancel', stopPan);
+    canvas2d.addEventListener('lostpointercapture', () => stopPan());
+  }
+
+  // Unified 2-finger pinch-to-zoom + double-tap reset on both 2D & 3D touch canvases
+  [canvas2d, canvas3d].forEach((cvs) => {
+    if (!cvs) return;
+    let pinchStartDist = 0;
+    let pinchStartZ = 1;
+    let pinchStartPanX = 0;
+    let pinchStartPanY = 0;
+    let pinchStartMidX = 0;
+    let pinchStartMidY = 0;
+    let lastTapMs = 0;
+
+    const getDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    cvs.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        if (cvs === canvas3d && typeof endOrbit === 'function') endOrbit();
+        pinchStartDist = getDist(e.touches) || 1;
+        pinchStartZ = targetZoom;
+        pinchStartPanX = targetPanX;
+        pinchStartPanY = targetPanY;
+        pinchStartMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        pinchStartMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        lastTapMs = 0;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapMs < 300) {
+          if (Math.abs(targetZoom - 1) > 0.02 || Math.abs(targetPanX) > 2 || Math.abs(targetPanY) > 2) {
+            resetDiagramZoom(false);
+          } else if (cvs === canvas3d) {
+            resetActive3DPreset();
+          }
+          lastTapMs = 0;
+        } else {
+          lastTapMs = now;
+        }
+      }
+    }, { passive: true });
+
+    cvs.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = getDist(e.touches);
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        const nextZ = Math.max(VIEW_ZOOM_MIN, Math.min(VIEW_ZOOM_MAX, Math.round((pinchStartZ * (dist / pinchStartDist)) * 100) / 100));
+        targetZoom = nextZ;
+        if (nextZ <= 1.01) {
+          targetPanX = 0;
+          targetPanY = 0;
+        } else {
+          const rect = cvs.getBoundingClientRect();
+          const ox = pinchStartMidX - rect.left - rect.width * 0.5;
+          const oy = pinchStartMidY - rect.top - rect.height * 0.5;
+          const ratio = nextZ / pinchStartZ;
+          const nx = ox - (ox - pinchStartPanX) * ratio + (midX - pinchStartMidX);
+          const ny = oy - (oy - pinchStartPanY) * ratio + (midY - pinchStartMidY);
+          const c = clampDiagramPan(nx, ny, nextZ);
+          targetPanX = c.x;
+          targetPanY = c.y;
+        }
+        syncZoomUI();
+      }
+    }, { passive: false });
+
+    cvs.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinchStartDist = 0;
+    }, { passive: true });
+  });
+
+  // Keyboard shortcuts (+ / - / 0) when not focused inside an input
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (formulaModal && !formulaModal.classList.contains('is-hidden')) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); setDiagramZoom(targetZoom + 0.25); }
+    else if (e.key === '-') { e.preventDefault(); setDiagramZoom(targetZoom - 0.25); }
+    else if (e.key === '0') { e.preventDefault(); resetDiagramZoom(false); }
+  });
+
+  syncZoomUI();
+})();
+// === DIAGRAM_ZOOM_CTRL_END ===
