@@ -23,6 +23,8 @@
     takeaway: 'Two meshing spur gears roll against each other along their pitch circles without slipping. Because their rims move at the same speed, the smaller gear spins faster in direct proportion to the ratio of their diameters or tooth counts.',
     terms: [ { sym: '&omega;<sub>1</sub>, &omega;<sub>2</sub>', def: 'Angular speeds of driving and driven gears', ref: 'speedRatio' }, { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch circle diameters of driving and driven gears', ref: 'pitchDia' }, { sym: 'T<sub>1</sub>, T<sub>2</sub>', def: 'Number of teeth on driving and driven gears', ref: 'numTeeth' } ],
     defaultCam: { x: 0, y: -64, z: 0.90 },
+    preset3d: 'threeQuarter',
+    spin3d: true,
   };
 
   const SPUR_PARTS = [
@@ -2452,6 +2454,45 @@
   let failureSeverity = 'moderate'; // 'early' | 'moderate' | 'severe'
 
   function renderSpurContextBar(part, bar, refreshView) {
+    /* === SPUR_OV3D_CTX_START === */
+    if (!part && typeof isPart3D === 'function' && isPart3D(getActiveGear(), null)) {
+      bar.classList.remove('is-hidden');
+      bar.innerHTML = `
+        <div class="ctx-cluster">
+          <div class="seg-group" role="group" aria-label="Orthographic 3D Views">
+            <button type="button" class="seg-btn ${activePreset3D === 'threeQuarter' ? 'active' : ''}" data-preset="threeQuarter">3/4 View</button>
+            <button type="button" class="seg-btn ${activePreset3D === 'front' ? 'active' : ''}" data-preset="front">Front</button>
+            <button type="button" class="seg-btn ${activePreset3D === 'side' ? 'active' : ''}" data-preset="side">Side</button>
+            <button type="button" class="seg-btn ${activePreset3D === 'top' ? 'active' : ''}" data-preset="top">Top</button>
+          </div>
+          <div class="seg-group" role="group" aria-label="Assembly layout">
+            <button type="button" class="seg-btn ${!spurOvExploded ? 'active' : ''}" data-spur-exp="0">Assembled</button>
+            <button type="button" class="seg-btn ${spurOvExploded ? 'active' : ''}" data-spur-exp="1">Exploded</button>
+          </div>
+        </div>
+        <span class="hint-chip">Drag to orbit &bull; Scroll/Pinch to zoom</span>
+      `;
+      bar.querySelectorAll('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const key = b.dataset.preset;
+          if (!PRESETS_3D[key]) return;
+          activePreset3D = key;
+          targetYaw3D = PRESETS_3D[key].yaw;
+          targetPitch3D = PRESETS_3D[key].pitch;
+          if (typeof refreshView === 'function') refreshView(part, false);
+          else renderSpurContextBar(part, bar, refreshView);
+        });
+      });
+      bar.querySelectorAll('[data-spur-exp]').forEach((b) => {
+        b.addEventListener('click', () => {
+          spurOvExploded = b.dataset.spurExp === '1';
+          if (typeof refreshView === 'function') refreshView(part, false);
+          else renderSpurContextBar(part, bar, refreshView);
+        });
+      });
+      return true;
+    }
+    /* === SPUR_OV3D_CTX_END === */
     if (!part || !FAILURE_3D_IDS.includes(part.id)) return false;
     bar.classList.remove('is-hidden');
     bar.innerHTML = `
@@ -2939,6 +2980,290 @@
   /* === SPUR_FAILURE_HELPERS_END === */
   const G3D = computeGearMetrics(20, Z1, MOD);
 
+  /* === SPUR_OV3D_ENGINE_START === */
+  const SPUR_OV_T1 = 14;
+  const SPUR_OV_T2 = 22;
+  const SPUR_OV_M  = 5.4;
+  const SPUR_OV_RP1 = (SPUR_OV_T1 * SPUR_OV_M) / 2;
+  const SPUR_OV_RA1 = SPUR_OV_RP1 + SPUR_OV_M;
+  const SPUR_OV_RF1 = SPUR_OV_RP1 - 1.22 * SPUR_OV_M;
+  const SPUR_OV_RP2 = (SPUR_OV_T2 * SPUR_OV_M) / 2;
+  const SPUR_OV_RA2 = SPUR_OV_RP2 + SPUR_OV_M;
+  const SPUR_OV_RF2 = SPUR_OV_RP2 - 1.22 * SPUR_OV_M;
+  const SPUR_OV_CD  = SPUR_OV_RP1 + SPUR_OV_RP2;
+  const SPUR_OV_X1  = -(SPUR_OV_CD + SPUR_OV_RA2 - SPUR_OV_RA1) * 0.5;
+  const SPUR_OV_X2  = SPUR_OV_X1 + SPUR_OV_CD;
+  const SPUR_OV_FW  = 24;
+  let spurOvExploded = false;
+
+  function attachSpurOvEdges(faces, creaseCos = 0.88) {
+    const vKey = (v) => `${Math.round(v.x * 100)},${Math.round(v.y * 100)},${Math.round(v.z * 100)}`;
+    const edgeMap = new Map();
+    for (let fi = 0; fi < faces.length; fi++) {
+      const vs = faces[fi].verts;
+      const k = vs.length;
+      faces[fi].adj = new Array(k).fill(-1);
+      faces[fi].creases = new Array(k).fill(false);
+      for (let e = 0; e < k; e++) {
+        const ka = vKey(vs[e]);
+        const kb = vKey(vs[(e + 1) % k]);
+        if (ka === kb) continue;
+        const ek = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+        let lst = edgeMap.get(ek);
+        if (!lst) { lst = []; edgeMap.set(ek, lst); }
+        lst.push({ fi, e });
+      }
+    }
+    edgeMap.forEach((lst) => {
+      if (lst.length === 2) {
+        const a = lst[0], b = lst[1];
+        faces[a.fi].adj[a.e] = b.fi;
+        faces[b.fi].adj[b.e] = a.fi;
+        const isCrease = vDot(faces[a.fi].normal, faces[b.fi].normal) < creaseCos;
+        faces[a.fi].creases[a.e] = isCrease;
+        faces[b.fi].creases[b.e] = isCrease;
+      } else if (lst.length === 1) {
+        faces[lst[0].fi].creases[lst[0].e] = true;
+      }
+    });
+    return faces;
+  }
+
+  function buildSpurOvGearMesh(z, rA, rF, rBore, z0, z1, tintRgb) {
+    const faces = [];
+    const step = (Math.PI * 2) / z;
+    const hBase = step * 0.30;
+    const hTip  = step * 0.16;
+    const pt = (r, a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
+    const addPoly = (verts) => {
+      const n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
+      faces.push({ verts, normal: n, tintRgb });
+    };
+
+    for (let i = 0; i < z; i++) {
+      const a = i * step;
+      const a0 = a - step * 0.5;
+      const a1 = a - hBase;
+      const a2 = a - hTip;
+      const a3 = a + hTip;
+      const a4 = a + hBase;
+      const a5 = a + step * 0.5;
+
+      const spans = [[a0, a1], [a1, a4], [a4, a5]];
+      for (let s = 0; s < spans.length; s++) {
+        const [sa, sb] = spans[s];
+        addPoly([pt(rBore, sa, z1), pt(rF, sa, z1), pt(rF, sb, z1), pt(rBore, sb, z1)]);
+        addPoly([pt(rBore, sb, z0), pt(rF, sb, z0), pt(rF, sa, z0), pt(rBore, sa, z0)]);
+        addPoly([pt(rBore, sb, z0), pt(rBore, sa, z0), pt(rBore, sa, z1), pt(rBore, sb, z1)]);
+      }
+
+      addPoly([pt(rF, a1, z1), pt(rA, a2, z1), pt(rA, a3, z1), pt(rF, a4, z1)]);
+      addPoly([pt(rF, a4, z0), pt(rA, a3, z0), pt(rA, a2, z0), pt(rF, a1, z0)]);
+
+      const ringPts = [[rF, a0], [rF, a1], [rA, a2], [rA, a3], [rF, a4], [rF, a5]];
+      for (let k = 0; k < ringPts.length - 1; k++) {
+        const [ra, aa] = ringPts[k];
+        const [rb, ab] = ringPts[k + 1];
+        addPoly([pt(ra, aa, z0), pt(rb, ab, z0), pt(rb, ab, z1), pt(ra, aa, z1)]);
+      }
+    }
+    return attachSpurOvEdges(faces);
+  }
+
+  function buildSpurOvShaftMesh(r, z0, z1, segs, tintRgb) {
+    const faces = [];
+    const pt = (a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
+    const cTop = { x: 0, y: 0, z: z1 };
+    const cBot = { x: 0, y: 0, z: z0 };
+    const addPoly = (verts) => {
+      const n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
+      faces.push({ verts, normal: n, tintRgb });
+    };
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      addPoly([pt(a0, z0), pt(a1, z0), pt(a1, z1), pt(a0, z1)]);
+      addPoly([cTop, pt(a0, z1), pt(a1, z1)]);
+      addPoly([cBot, pt(a1, z0), pt(a0, z0)]);
+    }
+    return attachSpurOvEdges(faces);
+  }
+
+  const SPUR_OV_PIN_MESH    = buildSpurOvGearMesh(SPUR_OV_T1, SPUR_OV_RA1, SPUR_OV_RF1, 10.5, -SPUR_OV_FW / 2, SPUR_OV_FW / 2, [178, 214, 255]);
+  const SPUR_OV_GEAR_MESH   = buildSpurOvGearMesh(SPUR_OV_T2, SPUR_OV_RA2, SPUR_OV_RF2, 15.0, -SPUR_OV_FW / 2, SPUR_OV_FW / 2, [174, 234, 210]);
+  const SPUR_OV_SHAFT1_MESH = buildSpurOvShaftMesh(10.1, -34, 34, 24, [212, 198, 246]);
+  const SPUR_OV_SHAFT2_MESH = buildSpurOvShaftMesh(14.5, -34, 34, 24, [212, 198, 246]);
+
+  function renderSpurOverview3D() {
+    const isNarrow = viewW < 460;
+    const div = (spurOvExploded ? 316 : 254) + (isNarrow ? 24 : 0);
+    const sc = Math.min(viewW, viewH) / div;
+    const proj = (p) => {
+      const r = rotateOrtho(p, yaw3D, pitch3D);
+      return { x: viewW * 0.5 + r.x * sc, y: viewH * 0.5 + 8 - r.y * sc, z: r.z };
+    };
+
+    const keyLight = vNorm({ x: -0.35, y: 0.72, z: 0.62 });
+    const phaseRad = (animPhase * Math.PI) / 180;
+    const th1 = -phaseRad;
+    const th2 = Math.PI + Math.PI / SPUR_OV_T2 - th1 * (SPUR_OV_T1 / SPUR_OV_T2);
+
+    const expX = spurOvExploded ? 14 : 0;
+    const expShaftZ = spurOvExploded ? -22 : 0;
+    const x1 = SPUR_OV_X1 - expX;
+    const x2 = SPUR_OV_X2 + expX;
+
+    const visible = [];
+    const pushMesh = (mesh, rotZ, tx, ty, tz) => {
+      const c = Math.cos(rotZ), s = Math.sin(rotZ);
+      const n = mesh.length;
+      const isFront = new Uint8Array(n);
+      const nCams = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const f = mesh[i];
+        const nrLoc = { x: f.normal.x * c - f.normal.y * s, y: f.normal.x * s + f.normal.y * c, z: f.normal.z };
+        const nrCam = rotateOrtho(nrLoc, yaw3D, pitch3D);
+        nCams[i] = nrCam;
+        if (nrCam.z > 1e-4) isFront[i] = 1;
+      }
+      for (let i = 0; i < n; i++) {
+        if (!isFront[i]) continue;
+        const f = mesh[i];
+        const kLen = f.verts.length;
+        const pArr = new Array(kLen);
+        let avgZ = 0;
+        for (let k = 0; k < kLen; k++) {
+          const v = f.verts[k];
+          const p = proj({ x: v.x * c - v.y * s + tx, y: v.x * s + v.y * c + ty, z: v.z + tz });
+          pArr[k] = p;
+          avgZ += p.z;
+        }
+        const edges = new Array(kLen);
+        for (let e = 0; e < kLen; e++) {
+          const opp = f.adj[e];
+          edges[e] = f.creases[e] || opp < 0 || !isFront[opp];
+        }
+        const ndl = Math.max(0, vDot(nCams[i], keyLight));
+        const shade = 0.62 + 0.38 * ndl;
+        const rgb = f.tintRgb;
+        visible.push({
+          proj: pArr,
+          avgZ: avgZ / kLen,
+          fill: `rgb(${Math.min(255, Math.round(rgb[0] * shade))},${Math.min(255, Math.round(rgb[1] * shade))},${Math.min(255, Math.round(rgb[2] * shade))})`,
+          edges,
+        });
+      }
+    };
+
+    pushMesh(SPUR_OV_SHAFT1_MESH, th1, x1, 0, expShaftZ);
+    pushMesh(SPUR_OV_SHAFT2_MESH, th2, x2, 0, expShaftZ);
+    pushMesh(SPUR_OV_PIN_MESH,    th1, x1, 0, 0);
+    pushMesh(SPUR_OV_GEAR_MESH,   th2, x2, 0, 0);
+
+    visible.sort((a, b) => a.avgZ - b.avgZ);
+
+    // Parallel shaft centerlines
+    const drawAxis3D = (xPos, col) => {
+      const a0 = proj({ x: xPos, y: 0, z: -56 + expShaftZ });
+      const a1 = proj({ x: xPos, y: 0, z:  52 });
+      ctx3d.save();
+      ctx3d.strokeStyle = col;
+      ctx3d.globalAlpha = 0.48;
+      ctx3d.lineWidth = 1.2;
+      ctx3d.setLineDash([7, 4, 2, 4]);
+      ctx3d.beginPath();
+      ctx3d.moveTo(a0.x, a0.y);
+      ctx3d.lineTo(a1.x, a1.y);
+      ctx3d.stroke();
+      ctx3d.restore();
+    };
+    drawAxis3D(x1, COL.blue);
+    drawAxis3D(x2, COL.emerald);
+
+    // Render depth-sorted solid faces + clean silhouette/crease lines
+    for (let i = 0; i < visible.length; i++) {
+      const f = visible[i];
+      const pts = f.proj;
+      ctx3d.save();
+      ctx3d.beginPath();
+      ctx3d.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx3d.lineTo(pts[k].x, pts[k].y);
+      ctx3d.closePath();
+      ctx3d.fillStyle = f.fill;
+      ctx3d.fill();
+      ctx3d.strokeStyle = f.fill;
+      ctx3d.lineWidth = 0.55;
+      ctx3d.stroke();
+
+      ctx3d.strokeStyle = COL.inkSoft;
+      ctx3d.lineWidth = 0.85;
+      for (let e = 0; e < pts.length; e++) {
+        if (!f.edges[e]) continue;
+        const pA = pts[e], pB = pts[(e + 1) % pts.length];
+        ctx3d.beginPath();
+        ctx3d.moveTo(pA.x, pA.y);
+        ctx3d.lineTo(pB.x, pB.y);
+        ctx3d.stroke();
+      }
+      ctx3d.restore();
+    }
+
+    // Dashed pitch circles on front faces so tangent pitch-cylinder rolling is crystal clear
+    const drawPitchRing = (xPos, rP, col) => {
+      const segs = 40;
+      const zF = SPUR_OV_FW * 0.5 + 0.6;
+      ctx3d.save();
+      ctx3d.strokeStyle = col;
+      ctx3d.lineWidth = 1.4;
+      ctx3d.setLineDash([5, 3]);
+      ctx3d.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const s = proj({ x: xPos + rP * Math.cos(a), y: rP * Math.sin(a), z: zF });
+        if (i === 0) ctx3d.moveTo(s.x, s.y);
+        else ctx3d.lineTo(s.x, s.y);
+      }
+      ctx3d.stroke();
+      ctx3d.restore();
+    };
+    drawPitchRing(x1, SPUR_OV_RP1, COL.blue);
+    drawPitchRing(x2, SPUR_OV_RP2, COL.emerald);
+
+    // Pitch point highlight dot (when assembled)
+    const pMesh = proj({ x: x1 + SPUR_OV_RP1, y: 0, z: SPUR_OV_FW * 0.5 + 0.8 });
+    if (!spurOvExploded) {
+      drawDot(ctx3d, pMesh.x, pMesh.y, COL.orange, 4.4);
+    }
+
+    // Clean top banner & callouts
+    const ratioStr = (SPUR_OV_T2 / SPUR_OV_T1).toFixed(2);
+    const hud = isNarrow
+      ? `3D Spur Pair \u00B7 ${SPUR_OV_T1}T : ${SPUR_OV_T2}T`
+      : `3D Spur Gear Pair   \u00B7   Pinion ${SPUR_OV_T1}T : Gear ${SPUR_OV_T2}T   \u00B7   VR = ${ratioStr}:1`;
+    drawLabelPill(ctx3d, viewW * 0.5, 18, hud, COL.ink, 'center', '#FFFFFF');
+
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+
+    const pPinTop = proj({ x: x1, y: SPUR_OV_RA1 + 6, z: 0 });
+    const pGearTop = proj({ x: x2, y: SPUR_OV_RA2 + 6, z: 0 });
+    drawLabelPill(ctx3d, pPinTop.x - 8, Math.max(42, pPinTop.y - 16), `Pinion (T1 = ${SPUR_OV_T1})`, COL.blue, 'right', COL.blueTint);
+    drawLabelPill(ctx3d, pGearTop.x + 8, Math.max(42, pGearTop.y - 16), `Gear (T2 = ${SPUR_OV_T2})`, COL.emerald, 'left', COL.emeraldTint);
+    if (!spurOvExploded) {
+      const pMeshBot = proj({ x: x1 + SPUR_OV_RP1, y: -SPUR_OV_RP1 * 0.72, z: SPUR_OV_FW * 0.5 });
+      ctx3d.save();
+      ctx3d.strokeStyle = COL.orange;
+      ctx3d.lineWidth = 1.1;
+      ctx3d.globalAlpha = 0.7;
+      ctx3d.beginPath();
+      ctx3d.moveTo(pMesh.x, pMesh.y);
+      ctx3d.lineTo(pMeshBot.x, pMeshBot.y + 18);
+      ctx3d.stroke();
+      ctx3d.restore();
+      drawLabelPill(ctx3d, pMeshBot.x, Math.min(viewH - 22, pMeshBot.y + 22), 'Pitch Point (P)', COL.orange, 'center', COL.orangeTint);
+    }
+  }
+  /* === SPUR_OV3D_ENGINE_END === */
+
   function draw3DArrow(p1, p2, color, width = 2.6, dashed = false) {
     const s1 = projectOrtho(p1);
     const s2 = projectOrtho(p2);
@@ -2959,6 +3284,7 @@
   }
 
   function renderSpur3D(part) {
+    /* === SPUR_OV3D_DISPATCH === */ if (!part) { renderSpurOverview3D(); return; }
     /* SPUR_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     /* SPUR_ANGLE_3D */ if (part && (part.id === 'pressureAngle' || part.id === 'operatingPressureAngle')) part = Object.assign({}, part, { id: 'normalForce' });
     const quads = part.id === 'crowning' ? MESH_CROWN : part.id === 'endRelief' ? MESH_RELIEF : MESH_STD;

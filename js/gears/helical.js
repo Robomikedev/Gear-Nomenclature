@@ -24,6 +24,8 @@
       { sym: 'd<sub>1</sub>, d<sub>2</sub>', def: 'Pitch diameters of pinion and gear', ref: 'pitchDia' },
     ],
     defaultCam: { x: 0, y: -58, z: 0.90 },
+    preset3d: 'threeQuarter',
+    spin3d: true,
   };
 
   const HELICAL_PARTS = [
@@ -616,6 +618,48 @@
   }
 
   function renderHelicalContextBar(part, bar, refreshView) {
+    /* === HELICAL_OV3D_CTX_START === */
+    if (!part) {
+      if (typeof isPart3D === 'function' && isPart3D(getActiveGear(), null)) {
+        bar.classList.remove('is-hidden');
+        bar.innerHTML = `
+          <div class="ctx-cluster">
+            ${presetButtonsHtml()}
+            <div class="seg-group" role="group" aria-label="Assembly layout">
+              <button type="button" class="seg-btn ${!helOvExploded ? 'active' : ''}" data-hel-exp="0">Assembled</button>
+              <button type="button" class="seg-btn ${helOvExploded ? 'active' : ''}" data-hel-exp="1">Exploded</button>
+            </div>
+            <div class="ctx-slider-panel">
+              <span class="ctx-label">&theta;<sub>h</sub> = <span id="hOvPsiReadout">${helicalPsiDeg.toFixed(0)}</span>&deg;</span>
+              <input type="range" min="15" max="40" step="1" value="${helicalPsiDeg}" class="flat-range" id="hOvPsiSlider" aria-label="Helix angle" />
+            </div>
+          </div>
+          <span class="hint-chip">Drag to orbit &bull; Scroll/Pinch to zoom</span>
+        `;
+        bindPresetButtons(bar, part, refreshView);
+        bar.querySelectorAll('[data-hel-exp]').forEach((b) => {
+          b.addEventListener('click', () => {
+            helOvExploded = b.dataset.helExp === '1';
+            if (typeof refreshView === 'function') refreshView(part, false);
+            else renderHelicalContextBar(part, bar, refreshView);
+          });
+        });
+        const sPsi = document.getElementById('hOvPsiSlider');
+        const rPsi = document.getElementById('hOvPsiReadout');
+        if (sPsi && rPsi) {
+          const upd = (v) => {
+            helicalPsiDeg = Math.max(15, Math.min(40, Math.round(parseFloat(v) || 25)));
+            sPsi.value = String(helicalPsiDeg);
+            rPsi.textContent = helicalPsiDeg.toFixed(0);
+          };
+          sPsi.addEventListener('input', (e) => upd(e.target.value));
+          sPsi.addEventListener('change', (e) => upd(e.target.value));
+        }
+        return true;
+      }
+      return false;
+    }
+    /* === HELICAL_OV3D_CTX_END === */
     if (!part) {
       if (typeof isPart3D === 'function' && isPart3D(getActiveGear(), null)) {
         bar.classList.remove('is-hidden');
@@ -3144,7 +3188,335 @@
     ctx3d.restore();
   }
 
+  /* === HELICAL_OV3D_ENGINE_START === */
+  const HEL_OV_T1  = 14;
+  const HEL_OV_T2  = 20;
+  const HEL_OV_MT  = 5.6;
+  const HEL_OV_RP1 = (HEL_OV_T1 * HEL_OV_MT) / 2;
+  const HEL_OV_RA1 = HEL_OV_RP1 + HEL_OV_MT;
+  const HEL_OV_RF1 = HEL_OV_RP1 - 1.22 * HEL_OV_MT;
+  const HEL_OV_RP2 = (HEL_OV_T2 * HEL_OV_MT) / 2;
+  const HEL_OV_RA2 = HEL_OV_RP2 + HEL_OV_MT;
+  const HEL_OV_RF2 = HEL_OV_RP2 - 1.22 * HEL_OV_MT;
+  const HEL_OV_CD  = HEL_OV_RP1 + HEL_OV_RP2;
+  const HEL_OV_X1  = -(HEL_OV_CD + HEL_OV_RA2 - HEL_OV_RA1) * 0.5;
+  const HEL_OV_X2  = HEL_OV_X1 + HEL_OV_CD;
+  const HEL_OV_FW  = 32;
+  let helOvExploded = false;
+  const helOvPairCache = new Map();
+
+  const hSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+  const hCross = (a, b) => ({
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  });
+
+  function attachHelOvEdges(faces, creaseCos = 0.86) {
+    const vKey = (v) => `${Math.round(v.x * 100)},${Math.round(v.y * 100)},${Math.round(v.z * 100)}`;
+    const edgeMap = new Map();
+    for (let fi = 0; fi < faces.length; fi++) {
+      const vs = faces[fi].verts;
+      const k = vs.length;
+      faces[fi].adj = new Array(k).fill(-1);
+      faces[fi].creases = new Array(k).fill(false);
+      for (let e = 0; e < k; e++) {
+        const ka = vKey(vs[e]);
+        const kb = vKey(vs[(e + 1) % k]);
+        if (ka === kb) continue;
+        const ek = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+        let lst = edgeMap.get(ek);
+        if (!lst) { lst = []; edgeMap.set(ek, lst); }
+        lst.push({ fi, e });
+      }
+    }
+    edgeMap.forEach((lst) => {
+      if (lst.length === 2) {
+        const a = lst[0], b = lst[1];
+        faces[a.fi].adj[a.e] = b.fi;
+        faces[b.fi].adj[b.e] = a.fi;
+        const isCrease = vDot(faces[a.fi].normal, faces[b.fi].normal) < creaseCos;
+        faces[a.fi].creases[a.e] = isCrease;
+        faces[b.fi].creases[b.e] = isCrease;
+      } else if (lst.length === 1) {
+        faces[lst[0].fi].creases[lst[0].e] = true;
+      }
+    });
+    return faces;
+  }
+
+  function buildHelOvGearMesh(z, rP, rA, rF, rBore, fw, psiDeg, handSign, tintRgb) {
+    const faces = [];
+    const step = (Math.PI * 2) / z;
+    const hBase = step * 0.30;
+    const hTip  = step * 0.16;
+    const zHalf = fw * 0.5;
+    const zSlices = 4;
+    const tanPsi = Math.tan((psiDeg * Math.PI) / 180);
+
+    const twistAt = (zz) => handSign * (zz / rP) * tanPsi;
+    const pt = (r, a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
+    const addPoly = (verts) => {
+      const n = vNorm(hCross(hSub(verts[1], verts[0]), hSub(verts[2], verts[0])));
+      faces.push({ verts, normal: n, tintRgb });
+    };
+
+    const twBack = twistAt(-zHalf);
+    const twFront = twistAt(zHalf);
+
+    for (let i = 0; i < z; i++) {
+      const a = i * step;
+      const a0 = a - step * 0.5;
+      const a1 = a - hBase;
+      const a2 = a - hTip;
+      const a3 = a + hTip;
+      const a4 = a + hBase;
+      const a5 = a + step * 0.5;
+
+      // Front & Back hub caps + inner bore (matching 3 sectors to eliminate T-junctions)
+      const spans = [[a0, a1], [a1, a4], [a4, a5]];
+      for (let s = 0; s < spans.length; s++) {
+        const [sa, sb] = spans[s];
+        addPoly([pt(rBore, sa + twFront, zHalf), pt(rF, sa + twFront, zHalf), pt(rF, sb + twFront, zHalf), pt(rBore, sb + twFront, zHalf)]);
+        addPoly([pt(rBore, sb + twBack, -zHalf), pt(rF, sb + twBack, -zHalf), pt(rF, sa + twBack, -zHalf), pt(rBore, sa + twBack, -zHalf)]);
+        addPoly([pt(rBore, sb + twBack, -zHalf), pt(rBore, sa + twBack, -zHalf), pt(rBore, sa + twFront, zHalf), pt(rBore, sb + twFront, zHalf)]);
+      }
+
+      // Front & Back tooth end caps
+      addPoly([pt(rF, a1 + twFront, zHalf), pt(rA, a2 + twFront, zHalf), pt(rA, a3 + twFront, zHalf), pt(rF, a4 + twFront, zHalf)]);
+      addPoly([pt(rF, a4 + twBack, -zHalf), pt(rA, a3 + twBack, -zHalf), pt(rA, a2 + twBack, -zHalf), pt(rF, a1 + twBack, -zHalf)]);
+
+      // Multi-slice twisted helical outer tooth walls
+      const ringPts = [[rF, a0], [rF, a1], [rA, a2], [rA, a3], [rF, a4], [rF, a5]];
+      for (let sl = 0; sl < zSlices; sl++) {
+        const za = -zHalf + (sl / zSlices) * fw;
+        const zb = -zHalf + ((sl + 1) / zSlices) * fw;
+        const twA = twistAt(za);
+        const twB = twistAt(zb);
+        for (let k = 0; k < ringPts.length - 1; k++) {
+          const [ra, aa] = ringPts[k];
+          const [rb, ab] = ringPts[k + 1];
+          addPoly([
+            pt(ra, aa + twA, za),
+            pt(rb, ab + twA, za),
+            pt(rb, ab + twB, zb),
+            pt(ra, aa + twB, zb),
+          ]);
+        }
+      }
+    }
+    return attachHelOvEdges(faces);
+  }
+
+  function buildHelOvShaftMesh(r, z0, z1, segs, tintRgb) {
+    const faces = [];
+    const pt = (a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
+    const cTop = { x: 0, y: 0, z: z1 };
+    const cBot = { x: 0, y: 0, z: z0 };
+    const addPoly = (verts) => {
+      const n = vNorm(hCross(hSub(verts[1], verts[0]), hSub(verts[2], verts[0])));
+      faces.push({ verts, normal: n, tintRgb });
+    };
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      addPoly([pt(a0, z0), pt(a1, z0), pt(a1, z1), pt(a0, z1)]);
+      addPoly([cTop, pt(a0, z1), pt(a1, z1)]);
+      addPoly([cBot, pt(a1, z0), pt(a0, z0)]);
+    }
+    return attachHelOvEdges(faces);
+  }
+
+  const HEL_OV_SHAFT1_MESH = buildHelOvShaftMesh(10.5, -40, 40, 20, [212, 198, 246]);
+  const HEL_OV_SHAFT2_MESH = buildHelOvShaftMesh(14.0, -40, 40, 20, [212, 198, 246]);
+
+  function getCachedHelOvPair(psiDeg) {
+    const key = Math.max(15, Math.min(40, Math.round(psiDeg || 25)));
+    if (helOvPairCache.has(key)) return helOvPairCache.get(key);
+    const pair = {
+      psiDeg: key,
+      pinMesh:  buildHelOvGearMesh(HEL_OV_T1, HEL_OV_RP1, HEL_OV_RA1, HEL_OV_RF1, 11.0, HEL_OV_FW, key, +1, [178, 214, 255]),
+      gearMesh: buildHelOvGearMesh(HEL_OV_T2, HEL_OV_RP2, HEL_OV_RA2, HEL_OV_RF2, 14.5, HEL_OV_FW, key, -1, [174, 234, 210]),
+    };
+    helOvPairCache.set(key, pair);
+    return pair;
+  }
+
+  function renderHelicalOverview3D() {
+    resetLabelLayout();
+    const isNarrow = viewW < 460;
+    const div = (helOvExploded ? 320 : 258) + (isNarrow ? 24 : 0);
+    const sc = Math.min(viewW, viewH) / div;
+    const proj = (p) => {
+      const r = rotateOrtho(p, yaw3D, pitch3D);
+      return { x: viewW * 0.5 + r.x * sc, y: viewH * 0.5 + 8 - r.y * sc, z: r.z };
+    };
+
+    const pair = getCachedHelOvPair(helicalPsiDeg);
+    const keyLight = vNorm({ x: -0.35, y: 0.72, z: 0.62 });
+    const phaseRad = (animPhase * Math.PI) / 180;
+    const th1 = -phaseRad;
+    const th2 = Math.PI + Math.PI / HEL_OV_T2 - th1 * (HEL_OV_T1 / HEL_OV_T2);
+
+    const expX = helOvExploded ? 15 : 0;
+    const expShaftZ = helOvExploded ? -24 : 0;
+    const x1 = HEL_OV_X1 - expX;
+    const x2 = HEL_OV_X2 + expX;
+
+    const visible = [];
+    const pushMesh = (mesh, rotZ, tx, ty, tz) => {
+      const c = Math.cos(rotZ), s = Math.sin(rotZ);
+      const n = mesh.length;
+      const isFront = new Uint8Array(n);
+      const nCams = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const f = mesh[i];
+        const nrLoc = { x: f.normal.x * c - f.normal.y * s, y: f.normal.x * s + f.normal.y * c, z: f.normal.z };
+        const nrCam = rotateOrtho(nrLoc, yaw3D, pitch3D);
+        nCams[i] = nrCam;
+        if (nrCam.z > 1e-4) isFront[i] = 1;
+      }
+      for (let i = 0; i < n; i++) {
+        if (!isFront[i]) continue;
+        const f = mesh[i];
+        const kLen = f.verts.length;
+        const pArr = new Array(kLen);
+        let avgZ = 0;
+        for (let k = 0; k < kLen; k++) {
+          const v = f.verts[k];
+          const p = proj({ x: v.x * c - v.y * s + tx, y: v.x * s + v.y * c + ty, z: v.z + tz });
+          pArr[k] = p;
+          avgZ += p.z;
+        }
+        const edges = new Array(kLen);
+        for (let e = 0; e < kLen; e++) {
+          const opp = f.adj[e];
+          edges[e] = f.creases[e] || opp < 0 || !isFront[opp];
+        }
+        const ndl = Math.max(0, vDot(nCams[i], keyLight));
+        const shade = 0.62 + 0.38 * ndl;
+        const rgb = f.tintRgb;
+        visible.push({
+          proj: pArr,
+          avgZ: avgZ / kLen,
+          fill: `rgb(${Math.min(255, Math.round(rgb[0] * shade))},${Math.min(255, Math.round(rgb[1] * shade))},${Math.min(255, Math.round(rgb[2] * shade))})`,
+          edges,
+        });
+      }
+    };
+
+    pushMesh(HEL_OV_SHAFT1_MESH, th1, x1, 0, expShaftZ);
+    pushMesh(HEL_OV_SHAFT2_MESH, th2, x2, 0, expShaftZ);
+    pushMesh(pair.pinMesh,       th1, x1, 0, 0);
+    pushMesh(pair.gearMesh,      th2, x2, 0, 0);
+
+    visible.sort((a, b) => a.avgZ - b.avgZ);
+
+    // Parallel shaft centerlines
+    const drawAxis = (xPos, col) => {
+      const a0 = proj({ x: xPos, y: 0, z: -60 + expShaftZ });
+      const a1 = proj({ x: xPos, y: 0, z:  56 });
+      ctx3d.save();
+      ctx3d.strokeStyle = col;
+      ctx3d.globalAlpha = 0.48;
+      ctx3d.lineWidth = 1.2;
+      ctx3d.setLineDash([7, 4, 2, 4]);
+      ctx3d.beginPath();
+      ctx3d.moveTo(a0.x, a0.y);
+      ctx3d.lineTo(a1.x, a1.y);
+      ctx3d.stroke();
+      ctx3d.restore();
+    };
+    drawAxis(x1, COL.blue);
+    drawAxis(x2, COL.emerald);
+
+    // Render depth-sorted solid faces + clean silhouette/crease lines
+    for (let i = 0; i < visible.length; i++) {
+      const f = visible[i];
+      const pts = f.proj;
+      ctx3d.save();
+      ctx3d.beginPath();
+      ctx3d.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx3d.lineTo(pts[k].x, pts[k].y);
+      ctx3d.closePath();
+      ctx3d.fillStyle = f.fill;
+      ctx3d.fill();
+      ctx3d.strokeStyle = f.fill;
+      ctx3d.lineWidth = 0.55;
+      ctx3d.stroke();
+
+      ctx3d.strokeStyle = COL.inkSoft;
+      ctx3d.lineWidth = 0.85;
+      for (let e = 0; e < pts.length; e++) {
+        if (!f.edges[e]) continue;
+        const pA = pts[e], pB = pts[(e + 1) % pts.length];
+        ctx3d.beginPath();
+        ctx3d.moveTo(pA.x, pA.y);
+        ctx3d.lineTo(pB.x, pB.y);
+        ctx3d.stroke();
+      }
+      ctx3d.restore();
+    }
+
+    // Dashed pitch circles on front faces
+    const zF = HEL_OV_FW * 0.5 + 0.6;
+    const drawPitchRing = (xPos, rP, col) => {
+      const segs = 40;
+      ctx3d.save();
+      ctx3d.strokeStyle = col;
+      ctx3d.lineWidth = 1.4;
+      ctx3d.setLineDash([5, 3]);
+      ctx3d.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const s = proj({ x: xPos + rP * Math.cos(a), y: rP * Math.sin(a), z: zF });
+        if (i === 0) ctx3d.moveTo(s.x, s.y);
+        else ctx3d.lineTo(s.x, s.y);
+      }
+      ctx3d.stroke();
+      ctx3d.restore();
+    };
+    drawPitchRing(x1, HEL_OV_RP1, COL.blue);
+    drawPitchRing(x2, HEL_OV_RP2, COL.emerald);
+
+    // Highlighted pitch-line contact segment across face width when assembled
+    const xMesh = x1 + HEL_OV_RP1;
+    const pMeshB = proj({ x: xMesh, y: 0, z: -HEL_OV_FW * 0.5 });
+    const pMeshF = proj({ x: xMesh, y: 0, z:  HEL_OV_FW * 0.5 + 0.8 });
+    if (!helOvExploded) {
+      ctx3d.save();
+      ctx3d.strokeStyle = COL.orange;
+      ctx3d.lineWidth = 2.4;
+      ctx3d.beginPath();
+      ctx3d.moveTo(pMeshB.x, pMeshB.y);
+      ctx3d.lineTo(pMeshF.x, pMeshF.y);
+      ctx3d.stroke();
+      ctx3d.restore();
+      drawDot(ctx3d, pMeshF.x, pMeshF.y, COL.orange, 4.2);
+    }
+
+    // Clean top banner & callouts
+    const ratioStr = (HEL_OV_T2 / HEL_OV_T1).toFixed(2);
+    const hud = isNarrow
+      ? `3D Helical Pair \u00B7 \u03B8h = ${pair.psiDeg}\u00B0`
+      : `3D Helical Pair (Opposite Hand)   \u00B7   ${HEL_OV_T1}T RH : ${HEL_OV_T2}T LH   \u00B7   \u03B8h = ${pair.psiDeg}\u00B0   \u00B7   VR = ${ratioStr}:1`;
+    drawLabelPill(ctx3d, viewW * 0.5, 18, hud, COL.ink, 'center', '#FFFFFF');
+
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+
+    const pPinTop = proj({ x: x1, y: HEL_OV_RA1 + 6, z: 0 });
+    const pGearTop = proj({ x: x2, y: HEL_OV_RA2 + 6, z: 0 });
+    drawLabelPill(ctx3d, pPinTop.x - 10, Math.max(42, pPinTop.y - 16), `Pinion (T1 = ${HEL_OV_T1} \u00B7 RH)`, COL.blue, 'right', COL.blueTint, pPinTop);
+    drawLabelPill(ctx3d, pGearTop.x + 10, Math.max(42, pGearTop.y - 16), `Gear (T2 = ${HEL_OV_T2} \u00B7 LH)`, COL.emerald, 'left', COL.emeraldTint, pGearTop);
+    if (!helOvExploded) {
+      const pMeshMid = proj({ x: xMesh, y: -HEL_OV_RP1 * 0.78, z: HEL_OV_FW * 0.4 });
+      drawLabelPill(ctx3d, pMeshMid.x, Math.min(viewH - 22, pMeshMid.y + 18), 'Opposite-Hand Mesh Line', COL.orange, 'center', COL.orangeTint, pMeshF);
+    }
+  }
+  /* === HELICAL_OV3D_ENGINE_END === */
+
   function renderHelical3D(part) {
+    /* === HELICAL_OV3D_DISPATCH === */ if (!part) { renderHelicalOverview3D(); return; }
     /* HELICAL_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'velocityRatio' });
     resetLabelLayout();

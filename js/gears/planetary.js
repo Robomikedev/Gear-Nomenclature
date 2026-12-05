@@ -2557,11 +2557,11 @@
 
     visible.sort((a, b) => a.avgZ - b.avgZ);
 
-    if (exploded3D) {
-      const cA = projectOrtho({ x: 0, y: 0, z: -90 });
-      const cB = projectOrtho({ x: 0, y: 0, z:  95 });
+    {
+      const cA = projectOrtho({ x: 0, y: 0, z: exploded3D ? -94 : -64 });
+      const cB = projectOrtho({ x: 0, y: 0, z: exploded3D ?  96 :  58 });
       ctx3d.save();
-      ctx3d.strokeStyle = 'rgba(20, 20, 20, 0.35)';
+      ctx3d.strokeStyle = 'rgba(20, 20, 20, 0.36)';
       ctx3d.lineWidth = 1.25;
       ctx3d.setLineDash([7, 4, 2, 4]);
       ctx3d.beginPath();
@@ -2607,6 +2607,13 @@
     const { gk } = planetAngleFor(0, kin.thS, kin.thC);
     const pPlan  = projectOrtho({ x: A_CD * S3 * Math.cos(gk), y: A_CD * S3 * Math.sin(gk), z: dzPlanets + 12 });
 
+    /* === PLANETARY_3D_HUD_START === */
+    const isNarrow3D = viewW < 460;
+    const hud3D = isNarrow3D
+      ? `3D Planetary · ${planetCount}P`
+      : `3D Planetary Gearset   ·   ${kin.ratioText}   ·   ${planetCount} Planets`;
+    drawLabelPill(ctx3d, viewW * 0.5, 18, hud3D, COL.ink, 'center', '#FFFFFF');
+    /* === PLANETARY_3D_HUD_END === */
     drawLabelPill(ctx3d, pSun.x + 14,  pSun.y - 14,  'Sun Gear (Ts)',      COL.blue,    'left',  COL.blueTint,    pSun);
     drawLabelPill(ctx3d, pPlan.x - 14, pPlan.y - 16, 'Planet Gear (Tp)',   COL.emerald, 'right', COL.emeraldTint, pPlan);
     drawLabelPill(ctx3d, pRing.x + 12, pRing.y + 12, 'Ring Gear (Tr)',     COL.orange,  'left',  COL.orangeTint,  pRing);

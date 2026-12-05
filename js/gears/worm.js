@@ -25,6 +25,8 @@
       { sym: 'N<sub>w</sub>', def: 'Number of threads (starts) on the worm', ref: 'numStarts' },
     ],
     defaultCam: { x: 0, y: -62, z: 0.90 },
+    preset3d: 'threeQuarter',
+    spin3d: true,
   };
 
   const WORM_PARTS = [
@@ -656,6 +658,44 @@
   }
 
   function renderWormContextBar(part, bar, refreshView) {
+    /* === WORM_OV3D_CTX_START === */
+    if (!part) {
+      if (typeof isPart3D === 'function' && isPart3D(getActiveGear(), null)) {
+        bar.classList.remove('is-hidden');
+        bar.innerHTML = `
+          <div class="ctx-cluster">
+            ${presetButtonsHtml()}
+            <div class="seg-group" role="group" aria-label="Worm starts">
+              <button type="button" class="seg-btn ${wormOvStarts === 1 ? 'active' : ''}" data-worm-ov-nw="1">1-Start (20:1)</button>
+              <button type="button" class="seg-btn ${wormOvStarts === 2 ? 'active' : ''}" data-worm-ov-nw="2">2-Start (10:1)</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="Assembly layout">
+              <button type="button" class="seg-btn ${!wormOvExploded ? 'active' : ''}" data-worm-exp="0">Assembled</button>
+              <button type="button" class="seg-btn ${wormOvExploded ? 'active' : ''}" data-worm-exp="1">Exploded</button>
+            </div>
+          </div>
+          <span class="hint-chip">Drag to orbit &bull; Scroll/Pinch to zoom</span>
+        `;
+        bindPresetButtons(bar, part, refreshView);
+        bar.querySelectorAll('[data-worm-ov-nw]').forEach((b) => {
+          b.addEventListener('click', () => {
+            wormOvStarts = parseInt(b.dataset.wormOvNw, 10) === 2 ? 2 : 1;
+            if (typeof refreshView === 'function') refreshView(part, false);
+            else renderWormContextBar(part, bar, refreshView);
+          });
+        });
+        bar.querySelectorAll('[data-worm-exp]').forEach((b) => {
+          b.addEventListener('click', () => {
+            wormOvExploded = b.dataset.wormExp === '1';
+            if (typeof refreshView === 'function') refreshView(part, false);
+            else renderWormContextBar(part, bar, refreshView);
+          });
+        });
+        return true;
+      }
+      return false;
+    }
+    /* === WORM_OV3D_CTX_END === */
     /* WORM_ANGLE_3D_CTX */
     if (part && (part.id === 'leadAngle' || part.id === 'helixAngle')) {
       const in3D = typeof viewModeOverride === 'undefined' || viewModeOverride !== '2d';
@@ -3604,7 +3644,449 @@
     ctx3d.restore();
   }
 
+  /* === WORM_OV3D_ENGINE_START === */
+  const WORM_OV_NG = 20;
+  const WORM_OV_PX = 18.0;
+  const WORM_OV_RG = (WORM_OV_NG * WORM_OV_PX) / (Math.PI * 2); // 57.2958
+  const WORM_OV_RW = 22.0;
+  const WORM_OV_A  = 3.4;
+  const WORM_OV_B  = 4.2;
+  const WORM_OV_CD = WORM_OV_RG + WORM_OV_RW; // 79.2958
+  const WORM_OV_FG = 26.0;
+  const WORM_OV_YG = -22.0;
+  const WORM_OV_YW = WORM_OV_YG + WORM_OV_CD; // +57.2958
+  let wormOvStarts = 1;
+  let wormOvExploded = false;
+  const wormOvCache = new Map();
+
+  function attachWormOvEdges(faces, creaseCos = 0.84) {
+    const vKey = (v) => `${Math.round(v.x * 100)},${Math.round(v.y * 100)},${Math.round(v.z * 100)}`;
+    const edgeMap = new Map();
+    for (let fi = 0; fi < faces.length; fi++) {
+      const vs = faces[fi].verts;
+      const k = vs.length;
+      faces[fi].adj = new Array(k).fill(-1);
+      faces[fi].creases = new Array(k).fill(false);
+      for (let e = 0; e < k; e++) {
+        const ka = vKey(vs[e]);
+        const kb = vKey(vs[(e + 1) % k]);
+        if (ka === kb) continue;
+        const ek = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+        let lst = edgeMap.get(ek);
+        if (!lst) { lst = []; edgeMap.set(ek, lst); }
+        lst.push({ fi, e });
+      }
+    }
+    edgeMap.forEach((lst) => {
+      if (lst.length === 2) {
+        const a = lst[0], b = lst[1];
+        faces[a.fi].adj[a.e] = b.fi;
+        faces[b.fi].adj[b.e] = a.fi;
+        const isCrease = vDot(faces[a.fi].normal, faces[b.fi].normal) < creaseCos;
+        faces[a.fi].creases[a.e] = isCrease;
+        faces[b.fi].creases[b.e] = isCrease;
+      } else if (lst.length === 1) {
+        faces[lst[0].fi].creases[lst[0].e] = true;
+      }
+    });
+    return faces;
+  }
+
+  function buildWormOvCylX(r, x0, x1, segs, xSlices, tintRgb) {
+    const faces = [];
+    const pt = (x, a) => ({ x, y: r * Math.cos(a), z: r * Math.sin(a) });
+    const addOriented = (verts, expectedOut) => {
+      let v = verts;
+      let n = vNorm(vCross(vSub(v[1], v[0]), vSub(v[2], v[0])));
+      if (vDot(n, expectedOut) < 0) {
+        v = v.length === 4 ? [v[0], v[3], v[2], v[1]] : [v[0], v[2], v[1]];
+        n = vNorm(vCross(vSub(v[1], v[0]), vSub(v[2], v[0])));
+      }
+      faces.push({ verts: v, normal: n, tintRgb });
+    };
+
+    for (let s = 0; s < xSlices; s++) {
+      const xa = x0 + ((x1 - x0) * s) / xSlices;
+      const xb = x0 + ((x1 - x0) * (s + 1)) / xSlices;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        const am = (a0 + a1) * 0.5;
+        addOriented([pt(xa, a0), pt(xb, a0), pt(xb, a1), pt(xa, a1)], { x: 0, y: Math.cos(am), z: Math.sin(am) });
+      }
+    }
+    const cL = { x: x0, y: 0, z: 0 };
+    const cR = { x: x1, y: 0, z: 0 };
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      addOriented([cL, pt(x0, a1), pt(x0, a0)], { x: -1, y: 0, z: 0 });
+      addOriented([cR, pt(x1, a0), pt(x1, a1)], { x: 1, y: 0, z: 0 });
+    }
+    return attachWormOvEdges(faces, 0.88);
+  }
+
+  function buildWormOvCylZ(r, z0, z1, segs, tintRgb) {
+    const faces = [];
+    const pt = (a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
+    const cTop = { x: 0, y: 0, z: z1 };
+    const cBot = { x: 0, y: 0, z: z0 };
+    const addPoly = (verts) => {
+      const n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
+      faces.push({ verts, normal: n, tintRgb });
+    };
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      addPoly([pt(a0, z0), pt(a1, z0), pt(a1, z1), pt(a0, z1)]);
+      addPoly([cTop, pt(a0, z1), pt(a1, z1)]);
+      addPoly([cBot, pt(a1, z0), pt(a0, z0)]);
+    }
+    return attachWormOvEdges(faces, 0.88);
+  }
+
+  function buildWormOvScrewMesh(nStarts) {
+    const rRoot = WORM_OV_RW - WORM_OV_B;
+    const rTip  = WORM_OV_RW + WORM_OV_A - 0.35;
+    const lead  = nStarts * WORM_OV_PX;
+    const xHalf = 48.0;
+    const segs  = 18;
+    const hBase = 0.27 * WORM_OV_PX;
+    const hTip  = 0.14 * WORM_OV_PX;
+
+    const ptW = (x, r, phi) => ({ x, y: r * Math.cos(phi), z: r * Math.sin(phi) });
+    const threadFaces = [];
+    const threadRgb = [178, 214, 255];
+
+    for (let k = 0; k < nStarts; k++) {
+      const phiStart = ((-xHalf - k * WORM_OV_PX) / lead) * Math.PI * 2;
+      const phiEnd   = (( xHalf - k * WORM_OV_PX) / lead) * Math.PI * 2;
+      const nSteps = Math.max(12, Math.round(((phiEnd - phiStart) / (Math.PI * 2)) * segs));
+      const rings = new Array(nSteps + 1);
+      for (let s = 0; s <= nSteps; s++) {
+        const u = s / nSteps;
+        const phi = phiStart + (phiEnd - phiStart) * u;
+        const xc = k * WORM_OV_PX + (lead / (Math.PI * 2)) * phi;
+        const taper = Math.min(1.0, s / 2.5, (nSteps - s) / 2.5);
+        const rT = rRoot + (rTip - rRoot) * taper;
+        rings[s] = [
+          ptW(xc - hBase, rRoot, phi),
+          ptW(xc - hTip,  rT,    phi),
+          ptW(xc + hTip,  rT,    phi),
+          ptW(xc + hBase, rRoot, phi),
+        ];
+      }
+      for (let s = 0; s < nSteps; s++) {
+        const r0 = rings[s];
+        const r1 = rings[s + 1];
+        const phiMid = phiStart + (phiEnd - phiStart) * ((s + 0.5) / nSteps);
+        const outRad = { x: 0, y: Math.cos(phiMid), z: Math.sin(phiMid) };
+        for (let q = 0; q < 3; q++) {
+          let verts = [r0[q], r0[q + 1], r1[q + 1], r1[q]];
+          let n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
+          if (vDot(n, outRad) < 0) {
+            verts = [verts[0], verts[3], verts[2], verts[1]];
+            n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
+          }
+          threadFaces.push({ verts, normal: n, tintRgb: threadRgb });
+        }
+      }
+    }
+
+    const attachedThreads = attachWormOvEdges(threadFaces, 0.80);
+    const rootBody = buildWormOvCylX(rRoot - 0.18, -xHalf - 5, xHalf + 5, 18, 8, [164, 202, 248]);
+    const shaftBar = buildWormOvCylX(10.0, -xHalf - 26, xHalf + 26, 18, 2, [212, 198, 246]);
+    return { rootBody, attachedThreads, shaftBar };
+  }
+
+  function buildWormOvWheelMesh(nStarts) {
+    const faces = [];
+    const z = WORM_OV_NG;
+    const step = (Math.PI * 2) / z;
+    const hBase = step * 0.29;
+    const hTip  = step * 0.15;
+    const zHalf = WORM_OV_FG * 0.5;
+    const zSlices = 4;
+    const rBore = 14.5;
+    const lead = nStarts * WORM_OV_PX;
+    const tanLam = lead / (Math.PI * 2 * WORM_OV_RW);
+    const phaseOff = nStarts % 2 === 1 ? 0 : Math.PI / z;
+    const rThroat = WORM_OV_RW - WORM_OV_A;
+    const tintRgb = [174, 234, 210];
+
+    const liftAt = (zz) => {
+      const clamped = Math.min(Math.abs(zz), rThroat * 0.82);
+      return (rThroat - Math.sqrt(rThroat * rThroat - clamped * clamped)) * 0.65;
+    };
+    const twistAt = (zz) => (zz / WORM_OV_RG) * tanLam;
+    const pt = (r, a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
+    const addPoly = (verts) => {
+      const n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
+      faces.push({ verts, normal: n, tintRgb });
+    };
+
+    const twBack = twistAt(-zHalf);
+    const twFront = twistAt(zHalf);
+    const rRootEnd = WORM_OV_RG - WORM_OV_B + liftAt(zHalf) * 0.45;
+    const rTipEnd  = WORM_OV_RG + WORM_OV_A + liftAt(zHalf);
+
+    for (let i = 0; i < z; i++) {
+      const a = Math.PI * 0.5 + phaseOff + i * step;
+      const a0 = a - step * 0.5;
+      const a1 = a - hBase;
+      const a2 = a - hTip;
+      const a3 = a + hTip;
+      const a4 = a + hBase;
+      const a5 = a + step * 0.5;
+
+      const spans = [[a0, a1], [a1, a4], [a4, a5]];
+      for (let s = 0; s < spans.length; s++) {
+        const [sa, sb] = spans[s];
+        addPoly([pt(rBore, sa + twFront, zHalf), pt(rRootEnd, sa + twFront, zHalf), pt(rRootEnd, sb + twFront, zHalf), pt(rBore, sb + twFront, zHalf)]);
+        addPoly([pt(rBore, sb + twBack, -zHalf), pt(rRootEnd, sb + twBack, -zHalf), pt(rRootEnd, sa + twBack, -zHalf), pt(rBore, sa + twBack, -zHalf)]);
+        addPoly([pt(rBore, sb + twBack, -zHalf), pt(rBore, sa + twBack, -zHalf), pt(rBore, sa + twFront, zHalf), pt(rBore, sb + twFront, zHalf)]);
+      }
+
+      addPoly([pt(rRootEnd, a1 + twFront, zHalf), pt(rTipEnd, a2 + twFront, zHalf), pt(rTipEnd, a3 + twFront, zHalf), pt(rRootEnd, a4 + twFront, zHalf)]);
+      addPoly([pt(rRootEnd, a4 + twBack, -zHalf), pt(rTipEnd, a3 + twBack, -zHalf), pt(rTipEnd, a2 + twBack, -zHalf), pt(rRootEnd, a1 + twBack, -zHalf)]);
+
+      for (let sl = 0; sl < zSlices; sl++) {
+        const za = -zHalf + (sl / zSlices) * WORM_OV_FG;
+        const zb = -zHalf + ((sl + 1) / zSlices) * WORM_OV_FG;
+        const twA = twistAt(za), twB = twistAt(zb);
+        const lA = liftAt(za), lB = liftAt(zb);
+        const rFA = WORM_OV_RG - WORM_OV_B + lA * 0.45;
+        const rAA = WORM_OV_RG + WORM_OV_A + lA;
+        const rFB = WORM_OV_RG - WORM_OV_B + lB * 0.45;
+        const rAB = WORM_OV_RG + WORM_OV_A + lB;
+
+        const ringA = [[rFA, a0], [rFA, a1], [rAA, a2], [rAA, a3], [rFA, a4], [rFA, a5]];
+        const ringB = [[rFB, a0], [rFB, a1], [rAB, a2], [rAB, a3], [rFB, a4], [rFB, a5]];
+        for (let k = 0; k < ringA.length - 1; k++) {
+          addPoly([
+            pt(ringA[k][0],     ringA[k][1]     + twA, za),
+            pt(ringA[k + 1][0], ringA[k + 1][1] + twA, za),
+            pt(ringB[k + 1][0], ringB[k + 1][1] + twB, zb),
+            pt(ringB[k][0],     ringB[k][1]     + twB, zb),
+          ]);
+        }
+      }
+    }
+    return attachWormOvEdges(faces, 0.84);
+  }
+
+  const WORM_OV_GEAR_SHAFT = buildWormOvCylZ(14.0, -34, 34, 20, [212, 198, 246]);
+
+  function getCachedWormOvAssembly(nStarts) {
+    const key = nStarts === 2 ? 2 : 1;
+    if (wormOvCache.has(key)) return wormOvCache.get(key);
+    const entry = {
+      nStarts: key,
+      screw: buildWormOvScrewMesh(key),
+      wheel: buildWormOvWheelMesh(key),
+    };
+    wormOvCache.set(key, entry);
+    return entry;
+  }
+
+  function renderWormOverview3D() {
+    const isNarrow = viewW < 460;
+    const div = (wormOvExploded ? 298 : 244) + (isNarrow ? 24 : 0);
+    const sc = Math.min(viewW, viewH) / div;
+    const proj = (p) => {
+      const r = rotateOrtho(p, yaw3D, pitch3D);
+      return { x: viewW * 0.5 + r.x * sc, y: viewH * 0.5 + 8 - r.y * sc, z: r.z };
+    };
+
+    const asm = getCachedWormOvAssembly(wormOvStarts);
+    const keyLight = vNorm({ x: -0.35, y: 0.72, z: 0.62 });
+    const phaseRad = (animPhase * Math.PI) / 180;
+    const thW = phaseRad * 2;
+    const thG = (asm.nStarts / WORM_OV_NG) * thW;
+
+    const expY = wormOvExploded ? 18 : 0;
+    const expShaftZ = wormOvExploded ? -22 : 0;
+    const yG = WORM_OV_YG - expY * 0.5;
+    const yW = WORM_OV_YW + expY;
+
+    const visible = [];
+
+    const pushMeshRotZ = (mesh, rotZ, tx, ty, tz) => {
+      const c = Math.cos(rotZ), s = Math.sin(rotZ);
+      const n = mesh.length;
+      const isFront = new Uint8Array(n);
+      const nCams = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const f = mesh[i];
+        const nrLoc = { x: f.normal.x * c - f.normal.y * s, y: f.normal.x * s + f.normal.y * c, z: f.normal.z };
+        const nrCam = rotateOrtho(nrLoc, yaw3D, pitch3D);
+        nCams[i] = nrCam;
+        if (nrCam.z > 1e-4) isFront[i] = 1;
+      }
+      for (let i = 0; i < n; i++) {
+        if (!isFront[i]) continue;
+        const f = mesh[i];
+        const kLen = f.verts.length;
+        const pArr = new Array(kLen);
+        let avgZ = 0;
+        for (let k = 0; k < kLen; k++) {
+          const v = f.verts[k];
+          const p = proj({ x: v.x * c - v.y * s + tx, y: v.x * s + v.y * c + ty, z: v.z + tz });
+          pArr[k] = p;
+          avgZ += p.z;
+        }
+        const edges = new Array(kLen);
+        for (let e = 0; e < kLen; e++) {
+          const opp = f.adj[e];
+          edges[e] = f.creases[e] || opp < 0 || !isFront[opp];
+        }
+        const ndl = Math.max(0, vDot(nCams[i], keyLight));
+        const shade = 0.62 + 0.38 * ndl;
+        const rgb = f.tintRgb;
+        visible.push({
+          proj: pArr,
+          avgZ: avgZ / kLen,
+          fill: `rgb(${Math.min(255, Math.round(rgb[0] * shade))},${Math.min(255, Math.round(rgb[1] * shade))},${Math.min(255, Math.round(rgb[2] * shade))})`,
+          edges,
+        });
+      }
+    };
+
+    const pushMeshRotX = (mesh, rotX, tx, ty, tz) => {
+      const c = Math.cos(rotX), s = Math.sin(rotX);
+      const n = mesh.length;
+      const isFront = new Uint8Array(n);
+      const nCams = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const f = mesh[i];
+        const nrLoc = { x: f.normal.x, y: f.normal.y * c - f.normal.z * s, z: f.normal.y * s + f.normal.z * c };
+        const nrCam = rotateOrtho(nrLoc, yaw3D, pitch3D);
+        nCams[i] = nrCam;
+        if (nrCam.z > 1e-4) isFront[i] = 1;
+      }
+      for (let i = 0; i < n; i++) {
+        if (!isFront[i]) continue;
+        const f = mesh[i];
+        const kLen = f.verts.length;
+        const pArr = new Array(kLen);
+        let avgZ = 0;
+        for (let k = 0; k < kLen; k++) {
+          const v = f.verts[k];
+          const p = proj({ x: v.x + tx, y: v.y * c - v.z * s + ty, z: v.y * s + v.z * c + tz });
+          pArr[k] = p;
+          avgZ += p.z;
+        }
+        const edges = new Array(kLen);
+        for (let e = 0; e < kLen; e++) {
+          const opp = f.adj[e];
+          edges[e] = f.creases[e] || opp < 0 || !isFront[opp];
+        }
+        const ndl = Math.max(0, vDot(nCams[i], keyLight));
+        const shade = 0.62 + 0.38 * ndl;
+        const rgb = f.tintRgb;
+        visible.push({
+          proj: pArr,
+          avgZ: avgZ / kLen,
+          fill: `rgb(${Math.min(255, Math.round(rgb[0] * shade))},${Math.min(255, Math.round(rgb[1] * shade))},${Math.min(255, Math.round(rgb[2] * shade))})`,
+          edges,
+        });
+      }
+    };
+
+    pushMeshRotZ(WORM_OV_GEAR_SHAFT,        thG, 0, yG, expShaftZ);
+    pushMeshRotZ(asm.wheel,                 thG, 0, yG, 0);
+    pushMeshRotX(asm.screw.shaftBar,        thW, 0, yW, 0);
+    pushMeshRotX(asm.screw.rootBody,        thW, 0, yW, 0);
+    pushMeshRotX(asm.screw.attachedThreads, thW, 0, yW, 0);
+
+    visible.sort((a, b) => a.avgZ - b.avgZ);
+
+    // 90-degree non-intersecting crossed shaft centerlines (Worm = X-axis, Wheel = Z-axis)
+    const drawAxis3D = (pA, pB, col) => {
+      const sA = proj(pA), sB = proj(pB);
+      ctx3d.save();
+      ctx3d.strokeStyle = col;
+      ctx3d.globalAlpha = 0.50;
+      ctx3d.lineWidth = 1.25;
+      ctx3d.setLineDash([7, 4, 2, 4]);
+      ctx3d.beginPath();
+      ctx3d.moveTo(sA.x, sA.y);
+      ctx3d.lineTo(sB.x, sB.y);
+      ctx3d.stroke();
+      ctx3d.restore();
+    };
+    drawAxis3D({ x: -94, y: yW, z: 0 }, { x: 94, y: yW, z: 0 }, COL.blue);
+    drawAxis3D({ x: 0, y: yG, z: -56 + expShaftZ }, { x: 0, y: yG, z: 54 }, COL.emerald);
+
+    // Render depth-sorted solid faces + clean silhouette/crease lines
+    for (let i = 0; i < visible.length; i++) {
+      const f = visible[i];
+      const pts = f.proj;
+      ctx3d.save();
+      ctx3d.beginPath();
+      ctx3d.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx3d.lineTo(pts[k].x, pts[k].y);
+      ctx3d.closePath();
+      ctx3d.fillStyle = f.fill;
+      ctx3d.fill();
+      ctx3d.strokeStyle = f.fill;
+      ctx3d.lineWidth = 0.55;
+      ctx3d.stroke();
+
+      ctx3d.strokeStyle = COL.inkSoft;
+      ctx3d.lineWidth = 0.82;
+      for (let e = 0; e < pts.length; e++) {
+        if (!f.edges[e]) continue;
+        const pA = pts[e], pB = pts[(e + 1) % pts.length];
+        ctx3d.beginPath();
+        ctx3d.moveTo(pA.x, pA.y);
+        ctx3d.lineTo(pB.x, pB.y);
+        ctx3d.stroke();
+      }
+      ctx3d.restore();
+    }
+
+    // Dashed pitch circle on front face of worm wheel
+    const zF = WORM_OV_FG * 0.5 + 0.6;
+    ctx3d.save();
+    ctx3d.strokeStyle = COL.emerald;
+    ctx3d.lineWidth = 1.35;
+    ctx3d.setLineDash([5, 3]);
+    ctx3d.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const a = (i / 40) * Math.PI * 2;
+      const s = proj({ x: WORM_OV_RG * Math.cos(a), y: yG + WORM_OV_RG * Math.sin(a), z: zF });
+      if (i === 0) ctx3d.moveTo(s.x, s.y);
+      else ctx3d.lineTo(s.x, s.y);
+    }
+    ctx3d.stroke();
+    ctx3d.restore();
+
+    // Mesh pitch point dot when assembled
+    const pMesh = proj({ x: 0, y: yG + WORM_OV_RG, z: 0 });
+    if (!wormOvExploded) {
+      drawDot(ctx3d, pMesh.x, pMesh.y, COL.orange, 4.4);
+    }
+
+    // Top HUD & clean non-overlapping callouts
+    const vr = WORM_OV_NG / asm.nStarts;
+    const lamDeg = (Math.atan((asm.nStarts * WORM_OV_PX) / (Math.PI * 2 * WORM_OV_RW)) * 180) / Math.PI;
+    const hud = isNarrow
+      ? `3D Worm Drive \u00B7 VR = ${vr}:1`
+      : `3D Worm & Enveloping Wheel   \u00B7   Nw = ${asm.nStarts} : Ng = ${WORM_OV_NG}   \u00B7   VR = ${vr}:1   \u00B7   \u03BB = ${lamDeg.toFixed(1)}\u00B0`;
+    drawLabelPill(ctx3d, viewW * 0.5, 18, hud, COL.ink, 'center', '#FFFFFF');
+
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+
+    const pWormLbl = proj({ x: -72, y: yW + WORM_OV_RW + 4, z: 0 });
+    const pGearLbl = proj({ x: WORM_OV_RG + 10, y: yG - 14, z: 0 });
+    drawLabelPill(ctx3d, pWormLbl.x - 6, Math.max(42, pWormLbl.y - 10), `Worm (Nw = ${asm.nStarts} \u00B7 X-Axis)`, COL.blue, 'right', COL.blueTint);
+    drawLabelPill(ctx3d, pGearLbl.x + 8, Math.min(viewH - 24, pGearLbl.y + 8), `Worm Wheel (Ng = ${WORM_OV_NG} \u00B7 Z-Axis)`, COL.emerald, 'left', COL.emeraldTint);
+  }
+  /* === WORM_OV3D_ENGINE_END === */
+
   function renderWorm3D(part) {
+    /* === WORM_OV3D_DISPATCH === */ if (!part) { renderWormOverview3D(); return; }
     /* WORM_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     const isSlicedThroat = THROAT_IDS.includes(part.id);
