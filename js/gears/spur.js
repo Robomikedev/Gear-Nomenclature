@@ -2703,6 +2703,12 @@
     if (y < 42) return;
 
     ctx3d.save();
+    // Lock inset to un-zoomed, un-panned screen coordinates so it stays visible & crisp at any zoom level
+    const dprVal = (typeof dpr === 'number' && dpr > 0) ? dpr : 1;
+    if (typeof ctx3d.setTransform === 'function') {
+      ctx3d.setTransform(dprVal, 0, 0, dprVal, 0, 0);
+    }
+
     ctx3d.fillStyle = '#FAFAFA';
     ctx3d.strokeStyle = borderCol;
     ctx3d.lineWidth = 1.35;
@@ -2738,121 +2744,150 @@
 
   function drawPittingInset(sevIdx, pulse) {
     drawFailureInsetCard('SUBSURFACE HERTZIAN FATIGUE', COL.red, ({ x, y, w, h, compact }) => {
-      const surfY = y + h * 0.36;
-      const cx = x + w * 0.44;
-      const bHalf = w * 0.16;
+      const surfY = y + h * 0.39;
+      const cx = x + w * 0.34;
+      const bHalf = w * 0.135;
 
-      // Steel tooth subsurface body below surfY
+      // 1. Steel tooth subsurface body below surfY
       ctx3d.fillStyle = '#E4E4E7';
       ctx3d.fillRect(x, surfY, w, y + h - surfY);
 
-      // Mating curved tooth pressing down at pitch contact (width 2b)
-      ctx3d.fillStyle = 'rgba(29, 78, 216, 0.14)';
+      // 2. Subsurface Hertzian shear stress contours peaking at z0 = 0.78b below surface
+      const zPeak = surfY + h * 0.28;
+      for (let r = 3; r >= 1; r--) {
+        ctx3d.fillStyle = r === 1 ? 'rgba(220, 38, 38, 0.32)' : r === 2 ? 'rgba(234, 88, 12, 0.19)' : 'rgba(217, 119, 6, 0.11)';
+        ctx3d.strokeStyle = r === 1 ? COL.red : COL.orange;
+        ctx3d.lineWidth = 0.8;
+        ctx3d.beginPath();
+        ctx3d.ellipse(cx, zPeak, bHalf * (0.42 * r + 0.08 * pulse), h * (0.075 * r), 0, 0, Math.PI * 2);
+        ctx3d.fill();
+        ctx3d.stroke();
+      }
+
+      // 3. Mating curved tooth pressing down (Early/Moderate) or withdrawing slightly as flake detaches (Severe)
+      const toothLift = sevIdx === 2 ? 5 : 0;
+      ctx3d.fillStyle = 'rgba(29, 78, 216, 0.13)';
       ctx3d.strokeStyle = COL.blue;
-      ctx3d.lineWidth = 1.3;
+      ctx3d.lineWidth = 1.25;
       ctx3d.beginPath();
-      ctx3d.moveTo(cx - bHalf * 2.1, y + 3);
-      ctx3d.quadraticCurveTo(cx, surfY + 5, cx + bHalf * 2.1, y + 3);
+      ctx3d.moveTo(cx - bHalf * 1.85, y + 2);
+      ctx3d.quadraticCurveTo(cx, surfY + 4 - toothLift, cx + bHalf * 1.85, y + 2);
       ctx3d.closePath();
       ctx3d.fill();
       ctx3d.stroke();
 
-      // Normal compressive load arrow Wn pressing into contact patch
-      const loadY0 = y + 4;
-      const loadY1 = surfY - 2;
+      // Normal compressive contact load arrow Wn
+      const loadY0 = y + 3;
+      const loadY1 = surfY - 2 - toothLift;
       ctx3d.strokeStyle = COL.blue;
-      ctx3d.lineWidth = 1.8;
+      ctx3d.lineWidth = 1.7;
       ctx3d.beginPath();
       ctx3d.moveTo(cx, loadY0);
       ctx3d.lineTo(cx, loadY1);
       ctx3d.stroke();
-      drawArrowHead(ctx3d, cx, loadY1, Math.PI * 0.5, COL.blue, 6);
+      drawArrowHead(ctx3d, cx, loadY1, Math.PI * 0.5, COL.blue, 5.5);
 
-      // Surface line (with spalled crater depression in Moderate/Severe)
-      ctx3d.strokeStyle = COL.ink;
-      ctx3d.lineWidth = 1.4;
-      ctx3d.beginPath();
-      ctx3d.moveTo(x, surfY);
-      if (sevIdx === 2) {
-        ctx3d.lineTo(cx - bHalf * 0.95, surfY);
-        ctx3d.lineTo(cx - bHalf * 0.55, surfY + h * 0.25);
-        ctx3d.lineTo(cx + bHalf * 0.35, surfY + h * 0.27);
-        ctx3d.lineTo(cx + bHalf * 0.85, surfY + h * 0.12);
-        ctx3d.lineTo(cx + bHalf * 1.15, surfY);
-        ctx3d.lineTo(x + w, surfY);
-      } else {
-        ctx3d.lineTo(x + w, surfY);
-      }
-      ctx3d.stroke();
-
-      // Subsurface Hertzian shear stress contours peaking at z0 = 0.78b below surface
-      const zPeak = surfY + h * 0.27;
-      for (let r = 3; r >= 1; r--) {
-        ctx3d.fillStyle = r === 1 ? 'rgba(220, 38, 38, 0.34)' : r === 2 ? 'rgba(234, 88, 12, 0.20)' : 'rgba(217, 119, 6, 0.12)';
-        ctx3d.strokeStyle = r === 1 ? COL.red : COL.orange;
-        ctx3d.lineWidth = 0.8;
+      // 4. Tooth surface skin + 3-stage pitting progression
+      if (sevIdx < 2) {
+        ctx3d.strokeStyle = COL.ink;
+        ctx3d.lineWidth = 1.4;
         ctx3d.beginPath();
-        ctx3d.ellipse(cx, zPeak, bHalf * (0.42 * r + 0.1 * pulse), h * (0.075 * r), 0, 0, Math.PI * 2);
-        ctx3d.fill();
+        ctx3d.moveTo(x, surfY);
+        ctx3d.lineTo(x + w, surfY);
         ctx3d.stroke();
-      }
 
-      // Severity-driven subsurface crack -> surface break -> detached spalling flake
-      ctx3d.strokeStyle = '#DC2626';
-      ctx3d.lineWidth = 1.7;
-      ctx3d.beginPath();
-      if (sevIdx === 0) {
-        // Early: subsurface crack nucleating right at tau_max (0.78b)
-        ctx3d.moveTo(cx - bHalf * 0.45, zPeak + 1);
-        ctx3d.lineTo(cx + bHalf * 0.1, zPeak - 2);
-        ctx3d.lineTo(cx + bHalf * 0.5, zPeak + 2);
-        ctx3d.stroke();
-      } else if (sevIdx === 1) {
-        // Moderate: crack propagates diagonally up to surface, opening first pit
-        ctx3d.moveTo(cx - bHalf * 0.65, zPeak + 2);
-        ctx3d.lineTo(cx - bHalf * 0.1, zPeak - 1);
-        ctx3d.lineTo(cx + bHalf * 0.35, surfY + 4);
-        ctx3d.lineTo(cx + bHalf * 0.55, surfY);
+        ctx3d.strokeStyle = '#DC2626';
+        ctx3d.lineWidth = 1.7;
+        ctx3d.beginPath();
+        if (sevIdx === 0) {
+          // Early: micro-crack nucleating at tau_max (0.78b)
+          ctx3d.moveTo(cx - bHalf * 0.48, zPeak + 1);
+          ctx3d.lineTo(cx + bHalf * 0.08, zPeak - 2);
+          ctx3d.lineTo(cx + bHalf * 0.52, zPeak + 1.5);
+        } else {
+          // Moderate: crack propagates diagonally up to break the surface skin
+          ctx3d.moveTo(cx - bHalf * 0.68, zPeak + 1.5);
+          ctx3d.lineTo(cx - bHalf * 0.12, zPeak - 1.5);
+          ctx3d.lineTo(cx + bHalf * 0.34, surfY + 4);
+          ctx3d.lineTo(cx + bHalf * 0.56, surfY);
+        }
         ctx3d.stroke();
       } else {
-        // Severe: jagged empty pit floor + popped metal flake lifting away
-        ctx3d.fillStyle = '#27272A';
+        // Severe: hollow empty pit carved out of the steel (matches inset air background in Light & Dark Mode)
+        const pitPts = [
+          { x: cx - bHalf * 1.00, y: surfY },
+          { x: cx - bHalf * 0.58, y: surfY + h * 0.22 },
+          { x: cx + bHalf * 0.28, y: surfY + h * 0.24 },
+          { x: cx + bHalf * 0.78, y: surfY + h * 0.11 },
+          { x: cx + bHalf * 1.08, y: surfY },
+        ];
+
+        // Clear steel inside the missing cavity back to air background (#FAFAFA -> #1C1C1C in Dark Mode)
+        ctx3d.fillStyle = '#FAFAFA';
         ctx3d.beginPath();
-        ctx3d.moveTo(cx - bHalf * 0.95, surfY);
-        ctx3d.lineTo(cx - bHalf * 0.55, surfY + h * 0.25);
-        ctx3d.lineTo(cx + bHalf * 0.35, surfY + h * 0.27);
-        ctx3d.lineTo(cx + bHalf * 0.85, surfY + h * 0.12);
-        ctx3d.lineTo(cx + bHalf * 1.15, surfY);
+        ctx3d.moveTo(pitPts[0].x, pitPts[0].y - 1);
+        for (let i = 1; i < pitPts.length; i++) ctx3d.lineTo(pitPts[i].x, pitPts[i].y);
+        ctx3d.lineTo(pitPts[pitPts.length - 1].x, surfY - 1);
         ctx3d.closePath();
         ctx3d.fill();
 
-        const lift = 6 + pulse * 4;
+        // Subtle inner shadow along crater floor so empty depth reads clearly without turning black
+        ctx3d.fillStyle = 'rgba(113, 113, 122, 0.14)';
+        ctx3d.beginPath();
+        ctx3d.moveTo(pitPts[0].x, pitPts[0].y);
+        for (let i = 1; i < pitPts.length; i++) ctx3d.lineTo(pitPts[i].x, pitPts[i].y);
+        ctx3d.closePath();
+        ctx3d.fill();
+
+        // Intact left & right surface edges
+        ctx3d.strokeStyle = COL.ink;
+        ctx3d.lineWidth = 1.4;
+        ctx3d.beginPath();
+        ctx3d.moveTo(x, surfY); ctx3d.lineTo(pitPts[0].x, surfY);
+        ctx3d.moveTo(pitPts[pitPts.length - 1].x, surfY); ctx3d.lineTo(x + w, surfY);
+        ctx3d.stroke();
+
+        // Jagged red fractured crater boundary + tiny subsurface micro-crack ticks
+        ctx3d.strokeStyle = COL.red;
+        ctx3d.lineWidth = 1.5;
+        ctx3d.beginPath();
+        ctx3d.moveTo(pitPts[0].x, pitPts[0].y);
+        for (let i = 1; i < pitPts.length; i++) ctx3d.lineTo(pitPts[i].x, pitPts[i].y);
+        ctx3d.stroke();
+
+        ctx3d.lineWidth = 1.0;
+        ctx3d.beginPath();
+        ctx3d.moveTo(pitPts[1].x, pitPts[1].y); ctx3d.lineTo(pitPts[1].x - 4, pitPts[1].y + 5);
+        ctx3d.moveTo(pitPts[2].x, pitPts[2].y); ctx3d.lineTo(pitPts[2].x + 4, pitPts[2].y + 5);
+        ctx3d.stroke();
+
+        // Detached steel flake lifting cleanly out of the hollow crater
+        const lift = 6 + pulse * 3.5;
         ctx3d.fillStyle = '#D4D4D8';
         ctx3d.strokeStyle = COL.red;
-        ctx3d.lineWidth = 1.1;
+        ctx3d.lineWidth = 1.15;
         ctx3d.beginPath();
-        ctx3d.moveTo(cx - bHalf * 0.7, surfY - lift);
-        ctx3d.lineTo(cx + bHalf * 0.85, surfY - lift - 2);
-        ctx3d.lineTo(cx + bHalf * 0.45, surfY - lift + 6);
-        ctx3d.lineTo(cx - bHalf * 0.4, surfY - lift + 5);
+        ctx3d.moveTo(cx - bHalf * 0.72, surfY - lift);
+        ctx3d.lineTo(cx + bHalf * 0.80, surfY - lift - 1.5);
+        ctx3d.lineTo(cx + bHalf * 0.42, surfY - lift + 5.5);
+        ctx3d.lineTo(cx - bHalf * 0.44, surfY - lift + 4.8);
         ctx3d.closePath();
         ctx3d.fill();
         ctx3d.stroke();
       }
 
-      // Clean micro-annotations on right side of inset
-      ctx3d.fillStyle = COL.ink;
+      // 5. Clean right-side annotations strictly clear of tooth & contours
+      const tx = x + w * 0.60;
       ctx3d.font = `600 ${compact ? 7.5 : 8.5}px "JetBrains Mono", monospace`;
       ctx3d.textAlign = 'left';
       ctx3d.textBaseline = 'middle';
-      const tx = cx + bHalf * 1.35;
       ctx3d.fillStyle = COL.blue;
       ctx3d.fillText('Wn (Contact)', tx, y + h * 0.17);
       ctx3d.fillStyle = COL.red;
       ctx3d.fillText('\u03C4max @ 0.78b', tx, zPeak);
       ctx3d.fillStyle = COL.gray600;
       const stageTxt = sevIdx === 0 ? '1. Crack forms' : sevIdx === 1 ? '2. Breaks skin' : '3. Flake pops';
-      ctx3d.fillText(stageTxt, tx, y + h * 0.86);
+      ctx3d.fillText(stageTxt, tx, y + h * 0.87);
     });
   }
 
