@@ -3659,7 +3659,7 @@
   let wormOvExploded = false;
   const wormOvCache = new Map();
 
-  function attachWormOvEdges(faces, creaseCos = 0.84) {
+  function attachWormOvEdges(faces, creaseCos = 0.84, stats = null) {
     const vKey = (v) => `${Math.round(v.x * 100)},${Math.round(v.y * 100)},${Math.round(v.z * 100)}`;
     const edgeMap = new Map();
     for (let fi = 0; fi < faces.length; fi++) {
@@ -3677,6 +3677,8 @@
         lst.push({ fi, e });
       }
     }
+    let openEdges = 0;
+    let nonManifold = 0;
     edgeMap.forEach((lst) => {
       if (lst.length === 2) {
         const a = lst[0], b = lst[1];
@@ -3686,47 +3688,21 @@
         faces[a.fi].creases[a.e] = isCrease;
         faces[b.fi].creases[b.e] = isCrease;
       } else if (lst.length === 1) {
+        openEdges++;
         faces[lst[0].fi].creases[lst[0].e] = true;
+      } else if (lst.length > 2) {
+        nonManifold++;
       }
     });
+    if (stats) {
+      stats.faces = faces.length;
+      stats.openEdges = openEdges;
+      stats.nonManifold = nonManifold;
+    }
     return faces;
   }
 
-  function buildWormOvCylX(r, x0, x1, segs, xSlices, tintRgb) {
-    const faces = [];
-    const pt = (x, a) => ({ x, y: r * Math.cos(a), z: r * Math.sin(a) });
-    const addOriented = (verts, expectedOut) => {
-      let v = verts;
-      let n = vNorm(vCross(vSub(v[1], v[0]), vSub(v[2], v[0])));
-      if (vDot(n, expectedOut) < 0) {
-        v = v.length === 4 ? [v[0], v[3], v[2], v[1]] : [v[0], v[2], v[1]];
-        n = vNorm(vCross(vSub(v[1], v[0]), vSub(v[2], v[0])));
-      }
-      faces.push({ verts: v, normal: n, tintRgb });
-    };
-
-    for (let s = 0; s < xSlices; s++) {
-      const xa = x0 + ((x1 - x0) * s) / xSlices;
-      const xb = x0 + ((x1 - x0) * (s + 1)) / xSlices;
-      for (let i = 0; i < segs; i++) {
-        const a0 = (i / segs) * Math.PI * 2;
-        const a1 = ((i + 1) / segs) * Math.PI * 2;
-        const am = (a0 + a1) * 0.5;
-        addOriented([pt(xa, a0), pt(xb, a0), pt(xb, a1), pt(xa, a1)], { x: 0, y: Math.cos(am), z: Math.sin(am) });
-      }
-    }
-    const cL = { x: x0, y: 0, z: 0 };
-    const cR = { x: x1, y: 0, z: 0 };
-    for (let i = 0; i < segs; i++) {
-      const a0 = (i / segs) * Math.PI * 2;
-      const a1 = ((i + 1) / segs) * Math.PI * 2;
-      addOriented([cL, pt(x0, a1), pt(x0, a0)], { x: -1, y: 0, z: 0 });
-      addOriented([cR, pt(x1, a0), pt(x1, a1)], { x: 1, y: 0, z: 0 });
-    }
-    return attachWormOvEdges(faces, 0.88);
-  }
-
-  function buildWormOvCylZ(r, z0, z1, segs, tintRgb) {
+  function buildWormOvCylZ(r, z0, z1, segs, zSlices, tintRgb) {
     const faces = [];
     const pt = (a, zz) => ({ x: r * Math.cos(a), y: r * Math.sin(a), z: zz });
     const cTop = { x: 0, y: 0, z: z1 };
@@ -3735,68 +3711,169 @@
       const n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
       faces.push({ verts, normal: n, tintRgb });
     };
+    for (let sl = 0; sl < zSlices; sl++) {
+      const za = z0 + ((z1 - z0) * sl) / zSlices;
+      const zb = z0 + ((z1 - z0) * (sl + 1)) / zSlices;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        addPoly([pt(a0, za), pt(a1, za), pt(a1, zb), pt(a0, zb)]);
+      }
+    }
     for (let i = 0; i < segs; i++) {
       const a0 = (i / segs) * Math.PI * 2;
       const a1 = ((i + 1) / segs) * Math.PI * 2;
-      addPoly([pt(a0, z0), pt(a1, z0), pt(a1, z1), pt(a0, z1)]);
       addPoly([cTop, pt(a0, z1), pt(a1, z1)]);
       addPoly([cBot, pt(a1, z0), pt(a0, z0)]);
     }
     return attachWormOvEdges(faces, 0.88);
   }
 
-  function buildWormOvScrewMesh(nStarts) {
+  // Single-surface watertight helical worm screw (0 interior shafts, 0 overlapping root cylinders)
+  function buildWormOvScrewMesh(nStarts, stats) {
+    const segs = 20;
+    const lead = nStarts * WORM_OV_PX;
+    const turns = nStarts === 2 ? 2 : 5; // (turns + 1) * lead = 108 for both 1-Start & 2-Start
+    const totalSteps = turns * segs;
     const rRoot = WORM_OV_RW - WORM_OV_B;
     const rTip  = WORM_OV_RW + WORM_OV_A - 0.35;
-    const lead  = nStarts * WORM_OV_PX;
-    const xHalf = 48.0;
-    const segs  = 18;
-    const hBase = 0.27 * WORM_OV_PX;
-    const hTip  = 0.14 * WORM_OV_PX;
+    const hThread = rTip - rRoot;
+    const rShaft = 10.0;
 
-    const ptW = (x, r, phi) => ({ x, y: r * Math.cos(phi), z: r * Math.sin(phi) });
-    const threadFaces = [];
-    const threadRgb = [178, 214, 255];
+    const xStart = -((turns + 1) * lead) * 0.5; // -54
+    const xEnd   =  ((turns + 1) * lead) * 0.5; // +54
+    const xLCap  = xStart - 4.0;                // -58
+    const xRCap  = xEnd + 4.0;                  // +58
+    const xLSh   = xLCap - 20.0;                // -78
+    const xRSh   = xRCap + 20.0;                // +78
 
+    const toothTpl = [
+      { tl: 0.00, h: 0.0 },
+      { tl: 0.24, h: 0.0 },
+      { tl: 0.36, h: 1.0 },
+      { tl: 0.64, h: 1.0 },
+      { tl: 0.76, h: 0.0 },
+    ];
+    const prof = [];
     for (let k = 0; k < nStarts; k++) {
-      const phiStart = ((-xHalf - k * WORM_OV_PX) / lead) * Math.PI * 2;
-      const phiEnd   = (( xHalf - k * WORM_OV_PX) / lead) * Math.PI * 2;
-      const nSteps = Math.max(12, Math.round(((phiEnd - phiStart) / (Math.PI * 2)) * segs));
-      const rings = new Array(nSteps + 1);
-      for (let s = 0; s <= nSteps; s++) {
-        const u = s / nSteps;
-        const phi = phiStart + (phiEnd - phiStart) * u;
-        const xc = k * WORM_OV_PX + (lead / (Math.PI * 2)) * phi;
-        const taper = Math.min(1.0, s / 2.5, (nSteps - s) / 2.5);
-        const rT = rRoot + (rTip - rRoot) * taper;
-        rings[s] = [
-          ptW(xc - hBase, rRoot, phi),
-          ptW(xc - hTip,  rT,    phi),
-          ptW(xc + hTip,  rT,    phi),
-          ptW(xc + hBase, rRoot, phi),
-        ];
+      for (let i = 0; i < toothTpl.length; i++) {
+        prof.push({ t: (k + toothTpl[i].tl) / nStarts, h: toothTpl[i].h });
       }
-      for (let s = 0; s < nSteps; s++) {
-        const r0 = rings[s];
-        const r1 = rings[s + 1];
-        const phiMid = phiStart + (phiEnd - phiStart) * ((s + 0.5) / nSteps);
-        const outRad = { x: 0, y: Math.cos(phiMid), z: Math.sin(phiMid) };
-        for (let q = 0; q < 3; q++) {
-          let verts = [r0[q], r0[q + 1], r1[q + 1], r1[q]];
-          let n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
-          if (vDot(n, outRad) < 0) {
-            verts = [verts[0], verts[3], verts[2], verts[1]];
-            n = vNorm(vCross(vSub(verts[1], verts[0]), vSub(verts[2], verts[0])));
-          }
-          threadFaces.push({ verts, normal: n, tintRgb: threadRgb });
+    }
+    prof.push({ t: 1.0, h: 0.0 });
+
+    const fadeStart = Math.round(segs * 0.12);
+    const fadeSpan  = Math.round(segs * 0.45);
+    const fadeAt = (s) => {
+      if (s <= fadeStart || s >= totalSteps - fadeStart) return 0;
+      if (s < fadeStart + fadeSpan) return 0.5 - 0.5 * Math.cos((Math.PI * (s - fadeStart)) / fadeSpan);
+      if (s > totalSteps - fadeStart - fadeSpan) return 0.5 - 0.5 * Math.cos((Math.PI * (totalSteps - fadeStart - s)) / fadeSpan);
+      return 1;
+    };
+
+    const angAt = (idx) => (((idx % segs) + segs) % segs) * ((Math.PI * 2) / segs);
+    const wPt = (x, r, idx) => {
+      const th = angAt(idx);
+      return { x, y: r * Math.cos(th), z: r * Math.sin(th) };
+    };
+
+    const faces = [];
+    const addOriented = (verts, expectedOut, tintRgb) => {
+      let v = verts;
+      let n = vNorm(vCross(vSub(v[1], v[0]), vSub(v[2], v[0])));
+      if (vDot(n, expectedOut) < 0) {
+        v = v.slice().reverse();
+        n = vNorm(vCross(vSub(v[1], v[0]), vSub(v[2], v[0])));
+      }
+      faces.push({ verts: v, normal: n, tintRgb });
+    };
+
+    const threadRgb = [178, 214, 255];
+    const coreRgb   = [162, 200, 246];
+    const shaftRgb  = [212, 198, 246];
+    const cPitch = lead / (Math.PI * 2);
+
+    // 1. Continuous helical barrel (root valleys + trapezoidal flanks + crests)
+    for (let s = 0; s < totalSteps; s++) {
+      const f0 = fadeAt(s);
+      const f1 = fadeAt(s + 1);
+      const thM = angAt(s) + Math.PI / segs;
+      const cm = Math.cos(thM), sm = Math.sin(thM);
+      const xb0 = xStart + (s / segs) * lead;
+      const xb1 = xStart + ((s + 1) / segs) * lead;
+
+      for (let j = 0; j < prof.length - 1; j++) {
+        const a = prof[j], b = prof[j + 1];
+        const rA0 = rRoot + a.h * hThread * f0;
+        const rB0 = rRoot + b.h * hThread * f0;
+        const rB1 = rRoot + b.h * hThread * f1;
+        const rA1 = rRoot + a.h * hThread * f1;
+        const q0 = wPt(xb0 + a.t * lead, rA0, s);
+        const q1 = wPt(xb0 + b.t * lead, rB0, s);
+        const q2 = wPt(xb1 + b.t * lead, rB1, s + 1);
+        const q3 = wPt(xb1 + a.t * lead, rA1, s + 1);
+        const rMid = (rA0 + rB0 + rB1 + rA1) * 0.25;
+        const du = (b.t - a.t) * lead;
+        const dr = ((b.h - a.h) * hThread) * (f0 + f1) * 0.5;
+        const tTh = { x: cPitch, y: -rMid * sm, z: rMid * cm };
+        const tPr = { x: du, y: dr * cm, z: dr * sm };
+        let out = vCross(tTh, tPr);
+        if (vDot(out, { x: 0, y: cm, z: sm }) < 0) {
+          out = { x: -out.x, y: -out.y, z: -out.z };
+        }
+        const isRaised = (f0 > 0.08 || f1 > 0.08) && (a.h > 0 || b.h > 0);
+        addOriented([q0, q1, q2, q3], out, isRaised ? threadRgb : coreRgb);
+      }
+    }
+
+    // 2. End-fillers closing slanted helical boundaries cleanly to flat circles at xStart & xEnd
+    for (let s = 0; s < segs; s++) {
+      const u0 = s / segs, u1 = (s + 1) / segs;
+      const v0 = 1 - u0, v1 = 1 - u1;
+      const thM = angAt(s) + Math.PI / segs;
+      const out = { x: 0, y: Math.cos(thM), z: Math.sin(thM) };
+      for (let j = 0; j < prof.length - 1; j++) {
+        const tA = prof[j].t, tB = prof[j + 1].t;
+        const xL0a = xStart + tA * u0 * lead, xL0b = xStart + tB * u0 * lead;
+        const xL1a = xStart + tA * u1 * lead, xL1b = xStart + tB * u1 * lead;
+        if (s === 0) {
+          addOriented([wPt(xStart, rRoot, s), wPt(xL1b, rRoot, s + 1), wPt(xL1a, rRoot, s + 1)], out, coreRgb);
+        } else {
+          addOriented([wPt(xL0a, rRoot, s), wPt(xL0b, rRoot, s), wPt(xL1b, rRoot, s + 1), wPt(xL1a, rRoot, s + 1)], out, coreRgb);
+        }
+        const xR0a = xEnd - (1 - tA) * v0 * lead, xR0b = xEnd - (1 - tB) * v0 * lead;
+        const xR1a = xEnd - (1 - tA) * v1 * lead, xR1b = xEnd - (1 - tB) * v1 * lead;
+        if (s === segs - 1) {
+          addOriented([wPt(xR0a, rRoot, s), wPt(xR0b, rRoot, s), wPt(xEnd, rRoot, s + 1)], out, coreRgb);
+        } else {
+          addOriented([wPt(xR0a, rRoot, s), wPt(xR0b, rRoot, s), wPt(xR1b, rRoot, s + 1), wPt(xR1a, rRoot, s + 1)], out, coreRgb);
         }
       }
     }
 
-    const attachedThreads = attachWormOvEdges(threadFaces, 0.80);
-    const rootBody = buildWormOvCylX(rRoot - 0.18, -xHalf - 5, xHalf + 5, 18, 8, [164, 202, 248]);
-    const shaftBar = buildWormOvCylX(10.0, -xHalf - 26, xHalf + 26, 18, 2, [212, 198, 246]);
-    return { rootBody, attachedThreads, shaftBar };
+    // 3. Shoulders, annular end caps, and EXTERNAL-ONLY shaft stubs (zero interior shaft!)
+    const xLM = (xLSh + xLCap) * 0.5;
+    const xRM = (xRCap + xRSh) * 0.5;
+    const cLSh = { x: xLSh, y: 0, z: 0 };
+    const cRSh = { x: xRSh, y: 0, z: 0 };
+    for (let s = 0; s < segs; s++) {
+      const thM = angAt(s) + Math.PI / segs;
+      const out = { x: 0, y: Math.cos(thM), z: Math.sin(thM) };
+      addOriented([wPt(xLCap, rRoot, s), wPt(xStart, rRoot, s), wPt(xStart, rRoot, s + 1), wPt(xLCap, rRoot, s + 1)], out, coreRgb);
+      addOriented([wPt(xEnd, rRoot, s), wPt(xRCap, rRoot, s), wPt(xRCap, rRoot, s + 1), wPt(xEnd, rRoot, s + 1)], out, coreRgb);
+      addOriented([wPt(xLCap, rShaft, s), wPt(xLCap, rRoot, s), wPt(xLCap, rRoot, s + 1), wPt(xLCap, rShaft, s + 1)], { x: -1, y: 0, z: 0 }, coreRgb);
+      addOriented([wPt(xRCap, rShaft, s), wPt(xRCap, rRoot, s), wPt(xRCap, rRoot, s + 1), wPt(xRCap, rShaft, s + 1)], { x: 1, y: 0, z: 0 }, coreRgb);
+
+      addOriented([wPt(xLSh, rShaft, s), wPt(xLM, rShaft, s), wPt(xLM, rShaft, s + 1), wPt(xLSh, rShaft, s + 1)], out, shaftRgb);
+      addOriented([wPt(xLM, rShaft, s), wPt(xLCap, rShaft, s), wPt(xLCap, rShaft, s + 1), wPt(xLM, rShaft, s + 1)], out, shaftRgb);
+      addOriented([wPt(xRCap, rShaft, s), wPt(xRM, rShaft, s), wPt(xRM, rShaft, s + 1), wPt(xRCap, rShaft, s + 1)], out, shaftRgb);
+      addOriented([wPt(xRM, rShaft, s), wPt(xRSh, rShaft, s), wPt(xRSh, rShaft, s + 1), wPt(xRM, rShaft, s + 1)], out, shaftRgb);
+
+      addOriented([cLSh, wPt(xLSh, rShaft, s + 1), wPt(xLSh, rShaft, s)], { x: -1, y: 0, z: 0 }, shaftRgb);
+      addOriented([cRSh, wPt(xRSh, rShaft, s), wPt(xRSh, rShaft, s + 1)], { x: 1, y: 0, z: 0 }, shaftRgb);
+    }
+
+    return attachWormOvEdges(faces, 0.82, stats);
   }
 
   function buildWormOvWheelMesh(nStarts) {
@@ -3810,7 +3887,7 @@
     const rBore = 14.5;
     const lead = nStarts * WORM_OV_PX;
     const tanLam = lead / (Math.PI * 2 * WORM_OV_RW);
-    const phaseOff = nStarts % 2 === 1 ? 0 : Math.PI / z;
+    const phaseOff = nStarts % 2 === 1 ? Math.PI / z : 0;
     const rThroat = WORM_OV_RW - WORM_OV_A;
     const tintRgb = [174, 234, 210];
 
@@ -3875,18 +3952,30 @@
     return attachWormOvEdges(faces, 0.84);
   }
 
-  const WORM_OV_GEAR_SHAFT = buildWormOvCylZ(14.0, -34, 34, 20, [212, 198, 246]);
+  // External-only wheel shaft stubs when assembled (prevents Z-bleed through hub); full shaft when exploded
+  const WORM_OV_SH_BACK  = buildWormOvCylZ(14.0, -34, -WORM_OV_FG * 0.5, 20, 2, [212, 198, 246]);
+  const WORM_OV_SH_FRONT = buildWormOvCylZ(14.0,  WORM_OV_FG * 0.5, 34,  20, 2, [212, 198, 246]);
+  const WORM_OV_SH_FULL  = buildWormOvCylZ(14.0, -34, 34, 20, 6, [212, 198, 246]);
 
   function getCachedWormOvAssembly(nStarts) {
     const key = nStarts === 2 ? 2 : 1;
     if (wormOvCache.has(key)) return wormOvCache.get(key);
+    const stats = {};
     const entry = {
       nStarts: key,
-      screw: buildWormOvScrewMesh(key),
+      screw: buildWormOvScrewMesh(key, stats),
       wheel: buildWormOvWheelMesh(key),
+      stats,
     };
     wormOvCache.set(key, entry);
     return entry;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__WORM_OV_STATS = {
+      s1: getCachedWormOvAssembly(1).stats,
+      s2: getCachedWormOvAssembly(2).stats,
+    };
   }
 
   function renderWormOverview3D() {
@@ -3993,15 +4082,17 @@
       }
     };
 
-    pushMeshRotZ(WORM_OV_GEAR_SHAFT,        thG, 0, yG, expShaftZ);
-    pushMeshRotZ(asm.wheel,                 thG, 0, yG, 0);
-    pushMeshRotX(asm.screw.shaftBar,        thW, 0, yW, 0);
-    pushMeshRotX(asm.screw.rootBody,        thW, 0, yW, 0);
-    pushMeshRotX(asm.screw.attachedThreads, thW, 0, yW, 0);
+    if (wormOvExploded) {
+      pushMeshRotZ(WORM_OV_SH_FULL, thG, 0, yG, expShaftZ);
+    } else {
+      pushMeshRotZ(WORM_OV_SH_BACK,  thG, 0, yG, 0);
+      pushMeshRotZ(WORM_OV_SH_FRONT, thG, 0, yG, 0);
+    }
+    pushMeshRotZ(asm.wheel, thG, 0, yG, 0);
+    pushMeshRotX(asm.screw, thW, 0, yW, 0);
 
     visible.sort((a, b) => a.avgZ - b.avgZ);
 
-    // 90-degree non-intersecting crossed shaft centerlines (Worm = X-axis, Wheel = Z-axis)
     const drawAxis3D = (pA, pB, col) => {
       const sA = proj(pA), sB = proj(pB);
       ctx3d.save();
@@ -4018,7 +4109,6 @@
     drawAxis3D({ x: -94, y: yW, z: 0 }, { x: 94, y: yW, z: 0 }, COL.blue);
     drawAxis3D({ x: 0, y: yG, z: -56 + expShaftZ }, { x: 0, y: yG, z: 54 }, COL.emerald);
 
-    // Render depth-sorted solid faces + clean silhouette/crease lines
     for (let i = 0; i < visible.length; i++) {
       const f = visible[i];
       const pts = f.proj;
@@ -4046,7 +4136,6 @@
       ctx3d.restore();
     }
 
-    // Dashed pitch circle on front face of worm wheel
     const zF = WORM_OV_FG * 0.5 + 0.6;
     ctx3d.save();
     ctx3d.strokeStyle = COL.emerald;
@@ -4062,19 +4151,17 @@
     ctx3d.stroke();
     ctx3d.restore();
 
-    // Mesh pitch point dot when assembled
     const pMesh = proj({ x: 0, y: yG + WORM_OV_RG, z: 0 });
     if (!wormOvExploded) {
       drawDot(ctx3d, pMesh.x, pMesh.y, COL.orange, 4.4);
     }
 
-    // Top HUD & clean non-overlapping callouts
     const vr = WORM_OV_NG / asm.nStarts;
     const lamDeg = (Math.atan((asm.nStarts * WORM_OV_PX) / (Math.PI * 2 * WORM_OV_RW)) * 180) / Math.PI;
-    const hud = isNarrow
-      ? `3D Worm Drive \u00B7 VR = ${vr}:1`
-      : `3D Worm & Enveloping Wheel   \u00B7   Nw = ${asm.nStarts} : Ng = ${WORM_OV_NG}   \u00B7   VR = ${vr}:1   \u00B7   \u03BB = ${lamDeg.toFixed(1)}\u00B0`;
-    drawLabelPill(ctx3d, viewW * 0.5, 18, hud, COL.ink, 'center', '#FFFFFF');
+    const hud = viewW < 640
+      ? `3D Worm \u00B7 VR = ${vr}:1`
+      : `3D Worm Drive \u00B7 Nw = ${asm.nStarts} : Ng = ${WORM_OV_NG} \u00B7 VR = ${vr}:1 \u00B7 \u03BB = ${lamDeg.toFixed(1)}\u00B0`;
+    drawLabelPill(ctx3d, 12, 18, hud, COL.ink, 'left', '#FFFFFF');
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
 

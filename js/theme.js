@@ -122,16 +122,16 @@
     const spread = Math.max(r, g, b) - Math.min(r, g, b);
     const lum = 0.299 * r + 0.587 * g + 0.114 * b;
 
-    // 1. Neutral grays & low-saturation cool/warm grays
-    if (spread <= 40) {
+    /* THEME_3D_MONOTONIC */
+    const mx = Math.max(r, g, b);
+    const sat = mx > 0 ? spread / mx : 0;
+
+    // 1. Pure & near-neutral grays (continuous monotonic dark steel ramp for fills)
+    if (spread <= 18) {
       if (!isStroke) {
         if (lum >= 253) return FMT(20, 20, 20, a);
-        if (lum >= 195) {
-          const v = 34 + ((253 - lum) / 58) * 20;
-          return FMT(v, v, v, a);
-        }
         if (lum >= 90) {
-          const v = 48 + ((lum - 90) / 105) * 34;
+          const v = 34 + ((lum - 90) / 162) * 58;
           return FMT(v, v, v, a);
         }
         const v = 238 - (lum / 90) * 44;
@@ -151,7 +151,19 @@
       }
     }
 
-    // 2. Light tinted/pastel fills (3D shaded colored gear faces, pill tints): map to dark hue-preserving charcoal
+    // 2a. Shaded 3D pastel/metallic solid surfaces (monotonic: lit stays brighter, shadow stays darker)
+    if (sat <= 0.45 && lum >= 85 && a >= 0.95) {
+      const t = Math.max(0, Math.min(1, (lum - 85) / 165));
+      const targetLum = 32 + t * 68;
+      const avg = (r + g + b) / 3;
+      const chromaK = 0.58 + 0.28 * t;
+      const nr = Math.max(16, Math.min(176, targetLum + (r - avg) * chromaK));
+      const ng = Math.max(16, Math.min(176, targetLum + (g - avg) * chromaK));
+      const nb = Math.max(16, Math.min(176, targetLum + (b - avg) * chromaK));
+      return FMT(nr, ng, nb, a);
+    }
+
+    // 2b. Translucent light pastel tints (overlays, soft bands, pills)
     if (!isStroke && lum > 165) {
       const t = (255 - lum) / 90;
       const targetLum = 26 + t * 48;
@@ -197,12 +209,25 @@
         (proto && Object.getOwnPropertyDescriptor(proto, prop)) ||
         Object.getOwnPropertyDescriptor(ctx, prop);
 
+      const mapPropVal = (self, val) => {
+        if (prop === 'fillStyle') {
+          const mapped = mapDarkColor(val, false);
+          self.__lastRawFill = typeof val === 'string' ? val : null;
+          self.__lastMappedFill = mapped;
+          return mapped;
+        }
+        if (isStroke && isDark() && typeof val === 'string' && val === self.__lastRawFill && self.__lastMappedFill) {
+          return self.__lastMappedFill;
+        }
+        return mapDarkColor(val, isStroke);
+      };
+
       if (desc && typeof desc.get === 'function' && typeof desc.set === 'function') {
         Object.defineProperty(ctx, prop, {
           configurable: true,
           enumerable: true,
           get() { return desc.get.call(this); },
-          set(val) { desc.set.call(this, mapDarkColor(val, isStroke)); },
+          set(val) { desc.set.call(this, mapPropVal(this, val)); },
         });
       } else {
         let internal = ctx[prop];
@@ -210,7 +235,7 @@
           configurable: true,
           enumerable: true,
           get() { return internal; },
-          set(val) { internal = mapDarkColor(val, isStroke); },
+          set(val) { internal = mapPropVal(this, val); },
         });
       }
     });

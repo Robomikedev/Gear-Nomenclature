@@ -3497,10 +3497,10 @@
 
     // Clean top banner & callouts
     const ratioStr = (HEL_OV_T2 / HEL_OV_T1).toFixed(2);
-    const hud = isNarrow
-      ? `3D Helical Pair \u00B7 \u03B8h = ${pair.psiDeg}\u00B0`
-      : `3D Helical Pair (Opposite Hand)   \u00B7   ${HEL_OV_T1}T RH : ${HEL_OV_T2}T LH   \u00B7   \u03B8h = ${pair.psiDeg}\u00B0   \u00B7   VR = ${ratioStr}:1`;
-    drawLabelPill(ctx3d, viewW * 0.5, 18, hud, COL.ink, 'center', '#FFFFFF');
+    const hud = viewW < 640
+      ? `3D Helical \u00B7 \u03B8h = ${pair.psiDeg}\u00B0`
+      : `3D Helical \u00B7 ${HEL_OV_T1}T RH : ${HEL_OV_T2}T LH \u00B7 \u03B8h = ${pair.psiDeg}\u00B0 \u00B7 VR = ${ratioStr}:1`;
+    drawLabelPill(ctx3d, 12, 18, hud, COL.ink, 'left', '#FFFFFF');
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
 
