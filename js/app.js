@@ -57,7 +57,7 @@ function getActiveGear() {
 const APP_STATE_STORAGE_KEY = 'gear_nomenclature_state_v1';
 const MAX_NAV_HISTORY = 50;
 
-function saveAppState() {
+function _saveAppStateRaw() {
   const payload = {
     gearId: activeGearId,
     partId: selectedId,
@@ -82,7 +82,7 @@ function saveAppState() {
   }
 }
 
-function loadSavedAppState() {
+function _loadSavedAppStateRaw() {
   let gearId = null;
   let partId = null;
   let savedStd = null;
@@ -121,6 +121,135 @@ function loadSavedAppState() {
   const validPart = partId && validGear.parts.some((p) => p.id === partId) ? partId : null;
   return { gearId: validGear.id, partId: validPart, formulaStd: savedStd, sidebarScope: savedScope };
 }
+
+/* === MODE_PERSIST_START === */
+let isRestoringSavedModes = false;
+
+function getCurrentCtxStateKey(gear, part) {
+  const gId = (gear && gear.id) || activeGearId || '';
+  const pId = (part && part.id) || selectedId || 'overview';
+  const dim = isPart3D(gear, part) ? '3d' : '2d';
+  return `${gId}:${pId}:${dim}`;
+}
+
+function captureContextModeState(gear, part) {
+  if (typeof contextBar === 'undefined' || !contextBar || contextBar.classList.contains('is-hidden')) return null;
+  const segs = [];
+  const toggles = [];
+  const ranges = [];
+
+  if (contextBar.querySelectorAll) {
+    contextBar.querySelectorAll('.seg-btn.active').forEach((btn) => {
+      const attrs = btn.attributes ? Array.from(btn.attributes) : [];
+      const dataAttr = attrs.find((a) => /^data-[a-z0-9-]+$/i.test(a.name));
+      if (dataAttr) segs.push({ attr: dataAttr.name, val: dataAttr.value });
+    });
+
+    contextBar.querySelectorAll('.flat-btn').forEach((btn) => {
+      if (btn.classList.contains('ctx-more-btn')) return;
+      const attrs = btn.attributes ? Array.from(btn.attributes) : [];
+      const dataAttr = attrs.find((a) => /^data-[a-z0-9-]+$/i.test(a.name));
+      if (dataAttr) toggles.push({ attr: dataAttr.name, active: btn.classList.contains('is-active') });
+    });
+
+    contextBar.querySelectorAll('input[type="range"]').forEach((inp) => {
+      if (inp.id && inp.value !== '') ranges.push({ id: inp.id, val: inp.value });
+    });
+  }
+
+  if (!segs.length && !toggles.length && !ranges.length) return null;
+  return { key: getCurrentCtxStateKey(gear, part), segs, toggles, ranges };
+}
+
+function restoreContextModeState(savedCtx, gear, part) {
+  if (!savedCtx || typeof contextBar === 'undefined' || !contextBar || contextBar.classList.contains('is-hidden')) return;
+  if (savedCtx.key !== getCurrentCtxStateKey(gear, part)) return;
+
+  isRestoringSavedModes = true;
+  try {
+    (savedCtx.segs || []).forEach(({ attr, val }) => {
+      if (!/^data-[a-z0-9-]+$/i.test(attr)) return;
+      const safeVal = String(val).replace(/"/g, '');
+      const btn = contextBar.querySelector ? contextBar.querySelector(`button[${attr}="${safeVal}"]`) : null;
+      if (btn && !btn.classList.contains('active')) btn.click();
+    });
+
+    (savedCtx.toggles || []).forEach(({ attr, active }) => {
+      if (!/^data-[a-z0-9-]+$/i.test(attr)) return;
+      const btn = contextBar.querySelector ? contextBar.querySelector(`button[${attr}]`) : null;
+      if (btn && btn.classList.contains('is-active') !== Boolean(active)) btn.click();
+    });
+
+    (savedCtx.ranges || []).forEach(({ id, val }) => {
+      const inp = id ? document.getElementById(id) : null;
+      if (inp && String(inp.value) !== String(val)) {
+        inp.value = String(val);
+        const ev = typeof Event === 'function' ? new Event('input', { bubbles: true }) : { type: 'input', target: inp };
+        inp.dispatchEvent(ev);
+      }
+    });
+
+    if (typeof yaw3D === 'number' && typeof targetYaw3D === 'number') {
+      yaw3D = targetYaw3D;
+      pitch3D = targetPitch3D;
+    }
+  } finally {
+    isRestoringSavedModes = false;
+  }
+}
+
+function saveAppState() {
+  if (isRestoringSavedModes) return;
+  _saveAppStateRaw();
+  try {
+    const gear = typeof getActiveGear === 'function' ? getActiveGear() : null;
+    const part = selectedId && gear ? gear.parts.find((p) => p.id === selectedId) : null;
+    const dimMode = (!part || part.dualView)
+      ? (isPart3D(gear, part) ? '3d' : '2d')
+      : (viewModeOverride === '2d' || viewModeOverride === '3d' ? viewModeOverride : null);
+    const raw = window.localStorage.getItem(APP_STATE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : { gearId: activeGearId, partId: selectedId, formulaStd, sidebarScope };
+    parsed.dimMode = dimMode;
+    parsed.showLabels = typeof showLabels === 'boolean' ? showLabels : true;
+    parsed.ctxState = captureContextModeState(gear, part);
+    window.localStorage.setItem(APP_STATE_STORAGE_KEY, JSON.stringify(parsed));
+  } catch (_) {}
+}
+
+function loadSavedAppState() {
+  const base = _loadSavedAppStateRaw();
+  let savedDimMode = null;
+  let savedShowLabels = null;
+  let savedCtxState = null;
+  try {
+    const raw = window.localStorage.getItem(APP_STATE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const sameGear = !base.gearId || !parsed.gearId || base.gearId === parsed.gearId;
+        const samePart = (base.partId || null) === (parsed.partId || null);
+        if (sameGear && samePart) {
+          if (parsed.dimMode === '2d' || parsed.dimMode === '3d') savedDimMode = parsed.dimMode;
+          if (parsed.ctxState && typeof parsed.ctxState === 'object') savedCtxState = parsed.ctxState;
+        }
+        if (typeof parsed.showLabels === 'boolean') savedShowLabels = parsed.showLabels;
+      }
+    }
+  } catch (_) {}
+  return Object.assign({}, base, { dimMode: savedDimMode, showLabels: savedShowLabels, ctxState: savedCtxState });
+}
+
+if (typeof contextBar !== 'undefined' && contextBar && typeof contextBar.addEventListener === 'function') {
+  const scheduleCtxSave = (e) => {
+    if (isRestoringSavedModes) return;
+    if (e && e.target && e.target.closest && e.target.closest('.ctx-more-btn')) return;
+    setTimeout(() => { if (!isRestoringSavedModes) saveAppState(); }, 0);
+  };
+  contextBar.addEventListener('click', scheduleCtxSave);
+  contextBar.addEventListener('input', scheduleCtxSave);
+  contextBar.addEventListener('change', scheduleCtxSave);
+}
+/* === MODE_PERSIST_END === */
 
 function pushNavHistory(gearId, partId) {
   const prev = navHistory.length ? navHistory[navHistory.length - 1] : null;
@@ -335,6 +464,7 @@ function syncLabelsButton() {
 syncLabelsButton();
 btnToggleNames.addEventListener('click', () => {
   showLabels = !showLabels;
+  if (typeof saveAppState === 'function') saveAppState(); // MODE_PERSIST
   syncLabelsButton();
 });
 
@@ -1800,7 +1930,24 @@ if (restored.sidebarScope) sidebarScope = restored.sidebarScope;
 
 buildGearSwitcher();
 buildSidebar();
-selectPart(restored.partId, { recordHistory: false, skipScroll: true, instantCam: true });
+/* === MODE_PERSIST_BOOT_START === */
+if (typeof restored.showLabels === 'boolean' && typeof showLabels !== 'undefined') {
+  showLabels = restored.showLabels;
+  if (typeof syncLabelsButton === 'function') syncLabelsButton();
+}
+selectPart(restored.partId, {
+  recordHistory: false,
+  skipScroll: true,
+  instantCam: true,
+  initialDimMode: restored.dimMode || null,
+});
+if (restored.ctxState) {
+  const _bootGear = getActiveGear();
+  const _bootPart = selectedId && _bootGear ? _bootGear.parts.find((p) => p.id === selectedId) : null;
+  restoreContextModeState(restored.ctxState, _bootGear, _bootPart);
+  saveAppState();
+}
+/* === MODE_PERSIST_BOOT_END === */
 updatePlayButton();
 updateScrubberUI();
 requestAnimationFrame(tick);
@@ -1842,6 +1989,7 @@ function updateDimModeToggle(explicitPart) {
       if (typeof sanitize2DContextBar === 'function') sanitize2DContextBar(gear, part);
       if (typeof enhanceContextBarUI === 'function') enhanceContextBarUI(gear, part);
       updateDimModeToggle(part);
+      if (typeof saveAppState === 'function') saveAppState(); // MODE_PERSIST
     });
   });
 })();
