@@ -1,2 +1,2 @@
 'use strict';
-window.APP_VERSION = 'v26.12.5.9';
+window.APP_VERSION = 'v26.12.5.10';
