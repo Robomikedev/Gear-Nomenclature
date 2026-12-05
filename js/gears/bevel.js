@@ -670,6 +670,71 @@
 
   function renderBevelContextBar(part, bar, refreshView) {
     syncDefaultFadeForPart(part);
+    /* === BEVEL_2D_DUAL_CTX_START === */
+    if (part && typeof isPart3D === 'function' && !isPart3D(getActiveGear(), part)) {
+      const pid = part.id;
+      if (pid === 'pitchConeAngle' || pid === 'shaftAngle') {
+        bar.classList.remove('is-hidden');
+        bar.innerHTML = `
+          <div class="ctx-cluster">
+            <div class="seg-group" role="group" aria-label="Shaft angle">
+              <button type="button" class="seg-btn ${bevelShaftDeg === 60 ? 'active' : ''}" data-bsigma="60">&theta;<sub>s</sub> 60&deg;</button>
+              <button type="button" class="seg-btn ${bevelShaftDeg === 90 ? 'active' : ''}" data-bsigma="90">&theta;<sub>s</sub> 90&deg;</button>
+              <button type="button" class="seg-btn ${bevelShaftDeg === 110 ? 'active' : ''}" data-bsigma="110">&theta;<sub>s</sub> 110&deg;</button>
+            </div>
+          </div>
+        `;
+        bar.querySelectorAll('[data-bsigma]').forEach((b) => {
+          b.addEventListener('click', () => {
+            bevelShaftDeg = parseInt(b.dataset.bsigma, 10) || 90;
+            if (typeof refreshView === 'function') refreshView(part, false);
+            else renderBevelContextBar(part, bar, refreshView);
+          });
+        });
+        return true;
+      }
+      if (FORCE_3D_IDS.includes(pid) && pid !== 'tangentialForce') {
+        const showGamma = pid === 'axialThrustForce' || pid === 'radialSeparatingForce';
+        bar.classList.remove('is-hidden');
+        bar.innerHTML = `
+          <div class="ctx-cluster">
+            <div class="seg-group" role="group" aria-label="Pressure angle">
+              <span class="pa-toggle-label" title="Tooth Pressure Angle">Pressure Angle (&alpha;)</span>
+              <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 14.5) < 0.1 ? 'active' : ''}" data-bphi="14.5">14.5&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 20) < 0.1 ? 'active' : ''}" data-bphi="20">20&deg;</button>
+              <button type="button" class="seg-btn ${Math.abs(bevelPhiDeg - 25) < 0.1 ? 'active' : ''}" data-bphi="25">25&deg;</button>
+            </div>
+            ${showGamma ? `
+              <div class="ctx-slider-panel">
+                <span class="ctx-label">&theta;<sub>c</sub> = <span id="bGamRead">${bevelGammaDeg.toFixed(0)}</span>&deg;</span>
+                <input type="range" min="18" max="45" step="1" value="${bevelGammaDeg}" class="flat-range" id="bGamSlider" />
+              </div>
+            ` : ''}
+          </div>
+        `;
+        bar.querySelectorAll('[data-bphi]').forEach((b) => {
+          b.addEventListener('click', () => {
+            bevelPhiDeg = parseFloat(b.dataset.bphi) || 20;
+            renderBevelContextBar(part, bar, refreshView);
+          });
+        });
+        const sG = document.getElementById('bGamSlider');
+        const rG = document.getElementById('bGamRead');
+        if (sG && rG) {
+          const setG = (v) => {
+            bevelGammaDeg = Math.max(18, Math.min(45, Math.round(parseFloat(v) || 30)));
+            sG.value = String(bevelGammaDeg);
+            rG.textContent = bevelGammaDeg.toFixed(0);
+          };
+          sG.addEventListener('input', (e) => setG(e.target.value));
+          sG.addEventListener('change', (e) => setG(e.target.value));
+        }
+        return true;
+      }
+      bar.classList.add('is-hidden');
+      return true;
+    }
+    /* === BEVEL_2D_DUAL_CTX_END === */
     /* === BEVEL_PITCH_SURFACE_CTX_START === */
     if (part && part.id === 'pitchSurfaceCone') {
       bar.classList.remove('is-hidden');
@@ -1998,7 +2063,7 @@
         y: O_gear.y + uGearAx.y * gearDist + uGearAx.x * 16,
         z: O.z,
       });
-      drawLabelPill(ctx3d, sO.x - 12, sO.y + 16, 'O \u00B7 Apex', COL.ink, 'right', '#FFFFFF', sO);
+      drawLabelPill(ctx3d, sO.x - 12, sO.y + 16, 'Apex (O)', COL.ink, 'right', '#FFFFFF', sO);
       drawLabelPill(ctx3d, pPinLbl.x + 10, pPinLbl.y + 8, 'Pinion (T\u2081)', COL.blue, 'left', COL.blueTint, pPinLbl);
       drawLabelPill(ctx3d, pGearLbl.x - 10, pGearLbl.y - 12, 'Gear (T\u2082)', COL.emerald, 'right', COL.emeraldTint, pGearLbl);
       if (showSection && expDist === 0) {
@@ -2460,6 +2525,430 @@
     drawLabelPill(ctx2d, Math.min(viewW - 12, pGearLbl.x + 10), Math.min(viewH - 22, pGearLbl.y + 16), `Gear (\u03B8c2 = ${g2Deg.toFixed(1)}\u00B0)`, COL.emerald, 'left', COL.emeraldTint, pGearLbl);
   }
 
+  /* === BEVEL_2D_DUAL_HELPERS_START === */
+  function renderBevelCone2D(part) {
+    resetLabelLayout();
+    ctx2d.clearRect(0, 0, viewW, viewH);
+
+    const id = part.id;
+    const isAnglePair = id === 'pitchConeAngle' || id === 'shaftAngle';
+    const sigDeg = isAnglePair ? bevelShaftDeg : 90;
+    const sigRad = (sigDeg * Math.PI) / 180;
+    const g1 = Math.atan2(Math.sin(sigRad), (T2_3D / T1_3D) + Math.cos(sigRad));
+    const g2 = sigRad - g1;
+    const g1Deg = (g1 * 180) / Math.PI;
+    const g2Deg = (g2 * 180) / Math.PI;
+    const addAng = (6.2 * Math.PI) / 180;
+    const dedAng = (7.0 * Math.PI) / 180;
+
+    const aPin = 0;
+    const aPitch = -g1;
+    const aGear = -sigRad;
+    const aFace = -(g1 + addAng);
+    const aRoot = -(g1 - dedAng);
+
+    const Ao = AO_3D;
+    const Ai = AO_3D - FW_3D;
+    const Am = (Ao + Ai) * 0.5;
+    const ptR = (L, ang) => ({ x: L * Math.cos(ang), y: L * Math.sin(ang) });
+
+    const samplePts = [{ x: 0, y: 0 }];
+    [aPin, aPitch, aGear, aFace, aRoot, g1 * 0.52].forEach((a) => samplePts.push(ptR(Ao + 20, a)));
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of samplePts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+
+    const compact = viewW < 460;
+    const padX = compact ? 26 : 56;
+    const padY = compact ? 24 : 38;
+    const sc = Math.min((viewW - padX * 2) / Math.max(40, maxX - minX), (viewH - padY * 2) / Math.max(40, maxY - minY));
+    const ox = viewW * 0.5 - ((minX + maxX) * 0.5) * sc;
+    const oy = viewH * 0.5 - ((minY + maxY) * 0.5) * sc;
+    const toS = (p) => ({ x: ox + p.x * sc, y: oy + p.y * sc });
+
+    const sO = toS({ x: 0, y: 0 });
+    const sPinEnd = toS(ptR(Ao + 18, aPin));
+    const sGearEnd = toS(ptR(Ao + 16, aGear));
+    const sPitchOut = toS(ptR(Ao, aPitch));
+    const sFaceOut = toS(ptR(Ao, aFace));
+    const sRootOut = toS(ptR(Ao, aRoot));
+
+    ctx2d.save();
+
+    const t1 = toS(ptR(Ai, aRoot));
+    const t2 = toS(ptR(Ao, aRoot));
+    const t3 = toS(ptR(Ao, aFace));
+    const t4 = toS(ptR(Ai, aFace));
+    ctx2d.fillStyle = 'rgba(29, 78, 216, 0.13)';
+    ctx2d.strokeStyle = COL.blue;
+    ctx2d.lineWidth = 1.4;
+    ctx2d.beginPath();
+    ctx2d.moveTo(t1.x, t1.y); ctx2d.lineTo(t2.x, t2.y);
+    ctx2d.lineTo(t3.x, t3.y); ctx2d.lineTo(t4.x, t4.y);
+    ctx2d.closePath();
+    ctx2d.fill();
+    ctx2d.stroke();
+
+    const b1 = toS(ptR(Ai, g1 * 0.45));
+    const b2 = toS(ptR(Ao, g1 * 0.45));
+    ctx2d.fillStyle = 'rgba(29, 78, 216, 0.06)';
+    ctx2d.beginPath();
+    ctx2d.moveTo(t1.x, t1.y); ctx2d.lineTo(t2.x, t2.y);
+    ctx2d.lineTo(b2.x, b2.y); ctx2d.lineTo(b1.x, b1.y);
+    ctx2d.closePath();
+    ctx2d.fill();
+
+    const drawRay = (pA, pB, col, lw, dash) => {
+      ctx2d.strokeStyle = col;
+      ctx2d.lineWidth = lw;
+      ctx2d.setLineDash(dash || []);
+      ctx2d.beginPath();
+      ctx2d.moveTo(pA.x, pA.y);
+      ctx2d.lineTo(pB.x, pB.y);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+    };
+
+    const sPinBack = toS(ptR(-12, aPin));
+    drawRay(sPinBack, sPinEnd, id === 'shaftAngle' ? COL.blue : COL.gray600, id === 'shaftAngle' ? 2.1 : 1.4, [8, 4, 2, 4]);
+    drawRay(sO, sGearEnd, id === 'shaftAngle' ? COL.violet : COL.gray500, id === 'shaftAngle' ? 2.1 : 1.3, [8, 4, 2, 4]);
+    drawRay(sO, sPitchOut, id === 'pitchConeAngle' ? COL.blue : COL.emerald, id === 'pitchConeAngle' ? 2.6 : 1.7, id === 'faceAngle' || id === 'rootAngle' ? [5, 3] : []);
+
+    if (id === 'faceAngle') {
+      drawRay(sO, sFaceOut, COL.orange, 2.7, []);
+      drawRay(sO, sRootOut, COL.gray400, 1.0, [3, 3]);
+    } else if (id === 'rootAngle') {
+      drawRay(sO, sRootOut, COL.orange, 2.7, []);
+      drawRay(sO, sFaceOut, COL.gray400, 1.0, [3, 3]);
+    }
+
+    const drawSector = (rPx, aStart, aEnd, strokeCol, fillRgba) => {
+      ctx2d.fillStyle = fillRgba;
+      ctx2d.beginPath();
+      ctx2d.moveTo(sO.x, sO.y);
+      ctx2d.arc(sO.x, sO.y, rPx, aStart, aEnd, true);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.strokeStyle = strokeCol;
+      ctx2d.lineWidth = 2.0;
+      ctx2d.beginPath();
+      ctx2d.arc(sO.x, sO.y, rPx, aStart, aEnd, true);
+      ctx2d.stroke();
+    };
+
+    const rBase = Math.max(28, Ai * 0.50 * sc);
+    if (id === 'pitchConeAngle') {
+      drawSector(rBase * 1.15, aPin, aPitch, COL.blue, 'rgba(29, 78, 216, 0.16)');
+      drawSector(rBase * 0.88, aPitch, aGear, COL.emerald, 'rgba(15, 118, 110, 0.15)');
+    } else if (id === 'shaftAngle') {
+      drawSector(rBase * 1.22, aPin, aGear, COL.violet, 'rgba(109, 40, 217, 0.14)');
+      drawSector(rBase * 0.80, aPin, aPitch, COL.blue, 'rgba(29, 78, 216, 0.10)');
+      if (sigDeg === 90) {
+        const sq = Math.max(10, Math.min(16, rBase * 0.28));
+        ctx2d.strokeStyle = COL.violet;
+        ctx2d.lineWidth = 1.5;
+        ctx2d.strokeRect(sO.x, sO.y - sq, sq, sq);
+      }
+    } else if (id === 'faceAngle') {
+      drawSector(rBase * 1.32, aPin, aFace, COL.orange, 'rgba(194, 65, 12, 0.16)');
+      drawSector(rBase * 0.86, aPin, aPitch, COL.emerald, 'rgba(15, 118, 110, 0.10)');
+    } else if (id === 'rootAngle') {
+      drawSector(rBase * 1.28, aPin, aRoot, COL.orange, 'rgba(194, 65, 12, 0.17)');
+      drawSector(rBase * 0.90, aPin, aPitch, COL.emerald, 'rgba(15, 118, 110, 0.10)');
+    }
+
+    drawDot(ctx2d, sO.x, sO.y, COL.red, 4.4);
+    ctx2d.restore();
+
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+
+    drawLabelPill(ctx2d, sO.x - 10, sO.y + 18, 'Apex (O)', COL.red, 'right', COL.orangeTint, sO);
+    drawLabelPill(ctx2d, sPinEnd.x - 4, sPinEnd.y + 16, 'Pinion Axis', COL.ink, 'right', '#FFFFFF', sPinEnd);
+
+    if (id === 'pitchConeAngle') {
+      const p1 = toS(ptR(Ai * 0.65, aPitch * 0.5));
+      const p2 = toS(ptR(Ai * 0.60, (aPitch + aGear) * 0.5));
+      drawLabelPill(ctx2d, p1.x + 12, p1.y + 8, `\u03B8c1 = ${g1Deg.toFixed(1)}\u00B0`, COL.blue, 'left', COL.blueTint, p1);
+      drawLabelPill(ctx2d, p2.x + 10, p2.y - 14, `\u03B8c2 = ${g2Deg.toFixed(1)}\u00B0`, COL.emerald, 'left', COL.emeraldTint, p2);
+      drawLabelPill(ctx2d, sGearEnd.x + 10, sGearEnd.y + 6, 'Gear Axis', COL.gray600, 'left', '#FFFFFF', sGearEnd);
+    } else if (id === 'shaftAngle') {
+      const pS = toS(ptR(Ai * 0.72, aGear * 0.5));
+      drawLabelPill(ctx2d, pS.x + 14, pS.y - 12, `\u03B8s = ${sigDeg}\u00B0 (\u03B8c1 + \u03B8c2)`, COL.violet, 'left', COL.violetTint, pS);
+      drawLabelPill(ctx2d, sGearEnd.x + 10, sGearEnd.y + 6, 'Gear Axis', COL.violet, 'left', COL.violetTint, sGearEnd);
+    } else if (id === 'faceAngle') {
+      const pF = toS(ptR(Am, aFace));
+      const pP = toS(ptR(Ai * 0.62, aPitch * 0.45));
+      drawLabelPill(ctx2d, pF.x + 12, pF.y - 18, '\u03B8f = \u03B8c + \u03B8a (Face Cone)', COL.orange, 'left', COL.orangeTint, pF);
+      drawLabelPill(ctx2d, pP.x + 12, pP.y + 10, `\u03B8c = ${g1Deg.toFixed(1)}\u00B0 (Pitch)`, COL.emerald, 'left', COL.emeraldTint, pP);
+    } else if (id === 'rootAngle') {
+      const pR = toS(ptR(Am, aRoot));
+      const pP = toS(ptR(Ao * 0.92, aPitch));
+      drawLabelPill(ctx2d, pR.x + 12, pR.y + 16, '\u03B8r = \u03B8c \u2212 \u03B8d (Root Cone)', COL.orange, 'left', COL.orangeTint, pR);
+      drawLabelPill(ctx2d, pP.x + 10, pP.y - 16, `\u03B8c = ${g1Deg.toFixed(1)}\u00B0 (Pitch)`, COL.emerald, 'left', COL.emeraldTint, pP);
+    }
+  }
+
+  function renderBevelForce2D(part) {
+    resetLabelLayout();
+    ctx2d.clearRect(0, 0, viewW, viewH);
+
+    const id = part.id;
+    const compact = viewW < 460;
+    const phiDeg = bevelPhiDeg || 20;
+    const phi = (phiDeg * Math.PI) / 180;
+    const gamDeg = bevelGammaDeg || 30;
+    const gam = (gamDeg * Math.PI) / 180;
+
+    if (id === 'tangentialForce') {
+      const rPx = Math.min(viewW * 0.25, viewH * 0.29, 108);
+      const cx = viewW * 0.44;
+      const cy = viewH * 0.56;
+      const topPt = { x: cx, y: cy - rPx };
+      const wtLen = Math.min(viewW * 0.34, rPx * 1.45);
+      const wsLen = wtLen * Math.tan(phi);
+      const endWt = { x: topPt.x + wtLen, y: topPt.y };
+      const endWn = { x: topPt.x + wtLen, y: topPt.y + wsLen };
+
+      ctx2d.save();
+      ctx2d.fillStyle = 'rgba(29, 78, 216, 0.06)';
+      ctx2d.strokeStyle = COL.blue;
+      ctx2d.lineWidth = 1.8;
+      ctx2d.setLineDash([6, 4]);
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, rPx, 0, Math.PI * 2);
+      ctx2d.fill();
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+
+      ctx2d.fillStyle = '#FFFFFF';
+      ctx2d.strokeStyle = COL.gray500;
+      ctx2d.lineWidth = 1.3;
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, rPx * 0.24, 0, Math.PI * 2);
+      ctx2d.fill();
+      ctx2d.stroke();
+
+      ctx2d.strokeStyle = COL.emerald;
+      ctx2d.lineWidth = 1.7;
+      ctx2d.beginPath();
+      ctx2d.moveTo(cx, cy);
+      ctx2d.lineTo(topPt.x, topPt.y);
+      ctx2d.stroke();
+
+      const rTau = rPx * 0.48;
+      ctx2d.strokeStyle = COL.violet;
+      ctx2d.lineWidth = 2.0;
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, rTau, Math.PI * 0.85, Math.PI * 1.45, false);
+      ctx2d.stroke();
+      const tauEndA = Math.PI * 1.45;
+      drawArrowHead(ctx2d, cx + rTau * Math.cos(tauEndA), cy + rTau * Math.sin(tauEndA), tauEndA + Math.PI * 0.5, COL.violet, 7.5);
+
+      ctx2d.globalAlpha = 0.42;
+      drawVector(ctx2d, topPt.x, topPt.y, endWn.x, endWn.y, COL.violet, 1.8, false, true);
+      ctx2d.strokeStyle = COL.gray500;
+      ctx2d.lineWidth = 1.1;
+      ctx2d.setLineDash([3, 3]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(endWt.x, endWt.y);
+      ctx2d.lineTo(endWn.x, endWn.y);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.globalAlpha = 1.0;
+
+      drawVector(ctx2d, topPt.x, topPt.y, endWt.x, endWt.y, COL.blue, 3.0);
+      drawDot(ctx2d, cx, cy, COL.ink, 3.5);
+      drawDot(ctx2d, topPt.x, topPt.y, COL.blue, 4.5);
+      ctx2d.restore();
+
+      if (typeof showLabels !== 'undefined' && !showLabels) return;
+      drawLabelPill(ctx2d, endWt.x + 8, endWt.y - 12, 'Wt = 2\u03C4 / dm', COL.blue, 'left', COL.blueTint, endWt);
+      drawLabelPill(ctx2d, cx - 10, cy - rPx * 0.52, 'rm = dm / 2', COL.emerald, 'right', COL.emeraldTint, { x: cx, y: cy - rPx * 0.5 });
+      drawLabelPill(ctx2d, cx - rTau - 10, cy + 12, '\u03C4 (Torque)', COL.violet, 'right', COL.violetTint);
+      drawLabelPill(ctx2d, endWn.x + 8, endWn.y + 10, 'Wn (Normal)', COL.violet, 'left', COL.violetTint, endWn);
+      return;
+    }
+
+    if (id === 'axialThrustForce' || id === 'radialSeparatingForce') {
+      const isWa = id === 'axialThrustForce';
+      const padX = compact ? 30 : 62;
+      const coneLen = Math.min(viewW - padX * 2, viewH * 0.72, 260);
+      const ox = viewW * 0.22;
+      const oy = viewH * 0.66;
+      const cg = Math.cos(gam), sg = Math.sin(gam);
+      const pConeEnd = { x: ox + coneLen * cg, y: oy - coneLen * sg };
+      const M = { x: ox + coneLen * 0.64 * cg, y: oy - coneLen * 0.64 * sg };
+
+      const wsLen = Math.min(viewW * 0.30, viewH * 0.38, 128);
+      const waLen = wsLen * sg;
+      const wrLen = wsLen * cg;
+      const pWa = { x: M.x + waLen, y: M.y };
+      const pWr = { x: M.x, y: M.y + wrLen };
+      const pWs = { x: M.x + waLen, y: M.y + wrLen };
+
+      ctx2d.save();
+      ctx2d.fillStyle = 'rgba(29, 78, 216, 0.08)';
+      ctx2d.beginPath();
+      ctx2d.moveTo(ox, oy);
+      ctx2d.lineTo(pConeEnd.x, pConeEnd.y);
+      ctx2d.lineTo(pConeEnd.x, oy);
+      ctx2d.closePath();
+      ctx2d.fill();
+
+      ctx2d.strokeStyle = COL.gray500;
+      ctx2d.lineWidth = 1.4;
+      ctx2d.setLineDash([8, 4, 2, 4]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(ox - 16, oy);
+      ctx2d.lineTo(ox + coneLen * 1.05, oy);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+
+      ctx2d.strokeStyle = COL.blue;
+      ctx2d.lineWidth = 2.1;
+      ctx2d.beginPath();
+      ctx2d.moveTo(ox, oy);
+      ctx2d.lineTo(pConeEnd.x, pConeEnd.y);
+      ctx2d.stroke();
+
+      const rArcO = Math.min(54, coneLen * 0.30);
+      ctx2d.fillStyle = 'rgba(29, 78, 216, 0.14)';
+      ctx2d.beginPath();
+      ctx2d.moveTo(ox, oy);
+      ctx2d.arc(ox, oy, rArcO, 0, -gam, true);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.strokeStyle = COL.blue;
+      ctx2d.lineWidth = 1.6;
+      ctx2d.beginPath();
+      ctx2d.arc(ox, oy, rArcO, 0, -gam, true);
+      ctx2d.stroke();
+
+      ctx2d.strokeStyle = COL.gray500;
+      ctx2d.lineWidth = 1.1;
+      ctx2d.setLineDash([4, 3]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(pWa.x, pWa.y); ctx2d.lineTo(pWs.x, pWs.y);
+      ctx2d.moveTo(pWr.x, pWr.y); ctx2d.lineTo(pWs.x, pWs.y);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+
+      const rArcF = Math.min(36, wrLen * 0.42);
+      ctx2d.fillStyle = 'rgba(15, 118, 110, 0.15)';
+      ctx2d.beginPath();
+      ctx2d.moveTo(M.x, M.y);
+      ctx2d.arc(M.x, M.y, rArcF, Math.PI * 0.5 - gam, Math.PI * 0.5, false);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.strokeStyle = COL.emerald;
+      ctx2d.lineWidth = 1.5;
+      ctx2d.beginPath();
+      ctx2d.arc(M.x, M.y, rArcF, Math.PI * 0.5 - gam, Math.PI * 0.5, false);
+      ctx2d.stroke();
+
+      const sq = 10;
+      ctx2d.strokeStyle = COL.ink;
+      ctx2d.lineWidth = 1.1;
+      ctx2d.strokeRect(M.x, M.y, sq, sq);
+
+      ctx2d.globalAlpha = 0.55;
+      drawVector(ctx2d, M.x, M.y, pWs.x, pWs.y, COL.ink, 2.0);
+      ctx2d.globalAlpha = isWa ? 1.0 : 0.38;
+      drawVector(ctx2d, M.x, M.y, pWa.x, pWa.y, COL.orange, isWa ? 3.2 : 2.0);
+      ctx2d.globalAlpha = isWa ? 0.38 : 1.0;
+      drawVector(ctx2d, M.x, M.y, pWr.x, pWr.y, COL.emerald, isWa ? 2.0 : 3.2);
+      ctx2d.globalAlpha = 1.0;
+
+      drawDot(ctx2d, ox, oy, COL.red, 4.2);
+      drawDot(ctx2d, M.x, M.y, COL.ink, 4.2);
+      ctx2d.restore();
+
+      if (typeof showLabels !== 'undefined' && !showLabels) return;
+      drawLabelPill(ctx2d, ox - 8, oy + 16, 'Apex (O)', COL.red, 'right', COL.orangeTint, { x: ox, y: oy });
+      drawLabelPill(ctx2d, ox + rArcO + 10, oy - 14, `\u03B8c = ${gamDeg.toFixed(0)}\u00B0`, COL.blue, 'left', COL.blueTint);
+      drawLabelPill(ctx2d, pWa.x + 10, pWa.y - 12, 'Wa = Ws\u00B7sin(\u03B8c)', COL.orange, 'left', COL.orangeTint, pWa);
+      drawLabelPill(ctx2d, pWr.x - 10, pWr.y + 12, 'Wr = Ws\u00B7cos(\u03B8c)', COL.emerald, 'right', COL.emeraldTint, pWr);
+      drawLabelPill(ctx2d, pWs.x + 10, pWs.y + 12, 'Ws (Separating)', COL.ink, 'left', '#FFFFFF', pWs);
+      return;
+    }
+
+    const wtLen = Math.min(viewW * 0.44, 210);
+    const wsLen = wtLen * Math.tan(phi);
+    const M = { x: viewW * 0.5 - wtLen * 0.46, y: viewH * 0.5 - wsLen * 0.34 };
+    const pT = { x: M.x + wtLen, y: M.y };
+    const pS = { x: M.x, y: M.y + wsLen };
+    const pN = { x: M.x + wtLen, y: M.y + wsLen };
+
+    ctx2d.save();
+    const flankA = Math.PI * 0.5 - phi;
+    const fHalf = Math.min(viewH * 0.24, 78);
+    ctx2d.strokeStyle = COL.gray400;
+    ctx2d.lineWidth = 2.0;
+    ctx2d.beginPath();
+    ctx2d.moveTo(M.x - Math.cos(flankA) * fHalf, M.y + Math.sin(flankA) * fHalf);
+    ctx2d.lineTo(M.x + Math.cos(flankA) * fHalf, M.y - Math.sin(flankA) * fHalf);
+    ctx2d.stroke();
+
+    ctx2d.fillStyle = 'rgba(29, 78, 216, 0.06)';
+    ctx2d.beginPath();
+    ctx2d.moveTo(M.x, M.y); ctx2d.lineTo(pT.x, pT.y); ctx2d.lineTo(pN.x, pN.y);
+    ctx2d.closePath();
+    ctx2d.fill();
+
+    ctx2d.strokeStyle = COL.gray500;
+    ctx2d.lineWidth = 1.15;
+    ctx2d.setLineDash([4, 3]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(pT.x, pT.y); ctx2d.lineTo(pN.x, pN.y);
+    ctx2d.moveTo(pS.x, pS.y); ctx2d.lineTo(pN.x, pN.y);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+
+    const sq = 11;
+    ctx2d.strokeStyle = COL.ink;
+    ctx2d.lineWidth = 1.1;
+    ctx2d.strokeRect(pT.x - sq, pT.y, sq, sq);
+
+    const rPhi = Math.min(64, wtLen * 0.36);
+    ctx2d.fillStyle = id === 'pressureAngle' ? 'rgba(194, 65, 12, 0.24)' : 'rgba(194, 65, 12, 0.12)';
+    ctx2d.beginPath();
+    ctx2d.moveTo(M.x, M.y);
+    ctx2d.arc(M.x, M.y, rPhi, 0, phi, false);
+    ctx2d.closePath();
+    ctx2d.fill();
+    ctx2d.strokeStyle = COL.orange;
+    ctx2d.lineWidth = id === 'pressureAngle' ? 2.4 : 1.6;
+    ctx2d.beginPath();
+    ctx2d.arc(M.x, M.y, rPhi, 0, phi, false);
+    ctx2d.stroke();
+
+    const aWt = id === 'pressureAngle' ? 0.72 : 0.42;
+    const aWs = id === 'separatingForce' ? 1.0 : 0.42;
+    const aWn = id === 'normalForce' ? 1.0 : (id === 'pressureAngle' ? 0.85 : 0.45);
+
+    ctx2d.globalAlpha = aWt;
+    drawVector(ctx2d, M.x, M.y, pT.x, pT.y, COL.blue, 2.2);
+    ctx2d.globalAlpha = aWs;
+    drawVector(ctx2d, M.x, M.y, pS.x, pS.y, COL.ink, id === 'separatingForce' ? 3.2 : 2.1);
+    ctx2d.globalAlpha = aWn;
+    drawVector(ctx2d, M.x, M.y, pN.x, pN.y, COL.violet, id === 'normalForce' ? 3.2 : 2.2);
+    ctx2d.globalAlpha = 1.0;
+
+    drawDot(ctx2d, M.x, M.y, COL.ink, 4.4);
+    ctx2d.restore();
+
+    if (typeof showLabels !== 'undefined' && !showLabels) return;
+    drawLabelPill(ctx2d, (M.x + pT.x) * 0.5, M.y - 16, 'Wt (Tangential)', COL.blue, 'center', COL.blueTint);
+    drawLabelPill(ctx2d, pS.x - 10, (M.y + pS.y) * 0.5 + 8, 'Ws = Wt\u00B7tan(\u03B8p)', COL.ink, 'right', '#FFFFFF', pS);
+    drawLabelPill(ctx2d, pN.x + 8, pN.y + 14, 'Wn = Wt / cos(\u03B8p)', COL.violet, 'left', COL.violetTint, pN);
+    drawLabelPill(ctx2d, M.x + rPhi + 12, M.y + rPhi * Math.sin(phi * 0.5) + 4, `\u03B8p = ${phiDeg.toFixed(1)}\u00B0`, COL.orange, 'left', COL.orangeTint);
+  }
+  /* === BEVEL_2D_DUAL_HELPERS_END === */
+
   function renderBevel2D(part) {
     /* EQUAL_PITCH_2D */
     if (part && part.id === 'equalPitch' && window.DRAW_2D_TECH && window.DRAW_2D_TECH.drawEqualPitch2D) {
@@ -2470,7 +2959,15 @@
       renderBevelOverview2D();
       return;
     }
-    renderBevel3D(part);
+    if (['pitchConeAngle', 'shaftAngle', 'faceAngle', 'rootAngle'].includes(part.id)) {
+      renderBevelCone2D(part);
+      return;
+    }
+    if (FORCE_3D_IDS.includes(part.id)) {
+      renderBevelForce2D(part);
+      return;
+    }
+    renderBevelOverview2D();
   }
 
   const defaultPair = getBevelPair3D(90);

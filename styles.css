@@ -2884,3 +2884,154 @@ button,
   }
 }
 /* === GUI_CLEANUP_POLISH_END === */
+
+/* === MULTI_DEVICE_UI_OVERHAUL_START === */
+.ctx-cluster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  row-gap: 6px;
+  column-gap: 10px;
+}
+
+.ctx-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ctx-field-head {
+  display: contents;
+}
+
+.ctx-field-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #71717a);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.ctx-more-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ctx-more-btn.is-open {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .gear-switcher {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+    width: 100%;
+  }
+
+  .gear-switcher .seg-btn {
+    min-width: 0;
+    padding: 0 3px !important;
+    font-size: 11px !important;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ctx-cluster {
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: 7px;
+  }
+
+  .ctx-field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    width: 100%;
+  }
+
+  .ctx-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 20px;
+  }
+
+  .ctx-field > .seg-group {
+    display: flex;
+    width: 100%;
+  }
+
+  .ctx-field > .seg-group .seg-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 5px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .ctx-field > .ctx-slider-panel,
+  .ctx-field > .flat-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ctx-more-btn {
+    display: inline-flex;
+  }
+
+  .context-bar:not(.ctx-expanded) .ctx-field.ctx-secondary {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .gear-switcher .seg-btn {
+    font-size: 10.2px !important;
+    padding: 0 2px !important;
+  }
+}
+
+@media screen {
+  html[data-theme="dark"] .ctx-field-label {
+    color: #9e9e9e !important;
+  }
+
+  html[data-theme="dark"] .ctx-more-btn {
+    background-color: #1c1c1c !important;
+    color: #e5e5e5 !important;
+    border-color: #3a3a3a !important;
+  }
+
+  html[data-theme="dark"] .ctx-more-btn.is-open {
+    background-color: #eeeeee !important;
+    color: #141414 !important;
+    border-color: #eeeeee !important;
+  }
+}
+/* === MULTI_DEVICE_UI_OVERHAUL_END === */

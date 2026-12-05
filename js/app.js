@@ -347,7 +347,10 @@ function buildGearSwitcher() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `seg-btn ${g.id === activeGearId ? 'active' : ''}`;
-    btn.textContent = g.name;
+    const shortName = g.name.replace(/\s+Gear$/i, '');
+    btn.dataset.fullName = g.name;
+    btn.dataset.shortName = shortName;
+    btn.textContent = window.innerWidth <= 720 ? shortName : g.name;
     btn.addEventListener('click', () => {
       if (activeGearId === g.id) return;
       const prevGear = getActiveGear();
@@ -1238,7 +1241,191 @@ function renderFormulaPane(part, triggerPulse = false) {
 // =============================================================================
 // 3. CONTEXTUAL INLINE SLIDERS & PART SELECTION
 // =============================================================================
-function renderContextBar(part) {
+/* === SANITIZE_2D_CTX_START === */
+function sanitize2DContextBar(gear, part) {
+  if (!contextBar || isPart3D(gear, part)) return;
+  const html = contextBar.innerHTML || '';
+  if (!/data-preset=|data-wang-preset=|3\/4 View/i.test(html)) return;
+
+  const pBtns = contextBar.querySelectorAll ? contextBar.querySelectorAll('[data-preset], [data-wang-preset]') : [];
+  if (pBtns && pBtns.length) {
+    const groups = new Set();
+    pBtns.forEach((b) => {
+      const grp = b.closest ? b.closest('.seg-group') : b.parentElement;
+      if (grp) groups.add(grp);
+    });
+    groups.forEach((g) => {
+      if (g.parentElement && typeof g.parentElement.removeChild === 'function') g.parentElement.removeChild(g);
+      else g.style.display = 'none';
+    });
+    const remaining = contextBar.querySelectorAll('button, input, select');
+    if (!remaining || !remaining.length) {
+      contextBar.innerHTML = '';
+      contextBar.classList.add('is-hidden');
+    }
+    return;
+  }
+
+  let cleaned = html.replace(
+    /<div\b[^>]*class="[^"]*\bseg-group\b[^"]*"[^>]*>(?:(?!<\/div>|<div\b)[\s\S])*?(?:data-preset=|data-wang-preset=|3\/4 View)(?:(?!<\/div>)[\s\S])*?<\/div>/gi,
+    ''
+  );
+  cleaned = cleaned.replace(/<button\b[^>]*?(?:data-preset=|data-wang-preset=)[^>]*>[\s\S]*?<\/button>/gi, '');
+  if (!/<(?:button|input|select)\b/i.test(cleaned)) {
+    contextBar.innerHTML = '';
+    contextBar.classList.add('is-hidden');
+  } else {
+    contextBar.innerHTML = cleaned;
+  }
+}
+/* === SANITIZE_2D_CTX_END === */
+
+/* === MULTI_DEVICE_UI_JS_START === */
+let mobileCtxExpanded = false;
+let lastCtxScopeKey = '';
+let isEnhancingCtxBar = false;
+
+function syncGearTabLabels() {
+  if (typeof gearTypeGroup === 'undefined' || !gearTypeGroup) return;
+  const compact = window.innerWidth <= 720;
+  Array.from(gearTypeGroup.children || []).forEach((btn) => {
+    if (!btn || !btn.dataset) return;
+    if (compact && btn.dataset.shortName) btn.textContent = btn.dataset.shortName;
+    else if (!compact && btn.dataset.fullName) btn.textContent = btn.dataset.fullName;
+  });
+}
+
+function inferCtxFieldLabel(el) {
+  if (!el || !el.classList) return '';
+  if (el.classList.contains('ctx-slider-panel')) return 'ADJUST';
+  if (el.classList.contains('flat-btn')) {
+    return el.dataset && el.dataset.finset ? 'DETAIL' : 'OPTION';
+  }
+  if (el.querySelector && el.querySelector('.pa-toggle-label')) return '';
+  const has = (sel) => Boolean(el.querySelector && el.querySelector(sel));
+  if (has('[data-preset], [data-wang-preset]')) return 'VIEW';
+  if (has('[data-bfade], [data-psmode], [data-wt], [data-pd-mode], [data-pd-view], [data-wview]')) return 'STYLE';
+  if (has('[data-bsigma], [data-bphi], [data-pa], [data-alpha]')) return 'ANGLE';
+  if (has('[data-spur-exp], [data-hel-exp], [data-worm-exp], [data-pexp], [data-bexp]')) return 'LAYOUT';
+  if (has('[data-pmode], [data-mode]')) return 'MODE';
+  if (has('[data-pcount]')) return 'PLANETS';
+  if (has('[data-worm-ov-nw], [data-wstarts]')) return 'STARTS';
+  if (has('[data-fsev]')) return 'STAGE';
+  if (has('[data-step], [data-orb]')) return 'STEP';
+  const aria = el.getAttribute ? (el.getAttribute('aria-label') || '').trim() : '';
+  if (aria) {
+    const first = aria.split(/\s+/)[0].replace(/[^A-Za-z0-9]/g, '');
+    if (first && first.length <= 9) return first.toUpperCase();
+  }
+  return 'CONTROLS';
+}
+
+function enhanceContextBarUI(gear, part) {
+  if (typeof contextBar === 'undefined' || !contextBar || isEnhancingCtxBar) return;
+  if (contextBar.classList.contains('is-hidden')) {
+    contextBar.classList.remove('ctx-expanded');
+    return;
+  }
+
+  const gId = (gear && gear.id) || (typeof activeGearId !== 'undefined' ? activeGearId : '');
+  const pId = (part && part.id) || (typeof selectedId !== 'undefined' ? (selectedId || '') : '');
+  const scopeKey = `${gId}:${pId}`;
+  if (scopeKey !== lastCtxScopeKey) {
+    lastCtxScopeKey = scopeKey;
+    mobileCtxExpanded = false;
+  }
+
+  if (contextBar.querySelector && contextBar.querySelector('.ctx-field')) {
+    contextBar.classList.toggle('ctx-expanded', mobileCtxExpanded);
+    return;
+  }
+
+  isEnhancingCtxBar = true;
+  try {
+    let cluster = contextBar.querySelector ? contextBar.querySelector('.ctx-cluster') : null;
+    if (!cluster) {
+      const direct = Array.from(contextBar.children || []).filter(
+        (el) => el && el.classList && (el.classList.contains('seg-group') || el.classList.contains('ctx-slider-panel') || el.classList.contains('flat-btn'))
+      );
+      if (!direct.length) return;
+      cluster = document.createElement('div');
+      cluster.className = 'ctx-cluster';
+      direct.forEach((el) => cluster.appendChild(el));
+      contextBar.appendChild(cluster);
+    }
+
+    const controls = Array.from(cluster.children || []).filter(
+      (el) => el && el.classList && (el.classList.contains('seg-group') || el.classList.contains('ctx-slider-panel') || el.classList.contains('flat-btn'))
+    );
+    if (!controls.length) return;
+
+    const extraCount = Math.max(0, controls.length - 1);
+    const createdFields = [];
+
+    controls.forEach((ctrl, idx) => {
+      const field = document.createElement('div');
+      field.className = idx === 0 ? 'ctx-field ctx-primary' : 'ctx-field ctx-secondary';
+      const labelText = inferCtxFieldLabel(ctrl);
+
+      if (labelText || (idx === 0 && extraCount > 0)) {
+        const head = document.createElement('div');
+        head.className = 'ctx-field-head';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'ctx-field-label';
+        lbl.textContent = labelText;
+        head.appendChild(lbl);
+
+        if (idx === 0 && extraCount > 0) {
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = `ctx-more-btn${mobileCtxExpanded ? ' is-open' : ''}`;
+          const syncBtn = () => {
+            moreBtn.classList.toggle('is-open', mobileCtxExpanded);
+            moreBtn.setAttribute('aria-expanded', mobileCtxExpanded ? 'true' : 'false');
+            moreBtn.textContent = mobileCtxExpanded ? 'Less \u25B4' : `More (${extraCount}) \u25BE`;
+          };
+          syncBtn();
+          moreBtn.addEventListener('click', () => {
+            mobileCtxExpanded = !mobileCtxExpanded;
+            contextBar.classList.toggle('ctx-expanded', mobileCtxExpanded);
+            syncBtn();
+          });
+          head.appendChild(moreBtn);
+        }
+
+        field.appendChild(head);
+      }
+
+      cluster.insertBefore(field, ctrl);
+      field.appendChild(ctrl);
+      createdFields.push(field);
+    });
+
+    contextBar.classList.toggle('ctx-expanded', mobileCtxExpanded && createdFields.length > 1);
+  } finally {
+    isEnhancingCtxBar = false;
+  }
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('resize', syncGearTabLabels);
+}
+
+if (typeof MutationObserver !== 'undefined' && typeof contextBar !== 'undefined' && contextBar) {
+  const ctxUiObserver = new MutationObserver(() => {
+    if (isEnhancingCtxBar || contextBar.classList.contains('is-hidden')) return;
+    if (contextBar.querySelector && contextBar.querySelector('.ctx-field')) return;
+    const g = typeof getActiveGear === 'function' ? getActiveGear() : null;
+    const p = g && typeof selectedId !== 'undefined' && selectedId ? g.parts.find((x) => x.id === selectedId) : null;
+    if (typeof sanitize2DContextBar === 'function') sanitize2DContextBar(g, p);
+    enhanceContextBarUI(g, p);
+  });
+  ctxUiObserver.observe(contextBar, { childList: true });
+}
+/* === MULTI_DEVICE_UI_JS_END === */
+
+function _renderContextBarRaw(part) {
   contextBar.innerHTML = '';
   const activeGear = getActiveGear();
   if (activeGear && typeof activeGear.renderContextBar === 'function') {
@@ -1388,6 +1575,15 @@ function renderContextBar(part) {
 
   contextBar.classList.add('is-hidden');
 }
+
+/* === WRAP_RCB_START === */
+function renderContextBar(part) {
+  _renderContextBarRaw(part);
+  const g = typeof getActiveGear === 'function' ? getActiveGear() : null;
+  sanitize2DContextBar(g, part);
+  if (typeof enhanceContextBarUI === 'function') enhanceContextBarUI(g, part);
+}
+/* === WRAP_RCB_END === */
 
 function selectPart(id, opts = {}) {
   const { recordHistory = true, fromWhere = false, preserveWhere = false, skipScroll = false, instantCam = false, initialDimMode = null } = opts;
@@ -1643,6 +1839,8 @@ function updateDimModeToggle(explicitPart) {
       const part = (gear && typeof selectedId !== 'undefined' && selectedId ? gear.parts.find((p) => p.id === selectedId) : null);
       if (typeof resetDiagramZoom === 'function') resetDiagramZoom(false);
       if (typeof syncPartViewport === 'function') syncPartViewport(part, m === '3d');
+      if (typeof sanitize2DContextBar === 'function') sanitize2DContextBar(gear, part);
+      if (typeof enhanceContextBarUI === 'function') enhanceContextBarUI(gear, part);
       updateDimModeToggle(part);
     });
   });
