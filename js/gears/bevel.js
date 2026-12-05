@@ -1617,12 +1617,6 @@
     drawDot(ctx3d, sO.x, sO.y, COL.red, 4.6);
     drawDot(ctx3d, sContactMid.x, sContactMid.y, COL.orange, 4.2);
 
-    const modeTitle = isConesOnly
-      ? 'Pure Rolling Friction Cones (Toothless)'
-      : isCutaway
-      ? 'Cutaway: Teeth Cut Half Above & Half Below Pitch Surface'
-      : 'Pitch Surface Slicing Mid-Tooth (Addendum Above, Dedendum Below)';
-    drawLabelPill(ctx3d, viewW * 0.5, 18, isNarrow ? modeTitle.split(':')[0] : modeTitle, COL.ink, 'center', '#FFFFFF');
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
 
@@ -2315,7 +2309,7 @@
     }
 
     const compact = viewW < 460;
-    const topHud = compact ? 38 : 44;
+    const topHud = compact ? 14 : 20;
     const padX = compact ? 22 : 52;
     const padY = compact ? 22 : 34;
     const sc = Math.min((viewW - padX * 2) / Math.max(40, maxX - minX), (viewH - topHud - padY * 2) / Math.max(40, maxY - minY));
@@ -2452,10 +2446,6 @@
     drawDot(ctx2d, sO.x, sO.y, COL.red, 4.4);
     ctx2d.restore();
 
-    const hud = viewW < 640
-      ? `2D Bevel \u00B7 \u03B8s = ${bevelShaftDeg}\u00B0`
-      : `2D Bevel Section \u00B7 \u03B8s = ${bevelShaftDeg}\u00B0 \u00B7 \u03B8c1 = ${g1Deg.toFixed(1)}\u00B0 \u00B7 \u03B8c2 = ${g2Deg.toFixed(1)}\u00B0`;
-    drawLabelPill(ctx2d, 12, 18, hud, COL.ink, 'left', '#FFFFFF');
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
 

@@ -1442,7 +1442,6 @@
           ${modeButtonsHtml()}
           ${planetCountButtonsHtml()}
         </div>
-        <span class="hint-chip">Drag to orbit 3D solid</span>
       `;
       bindCommonPlanetaryControls(bar, part, refreshView);
       return true;
@@ -1465,7 +1464,6 @@
           </div>
           ${planetCountButtonsHtml()}
         </div>
-        <span class="hint-chip">Drag to orbit 3D solid</span>
       `;
       bindCommonPlanetaryControls(bar, part, refreshView);
       return true;
@@ -1879,7 +1877,6 @@
     cam.z = savedCamZ;
 
     if (isNarrow) {
-      drawLabelPill(ctx2d, o.x, 18, 'Willis Velocity Profile', COL.orange, 'center', COL.orangeTint);
       drawLabelPill(ctx2d, o.x, viewH - 16, 'Sun \u00B7 Planet \u00B7 Ring', COL.ink, 'center', '#FFFFFF');
       return;
     }
@@ -1932,7 +1929,6 @@
     drawDot(ctx2d, xVC, yC, COL.violet, 4.4);
     drawDot(ctx2d, xVR, yR, COL.orange, 4.4);
 
-    drawLabelPill(ctx2d, axX, 20, 'Willis Velocity Profile', COL.ink, 'center', '#FFFFFF');
     drawLabelPill(ctx2d, xVR + (vR >= 0 ? 10 : -10), yR, Math.abs(vR) < 0.5 ? 'vr = 0 (Held)' : 'vr = \u03C9r\u00B7rr', COL.orange, vR >= 0 ? 'left' : 'right', COL.orangeTint, { x: xVR, y: yR });
     drawLabelPill(ctx2d, xVC + (vC >= 0 ? 10 : -10), yC, Math.abs(vC) < 0.5 ? 'vc = 0 (Held)' : 'vc = \u03C9c\u00B7a', COL.violet, vC >= 0 ? 'left' : 'right', COL.violetTint, { x: xVC, y: yC });
     drawLabelPill(ctx2d, xVS + (vS >= 0 ? 10 : -10), yS, Math.abs(vS) < 0.5 ? 'vs = 0 (Held)' : 'vs = \u03C9s\u00B7rs', COL.blue, vS >= 0 ? 'left' : 'right', COL.blueTint, { x: xVS, y: yS });
@@ -1975,7 +1971,6 @@
       else if (kin.held === 'carrier') drawGroundHatch(ctx2d, pinPts[0].x, pinPts[0].y + 16, COL.violet);
       else if (kin.held === 'sun') drawGroundHatch(ctx2d, o.x, o.y + 18, COL.blue);
 
-      drawLabelPill(ctx2d, o.x, 18, kin.ratioText, COL.ink, 'center', '#FFFFFF');
       drawLabelPill(ctx2d, o.x - RS * sc - 14, o.y, 'Sun (Ts)', COL.blue, 'right', COL.blueTint, { x: o.x - RS * 0.6 * sc, y: o.y });
       drawLabelPill(ctx2d, pinPts[0].x + RP * sc + 10, pinPts[0].y - 10, 'Planet (Tp)', COL.emerald, 'left', COL.emeraldTint, pinPts[0]);
       drawLabelPill(ctx2d, o.x + R_OUTER * sc + 8, o.y + 22, kin.held === 'ring' ? 'Ring (Held)' : 'Ring (Tr)', COL.orange, 'left', COL.orangeTint, { x: o.x + R_OUTER * sc, y: o.y + 22 });
@@ -2035,7 +2030,6 @@
       });
       pinPts.forEach((pt) => drawDot(ctx2d, pt.x, pt.y, COL.violet, 5.2));
       drawDot(ctx2d, o.x, o.y, COL.violet, 5.2);
-      drawLabelPill(ctx2d, o.x, 18, 'Planet Carrier (C)', COL.violet, 'center', COL.violetTint);
       drawLabelPill(ctx2d, pinPts[0].x + 14, pinPts[0].y - 14, 'Carrier Pin', COL.violet, 'left', COL.violetTint, pinPts[0]);
       return;
     }
@@ -2063,7 +2057,6 @@
       const midA = (a0 + a1) * 0.5;
       const lx = o.x + A_CD * 0.72 * sc * Math.cos(midA);
       const ly = o.y + A_CD * 0.72 * sc * Math.sin(midA);
-      drawLabelPill(ctx2d, o.x, 18, 'Np \u00B7 Equally Spaced Planets', COL.emerald, 'center', COL.emeraldTint);
       drawLabelPill(ctx2d, lx, ly, '\u03B8p \u00B7 Angular Spacing', COL.emerald, 'center', COL.emeraldTint);
       return;
     }
@@ -2112,7 +2105,6 @@
         drawDot(ctx2d, sPt.x, sPt.y, COL.violet, 4.4);
         drawDot(ctx2d, rPt.x, rPt.y, COL.violet, 4.4);
       }
-      drawLabelPill(ctx2d, o.x, 18, 'Synchronous Mesh Points', COL.violet, 'center', COL.violetTint);
       drawLabelPill(ctx2d, o.x, viewH - 18, 'Simultaneous Mesh At All Planets', COL.ink, 'center', '#FFFFFF');
       return;
     }
@@ -2141,7 +2133,6 @@
       const g1 = { x: p0.x + ux * RAP * sc, y: p0.y + uy * RAP * sc };
       const g2 = { x: p1.x - ux * RAP * sc, y: p1.y - uy * RAP * sc };
       drawVector(ctx2d, g1.x, g1.y, g2.x, g2.y, COL.orange, 3.0, true);
-      drawLabelPill(ctx2d, o.x, 18, 'Adjacent Planet Tip Clearance', COL.orange, 'center', COL.orangeTint);
       drawLabelPill(ctx2d, (g1.x + g2.x) * 0.5 + 14, (g1.y + g2.y) * 0.5 - 12, 'Tip Clearance', COL.orange, 'left', COL.orangeTint, { x: (g1.x + g2.x) * 0.5, y: (g1.y + g2.y) * 0.5 });
       return;
     }
@@ -2249,7 +2240,6 @@
           drawLabelPill(ctx2d, pt.x + tx * fLen + 8, pt.y + ty * fLen - 12, 'Wt \u00B7 Per-Planet Load', COL.blue, 'left', COL.blueTint);
         }
       }
-      drawLabelPill(ctx2d, o.x, 18, 'Load Split Across Np Planets', COL.blue, 'center', COL.blueTint);
       return;
     }
 
@@ -2283,7 +2273,6 @@
       drawLabelPill(ctx2d, o.x, o.y + (R_OUTER + 20) * sc, '2-Input Differential Mode', COL.violet, 'center', COL.violetTint);
     }
 
-    drawLabelPill(ctx2d, o.x, 18, part.name, part.color, 'center', part.tint);
   }
 
   // ===========================================================================
@@ -2607,13 +2596,6 @@
     const { gk } = planetAngleFor(0, kin.thS, kin.thC);
     const pPlan  = projectOrtho({ x: A_CD * S3 * Math.cos(gk), y: A_CD * S3 * Math.sin(gk), z: dzPlanets + 12 });
 
-    /* === PLANETARY_3D_HUD_START === */
-    const isNarrow3D = viewW < 460;
-    const hud3D = isNarrow3D
-      ? `3D Planetary · ${planetCount}P`
-      : `3D Planetary Gearset   ·   ${kin.ratioText}   ·   ${planetCount} Planets`;
-    drawLabelPill(ctx3d, viewW * 0.5, 18, hud3D, COL.ink, 'center', '#FFFFFF');
-    /* === PLANETARY_3D_HUD_END === */
     drawLabelPill(ctx3d, pSun.x + 14,  pSun.y - 14,  'Sun Gear (Ts)',      COL.blue,    'left',  COL.blueTint,    pSun);
     drawLabelPill(ctx3d, pPlan.x - 14, pPlan.y - 16, 'Planet Gear (Tp)',   COL.emerald, 'right', COL.emeraldTint, pPlan);
     drawLabelPill(ctx3d, pRing.x + 12, pRing.y + 12, 'Ring Gear (Tr)',     COL.orange,  'left',  COL.orangeTint,  pRing);

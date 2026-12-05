@@ -1258,7 +1258,6 @@ function renderContextBar(part) {
           <button type="button" class="seg-btn ${!backlashAutoRock ? 'active' : ''}" id="btnRockFreeze">Freeze Gap</button>
         </div>
       </div>
-      <span class="hint-chip">Bottom gear held fixed &bull; Top tooth rocks inside slot</span>
     `;
     document.getElementById('btnRockAuto').addEventListener('click', () => { backlashAutoRock = true; renderContextBar(part); });
     document.getElementById('btnRockFreeze').addEventListener('click', () => { backlashAutoRock = false; renderContextBar(part); });
@@ -1273,7 +1272,6 @@ function renderContextBar(part) {
           Friction Rollers: ${showFrictionRollers ? 'ON' : 'OFF'}
         </button>
       </div>
-      <span class="hint-chip">Pitch Point P stays fixed while Contact Point C crosses it</span>
     `;
     document.getElementById('btnRollers').addEventListener('click', () => { showFrictionRollers = !showFrictionRollers; renderContextBar(part); });
     return;
@@ -1375,7 +1373,6 @@ function renderContextBar(part) {
           <button type="button" class="seg-btn ${activePreset3D === 'top' ? 'active' : ''}" data-preset="top">Top</button>
         </div>
       </div>
-      <span class="hint-chip">Drag to orbit &bull; True Orthographic Solid</span>
     `;
     contextBar.querySelectorAll('[data-preset]').forEach((b) => {
       b.addEventListener('click', () => {

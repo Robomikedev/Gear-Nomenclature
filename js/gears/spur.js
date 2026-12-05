@@ -2471,7 +2471,6 @@
             <button type="button" class="seg-btn ${spurOvExploded ? 'active' : ''}" data-spur-exp="1">Exploded</button>
           </div>
         </div>
-        <span class="hint-chip">Drag to orbit &bull; Scroll/Pinch to zoom</span>
       `;
       bar.querySelectorAll('[data-preset]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -2511,7 +2510,6 @@
         </div>
         <button type="button" class="flat-btn ${failureShowInset ? 'is-active' : ''}" data-finset="1" title="Toggle engineering cross-section inset">Inset: ${failureShowInset ? 'ON' : 'OFF'}</button>
       </div>
-      <span class="hint-chip">Drag to orbit &bull; Scroll/Pinch to zoom</span>
     `;
     bar.querySelectorAll('[data-preset]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -3473,7 +3471,6 @@
       }
 
       // 4. Top HUD, 3D callouts & Subsurface Hertzian Fatigue cross-section inset
-      drawLabelPill(ctx3d, 12, 18, isNarrow ? `Pitting (${sevLabel})` : `3D Pitting (${sevLabel}) \u00B7 Pitch-Line Hertzian Fatigue Craters`, COL.red, 'left', COL.orangeTint);
       const pPitchLbl = projectOrtho(flankRPtTooth3D(uPitch, Z_HALF_3D - 4, 0, 0.6));
       const pPitLbl = projectOrtho(flankRPtTooth3D(uPitch - 0.05, -10, 0, 0.6));
       drawFlankRCallout3D(flankRPtTooth3D(uPitch, Z_HALF_3D - 4, 0, 0.6), Math.min(viewW - 14, pPitchLbl.x + 36), pPitchLbl.y - 20, 'Pitch Line (Max \u03C3c)', COL.blue, 'left', COL.blueTint);
@@ -3550,7 +3547,6 @@
       }
 
       // 5. Top HUD, 3D callouts & Sliding Velocity / Oil Film Breakdown inset
-      drawLabelPill(ctx3d, 12, 18, isNarrow ? `Scuffing (${sevLabel})` : `3D Scoring / Scuffing (${sevLabel}) \u00B7 High-Sliding Adhesive Tears`, COL.orange, 'left', COL.orangeTint);
       const pTopS = projectOrtho(flankRPtTooth3D(0.84, -12, 0, 0.6));
       const pMidS = projectOrtho(flankRPtTooth3D(uPitch, Z_HALF_3D - 4, 0, 0.6));
       const pBotS = projectOrtho(flankRPtTooth3D(0.24, -14, 0, 0.6));
@@ -3677,7 +3673,6 @@
       }
 
       // 4. Top HUD, 3D callouts & Abrasive Wear Profile cross-section inset
-      drawLabelPill(ctx3d, 12, 18, isNarrow ? `Abrasive Wear (${sevLabel})` : `3D Abrasive Wear (${sevLabel}) \u00B7 Scooped Profile vs. Original Involute`, COL.amber, 'left', COL.orangeTint);
       const pGhost = projectOrtho(flankWornPt3D(0.86, Z_HALF_3D + 0.4, 1, 0));
       const pRidge = projectOrtho(flankRPtTooth3D(uPitch, -6, 0, 0.6));
       drawFlankRCallout3D(flankWornPt3D(0.86, Z_HALF_3D + 0.4, 1, 0), Math.min(viewW - 14, pGhost.x + 36), pGhost.y - 18, 'Original Involute (Lost Metal)', COL.blue, 'left', COL.blueTint);
@@ -3814,7 +3809,6 @@
       }
 
       // 6. Top HUD, 3D callouts & Lewis Cantilever + Root Fracture Map inset
-      drawLabelPill(ctx3d, 12, 18, isNarrow ? `Bending Fatigue (${sevLabel})` : `3D Bending Fatigue (${sevLabel}) \u00B7 Tension Root Fillet Fracture`, COL.red, 'left', COL.orangeTint);
       const sLoad = projectOrtho(tipLoadStart);
       drawLabelPill(ctx3d, sLoad.x + 8, sLoad.y - 10, 'Cyclic Load (Wt)', COL.blue, 'left', COL.blueTint);
       const pFillet = projectOrtho(flankRPt3D(0.04, Z_HALF_3D, 0.5));
@@ -3969,7 +3963,6 @@
       }
 
       // 7. Left-aligned Top HUD, 3D callouts & Cold Flow & Yield cross-section inset
-      drawLabelPill(ctx3d, 12, 18, isNarrow ? `Plastic Flow (${sevLabel})` : `3D Plastic Deformation (${sevLabel}) \u00B7 Rolled Tip Burr & Flank Rippling`, COL.violet, 'left', COL.violetTint);
       const pBurr = projectOrtho(flankRPtTooth3D(1.0, 20, 0, 2.6));
       const pRip  = projectOrtho(flankRPtTooth3D(0.50, -4, 0, 0.65));
       drawFlankRCallout3D(flankRPtTooth3D(1.0, 20, 0, 2.6), Math.min(viewW - 14, pBurr.x + 36), pBurr.y - 18, 'Rolled Tip Burr / Fin', COL.violet, 'left', COL.violetTint);
@@ -4235,12 +4228,7 @@
       drawDot(ctx3d, pMesh.x, pMesh.y, COL.orange, 4.4);
     }
 
-    // Clean top banner & callouts
-    const ratioStr = (SPUR_OV_T2 / SPUR_OV_T1).toFixed(2);
-    const hud = viewW < 640
-      ? `3D Spur \u00B7 ${SPUR_OV_T1}T:${SPUR_OV_T2}T (VR ${ratioStr})`
-      : `3D Spur Pair \u00B7 ${SPUR_OV_T1}T : ${SPUR_OV_T2}T \u00B7 VR = ${ratioStr}:1`;
-    drawLabelPill(ctx3d, 12, 18, hud, COL.ink, 'left', '#FFFFFF');
+    // Clean callouts
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
 
@@ -4285,7 +4273,6 @@
 
   function renderSpur3D(part) {
     /* === SPUR_OV3D_DISPATCH === */ if (!part) { renderSpurOverview3D(); return; }
-    /* SPUR_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     /* SPUR_ANGLE_3D */ if (part && (part.id === 'pressureAngle' || part.id === 'operatingPressureAngle')) part = Object.assign({}, part, { id: 'normalForce' });
     const quads = part.id === 'crowning' ? MESH_CROWN : part.id === 'endRelief' ? MESH_RELIEF : MESH_STD;
     /* === SPUR_FAILURE_QUAD_START === */
@@ -4574,34 +4561,6 @@
 
       const midF = { x: (dF1.x + dF2.x) * 0.5, y: (dF1.y + dF2.y) * 0.5 };
       drawLabelPill(ctx3d, midF.x, midF.y - 18, 'Le \u00B7 End Relief', COL.amber, 'center', COL.amberTint);
-      return;
-    }
-    if (isOverview3D) {
-      const nArc = 26;
-      ctx3d.save();
-      ctx3d.strokeStyle = COL.blue;
-      ctx3d.lineWidth = 1.6;
-      ctx3d.setLineDash([5, 4]);
-      for (const zf of [-Z_HALF_3D, Z_HALF_3D]) {
-        ctx3d.beginPath();
-        for (let i = 0; i <= nArc; i++) {
-          const a = -0.34 + (0.68 * i) / nArc;
-          const pt = projectOrtho({ x: RP1 * Math.sin(a), y: RP1 * Math.cos(a) + Y_SHIFT_3D, z: zf });
-          if (i === 0) ctx3d.moveTo(pt.x, pt.y);
-          else ctx3d.lineTo(pt.x, pt.y);
-        }
-        ctx3d.stroke();
-      }
-      ctx3d.restore();
-
-      if (typeof showLabels === 'undefined' || showLabels) {
-        const pTop = projectOrtho({ x: 0, y: RA1 + Y_SHIFT_3D, z: 0 });
-        const pPitch = projectOrtho({ x: RP1 * Math.sin(0.24), y: RP1 * Math.cos(0.24) + Y_SHIFT_3D, z: Z_HALF_3D });
-        const pFace = projectOrtho({ x: -RP1 * Math.sin(0.22), y: RA1 + Y_SHIFT_3D, z: 0 });
-        drawLabelPill(ctx3d, pTop.x, Math.max(20, pTop.y - 26), 'Spur Gear 3D Solid', COL.ink, 'center', '#FFFFFF');
-        drawLabelPill(ctx3d, pPitch.x + 12, pPitch.y + 10, 'Pitch Cylinder (d)', COL.blue, 'left', COL.blueTint, pPitch);
-        drawLabelPill(ctx3d, pFace.x - 10, pFace.y - 12, 'Face Width (F)', COL.emerald, 'right', COL.emeraldTint, pFace);
-      }
       return;
     }
         /* === SPUR_FAILURE_RENDER_START === */

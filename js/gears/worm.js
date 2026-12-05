@@ -674,7 +674,6 @@
               <button type="button" class="seg-btn ${wormOvExploded ? 'active' : ''}" data-worm-exp="1">Exploded</button>
             </div>
           </div>
-          <span class="hint-chip">Drag to orbit &bull; Scroll/Pinch to zoom</span>
         `;
         bindPresetButtons(bar, part, refreshView);
         bar.querySelectorAll('[data-worm-ov-nw]').forEach((b) => {
@@ -765,7 +764,6 @@
           </div>
           ${in3D ? presetButtonsHtml() : ''}
         </div>
-        <span class="hint-chip">${in3D ? 'Drag to orbit \u2022 Half-sectioned 3D worm wheel' : 'Side cutaway looking straight along worm shaft'}</span>
       `;
       bar.querySelectorAll('[data-throat-mode]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -794,7 +792,6 @@
             <button type="button" class="seg-btn ${wormStarts === 4 ? 'active' : ''}" data-starts="4">4</button>
           </div>
         </div>
-        <span class="hint-chip">Starts = number of threads (more threads advance gear faster)</span>
       `;
       bar.querySelectorAll('[data-starts]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -854,7 +851,6 @@
             <button type="button" class="seg-btn ${Math.abs(wormLeadDeg - 30) < 0.2 ? 'active' : ''}" data-lam="30">30&deg;</button>
           </div>
         </div>
-        <span class="hint-chip">At 0&deg; (straight) Pcn = Px \u2022 Tilt threads to see Pcn shrink</span>
       `;
       const slider = document.getElementById('wormLamSlider');
       const readout = document.getElementById('wormLamRead');
@@ -1378,7 +1374,6 @@
     ctx2d.restore();
 
     // View orientation header pill so users immediately know where they are looking
-    drawLabelPill(ctx2d, 12, 18, 'Side Section View (Looking Along Worm Shaft)', COL.ink, 'left', COL.gray100);
 
     const pWormSide = w2s(-ROW - 6, wormCy);
     const pGearSide = w2s(-faceHalf - 10, 0);
@@ -2171,7 +2166,6 @@
     drawDot(ctx2d, xL, yBot, COL.ink, 4.4);
     drawDot(ctx2d, xR, yTop, COL.amber, 4.4);
 
-    drawLabelPill(ctx2d, 12, 16, 'Top-Down Contact View (Worm Thread & Gear Rim)', COL.gray600, 'left', '#FFFFFF');
     drawLabelPill(ctx2d, (xL + xR) * 0.5, yBot + 24, 'Vw \u00B7 Worm Velocity', COL.blue, 'center', COL.blueTint);
     drawLabelPill(ctx2d, xR + 12, (yBot + yTop) * 0.5, 'Vg \u00B7 Gear Velocity', COL.emerald, 'left', COL.emeraldTint);
     drawLabelPill(ctx2d, (xL + xR) * 0.5 - 10, (yBot + yTop) * 0.5 - 24, 'Vs \u00B7 Rubbing Velocity', COL.amber, 'right', COL.amberTint);
@@ -4156,12 +4150,6 @@
       drawDot(ctx3d, pMesh.x, pMesh.y, COL.orange, 4.4);
     }
 
-    const vr = WORM_OV_NG / asm.nStarts;
-    const lamDeg = (Math.atan((asm.nStarts * WORM_OV_PX) / (Math.PI * 2 * WORM_OV_RW)) * 180) / Math.PI;
-    const hud = viewW < 640
-      ? `3D Worm \u00B7 VR = ${vr}:1`
-      : `3D Worm Drive \u00B7 Nw = ${asm.nStarts} : Ng = ${WORM_OV_NG} \u00B7 VR = ${vr}:1 \u00B7 \u03BB = ${lamDeg.toFixed(1)}\u00B0`;
-    drawLabelPill(ctx3d, 12, 18, hud, COL.ink, 'left', '#FFFFFF');
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
 
@@ -4174,7 +4162,6 @@
 
   function renderWorm3D(part) {
     /* === WORM_OV3D_DISPATCH === */ if (!part) { renderWormOverview3D(); return; }
-    /* WORM_OVERVIEW_3D */ const isOverview3D = !part; if (!part) part = { id: '__overview3d__', color: COL.blue };
     if (part && part.id === 'pitchLineVelocity') part = Object.assign({}, part, { id: 'rubbingVelocity' });
     const isSlicedThroat = THROAT_IDS.includes(part.id);
     const isGearOnly = part.id === 'gearFaceWidth' || part.id === 'envelopingThroat';
@@ -4970,15 +4957,6 @@
       return;
     }
 
-    if (isOverview3D) {
-      if (typeof showLabels === 'undefined' || showLabels) {
-        drawLabelPill(ctx3d, wA2.x - 10, wA2.y - 16, 'Worm (Tw)', COL.blue, 'right', COL.blueTint);
-        drawLabelPill(ctx3d, gA2.x + 10, gA2.y + 12, 'Worm Gear (Tg)', COL.emerald, 'left', COL.emeraldTint);
-        const pMesh = projectOrtho({ x: 0, y: Y_WORM_ASM - RW_3D, z: 0 });
-        drawLabelPill(ctx3d, pMesh.x + 14, pMesh.y - 16, '90\u00B0 Crossed-Axis Mesh', COL.ink, 'left', '#FFFFFF', pMesh);
-      }
-      return;
-    }
         const O = { x: 0, y: Y_WORM_ASM - RW_3D, z: 0 };
     const pulse = 1 + Math.sin((animPhase * Math.PI) / 90) * 0.03;
     const lenWtw = 74 * pulse;

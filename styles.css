@@ -285,10 +285,10 @@ html, body {
   background: var(--panel-bg);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  gap: 8px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  column-gap: 8px;
 }
 
 .ctx-cluster {
@@ -1624,18 +1624,12 @@ html, body {
   }
 }
 
-
-.canvas-viewport {
-  position: relative;
-}
-
 .dim-mode-toggle {
   position: absolute;
   top: 10px;
   right: 12px;
   z-index: 28;
   background: var(--bg, #ffffff);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 /* === PRINT_SHEETS_A4_START === */
@@ -2490,7 +2484,6 @@ button,
   border: var(--line);
   border-radius: var(--radius);
   padding: 16px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
 }
 
 .ios-install-head {
@@ -2782,7 +2775,6 @@ button,
   right: 12px;
   z-index: 28;
   background: var(--bg, #ffffff);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 .zoom-controls .seg-btn {
@@ -2826,7 +2818,69 @@ button,
 @media screen {
   html[data-theme="dark"] .zoom-controls {
     background-color: #1c1c1c !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   }
 }
 /* === DIAGRAM_ZOOM_CSS_END === */
+
+/* === GUI_CLEANUP_POLISH_START === */
+.ctx-cluster {
+  flex: 1 1 auto;
+  min-width: 0;
+  row-gap: 6px;
+  column-gap: 8px;
+}
+
+.context-bar .flat-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.dim-mode-toggle,
+.zoom-controls,
+.ios-install-sheet {
+  box-shadow: none !important;
+}
+
+@media (max-width: 1080px) {
+  .context-bar {
+    padding: 7px 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .context-bar .flat-btn {
+    min-height: 32px;
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .context-bar .seg-btn {
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 430px) {
+  .zoom-controls .seg-btn,
+  .dim-mode-toggle .seg-btn {
+    min-height: 30px;
+    font-size: 10.5px;
+  }
+
+  .zoom-controls #btnZoomReset {
+    min-width: 40px;
+    padding: 0 5px;
+  }
+}
+
+@media screen {
+  html[data-theme="dark"] .dim-mode-toggle,
+  html[data-theme="dark"] .zoom-controls {
+    background-color: #1c1c1c !important;
+    border-color: #3a3a3a !important;
+    box-shadow: none !important;
+  }
+}
+/* === GUI_CLEANUP_POLISH_END === */
