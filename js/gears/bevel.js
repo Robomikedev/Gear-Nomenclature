@@ -25,6 +25,7 @@
     ],
     defaultCam: { x: 0, y: 0, z: 0.94 },
     preset3d: 'threeQuarter',
+    spin2d: false,
     spin3d: true,
   };
 
@@ -551,7 +552,9 @@
   const ANGLE_CONES_IDS = ['faceAngle', 'rootAngle'];
   const PINION_FOCUS_IDS = [...FORCE_3D_IDS, ...DEPTH_IDS, ...TREDGOLD_IDS, ...DIA_IDS, ...ANGLE_CONES_IDS];
 
-  function isBevelPart3D() {
+  function isBevelPart3D(part) {
+    if (!part) return false;
+    if (part.mode === '2d') return false;
     return true;
   }
 
@@ -2449,10 +2452,10 @@
     drawDot(ctx2d, sO.x, sO.y, COL.red, 4.4);
     ctx2d.restore();
 
-    const hud = compact
-      ? `2D Axial Section \u00B7 \u03B8s = ${bevelShaftDeg}\u00B0`
-      : `2D Axial Cross-Section   \u00B7   \u03B8s = ${bevelShaftDeg}\u00B0   \u00B7   \u03B8c1 = ${g1Deg.toFixed(1)}\u00B0   \u00B7   \u03B8c2 = ${g2Deg.toFixed(1)}\u00B0`;
-    drawLabelPill(ctx2d, viewW * 0.5, 18, hud, COL.ink, 'center', '#FFFFFF');
+    const hud = viewW < 640
+      ? `2D Bevel \u00B7 \u03B8s = ${bevelShaftDeg}\u00B0`
+      : `2D Bevel Section \u00B7 \u03B8s = ${bevelShaftDeg}\u00B0 \u00B7 \u03B8c1 = ${g1Deg.toFixed(1)}\u00B0 \u00B7 \u03B8c2 = ${g2Deg.toFixed(1)}\u00B0`;
+    drawLabelPill(ctx2d, 12, 18, hud, COL.ink, 'left', '#FFFFFF');
 
     if (typeof showLabels !== 'undefined' && !showLabels) return;
 

@@ -23,7 +23,7 @@ function syncPlaybackBar(gear, part) {
   const is3D = isPart3D(gear, part);
   const showPlayback = is3D
     ? Boolean((!part && gear && gear.overview && gear.overview.spin3d) || (part && part.spin))
-    : (!part || part.spin !== false);
+    : (!part ? (!gear || !gear.overview || gear.overview.spin2d !== false) : part.spin !== false);
   playbackBar.classList.toggle('is-hidden', !showPlayback);
 }
 
@@ -350,6 +350,9 @@ function buildGearSwitcher() {
     btn.textContent = g.name;
     btn.addEventListener('click', () => {
       if (activeGearId === g.id) return;
+      const prevGear = getActiveGear();
+      const prevPart = selectedId && prevGear ? prevGear.parts.find((p) => p.id === selectedId) : null;
+      const keep3D = isPart3D(prevGear, prevPart);
       clearWhereBack();
       pushNavHistory(activeGearId, selectedId);
       activeGearId = g.id;
@@ -357,7 +360,7 @@ function buildGearSwitcher() {
       modalScope = 'core';
       buildGearSwitcher();
       buildSidebar();
-      selectPart(null, { recordHistory: false });
+      selectPart(null, { recordHistory: false, initialDimMode: keep3D ? '3d' : null });
     });
     gearTypeGroup.appendChild(btn);
   });
@@ -1390,8 +1393,8 @@ function renderContextBar(part) {
 }
 
 function selectPart(id, opts = {}) {
-  viewModeOverride = null;
-  const { recordHistory = true, fromWhere = false, preserveWhere = false, skipScroll = false, instantCam = false } = opts;
+  const { recordHistory = true, fromWhere = false, preserveWhere = false, skipScroll = false, instantCam = false, initialDimMode = null } = opts;
+  viewModeOverride = initialDimMode === '2d' || initialDimMode === '3d' ? initialDimMode : null;
   const gear = getActiveGear();
   const nextId = id || null;
 
